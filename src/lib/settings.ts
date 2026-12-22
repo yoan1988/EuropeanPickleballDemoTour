@@ -2,7 +2,7 @@ export const DEFAULT_SETTINGS = {
   whatsappNumber: "+33782619498",
   contactEmail: "yoansimons@gmail.com",
   notificationEmail: "yoansimons@gmail.com",
-  instagramPersonalUrl: "https://www.instagram.com/yoan_pickleball.com/",
+  instagramPersonalUrl: "https://www.instagram.com/yoan_pickleball/",
   instagramTourUrl: "https://www.instagram.com/european_pickleball_demo_tour/",
   heroTitle: "THE BEST WAY TO FIND YOUR NEXT PADDLE.",
   heroSubtitle:

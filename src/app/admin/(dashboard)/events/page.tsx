@@ -13,7 +13,7 @@ import {
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { deleteEvent, moveEvent } from "@/actions/admin-events";
 import { getAdminEvents } from "@/lib/data";
-import { formatCategory, formatEventDate } from "@/lib/format";
+import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +25,19 @@ export const metadata: Metadata = {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; month?: string }>;
 }) {
   const params = await searchParams;
-  const events = await getAdminEvents();
+  const allEvents = await getAdminEvents();
+  const months = Array.from(
+    new Set(allEvents.map((event) => event.start_date.slice(0, 7))),
+  ).sort();
+  const monthFilter =
+    params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : "all";
+  const events =
+    monthFilter === "all"
+      ? allEvents
+      : allEvents.filter((event) => event.start_date.startsWith(monthFilter));
 
   return (
     <div className="space-y-6">
@@ -64,7 +73,38 @@ export default async function AdminEventsPage({
         </div>
       )}
 
-      {events.length === 0 ? (
+      {months.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-muted">
+            Month
+          </span>
+          <Link
+            href="/admin/events"
+            className={`rounded-lg px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
+              monthFilter === "all"
+                ? "bg-navy text-white"
+                : "bg-white text-navy shadow-soft hover:bg-ice"
+            }`}
+          >
+            All months
+          </Link>
+          {months.map((item) => (
+            <Link
+              key={item}
+              href={`/admin/events?month=${item}`}
+              className={`rounded-lg px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
+                monthFilter === item
+                  ? "bg-navy text-white"
+                  : "bg-white text-navy shadow-soft hover:bg-ice"
+              }`}
+            >
+              {formatMonthKey(item)}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {allEvents.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
             <Plus size={22} />
@@ -80,6 +120,15 @@ export default async function AdminEventsPage({
           <Link href="/admin/events/new" className="btn btn-primary btn-sm mt-5">
             <Plus size={16} />
             Add event
+          </Link>
+        </div>
+      ) : events.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+          <h2 className="font-display text-2xl font-800 uppercase text-navy">
+            No events in this month
+          </h2>
+          <Link href="/admin/events" className="btn btn-secondary btn-sm mt-4">
+            Show all months
           </Link>
         </div>
       ) : (

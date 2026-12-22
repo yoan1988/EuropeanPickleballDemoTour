@@ -11,8 +11,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
 import ScheduleSection from "@/components/ScheduleSection";
-import RevealProvider from "@/components/RevealProvider";
-import WhatsAppButton from "@/components/WhatsAppButton";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import {
@@ -32,22 +30,22 @@ const steps = [
     number: "01",
     title: "Find us",
     text: "At tournaments, Opens and clubs across Europe.",
-    image: "/images/concept-find-v2.svg",
-    alt: "Image placeholder — finding a demo event",
+    image: "/images/pickleball-demo-tour-find-us.webp",
+    alt: "Players discovering the European Pickleball Demo Tour at a pickleball court",
   },
   {
     number: "02",
     title: "Test the paddles",
     text: "Compare power, control, spin and feel — side by side.",
-    image: "/images/concept-test-v2.svg",
-    alt: "Image placeholder — testing pickleball paddles",
+    image: "/images/pickleball-paddle-testing-demo.webp",
+    alt: "Player testing pickleball paddles at a demo event",
   },
   {
     number: "03",
     title: "Find your match",
     text: "Choose your next paddle with confidence.",
-    image: "/images/concept-match-v2.svg",
-    alt: "Image placeholder — finding the right paddle",
+    image: "/images/find-your-pickleball-paddle.webp",
+    alt: "Player finding the right pickleball paddle",
   },
 ];
 
@@ -156,7 +154,6 @@ export default async function HomePage() {
         Skip to content
       </a>
       <Navbar />
-      <RevealProvider />
 
       <main>
         {/* HERO — blue pickleball court background */}
@@ -208,31 +205,26 @@ export default async function HomePage() {
         {/* HOW IT WORKS */}
         <section id="concept" className="section bg-white">
           <div className="container-page">
-            <div className="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div>
-                <span className="eyebrow">How it works</span>
-                <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                  Try before you buy.
-                </h2>
-              </div>
-              <p className="max-w-xs text-sm leading-relaxed text-muted md:text-right">
-                Three simple steps to a better paddle.
-              </p>
+            <div>
+              <span className="eyebrow">How it works</span>
+              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+                Try before you buy.
+              </h2>
             </div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 no-scrollbar sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
               {steps.map((step) => (
                 <article
                   key={step.number}
-                  className="reveal overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40"
+                  className="w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40 sm:w-[62%] md:w-auto md:shrink"
                 >
-                  <div className="relative aspect-[16/9] overflow-hidden bg-ice">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-ice">
                     <Image
                       src={step.image}
                       alt={step.alt}
                       fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
+                      sizes="(max-width: 768px) 82vw, 33vw"
+                      className="object-cover object-[center_30%]"
                     />
                   </div>
                   <div className="p-5">
@@ -249,13 +241,16 @@ export default async function HomePage() {
                 </article>
               ))}
             </div>
+            <p className="mt-2 text-xs text-muted md:hidden">
+              Swipe to explore the 3 steps.
+            </p>
           </div>
         </section>
 
         {/* FOR PLAYERS */}
         <section id="for-players" className="section bg-ice">
           <div className="container-page grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="reveal lg:col-span-6">
+            <div className="lg:col-span-6">
               <span className="eyebrow">For players</span>
               <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
                 Your next paddle is waiting to be tested.
@@ -286,14 +281,14 @@ export default async function HomePage() {
               </a>
             </div>
 
-            <div className="reveal relative lg:col-span-6">
+            <div className="relative lg:col-span-6">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
                 <Image
-                  src="/images/concept-match-v2.svg"
-                  alt="Image placeholder — player testing a pickleball paddle"
+                  src="/images/hero-home.webp"
+                  alt="Pickleball paddle and ball on a blue court"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="object-cover object-[65%_center]"
                 />
               </div>
             </div>
@@ -303,19 +298,14 @@ export default async function HomePage() {
         {/* BRANDS */}
         <section className="section bg-white">
           <div className="container-page">
-            <div className="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div>
-                <span className="eyebrow">Participating brands</span>
-                <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                  The brands. The technology. The experience.
-                </h2>
-              </div>
-              <p className="max-w-xs text-sm leading-relaxed text-muted md:text-right">
-                Leading international paddle brands, on court.
-              </p>
+            <div>
+              <span className="eyebrow">Participating brands</span>
+              <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
+                The brands. The technology. The experience.
+              </h2>
             </div>
 
-            <div className="reveal mt-9">
+            <div className="mt-9">
               {brandItems.length > 4 ? (
                 <div className="marquee-wrap overflow-hidden py-1">
                   <div className="animate-marquee flex w-max">
@@ -337,7 +327,7 @@ export default async function HomePage() {
               )}
             </div>
 
-            <div className="reveal mt-4">
+            <div className="mt-4">
               <a
                 href="#contact-brands"
                 className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand hover:text-brand-dark"
@@ -348,7 +338,7 @@ export default async function HomePage() {
             </div>
 
             {/* Tournament references */}
-            <div className="reveal mt-14 border-t border-line pt-10">
+            <div className="mt-14 border-t border-line pt-10">
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div className="flex items-center gap-3">
                   <Trophy size={22} className="text-brand" />
@@ -392,10 +382,28 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* SCHEDULE */}
+        <section id="schedule" className="section bg-ice">
+          <div className="container-page">
+            <div className="max-w-2xl">
+              <span className="eyebrow">Tour schedule</span>
+              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+                Where to find us next.
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-muted">
+                Upcoming stops. Free for players.
+              </p>
+            </div>
+            <div className="mt-8">
+              <ScheduleSection events={events} />
+            </div>
+          </div>
+        </section>
+
         {/* FOR BRANDS */}
         <section id="for-brands" className="section bg-ice">
           <div className="container-page">
-            <div className="reveal max-w-2xl">
+            <div className="max-w-2xl">
               <span className="eyebrow">For paddle brands</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
                 Your paddles. In players’ hands.
@@ -406,7 +414,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="reveal relative mt-9 isolate overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:px-10 md:py-12">
+            <div className="relative mt-9 isolate overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:px-10 md:py-12">
               <Image
                 src="/images/hero-home.webp"
                 alt=""
@@ -451,7 +459,7 @@ export default async function HomePage() {
         {/* FOR CLUBS */}
         <section id="for-clubs" className="section bg-white">
           <div className="container-page">
-            <div className="reveal max-w-2xl">
+            <div className="max-w-2xl">
               <span className="eyebrow">For clubs &amp; organizers</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
                 Bring the demo experience to your club.
@@ -485,31 +493,13 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* SCHEDULE */}
-        <section id="schedule" className="section bg-ice">
-          <div className="container-page">
-            <div className="reveal max-w-2xl">
-              <span className="eyebrow">Tour schedule</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                Where to find us next.
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-muted">
-                Upcoming stops. Free for players.
-              </p>
-            </div>
-            <div className="reveal mt-8">
-              <ScheduleSection events={events} />
-            </div>
-          </div>
-        </section>
-
         {/* CONTACT */}
         <section id="contact" className="section bg-white">
           <span id="contact-players" className="block" aria-hidden="true" />
           <span id="contact-brands" className="block" aria-hidden="true" />
           <span id="contact-clubs" className="block" aria-hidden="true" />
           <div className="container-page">
-            <div className="reveal max-w-2xl">
+            <div className="max-w-2xl">
               <span className="eyebrow">Contact</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
                 Let’s get in touch.
@@ -518,93 +508,120 @@ export default async function HomePage() {
 
             <ContactForms />
 
-            {/* WHATSAPP + INSTAGRAM */}
-            <div className="mt-12 grid gap-4 lg:grid-cols-12">
-              <div className="reveal flex flex-col items-start justify-between gap-4 rounded-2xl bg-navy p-6 text-white sm:flex-row sm:items-center lg:col-span-6">
-                <div className="flex items-center gap-3">
-                  <MessageCircle size={22} className="text-sky" />
-                  <div>
-                    <p className="font-display text-xl font-800 uppercase leading-none">
-                      WhatsApp
-                    </p>
-                    <p className="mt-1 text-xs text-white/60">
-                      Quick questions, fast answers.
-                    </p>
-                  </div>
-                </div>
-                <WhatsAppButton
+            {/* CONTACT METHODS */}
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {whatsappUrl ? (
+                <a
                   href={whatsappUrl}
-                  label="Chat on WhatsApp"
-                  className="btn btn-white btn-sm"
-                />
-              </div>
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                    <MessageCircle size={20} />
+                  </span>
+                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                    WhatsApp
+                  </span>
+                  <span className="mt-1 font-display text-xl font-800 leading-tight text-navy">
+                    Chat with us
+                  </span>
+                  <span className="mt-auto pt-4 text-sm font-600 text-brand">
+                    Open WhatsApp
+                  </span>
+                </a>
+              ) : (
+                <div className="flex flex-col rounded-2xl border border-dashed border-line bg-white p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                    <MessageCircle size={20} />
+                  </span>
+                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                    WhatsApp
+                  </span>
+                  <span className="mt-1 font-display text-xl font-800 leading-tight text-navy">
+                    Coming soon
+                  </span>
+                </div>
+              )}
+
+              {isConfigured(settings.contactEmail) ? (
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                    <Mail size={20} />
+                  </span>
+                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                    Email
+                  </span>
+                  <span className="mt-1 break-all font-display text-lg font-800 leading-tight text-navy">
+                    {settings.contactEmail}
+                  </span>
+                  <span className="mt-auto pt-4 text-sm font-600 text-brand">
+                    Send an email
+                  </span>
+                </a>
+              ) : (
+                <div className="flex flex-col rounded-2xl border border-dashed border-line bg-white p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                    <Mail size={20} />
+                  </span>
+                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                    Email
+                  </span>
+                  <span className="mt-1 font-display text-xl font-800 leading-tight text-navy">
+                    Coming soon
+                  </span>
+                </div>
+              )}
 
               <a
                 href={settings.instagramPersonalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reveal group flex min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-line bg-white p-6 transition-colors hover:border-brand/40 lg:col-span-3"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)] text-white">
-                  <InstagramIcon size={21} />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                  <InstagramIcon size={20} />
                 </span>
-                <span className="min-w-0 overflow-hidden">
-                  <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-muted">
-                    Personal
-                  </span>
-                  <span className="mt-0.5 block truncate font-display text-lg font-800 text-navy">
-                    {instagramHandle(settings.instagramPersonalUrl)}
-                  </span>
+                <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                  Personal Instagram
+                </span>
+                <span className="mt-1 break-words font-display text-lg font-800 leading-tight text-navy">
+                  {instagramHandle(settings.instagramPersonalUrl)}
+                </span>
+                <span className="mt-auto pt-4 text-sm font-600 text-brand">
+                  Open Instagram
                 </span>
               </a>
+
               <a
                 href={settings.instagramTourUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reveal group flex min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-line bg-white p-6 transition-colors hover:border-brand/40 lg:col-span-3"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white">
-                  <InstagramIcon size={21} />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                  <InstagramIcon size={20} />
                 </span>
-                <span className="min-w-0 overflow-hidden">
-                  <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-muted">
-                    Tour
-                  </span>
-                  <span className="mt-0.5 block truncate font-display text-lg font-800 text-navy">
-                    {instagramHandle(settings.instagramTourUrl)}
-                  </span>
+                <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                  Tour Instagram
+                </span>
+                <span className="mt-1 break-words font-display text-lg font-800 leading-tight text-navy">
+                  {instagramHandle(settings.instagramTourUrl)}
+                </span>
+                <span className="mt-auto pt-4 text-sm font-600 text-brand">
+                  Open Instagram
                 </span>
               </a>
             </div>
-
-            {isConfigured(settings.contactEmail) && (
-              <p className="reveal mt-6 flex items-center justify-center gap-2 text-sm text-muted">
-                <Mail size={16} className="text-brand" />
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="font-600 text-brand underline underline-offset-2"
-                >
-                  {settings.contactEmail}
-                </a>
-              </p>
-            )}
           </div>
         </section>
       </main>
 
       <Footer settings={settings} />
 
-      {whatsappUrl && (
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat with us on WhatsApp"
-          className="fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-[0_12px_28px_-12px_rgba(35,81,164,0.8)] transition-transform hover:scale-105"
-        >
-          <MessageCircle size={22} />
-        </a>
-      )}
     </>
   );
 }

@@ -9,10 +9,10 @@
   --color-brand-dark: #1b3f80;
   --color-brand-bright: #3b6fc4;
   --color-sky: #8fc0ff;
-  --color-ice: #f4f8ff;
-  --color-mist: #e8f0fb;
-  --color-muted: #52657e;
-  --color-line: #dbe5f2;
+  --color-ice: #f4f5f6;
+  --color-mist: #e8eaee;
+  --color-muted: #5b6675;
+  --color-line: #e2e5ea;
   --color-ball: #f9d648;
   --shadow-card: 0 20px 45px -34px rgba(10, 31, 60, 0.38);
   --shadow-soft: 0 10px 24px -20px rgba(10, 31, 60, 0.22);
@@ -83,11 +83,7 @@
   }
 
   .eyebrow::before {
-    content: "";
-    display: inline-block;
-    width: 1.75rem;
-    height: 2px;
-    background: currentColor;
+    display: none;
   }
 
   .display-hero {
@@ -113,8 +109,8 @@
     justify-content: center;
     gap: 0.6rem;
     min-height: 3rem;
-    padding: 0.85rem 1.6rem;
-    border-radius: 9999px;
+    padding: 0.85rem 1.5rem;
+    border-radius: 0.7rem;
     border: 2px solid transparent;
     font-family: var(--font-display);
     font-size: 1.05rem;
@@ -298,25 +294,6 @@
 .font-700 { font-weight: 700; }
 .font-800 { font-weight: 800; }
 
-.reveal {
-  opacity: 1;
-  transform: none;
-}
-
-html.reveal-ready .reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-html.reveal-ready .reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
 .btn-wrap {
   white-space: normal;
   line-height: 1.15;
@@ -390,12 +367,6 @@ html.reveal-ready .reveal.is-visible {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 
   .animate-marquee {

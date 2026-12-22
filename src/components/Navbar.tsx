@@ -10,6 +10,7 @@ const links = [
   { label: "The Concept", href: "#concept" },
   { label: "For Players", href: "#for-players" },
   { label: "For Brands", href: "#for-brands" },
+  { label: "For Clubs", href: "#for-clubs" },
   { label: "Schedule", href: "#schedule" },
   { label: "Contact", href: "#contact" },
 ];
@@ -41,14 +42,14 @@ export default function Navbar() {
         </a>
 
         <nav
-          className="hidden items-center gap-6 lg:flex"
+          className="hidden items-center gap-5 lg:flex"
           aria-label="Main navigation"
         >
           {links.map((link) => (
             <a
               key={link.href}
               href={hrefFor(link.href)}
-              className="font-display text-[0.98rem] font-700 uppercase tracking-[0.08em] text-navy/80 transition-colors hover:text-brand"
+              className="font-display text-[0.92rem] font-700 uppercase tracking-[0.07em] text-navy/80 transition-colors hover:text-brand"
             >
               {link.label}
             </a>

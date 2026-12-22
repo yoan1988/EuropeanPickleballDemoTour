@@ -80,10 +80,10 @@ export default function ContactForms() {
               onClick={() => setActive(isActive ? null : card.key)}
               aria-expanded={isActive}
               aria-controls="contact-form-panel"
-              className={`reveal group rounded-2xl border p-5 text-left transition-colors ${
+              className={`group rounded-2xl border p-5 text-left transition-colors ${
                 isActive
-                  ? "border-brand bg-brand/5"
-                  : "border-line bg-white hover:border-brand/40"
+                  ? "border-brand bg-white shadow-soft"
+                  : "border-line bg-ice hover:border-brand/40 hover:bg-white"
               }`}
             >
               <span className="flex items-start justify-between gap-3">

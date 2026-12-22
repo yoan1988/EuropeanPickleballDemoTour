@@ -10,6 +10,7 @@ const navLinks = [
   { label: "The Concept", href: "/#concept" },
   { label: "For Players", href: "/#for-players" },
   { label: "For Brands", href: "/#for-brands" },
+  { label: "For Clubs", href: "/#for-clubs" },
   { label: "Schedule", href: "/#schedule" },
   { label: "Contact", href: "/#contact" },
 ];

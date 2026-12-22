@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { Brand, EventCategory, EventWithBrands } from "@/lib/types";
-import { formatCategory, formatEventDate } from "@/lib/format";
+import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
 
 type CategoryFilter = "all" | "tournaments" | "club";
 
@@ -136,6 +136,7 @@ export default function ScheduleSection({
 }) {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [country, setCountry] = useState("all");
+  const [month, setMonth] = useState("all");
   const [showCompleted, setShowCompleted] = useState(false);
 
   const countries = useMemo(
@@ -146,6 +147,14 @@ export default function ScheduleSection({
     [events],
   );
 
+  const months = useMemo(
+    () =>
+      Array.from(new Set(events.map((event) => event.start_date.slice(0, 7))))
+        .filter(Boolean)
+        .sort(),
+    [events],
+  );
+
   const filtered = useMemo(() => {
     return events.filter((event) => {
       const categoryMatch =
@@ -153,9 +162,10 @@ export default function ScheduleSection({
         (category === "tournaments" && event.category !== "CLUB_DEMO") ||
         (category === "club" && event.category === "CLUB_DEMO");
       const countryMatch = country === "all" || event.country === country;
-      return categoryMatch && countryMatch;
+      const monthMatch = month === "all" || event.start_date.startsWith(month);
+      return categoryMatch && countryMatch && monthMatch;
     });
-  }, [events, category, country]);
+  }, [events, category, country, month]);
 
   const upcomingAll = events.filter((event) => event.status === "upcoming");
   const upcoming = filtered
@@ -172,10 +182,11 @@ export default function ScheduleSection({
     (event) => event.status === "completed",
   ).length;
 
-  const hasFilters = category !== "all" || country !== "all";
+  const hasFilters = category !== "all" || country !== "all" || month !== "all";
   const resetFilters = () => {
     setCategory("all");
     setCountry("all");
+    setMonth("all");
   };
 
   return (
@@ -199,7 +210,7 @@ export default function ScheduleSection({
                 type="button"
                 onClick={() => setCategory(value)}
                 aria-pressed={category === value}
-                className={`rounded-full px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
+                className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
                   category === value
                     ? "bg-navy text-white"
                     : "bg-ice text-navy hover:bg-mist"
@@ -211,30 +222,53 @@ export default function ScheduleSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label
-              htmlFor="country-filter"
-              className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
-            >
-              Country
-            </label>
-            <select
-              id="country-filter"
-              value={country}
-              onChange={(event) => setCountry(event.target.value)}
-              className="h-10 rounded-full border border-line bg-white px-4 text-sm font-500 text-navy"
-            >
-              <option value="all">All countries</option>
-              {countries.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="month-filter"
+                className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
+              >
+                Month
+              </label>
+              <select
+                id="month-filter"
+                value={month}
+                onChange={(event) => setMonth(event.target.value)}
+                className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-500 text-navy"
+              >
+                <option value="all">All months</option>
+                {months.map((item) => (
+                  <option key={item} value={item}>
+                    {formatMonthKey(item)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="country-filter"
+                className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
+              >
+                Country
+              </label>
+              <select
+                id="country-filter"
+                value={country}
+                onChange={(event) => setCountry(event.target.value)}
+                className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-500 text-navy"
+              >
+                <option value="all">All countries</option>
+                {countries.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
             {hasFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
               >
                 <RotateCcw size={14} />
                 Reset
