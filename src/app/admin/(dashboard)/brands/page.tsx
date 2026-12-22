@@ -1,0 +1,192 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import {
+  deleteBrand,
+  moveBrand,
+  toggleBrandVisibility,
+} from "@/actions/admin-brands";
+import { getAdminBrands } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Admin — Brands",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminBrandsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; deleted?: string }>;
+}) {
+  const params = await searchParams;
+  const brands = await getAdminBrands();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
+            Partners
+          </p>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
+            Brands
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Manage participating paddle brands, their logos and visibility on
+            the public website.
+          </p>
+        </div>
+        <Link href="/admin/brands/new" className="btn btn-primary btn-sm">
+          <Plus size={16} />
+          Add brand
+        </Link>
+      </div>
+
+      {params.saved && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          <CheckCircle2 size={17} />
+          Brand saved.
+        </div>
+      )}
+      {params.deleted && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          <CheckCircle2 size={17} />
+          Brand deleted.
+        </div>
+      )}
+
+      {brands.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+          <h2 className="font-display text-2xl font-800 uppercase text-navy">
+            No brands yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+            Add participating brands and upload their logos. You can hide a
+            brand at any time without deleting it.
+          </p>
+          <Link href="/admin/brands/new" className="btn btn-primary btn-sm mt-5">
+            <Plus size={16} />
+            Add brand
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {brands.map((brand, index) => (
+            <article
+              key={brand.id}
+              className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5"
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-ice p-3">
+                  {brand.logo_url ? (
+                    <Image
+                      src={brand.logo_url}
+                      alt={`${brand.name} logo`}
+                      width={130}
+                      height={56}
+                      className="h-12 w-auto max-w-full object-contain"
+                    />
+                  ) : (
+                    <span className="truncate font-display text-xl font-800 uppercase text-navy/70">
+                      {brand.name}
+                    </span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-2xl font-800 uppercase text-navy">
+                      {brand.name}
+                    </h2>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${
+                        brand.visible
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {brand.visible ? "Visible" : "Hidden"}
+                    </span>
+                  </div>
+                  <p className="mt-1 truncate text-sm text-muted">
+                    {brand.website_url ?? "No website configured"}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={moveBrand}>
+                    <input type="hidden" name="id" value={brand.id} />
+                    <input type="hidden" name="direction" value="up" />
+                    <button
+                      type="submit"
+                      disabled={index === 0}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-navy transition-colors hover:bg-ice disabled:cursor-not-allowed disabled:opacity-35"
+                      aria-label={`Move ${brand.name} up`}
+                      title="Move up"
+                    >
+                      <ArrowUp size={17} />
+                    </button>
+                  </form>
+                  <form action={moveBrand}>
+                    <input type="hidden" name="id" value={brand.id} />
+                    <input type="hidden" name="direction" value="down" />
+                    <button
+                      type="submit"
+                      disabled={index === brands.length - 1}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-navy transition-colors hover:bg-ice disabled:cursor-not-allowed disabled:opacity-35"
+                      aria-label={`Move ${brand.name} down`}
+                      title="Move down"
+                    >
+                      <ArrowDown size={17} />
+                    </button>
+                  </form>
+                  <form action={toggleBrandVisibility}>
+                    <input type="hidden" name="id" value={brand.id} />
+                    <button
+                      type="submit"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-600 text-navy transition-colors hover:bg-ice"
+                      title={brand.visible ? "Hide from website" : "Show on website"}
+                    >
+                      {brand.visible ? <EyeOff size={16} /> : <Eye size={16} />}
+                      {brand.visible ? "Hide" : "Show"}
+                    </button>
+                  </form>
+                  <Link
+                    href={`/admin/brands/${brand.id}`}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
+                  >
+                    <Pencil size={15} />
+                    Edit
+                  </Link>
+                  <form action={deleteBrand}>
+                    <input type="hidden" name="id" value={brand.id} />
+                    <ConfirmSubmitButton
+                      message={`Delete “${brand.name}”? This also removes it from linked events.`}
+                      ariaLabel={`Delete ${brand.name}`}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 text-red-600 transition-colors hover:bg-red-50"
+                    >
+                      <Trash2 size={17} />
+                    </ConfirmSubmitButton>
+                  </form>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

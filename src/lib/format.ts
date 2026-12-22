@@ -1,0 +1,77 @@
+export function formatEventDate(
+  startDate: string,
+  endDate?: string | null,
+): string {
+  const start = new Date(`${startDate}T00:00:00Z`);
+  const end = endDate ? new Date(`${endDate}T00:00:00Z`) : null;
+  if (Number.isNaN(start.getTime())) return startDate;
+
+  const day = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  const month = new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    timeZone: "UTC",
+  });
+  const year = new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  if (!end || Number.isNaN(end.getTime())) {
+    return `${day.format(start)} ${month.format(start)} ${year.format(start)}`;
+  }
+
+  if (start.getTime() === end.getTime()) {
+    return `${day.format(start)} ${month.format(start)} ${year.format(start)}`;
+  }
+
+  const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
+  const sameMonth = sameYear && start.getUTCMonth() === end.getUTCMonth();
+
+  if (sameMonth) {
+    return `${day.format(start)}–${day.format(end)} ${month.format(start)} ${year.format(start)}`;
+  }
+  if (sameYear) {
+    return `${day.format(start)} ${month.format(start)} – ${day.format(end)} ${month.format(end)} ${year.format(end)}`;
+  }
+  return `${day.format(start)} ${month.format(start)} ${year.format(start)} – ${day.format(end)} ${month.format(end)} ${year.format(end)}`;
+}
+
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export function formatShortDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+export function formatCategory(category: string): string {
+  switch (category) {
+    case "PPA":
+      return "PPA Tour";
+    case "APP":
+      return "APP Tour";
+    case "OPEN":
+      return "International Open";
+    case "CLUB_DEMO":
+      return "Club Demo";
+    default:
+      return category;
+  }
+}

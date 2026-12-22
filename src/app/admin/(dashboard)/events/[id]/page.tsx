@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import EventForm from "@/components/admin/EventForm";
+import { getAdminBrands, getAdminEvent } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Admin — Edit event",
+  robots: { index: false, follow: false },
+};
+
+export default async function EditEventPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const [event, brands] = await Promise.all([
+    getAdminEvent(id),
+    getAdminBrands(),
+  ]);
+  if (!event) notFound();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/admin/events"
+          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand"
+        >
+          <ArrowLeft size={16} />
+          Back to events
+        </Link>
+        <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">
+          Edit event
+        </h1>
+        <p className="mt-2 text-sm text-muted">{event.title}</p>
+      </div>
+      <EventForm brands={brands} event={event} />
+    </div>
+  );
+}

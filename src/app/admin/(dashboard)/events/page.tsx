@@ -1,0 +1,200 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  ExternalLink,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { deleteEvent, moveEvent } from "@/actions/admin-events";
+import { getAdminEvents } from "@/lib/data";
+import { formatCategory, formatEventDate } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Admin — Events",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminEventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; deleted?: string }>;
+}) {
+  const params = await searchParams;
+  const events = await getAdminEvents();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
+            Schedule
+          </p>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
+            Events
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Add, edit and reorder tour stops. Changes appear on the public site
+            immediately.
+          </p>
+        </div>
+        <Link href="/admin/events/new" className="btn btn-primary btn-sm">
+          <Plus size={16} />
+          Add event
+        </Link>
+      </div>
+
+      {params.saved && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          <CheckCircle2 size={17} />
+          Event saved. The public schedule is up to date.
+        </div>
+      )}
+      {params.deleted && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          <CheckCircle2 size={17} />
+          Event deleted.
+        </div>
+      )}
+
+      {events.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <Plus size={22} />
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
+            No events yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+            The public website currently shows “New dates coming soon. Stay
+            tuned.” Add your first event when a date and location are
+            confirmed.
+          </p>
+          <Link href="/admin/events/new" className="btn btn-primary btn-sm mt-5">
+            <Plus size={16} />
+            Add event
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {events.map((event, index) => (
+            <article
+              key={event.id}
+              className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5"
+            >
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+                <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-mist sm:h-24 sm:w-40">
+                  <Image
+                    src={event.image_url || "/images/event-placeholder.svg"}
+                    alt={event.title}
+                    fill
+                    sizes="160px"
+                    className="object-cover"
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">
+                      {formatCategory(event.category)}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${
+                        event.status === "upcoming"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {event.status}
+                    </span>
+                  </div>
+                  <h2 className="mt-2 truncate font-display text-2xl font-800 uppercase text-navy">
+                    {event.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">
+                    {formatEventDate(event.start_date, event.end_date)} ·{" "}
+                    {event.city}, {event.country}
+                    {event.venue ? ` · ${event.venue}` : ""}
+                  </p>
+                  {event.brands.length > 0 && (
+                    <p className="mt-1.5 truncate text-xs text-muted">
+                      Brands:{" "}
+                      <span className="font-600 text-navy">
+                        {event.brands.map((brand) => brand.name).join(", ")}
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={moveEvent}>
+                    <input type="hidden" name="id" value={event.id} />
+                    <input type="hidden" name="direction" value="up" />
+                    <button
+                      type="submit"
+                      disabled={index === 0}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-navy transition-colors hover:bg-ice disabled:cursor-not-allowed disabled:opacity-35"
+                      aria-label={`Move ${event.title} up`}
+                      title="Move up"
+                    >
+                      <ArrowUp size={17} />
+                    </button>
+                  </form>
+                  <form action={moveEvent}>
+                    <input type="hidden" name="id" value={event.id} />
+                    <input type="hidden" name="direction" value="down" />
+                    <button
+                      type="submit"
+                      disabled={index === events.length - 1}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-navy transition-colors hover:bg-ice disabled:cursor-not-allowed disabled:opacity-35"
+                      aria-label={`Move ${event.title} down`}
+                      title="Move down"
+                    >
+                      <ArrowDown size={17} />
+                    </button>
+                  </form>
+                  {event.external_url && (
+                    <a
+                      href={event.external_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-navy transition-colors hover:bg-ice"
+                      aria-label={`Open event link for ${event.title}`}
+                      title="Event link"
+                    >
+                      <ExternalLink size={17} />
+                    </a>
+                  )}
+                  <Link
+                    href={`/admin/events/${event.id}`}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
+                  >
+                    <Pencil size={15} />
+                    Edit
+                  </Link>
+                  <form action={deleteEvent}>
+                    <input type="hidden" name="id" value={event.id} />
+                    <ConfirmSubmitButton
+                      message={`Delete “${event.title}”? This cannot be undone.`}
+                      ariaLabel={`Delete ${event.title}`}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 text-red-600 transition-colors hover:bg-red-50"
+                    >
+                      <Trash2 size={17} />
+                    </ConfirmSubmitButton>
+                  </form>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
