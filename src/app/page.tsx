@@ -170,43 +170,28 @@ export default async function HomePage() {
       <Navbar settings={settings} />
 
       <main>
-        {/* HERO-blue pickleball court background */}
-        <section
-          id="home"
-          className="relative isolate overflow-hidden bg-navy text-white"
-        >
-          <Image
-            src="/images/hero-home.webp"
-            alt="Pickleball paddle and ball on a blue pickleball court"
-            fill
-            priority
-            sizes="100vw"
-            className="-z-20 object-cover object-[60%_center] md:object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-linear-to-r from-navy/90 via-navy/55 to-navy/10 md:from-navy/85 md:via-navy/35 md:to-transparent"
-          />
+        {/* HERO */}
+        <section id="home" className="bg-white">
           <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
-            <div className="max-w-2xl">
-              <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-white">
+            <div className="max-w-3xl">
+              <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy">
                 {settings.heroTitle}
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80 md:text-lg">
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
                 {settings.heroSubtitle}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#schedule" className="btn btn-white">
+                <a href="#schedule" className="btn btn-primary">
                   Find an event
                   <ArrowRight size={18} />
                 </a>
-                <a href="#contact-brands" className="btn btn-outline-white">
+                <a href="#contact-brands" className="btn btn-secondary">
                   Brands: join the tour
                 </a>
               </div>
 
-              <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-white/85">
+              <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
                   <Check size={12} strokeWidth={3.5} />
                 </span>
