@@ -48,14 +48,14 @@ export const metadata: Metadata = {
     title: "European Pickleball Demo Tour | Try Before You Buy",
     description:
       "Test the latest pickleball paddles from leading international brands at tournaments, Opens and clubs across Europe. Free for players.",
-    images: [{ url: "/images/hero-court.svg", width: 1400, height: 1050 }],
+    images: [{ url: "/images/hero-court-blue.svg", width: 1600, height: 1000 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "European Pickleball Demo Tour | Try Before You Buy",
     description:
       "Test the latest pickleball paddles from leading international brands across Europe. Free for players.",
-    images: ["/images/hero-court.svg"],
+    images: ["/images/hero-court-blue.svg"],
   },
   icons: {
     icon: "/logo.svg",
