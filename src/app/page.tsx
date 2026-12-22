@@ -69,10 +69,10 @@ const destinations = [
   {
     abbr: "PPA",
     title: "PPA Tour",
-    logo: "/images/tour-ppa.svg",
-    logoWidth: 620,
-    logoHeight: 270,
-    logoClass: "h-10 w-auto max-w-[140px] object-contain sm:h-11",
+    logo: "/images/tour-ppa.webp",
+    logoWidth: 512,
+    logoHeight: 512,
+    logoClass: "h-12 w-auto max-w-[140px] object-contain sm:h-14",
   },
   {
     abbr: "APP",
@@ -87,9 +87,9 @@ const destinations = [
     abbr: "EU",
     title: "Major European events",
     logo: "/images/europe.svg",
-    logoWidth: 1000,
-    logoHeight: 1048,
-    logoClass: "h-14 w-auto object-contain",
+    logoWidth: 900,
+    logoHeight: 600,
+    logoClass: "h-12 w-auto max-w-[160px] object-contain sm:h-14",
   },
 ];
 
