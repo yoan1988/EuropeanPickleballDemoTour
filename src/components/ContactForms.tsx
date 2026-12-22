@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Building2, Megaphone, Minus, Plus, Users } from "lucide-react";
 import EnquiryForm from "@/components/EnquiryForm";
 import type { EnquiryType } from "@/lib/types";
@@ -43,6 +43,15 @@ const hashMap: Record<string, EnquiryType> = {
 
 export default function ContactForms() {
   const [active, setActive] = useState<EnquiryType | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const applyHash = () => {
@@ -67,15 +76,34 @@ export default function ContactForms() {
 
   const activeCard = cards.find((card) => card.key === active);
 
+  const formPanel =
+    active && activeCard ? (
+      <div id="contact-form-panel" className="mt-0 md:mt-4">
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-ice px-5 py-3">
+          <p className="font-display text-lg font-800 uppercase text-navy">
+            {activeCard.formTitle}
+          </p>
+          <button
+            type="button"
+            onClick={() => setActive(null)}
+            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand transition-colors hover:text-brand-dark"
+          >
+            Close
+            <Minus size={15} />
+          </button>
+        </div>
+        <EnquiryForm key={active} type={active} />
+      </div>
+    ) : null;
+
   return (
     <div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {cards.map((card) => {
           const Icon = card.icon;
           const isActive = active === card.key;
-          return (
+          const button = (
             <button
-              key={card.key}
               type="button"
               onClick={() => setActive(isActive ? null : card.key)}
               aria-expanded={isActive}
@@ -129,27 +157,17 @@ export default function ContactForms() {
               </span>
             </button>
           );
+
+          return (
+            <Fragment key={card.key}>
+              {button}
+              {isMobile && isActive && formPanel}
+            </Fragment>
+          );
         })}
       </div>
 
-      {active && activeCard && (
-        <div id="contact-form-panel" className="mt-4">
-          <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-ice px-5 py-3">
-            <p className="font-display text-lg font-800 uppercase text-navy">
-              {activeCard.formTitle}
-            </p>
-            <button
-              type="button"
-              onClick={() => setActive(null)}
-              className="inline-flex items-center gap-1.5 text-sm font-600 text-brand transition-colors hover:text-brand-dark"
-            >
-              Close
-              <Minus size={15} />
-            </button>
-          </div>
-          <EnquiryForm key={active} type={active} />
-        </div>
-      )}
+      {!isMobile && formPanel}
     </div>
   );
 }

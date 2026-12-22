@@ -510,7 +510,7 @@ export default async function HomePage() {
             <ContactForms />
 
             {/* CONTACT METHODS */}
-            <div className="mt-8 hidden gap-3 md:grid md:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {whatsappUrl ? (
                 <a
                   href={whatsappUrl}
