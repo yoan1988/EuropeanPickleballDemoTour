@@ -1,9 +1,51 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import {
+  AudioWaveform,
+  Check,
+  Orbit,
+  Target,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 const TARGET_ANGLES = [0, 90, 180, 270] as const;
+
+const LABELS: {
+  angle: number;
+  label: string;
+  icon: LucideIcon;
+  position: string;
+}[] = [
+  {
+    angle: 180,
+    label: "POWER",
+    icon: Zap,
+    position: "left-1/2 top-0 -translate-x-1/2",
+  },
+  {
+    angle: 270,
+    label: "POP",
+    icon: AudioWaveform,
+    position: "right-0 top-1/2 -translate-y-1/2",
+  },
+  {
+    angle: 0,
+    label: "SPIN",
+    icon: Orbit,
+    position: "bottom-0 left-1/2 -translate-x-1/2",
+  },
+  {
+    angle: 90,
+    label: "CONTROL",
+    icon: Target,
+    position: "left-0 top-1/2 -translate-y-1/2",
+  },
+];
+
+const RAY_ANGLES = [45, 135, 225, 315];
 
 export default function HeroPaddleSpinner() {
   const rotorRef = useRef<HTMLDivElement>(null);
@@ -55,7 +97,7 @@ export default function HeroPaddleSpinner() {
           if (cancelled) return;
           setActiveTarget(null);
           run();
-        }, 1050);
+        }, 1100);
       };
     };
 
@@ -68,28 +110,44 @@ export default function HeroPaddleSpinner() {
     };
   }, []);
 
-  const labelClass = (angle: number, position: string) =>
-    `test-label absolute z-10 flex h-14 w-14 items-center justify-center rounded-full font-display text-base font-800 tracking-[0.04em] ${position} ${
-      activeTarget === angle ? "test-label-active text-navy" : "text-navy"
-    }`;
-
   return (
     <div
       className="relative flex aspect-square w-full max-w-[440px] items-center justify-center"
-      aria-label="Pickleball paddle pointing to TEST"
+      aria-label="Pickleball paddle selecting a paddle attribute"
     >
-      <span className={labelClass(180, "left-1/2 top-0 -translate-x-1/2")}>
-        TEST
-      </span>
-      <span className={labelClass(270, "right-0 top-1/2 -translate-y-1/2")}>
-        TEST
-      </span>
-      <span className={labelClass(0, "bottom-0 left-1/2 -translate-x-1/2")}>
-        TEST
-      </span>
-      <span className={labelClass(90, "left-0 top-1/2 -translate-y-1/2")}>
-        TEST
-      </span>
+      {LABELS.map(({ angle, label, icon: Icon, position }) => {
+        const isActive = activeTarget === angle;
+        return (
+          <span
+            key={label}
+            className={`test-label absolute z-10 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-full px-1 font-display text-[0.68rem] font-800 uppercase leading-none tracking-[0.02em] ${position} ${
+              isActive ? "test-label-active text-navy" : "text-navy"
+            }`}
+          >
+            <span className="flex items-center gap-1 whitespace-nowrap">
+              <Icon size={13} strokeWidth={2.2} aria-hidden="true" />
+              <span>{label}</span>
+            </span>
+            <Check
+              size={11}
+              strokeWidth={3.5}
+              aria-hidden="true"
+              className={`label-check ${isActive ? "is-visible" : ""}`}
+            />
+            {isActive && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+                {RAY_ANGLES.map((rayAngle) => (
+                  <span
+                    key={rayAngle}
+                    className="burst-ray"
+                    style={{ "--ray-angle": `${rayAngle}deg` } as CSSProperties}
+                  />
+                ))}
+              </span>
+            )}
+          </span>
+        );
+      })}
 
       <div
         ref={rotorRef}

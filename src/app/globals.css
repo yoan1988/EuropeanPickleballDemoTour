@@ -442,6 +442,65 @@
   animation: testCirclePulse 1.8s ease-in-out infinite;
 }
 
+.label-check {
+  opacity: 0;
+  scale: 0.3;
+  transition:
+    opacity 0.16s ease,
+    scale 0.16s ease;
+  pointer-events: none;
+}
+
+.label-check.is-visible {
+  opacity: 1;
+  scale: 1;
+  animation: checkPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes checkPop {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.burst-ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  background-color: var(--color-ball);
+  opacity: 0;
+  animation: rayBurst 0.75s ease-out both;
+}
+
+@keyframes rayBurst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle)) translateY(-30px) scaleY(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: rotate(var(--ray-angle)) translateY(-44px) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle)) translateY(-54px) scaleY(0.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
