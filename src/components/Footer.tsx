@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Mail, MessageCircle } from "lucide-react";
-import { InstagramIcon } from "./InstagramIcon";
 import Logo from "./Logo";
+import { InstagramIcon } from "./InstagramIcon";
 import type { SiteSettings } from "@/lib/types";
 import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
 
@@ -22,23 +22,23 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-navy text-white">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-16">
+    <footer className="border-t border-line bg-white text-navy">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-14">
         <div className="lg:col-span-5">
-          <Logo variant="light" />
-          <p className="mt-5 max-w-sm text-[0.98rem] leading-relaxed text-white/70">
+          <Logo />
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             {settings.footerDescription}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             {isConfigured(settings.instagramPersonalUrl) && (
               <a
                 href={settings.instagramPersonalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white/10"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
                 aria-label={`Personal Instagram profile — ${instagramHandle(settings.instagramPersonalUrl)}`}
               >
-                <InstagramIcon size={19} />
+                <InstagramIcon size={18} />
               </a>
             )}
             {isConfigured(settings.instagramTourUrl) && (
@@ -46,42 +46,37 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 href={settings.instagramTourUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white/10"
-                aria-label="Tour Instagram profile — @european_pickleball_demo_tour"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
+                aria-label={`Tour Instagram profile — ${instagramHandle(settings.instagramTourUrl)}`}
               >
-                <InstagramIcon size={19} />
+                <InstagramIcon size={18} />
               </a>
             )}
-            {whatsappUrl ? (
+            {whatsappUrl && (
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white/10"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
                 aria-label="Contact us on WhatsApp"
               >
-                <MessageCircle size={19} />
+                <MessageCircle size={18} />
               </a>
-            ) : null}
-            {isConfigured(settings.contactEmail) ? (
+            )}
+            {isConfigured(settings.contactEmail) && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white/10"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
                 aria-label={`Email ${settings.contactEmail}`}
               >
-                <Mail size={19} />
+                <Mail size={18} />
               </a>
-            ) : null}
+            )}
           </div>
-          {!isConfigured(settings.contactEmail) && (
-            <p className="mt-4 inline-flex rounded-full border border-dashed border-white/25 px-3 py-1 text-[0.7rem] font-600 uppercase tracking-[0.12em] text-white/55">
-              Contact email — placeholder to configure in admin
-            </p>
-          )}
         </div>
 
         <div className="lg:col-span-3">
-          <h2 className="font-display text-sm font-700 uppercase tracking-[0.18em] text-sky">
+          <h2 className="font-display text-xs font-700 uppercase tracking-[0.16em] text-muted">
             Navigation
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 lg:grid-cols-1">
@@ -89,7 +84,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-sm text-white/75 transition-colors hover:text-white"
+                  className="text-sm text-navy/75 transition-colors hover:text-brand"
                 >
                   {link.label}
                 </Link>
@@ -99,22 +94,22 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="lg:col-span-4">
-          <h2 className="font-display text-sm font-700 uppercase tracking-[0.18em] text-sky">
+          <h2 className="font-display text-xs font-700 uppercase tracking-[0.16em] text-muted">
             Get in touch
           </h2>
-          <ul className="mt-4 space-y-3 text-sm text-white/75">
+          <ul className="mt-4 space-y-3 text-sm text-navy/75">
             <li>
               {isConfigured(settings.contactEmail) ? (
                 <a
                   href={`mailto:${settings.contactEmail}`}
-                  className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-brand"
                 >
-                  <Mail size={16} />
+                  <Mail size={15} />
                   {settings.contactEmail}
                 </a>
               ) : (
-                <span className="inline-flex items-center gap-2 text-white/50">
-                  <Mail size={16} />
+                <span className="inline-flex items-center gap-2 text-muted">
+                  <Mail size={15} />
                   Email placeholder — to configure
                 </span>
               )}
@@ -125,14 +120,14 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-brand"
                 >
-                  <MessageCircle size={16} />
+                  <MessageCircle size={15} />
                   Chat on WhatsApp
                 </a>
               ) : (
-                <span className="inline-flex items-center gap-2 text-white/50">
-                  <MessageCircle size={16} />
+                <span className="inline-flex items-center gap-2 text-muted">
+                  <MessageCircle size={15} />
                   WhatsApp placeholder — to configure
                 </span>
               )}
@@ -142,9 +137,9 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 href={settings.instagramTourUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 transition-colors hover:text-brand"
               >
-                <InstagramIcon size={16} />
+                <InstagramIcon size={15} />
                 {instagramHandle(settings.instagramTourUrl)}
               </a>
             </li>
@@ -153,9 +148,9 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 href={settings.instagramPersonalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 transition-colors hover:text-brand"
               >
-                <InstagramIcon size={16} />
+                <InstagramIcon size={15} />
                 {instagramHandle(settings.instagramPersonalUrl)}
               </a>
             </li>
@@ -163,17 +158,19 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>{settings.footerCopyright || `© ${year} European Pickleball Demo Tour. All rights reserved.`}</p>
+      <div className="border-t border-line">
+        <div className="container-page flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {settings.footerCopyright ||
+              `© ${year} European Pickleball Demo Tour. All rights reserved.`}
+          </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/privacy" className="transition-colors hover:text-white">
+            <Link href="/privacy" className="transition-colors hover:text-brand">
               Privacy Policy
             </Link>
-            <Link href="/cookies" className="transition-colors hover:text-white">
+            <Link href="/cookies" className="transition-colors hover:text-brand">
               Cookie Policy
             </Link>
-            <span className="text-white/35">Try before you buy.</span>
           </div>
         </div>
       </div>

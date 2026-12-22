@@ -17,15 +17,7 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const hrefFor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -37,13 +29,7 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
-        scrolled || open
-          ? "border-line bg-white/95 shadow-[0_8px_30px_-24px_rgba(10,31,60,0.5)] backdrop-blur"
-          : "border-transparent bg-white/90 backdrop-blur"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-white">
       <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
         <a
           href={hrefFor("#home")}

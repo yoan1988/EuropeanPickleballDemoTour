@@ -129,11 +129,7 @@ export default async function HomePage() {
           />
           <div className="container-page flex min-h-[560px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.16em] text-white backdrop-blur">
-                <span className="h-2 w-2 rounded-full bg-ball" />
-                Try before you buy.
-              </span>
-              <h1 className="display-hero mt-6 text-[clamp(2.8rem,6.5vw,4.9rem)] text-white">
+              <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-white">
                 {settings.heroTitle}
               </h1>
               <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80 md:text-lg">
@@ -251,9 +247,6 @@ export default async function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <span className="absolute bottom-4 left-4 rounded-full bg-white px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.1em] text-navy shadow-soft">
-                Free to test · All levels
-              </span>
             </div>
           </div>
         </section>
