@@ -70,9 +70,9 @@ const destinations = [
     abbr: "PPA",
     title: "PPA Tour",
     logo: "/images/tour-ppa.svg",
-    logoWidth: 1408,
-    logoHeight: 149,
-    logoClass: "h-6 w-auto max-w-[200px] object-contain sm:h-7 sm:max-w-[240px] md:h-8 md:max-w-[280px]",
+    logoWidth: 620,
+    logoHeight: 270,
+    logoClass: "h-10 w-auto max-w-[140px] object-contain sm:h-11",
   },
   {
     abbr: "APP",
@@ -80,10 +80,17 @@ const destinations = [
     logo: "/images/tour-app.png",
     logoWidth: 1678,
     logoHeight: 323,
-    logoClass: "h-7 w-auto max-w-[120px] object-contain sm:h-8",
+    logoClass: "h-8 w-auto max-w-[150px] object-contain sm:h-9",
   },
   { abbr: "OPEN", title: "International Opens" },
-  { abbr: "EU", title: "Major European events" },
+  {
+    abbr: "EU",
+    title: "Major European events",
+    logo: "/images/europe.svg",
+    logoWidth: 1000,
+    logoHeight: 1048,
+    logoClass: "h-14 w-auto object-contain",
+  },
 ];
 
 export default async function HomePage() {
@@ -337,7 +344,7 @@ export default async function HomePage() {
                     key={item.title}
                     className="flex flex-col justify-between gap-3 rounded-xl border border-line px-4 py-4"
                   >
-                    <div className="flex h-8 items-center">
+                    <div className="flex h-14 items-center">
                       {item.logo ? (
                         <Image
                           src={item.logo}
