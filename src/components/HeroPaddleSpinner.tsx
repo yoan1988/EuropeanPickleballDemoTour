@@ -120,20 +120,21 @@ export default function HeroPaddleSpinner() {
         return (
           <span
             key={label}
-            className={`test-label absolute z-10 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-full px-1 font-display text-[0.68rem] font-800 uppercase leading-none tracking-[0.02em] ${position} ${
+            className={`test-label absolute z-10 flex h-[5.5rem] w-[5.5rem] flex-col items-center justify-center gap-1 rounded-full px-1 font-display text-[1.05rem] font-800 uppercase leading-none tracking-[0.02em] ${position} ${
               isActive ? "test-label-active text-navy" : "text-navy"
             }`}
           >
             <span className="flex items-center gap-1 whitespace-nowrap">
-              <Icon size={13} strokeWidth={2.2} aria-hidden="true" />
+              <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
               <span>{label}</span>
             </span>
-            <Check
-              size={11}
-              strokeWidth={3.5}
+            <span
               aria-hidden="true"
               className={`label-check ${isActive ? "is-visible" : ""}`}
-            />
+            >
+              <span>TEST</span>
+              <Check size={10} strokeWidth={3.5} />
+            </span>
             {isActive && (
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
                 {RAY_ANGLES.map((rayAngle) => (
@@ -151,7 +152,7 @@ export default function HeroPaddleSpinner() {
 
       <div
         ref={rotorRef}
-        className="flex h-[72%] w-[72%] items-center justify-center overflow-hidden rounded-[38%] bg-white will-change-transform"
+        className="flex h-[68%] w-[68%] items-center justify-center overflow-hidden rounded-[38%] bg-white will-change-transform"
       >
         <Image
           src="/images/black-pickleball-paddle-minimalist.webp"
@@ -160,7 +161,7 @@ export default function HeroPaddleSpinner() {
           height={1254}
           priority
           sizes="(min-width: 1024px) 300px, 0px"
-          className="h-auto w-[88%] object-contain"
+          className="h-auto w-[82%] object-contain"
         />
       </div>
     </div>

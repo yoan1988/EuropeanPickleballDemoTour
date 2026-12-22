@@ -443,6 +443,9 @@
 }
 
 .label-check {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
   opacity: 0;
   scale: 0.3;
   transition:
@@ -489,15 +492,15 @@
 @keyframes rayBurst {
   0% {
     opacity: 0;
-    transform: rotate(var(--ray-angle)) translateY(-30px) scaleY(0.4);
+    transform: rotate(var(--ray-angle)) translateY(-46px) scaleY(0.4);
   }
   30% {
     opacity: 1;
-    transform: rotate(var(--ray-angle)) translateY(-44px) scaleY(1);
+    transform: rotate(var(--ray-angle)) translateY(-58px) scaleY(1);
   }
   100% {
     opacity: 0;
-    transform: rotate(var(--ray-angle)) translateY(-54px) scaleY(0.6);
+    transform: rotate(var(--ray-angle)) translateY(-68px) scaleY(0.6);
   }
 }
 
