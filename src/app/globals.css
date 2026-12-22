@@ -14,8 +14,8 @@
   --color-muted: #52657e;
   --color-line: #dbe5f2;
   --color-ball: #f9d648;
-  --shadow-card: 0 24px 60px -32px rgba(10, 31, 60, 0.35);
-  --shadow-soft: 0 12px 30px -18px rgba(10, 31, 60, 0.25);
+  --shadow-card: 0 20px 45px -34px rgba(10, 31, 60, 0.38);
+  --shadow-soft: 0 10px 24px -20px rgba(10, 31, 60, 0.22);
 }
 
 @theme inline {
@@ -74,7 +74,7 @@
   }
 
   .section {
-    padding-block: clamp(4rem, 7vw, 7rem);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
   }
 
   .eyebrow {
@@ -154,7 +154,7 @@
   .btn-primary {
     background: var(--color-brand);
     color: #ffffff;
-    box-shadow: 0 14px 28px -14px rgba(11, 85, 232, 0.8);
+    box-shadow: 0 10px 22px -14px rgba(11, 85, 232, 0.65);
   }
 
   .btn-primary:hover {

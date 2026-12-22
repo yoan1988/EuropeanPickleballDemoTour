@@ -24,6 +24,6 @@
     <circle cx="70" cy="70" r="70" fill="#FFFFFF" fill-opacity="0.75" stroke="#8FC0FF" stroke-width="3"/>
     <path d="M42 72 L63 93 L101 50" fill="none" stroke="#0B55E8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <rect x="30" y="466" width="252" height="36" rx="10" fill="#0A1F3C" fill-opacity="0.08"/>
-  <text x="46" y="490" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#0A1F3C" fill-opacity="0.7">IMAGE PLACEHOLDER — FIND US</text>
+  <rect x="30" y="26" width="252" height="36" rx="10" fill="#0A1F3C" fill-opacity="0.08"/>
+  <text x="46" y="50" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#0A1F3C" fill-opacity="0.7">IMAGE PLACEHOLDER — FIND US</text>
 </svg>

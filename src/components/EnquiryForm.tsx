@@ -45,14 +45,14 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
 
   if (state.status === "success") {
     return (
-      <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-emerald-200 bg-emerald-50/70 px-6 py-12 text-center">
+      <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/70 px-6 py-12 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white">
           <CheckCircle2 size={28} />
         </span>
         <h3 className="mt-5 font-display text-3xl font-800 uppercase text-navy">
           Message received
         </h3>
-        <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-muted">
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
           {state.message}
         </p>
       </div>
@@ -67,7 +67,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
     <form
       action={formAction}
       noValidate
-      className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8"
+      className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
     >
       <div className="hidden" aria-hidden="true">
         <label htmlFor={`hp-${type}`}>Company website</label>
@@ -297,8 +297,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
           className="mt-1 h-4 w-4 shrink-0 accent-[#0b55e8]"
         />
         <span>
-          I agree that my details will be used to respond to my enquiry, in
-          accordance with the{" "}
+          I agree to the{" "}
           <Link href="/privacy" className="font-600 text-brand underline underline-offset-2">
             Privacy Policy
           </Link>{" "}
@@ -324,9 +323,6 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               ? "Send enquiry"
               : "Send message"}
         </button>
-        <p className="text-xs text-muted">
-          We only use your details to reply to this enquiry.
-        </p>
       </div>
     </form>
   );

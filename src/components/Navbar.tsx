@@ -44,7 +44,7 @@ export default function Navbar() {
           : "border-transparent bg-white/90 backdrop-blur"
       }`}
     >
-      <div className="container-page flex h-[4.5rem] items-center justify-between gap-4 md:h-20">
+      <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
         <a
           href={hrefFor("#home")}
           className="shrink-0 rounded-lg"

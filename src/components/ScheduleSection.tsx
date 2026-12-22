@@ -47,14 +47,14 @@ function BrandBadge({ brand }: { brand: Brand }) {
 function EventCard({ event }: { event: EventWithBrands }) {
   const imageSrc = event.image_url || "/images/event-placeholder.svg";
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card">
-      <div className="relative h-48 overflow-hidden bg-navy">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 hover:border-brand/40">
+      <div className="relative h-44 overflow-hidden bg-navy">
         <Image
           src={imageSrc}
           alt={event.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
           <span
@@ -180,7 +180,7 @@ export default function ScheduleSection({
 
   return (
     <div>
-      <div className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5">
+      <div className="rounded-xl border border-line bg-white p-3 sm:p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div
             className="flex flex-wrap items-center gap-2"
@@ -251,20 +251,19 @@ export default function ScheduleSection({
           ))}
         </div>
       ) : upcomingAll.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-dashed border-brand/30 bg-ice px-6 py-14 text-center sm:py-16">
+        <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-12 text-center sm:py-14">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
             <CalendarDays size={28} />
           </span>
-          <h3 className="mx-auto mt-5 max-w-2xl font-display text-3xl font-800 uppercase leading-tight text-navy sm:text-4xl">
+          <h3 className="mx-auto mt-5 max-w-2xl font-display text-3xl font-800 uppercase leading-tight text-navy">
             New dates coming soon. Stay tuned.
           </h3>
-          <p className="mx-auto mt-3 max-w-md text-[0.98rem] leading-relaxed text-muted">
-            The next European Pickleball Demo Tour stops are being confirmed.
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
             Follow us on Instagram for announcements.
           </p>
         </div>
       ) : (
-        <div className="mt-8 rounded-3xl border border-dashed border-line bg-ice px-6 py-12 text-center">
+        <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10 text-center">
           <p className="font-display text-2xl font-700 uppercase text-navy">
             No events match these filters.
           </p>

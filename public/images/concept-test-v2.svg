@@ -36,6 +36,6 @@
     <circle cx="406" cy="430" r="5"/>
     <circle cx="426" cy="436" r="5"/>
   </g>
-  <rect x="30" y="466" width="270" height="36" rx="10" fill="#FFFFFF" fill-opacity="0.12"/>
-  <text x="46" y="490" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#FFFFFF" fill-opacity="0.85">IMAGE PLACEHOLDER — TEST PADDLES</text>
+  <rect x="30" y="26" width="270" height="36" rx="10" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="46" y="50" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#FFFFFF" fill-opacity="0.85">IMAGE PLACEHOLDER — TEST PADDLES</text>
 </svg>

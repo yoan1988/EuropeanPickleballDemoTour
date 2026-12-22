@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS = {
   instagramTourUrl: "https://www.instagram.com/european_pickleball_demo_tour/",
   heroTitle: "THE BEST WAY TO FIND YOUR NEXT PADDLE.",
   heroSubtitle:
-    "Discover and test the latest pickleball paddles from leading international brands. We bring the paddles to major tournaments and clubs across Europe. You just show up and play.",
+    "Test the latest paddles from leading brands at tournaments and clubs across Europe. Free for players.",
   footerDescription:
     "Bringing the world's leading pickleball paddles to players across Europe.",
   footerCopyright: "© 2027 European Pickleball Demo Tour. All rights reserved.",
