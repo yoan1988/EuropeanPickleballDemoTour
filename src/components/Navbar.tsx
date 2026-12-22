@@ -72,13 +72,13 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
           </a>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-navy lg:hidden"
+            className="inline-flex h-12 w-12 items-center justify-center text-navy lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? <X size={22} /> : <Menu size={22} />}
+            {open ? <X size={44} /> : <Menu size={44} />}
           </button>
         </div>
       </div>

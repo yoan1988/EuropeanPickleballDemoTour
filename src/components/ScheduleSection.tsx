@@ -8,6 +8,8 @@ import {
   ChevronDown,
   MapPin,
   Clock3,
+  Minus,
+  Plus,
   RotateCcw,
 } from "lucide-react";
 import type { Brand, EventCategory, EventWithBrands } from "@/lib/types";
@@ -138,6 +140,7 @@ export default function ScheduleSection({
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [country, setCountry] = useState("all");
   const [month, setMonth] = useState("all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
 
   const countries = useMemo(
@@ -192,104 +195,128 @@ export default function ScheduleSection({
 
   return (
     <div>
-      <div className="rounded-xl border border-line bg-white p-3 sm:p-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="group"
-            aria-label="Filter events by type"
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((value) => !value)}
+          aria-expanded={filtersOpen}
+          aria-controls="schedule-filters"
+          className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:border-brand/40"
+        >
+          Filters
+          <span
+            className={`flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ${
+              filtersOpen ? "" : "pulse-plus"
+            }`}
           >
-            {(
-              [
-                ["all", "All events"],
-                ["tournaments", "Tournaments"],
-                ["club", "Club demos"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setCategory(value)}
-                aria-pressed={category === value}
-                className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
-                  category === value
-                    ? "bg-navy text-white"
-                    : "bg-ice text-navy hover:bg-mist"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+            {filtersOpen ? <Minus size={14} /> : <Plus size={14} />}
+          </span>
+        </button>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="month-filter"
-                className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
-              >
-                Month
-              </label>
-              <div className="relative">
-                <select
-                  id="month-filter"
-                  value={month}
-                  onChange={(event) => setMonth(event.target.value)}
-                  className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+      {filtersOpen && (
+        <div
+          id="schedule-filters"
+          className="mt-3 rounded-xl border border-line bg-white p-4"
+        >
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Filter events by type"
+            >
+              {(
+                [
+                  ["all", "All events"],
+                  ["tournaments", "Tournaments"],
+                  ["club", "Club demos"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setCategory(value)}
+                  aria-pressed={category === value}
+                  className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
+                    category === value
+                      ? "bg-navy text-white"
+                      : "bg-ice text-navy hover:bg-mist"
+                  }`}
                 >
-                  <option value="all">All months</option>
-                  {months.map((item) => (
-                    <option key={item} value={item}>
-                      {formatMonthKey(item)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-                />
-              </div>
+                  {label}
+                </button>
+              ))}
             </div>
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="country-filter"
-                className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
-              >
-                Country
-              </label>
-              <div className="relative">
-                <select
-                  id="country-filter"
-                  value={country}
-                  onChange={(event) => setCountry(event.target.value)}
-                  className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="month-filter"
+                  className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
                 >
-                  <option value="all">All countries</option>
-                  {countries.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-                />
+                  Month
+                </label>
+                <div className="relative">
+                  <select
+                    id="month-filter"
+                    value={month}
+                    onChange={(event) => setMonth(event.target.value)}
+                    className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+                  >
+                    <option value="all">All months</option>
+                    {months.map((item) => (
+                      <option key={item} value={item}>
+                        {formatMonthKey(item)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={16}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                  />
+                </div>
               </div>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="country-filter"
+                  className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
+                >
+                  Country
+                </label>
+                <div className="relative">
+                  <select
+                    id="country-filter"
+                    value={country}
+                    onChange={(event) => setCountry(event.target.value)}
+                    className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+                  >
+                    <option value="all">All countries</option>
+                    {countries.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={16}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                  />
+                </div>
+              </div>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
+                >
+                  <RotateCcw size={14} />
+                  Reset
+                </button>
+              )}
             </div>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
-              >
-                <RotateCcw size={14} />
-                Reset
-              </button>
-            )}
           </div>
         </div>
-      </div>
+      )}
 
       {upcoming.length > 0 ? (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -58,7 +58,9 @@ export const metadata: Metadata = {
     images: ["/images/hero-home.webp"],
   },
   icons: {
-    icon: "/icon.svg",
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
   },
 };
 

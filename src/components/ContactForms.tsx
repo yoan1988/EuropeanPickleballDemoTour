@@ -86,16 +86,25 @@ export default function ContactForms() {
                   : "border-line bg-white hover:border-brand/40"
               }`}
             >
-              <span className="flex items-start justify-between gap-3">
-                <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                    isActive ? "bg-white/15 text-white" : "bg-ice text-brand"
-                  }`}
-                >
-                  <Icon size={20} />
+              <span className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      isActive ? "bg-white/15 text-white" : "bg-ice text-brand"
+                    }`}
+                  >
+                    <Icon size={20} />
+                  </span>
+                  <span
+                    className={`font-display text-xl font-800 uppercase ${
+                      isActive ? "text-white" : "text-navy"
+                    }`}
+                  >
+                    {card.title}
+                  </span>
                 </span>
                 <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
                     isActive
                       ? "bg-white text-brand"
                       : `bg-brand text-white ${active === null ? "pulse-plus" : ""}`
@@ -103,13 +112,6 @@ export default function ContactForms() {
                 >
                   {isActive ? <Minus size={15} /> : <Plus size={15} />}
                 </span>
-              </span>
-              <span
-                className={`mt-4 block font-display text-xl font-800 uppercase ${
-                  isActive ? "text-white" : "text-navy"
-                }`}
-              >
-                {card.title}
               </span>
               <span
                 className={`mt-1 block text-sm ${

@@ -11,6 +11,7 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
+import StepsSlider from "@/components/StepsSlider";
 import ScheduleSection from "@/components/ScheduleSection";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
@@ -58,13 +59,18 @@ const steps = [
 ];
 
 const playerBenefits = [
-  "Multiple brands in one place",
-  "Side-by-side comparison",
-  "The latest paddle tech",
-  "100% free to test",
+  "Top brands, all in one place",
+  "Compare paddles, side by side",
+  "Discover the latest models and technologies",
+  "Test as many as you want, 100% free",
 ];
 
-const brandServices = ["Transport", "Event setup", "Player demos", "Brand exposure"];
+const brandServices = [
+  "Transport & logistics",
+  "Event setup & management",
+  "Player demos & guidance",
+  "Brand exposure & social media content",
+];
 
 const destinations = [
   {
@@ -181,7 +187,7 @@ export default async function HomePage() {
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-linear-to-r from-navy/90 via-navy/55 to-navy/10 md:from-navy/85 md:via-navy/35 md:to-transparent"
           />
-          <div className="container-page flex min-h-[560px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
+          <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
             <div className="max-w-2xl">
               <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-white">
                 {settings.heroTitle}
@@ -220,35 +226,7 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 no-scrollbar sm:mx-0 sm:px-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0 lg:grid-cols-4">
-              {steps.map((step) => (
-                <article
-                  key={step.number}
-                  className="w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40 sm:w-[62%] md:w-auto md:shrink"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-ice">
-                    <Image
-                      src={step.image}
-                      alt={step.alt}
-                      fill
-                      sizes="(max-width: 768px) 82vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover object-[center_30%]"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <span className="font-display text-sm font-700 tracking-[0.12em] text-brand">
-                      {step.number}
-                    </span>
-                    <h3 className="mt-1 font-display text-2xl font-800 uppercase text-navy">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      {step.text}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <StepsSlider steps={steps} />
             <p className="mt-2 text-xs text-muted md:hidden">
               Swipe to explore the 4 steps.
             </p>
@@ -261,12 +239,13 @@ export default async function HomePage() {
             <div className="lg:col-span-6">
               <span className="eyebrow">For players</span>
               <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                Your next paddle is waiting to be tested.
+                The right paddle for you is waiting to be tested.
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-                Buying a paddle without trying it is a gamble. Test multiple
-                brands and models side by side - beginner or competitor,
-                everyone is welcome.
+                Buying a paddle without trying it first is a gamble. Don’t just
+                trust the marketing. Get on the court, test the latest models
+                from leading brands and discover for yourself what the right
+                paddle can do for your game.
               </p>
 
               <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
@@ -275,7 +254,7 @@ export default async function HomePage() {
                     key={benefit}
                     className="flex items-center gap-2.5 text-sm font-600 text-navy"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-navy">
                       <Check size={12} strokeWidth={3} />
                     </span>
                     {benefit}
@@ -338,7 +317,7 @@ export default async function HomePage() {
             <div className="mt-4">
               <a
                 href="#contact-brands"
-                className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand hover:text-brand-dark"
+                className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f1cc3c]"
               >
                 + Your brand here
                 <ArrowRight size={15} />
@@ -429,9 +408,10 @@ export default async function HomePage() {
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
                 Your paddles. In players’ hands.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                Join the tour. We bring your demo paddles to players across
-                Europe.
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+                We bring your paddles directly to tournaments, clubs and
+                pickleball communities across Europe, giving players the chance
+                to test and compare your products on court.
               </p>
             </div>
 
@@ -454,16 +434,24 @@ export default async function HomePage() {
                     <br />
                     We take care of the rest.
                   </h3>
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75">
+                    No need to attend events, hire staff, organise transport,
+                    set up demo areas or manage player sessions. We handle
+                    everything.
+                  </p>
+                  <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                     {brandServices.map((service) => (
-                      <span
+                      <li
                         key={service}
-                        className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em]"
+                        className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                       >
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-navy">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
                         {service}
-                      </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
                 <div className="lg:col-span-4 lg:text-right">
                   <a href="#contact-brands" className="btn btn-white">
@@ -499,7 +487,7 @@ export default async function HomePage() {
                     key={item}
                     className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-navy">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
                       <Check size={12} strokeWidth={3} />
                     </span>
                     {item}
