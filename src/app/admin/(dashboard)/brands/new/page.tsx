@@ -6,7 +6,7 @@ import BrandForm from "@/components/admin/BrandForm";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — New brand",
+  title: "Admin - New brand",
   robots: { index: false, follow: false },
 };
 

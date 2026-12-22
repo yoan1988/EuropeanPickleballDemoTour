@@ -247,7 +247,7 @@ export default function EventForm({
           Event image
         </h2>
         <p className="mt-1 text-sm text-muted">
-          JPG, PNG, WebP, GIF or SVG — max 5 MB. Leave empty to use the
+          JPG, PNG, WebP, GIF or SVG-max 5 MB. Leave empty to use the
           placeholder image.
         </p>
 

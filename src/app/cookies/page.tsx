@@ -17,7 +17,7 @@ export default async function CookiePolicyPage() {
 
   return (
     <>
-      <Navbar />
+      <Navbar settings={settings} />
       <main className="bg-white pb-20 pt-28 md:pt-36">
         <div className="container-page">
           <span className="eyebrow">Legal</span>
@@ -109,7 +109,7 @@ export default async function CookiePolicyPage() {
                   </a>
                 ) : (
                   <span className="rounded border border-dashed border-line bg-ice px-2 py-0.5 text-sm text-navy">
-                    email placeholder — to be configured
+                    email placeholder - to be configured
                   </span>
                 )}
                 . See also our{" "}

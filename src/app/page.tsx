@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   Mail,
   MessageCircle,
@@ -22,7 +23,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "European Pickleball Demo Tour | Try Before You Buy" },
+  title: { absolute: "European Pickleball Demo Tour | Test the Best Paddles in Europe" },
 };
 
 const steps = [
@@ -36,7 +37,7 @@ const steps = [
   {
     number: "02",
     title: "Test the paddles",
-    text: "Compare power, control, spin and feel — side by side.",
+    text: "Compare power, control, spin and feel - side by side.",
     image: "/images/pickleball-paddle-testing-demo.webp",
     alt: "Player testing pickleball paddles at a demo event",
   },
@@ -46,6 +47,13 @@ const steps = [
     text: "Choose your next paddle with confidence.",
     image: "/images/find-your-pickleball-paddle.webp",
     alt: "Player finding the right pickleball paddle",
+  },
+  {
+    number: "04",
+    title: "Get your code",
+    text: "Get an exclusive coupon code and order directly from the brand.",
+    image: "/images/pickleball-demo-tour-coupon-code.webp",
+    alt: "Player receiving an exclusive pickleball paddle coupon code",
   },
 ];
 
@@ -153,10 +161,10 @@ export default async function HomePage() {
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar settings={settings} />
 
       <main>
-        {/* HERO — blue pickleball court background */}
+        {/* HERO-blue pickleball court background */}
         <section
           id="home"
           className="relative isolate overflow-hidden bg-navy text-white"
@@ -207,12 +215,12 @@ export default async function HomePage() {
           <div className="container-page">
             <div>
               <span className="eyebrow">How it works</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                Try before you buy.
+              <h2 className="display-section mt-3 max-w-3xl text-4xl text-navy sm:text-5xl">
+                Always try before making a decision.
               </h2>
             </div>
 
-            <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 no-scrollbar sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
+            <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 no-scrollbar sm:mx-0 sm:px-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0 lg:grid-cols-4">
               {steps.map((step) => (
                 <article
                   key={step.number}
@@ -223,7 +231,7 @@ export default async function HomePage() {
                       src={step.image}
                       alt={step.alt}
                       fill
-                      sizes="(max-width: 768px) 82vw, 33vw"
+                      sizes="(max-width: 768px) 82vw, (max-width: 1024px) 50vw, 25vw"
                       className="object-cover object-[center_30%]"
                     />
                   </div>
@@ -242,7 +250,7 @@ export default async function HomePage() {
               ))}
             </div>
             <p className="mt-2 text-xs text-muted md:hidden">
-              Swipe to explore the 3 steps.
+              Swipe to explore the 4 steps.
             </p>
           </div>
         </section>
@@ -257,7 +265,7 @@ export default async function HomePage() {
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
                 Buying a paddle without trying it is a gamble. Test multiple
-                brands and models side by side — beginner or competitor,
+                brands and models side by side - beginner or competitor,
                 everyone is welcome.
               </p>
 
@@ -347,36 +355,49 @@ export default async function HomePage() {
                   </h3>
                 </div>
                 <p className="max-w-md text-xs leading-relaxed text-muted md:text-right">
-                  Event destinations and tournament references only — no
+                  Event destinations and tournament references only - no
                   official partnership or endorsement implied.
                 </p>
               </div>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {destinations.map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-line px-4 py-4"
-                  >
-                    <div className="flex h-14 items-center">
-                      {item.logo ? (
-                        <Image
-                          src={item.logo}
-                          alt={`${item.title} logo`}
-                          width={item.logoWidth}
-                          height={item.logoHeight}
-                          className={item.logoClass}
-                        />
-                      ) : (
-                        <span className="font-display text-2xl font-800 leading-none text-brand">
-                          {item.abbr}
-                        </span>
-                      )}
+              <div className="marquee-wrap marquee-fade mt-7 overflow-hidden">
+                <div className="animate-marquee flex w-max items-start">
+                  {[0, 1].map((copy) => (
+                    <div
+                      key={copy}
+                      className="flex items-start gap-10 pr-10 sm:gap-16 sm:pr-16"
+                      aria-hidden={copy === 1 ? "true" : undefined}
+                    >
+                      {destinations.map((item) => (
+                        <div
+                          key={item.title}
+                          className="flex w-[150px] shrink-0 flex-col gap-3 sm:w-[180px]"
+                        >
+                          <div className="flex h-14 items-center">
+                            {item.logo ? (
+                              <Image
+                                src={item.logo}
+                                alt={`${item.title} logo`}
+                                width={item.logoWidth}
+                                height={item.logoHeight}
+                                className={item.logoClass}
+                              />
+                            ) : (
+                              <Trophy
+                                size={34}
+                                strokeWidth={1.7}
+                                className="text-brand"
+                                aria-label="International Opens cup"
+                              />
+                            )}
+                          </div>
+                          <span className="font-display text-base font-700 uppercase leading-tight tracking-[0.04em] text-navy">
+                            {item.title}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                    <span className="font-display text-base font-700 uppercase leading-tight tracking-[0.04em] text-navy">
-                      {item.title}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -457,16 +478,16 @@ export default async function HomePage() {
         </section>
 
         {/* FOR CLUBS */}
-        <section id="for-clubs" className="section bg-white">
+        <section id="for-clubs" className="section bg-navy text-white">
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className="eyebrow">For clubs &amp; organizers</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+              <span className="eyebrow text-sky">For clubs &amp; organizers</span>
+              <h2 className="display-section mt-3 text-4xl text-white sm:text-5xl">
                 Bring the demo experience to your club.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-muted">
+              <p className="mt-4 text-base leading-relaxed text-white/75">
                 Tournament, busy club or venue? We bring the paddles, the setup
-                and the experience — free for your players.
+                and the experience - free for your players.
               </p>
               <ul className="mt-5 space-y-2">
                 {[
@@ -476,16 +497,16 @@ export default async function HomePage() {
                 ].map((item) => (
                   <li
                     key={item}
-                    className="flex items-center gap-2.5 text-sm font-600 text-navy"
+                    className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-navy">
                       <Check size={12} strokeWidth={3} />
                     </span>
                     {item}
                   </li>
                 ))}
               </ul>
-              <a href="#contact-clubs" className="btn btn-primary mt-7">
+              <a href="#contact-clubs" className="btn btn-white mt-7">
                 Host a demo event
                 <ArrowRight size={18} />
               </a>
@@ -509,37 +530,37 @@ export default async function HomePage() {
             <ContactForms />
 
             {/* CONTACT METHODS */}
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-8 hidden gap-3 md:grid md:grid-cols-2 xl:grid-cols-4">
               {whatsappUrl ? (
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
+                  className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                    <MessageCircle size={20} />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
+                    <MessageCircle size={18} />
                   </span>
-                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                    WhatsApp
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
+                      WhatsApp
+                    </span>
+                    <span className="block truncate font-display text-base font-700 text-navy">
+                      Chat on WhatsApp
+                    </span>
                   </span>
-                  <span className="mt-1 font-display text-xl font-800 leading-tight text-navy">
-                    Chat with us
-                  </span>
-                  <span className="mt-auto pt-4 text-sm font-600 text-brand">
-                    Open WhatsApp
-                  </span>
+                  <ArrowUpRight
+                    size={16}
+                    className="shrink-0 text-muted transition-colors group-hover:text-brand"
+                  />
                 </a>
               ) : (
-                <div className="flex flex-col rounded-2xl border border-dashed border-line bg-white p-5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                    <MessageCircle size={20} />
+                <div className="flex items-center gap-3 rounded-xl border border-dashed border-line bg-white px-4 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
+                    <MessageCircle size={18} />
                   </span>
-                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                    WhatsApp
-                  </span>
-                  <span className="mt-1 font-display text-xl font-800 leading-tight text-navy">
-                    Coming soon
+                  <span className="font-display text-sm font-700 text-muted">
+                    WhatsApp coming soon
                   </span>
                 </div>
               )}
@@ -547,31 +568,31 @@ export default async function HomePage() {
               {isConfigured(settings.contactEmail) ? (
                 <a
                   href={`mailto:${settings.contactEmail}`}
-                  className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
+                  className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                    <Mail size={20} />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
+                    <Mail size={18} />
                   </span>
-                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                    Email
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
+                      Email
+                    </span>
+                    <span className="block truncate font-display text-base font-700 text-navy">
+                      {settings.contactEmail}
+                    </span>
                   </span>
-                  <span className="mt-1 break-all font-display text-lg font-800 leading-tight text-navy">
-                    {settings.contactEmail}
-                  </span>
-                  <span className="mt-auto pt-4 text-sm font-600 text-brand">
-                    Send an email
-                  </span>
+                  <ArrowUpRight
+                    size={16}
+                    className="shrink-0 text-muted transition-colors group-hover:text-brand"
+                  />
                 </a>
               ) : (
-                <div className="flex flex-col rounded-2xl border border-dashed border-line bg-white p-5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                    <Mail size={20} />
+                <div className="flex items-center gap-3 rounded-xl border border-dashed border-line bg-white px-4 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
+                    <Mail size={18} />
                   </span>
-                  <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                    Email
-                  </span>
-                  <span className="mt-1 font-display text-xl font-800 leading-tight text-navy">
-                    Coming soon
+                  <span className="font-display text-sm font-700 text-muted">
+                    Email coming soon
                   </span>
                 </div>
               )}
@@ -580,40 +601,46 @@ export default async function HomePage() {
                 href={settings.instagramPersonalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
+                className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                  <InstagramIcon size={20} />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
+                  <InstagramIcon size={18} />
                 </span>
-                <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                  Personal Instagram
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
+                    Personal Instagram
+                  </span>
+                  <span className="block truncate font-display text-base font-700 text-navy">
+                    {instagramHandle(settings.instagramPersonalUrl)}
+                  </span>
                 </span>
-                <span className="mt-1 break-words font-display text-lg font-800 leading-tight text-navy">
-                  {instagramHandle(settings.instagramPersonalUrl)}
-                </span>
-                <span className="mt-auto pt-4 text-sm font-600 text-brand">
-                  Open Instagram
-                </span>
+                <ArrowUpRight
+                  size={16}
+                  className="shrink-0 text-muted transition-colors group-hover:text-brand"
+                />
               </a>
 
               <a
                 href={settings.instagramTourUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
+                className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                  <InstagramIcon size={20} />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
+                  <InstagramIcon size={18} />
                 </span>
-                <span className="mt-4 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                  Tour Instagram
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
+                    Tour Instagram
+                  </span>
+                  <span className="block truncate font-display text-base font-700 text-navy">
+                    {instagramHandle(settings.instagramTourUrl)}
+                  </span>
                 </span>
-                <span className="mt-1 break-words font-display text-lg font-800 leading-tight text-navy">
-                  {instagramHandle(settings.instagramTourUrl)}
-                </span>
-                <span className="mt-auto pt-4 text-sm font-600 text-brand">
-                  Open Instagram
-                </span>
+                <ArrowUpRight
+                  size={16}
+                  className="shrink-0 text-muted transition-colors group-hover:text-brand"
+                />
               </a>
             </div>
           </div>

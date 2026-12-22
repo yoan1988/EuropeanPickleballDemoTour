@@ -4,9 +4,9 @@ export const DEFAULT_SETTINGS = {
   notificationEmail: "yoansimons@gmail.com",
   instagramPersonalUrl: "https://www.instagram.com/yoan_pickleball/",
   instagramTourUrl: "https://www.instagram.com/european_pickleball_demo_tour/",
-  heroTitle: "THE BEST WAY TO FIND YOUR NEXT PADDLE.",
+  heroTitle: "THE ONLY WAY TO TEST THE BEST PADDLES IN EUROPE",
   heroSubtitle:
-    "Test the latest paddles from leading brands at tournaments and clubs across Europe. Free for players.",
+    "Test the latest paddles from leading international brands at tournaments and clubs across Europe.",
   footerDescription:
     "Bringing the world's leading pickleball paddles to players across Europe.",
   footerCopyright: "© 2027 European Pickleball Demo Tour. All rights reserved.",

@@ -18,7 +18,7 @@ import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — Events",
+  title: "Admin - Events",
   robots: { index: false, follow: false },
 };
 

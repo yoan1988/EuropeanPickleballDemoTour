@@ -37,7 +37,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label={`Personal Instagram profile — ${instagramHandle(settings.instagramPersonalUrl)}`}
+                aria-label={`Personal Instagram profile-${instagramHandle(settings.instagramPersonalUrl)}`}
               >
                 <InstagramIcon size={18} />
               </a>
@@ -48,7 +48,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label={`Tour Instagram profile — ${instagramHandle(settings.instagramTourUrl)}`}
+                aria-label={`Tour Instagram profile-${instagramHandle(settings.instagramTourUrl)}`}
               >
                 <InstagramIcon size={18} />
               </a>
@@ -111,7 +111,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               ) : (
                 <span className="inline-flex items-center gap-2 text-muted">
                   <Mail size={15} />
-                  Email placeholder — to configure
+                  Email placeholder - to configure
                 </span>
               )}
             </li>
@@ -129,7 +129,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               ) : (
                 <span className="inline-flex items-center gap-2 text-muted">
                   <MessageCircle size={15} />
-                  WhatsApp placeholder — to configure
+                  WhatsApp placeholder - to configure
                 </span>
               )}
             </li>

@@ -82,23 +82,47 @@ export default function ContactForms() {
               aria-controls="contact-form-panel"
               className={`group rounded-2xl border p-5 text-left transition-colors ${
                 isActive
-                  ? "border-brand bg-white shadow-soft"
-                  : "border-line bg-ice hover:border-brand/40 hover:bg-white"
+                  ? "border-brand bg-brand text-white"
+                  : "border-line bg-white hover:border-brand/40"
               }`}
             >
               <span className="flex items-start justify-between gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                    isActive ? "bg-white/15 text-white" : "bg-ice text-brand"
+                  }`}
+                >
                   <Icon size={20} />
                 </span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white">
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                    isActive
+                      ? "bg-white text-brand"
+                      : `bg-brand text-white ${active === null ? "pulse-plus" : ""}`
+                  }`}
+                >
                   {isActive ? <Minus size={15} /> : <Plus size={15} />}
                 </span>
               </span>
-              <span className="mt-4 block font-display text-xl font-800 uppercase text-navy">
+              <span
+                className={`mt-4 block font-display text-xl font-800 uppercase ${
+                  isActive ? "text-white" : "text-navy"
+                }`}
+              >
                 {card.title}
               </span>
-              <span className="mt-1 block text-sm text-muted">{card.text}</span>
-              <span className="mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand">
+              <span
+                className={`mt-1 block text-sm ${
+                  isActive ? "text-white/80" : "text-muted"
+                }`}
+              >
+                {card.text}
+              </span>
+              <span
+                className={`mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] ${
+                  isActive ? "text-white" : "text-brand"
+                }`}
+              >
                 {isActive ? "Close form" : card.cta}
               </span>
             </button>

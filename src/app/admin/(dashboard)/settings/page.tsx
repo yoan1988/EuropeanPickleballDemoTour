@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — Settings",
+  title: "Admin - Settings",
   robots: { index: false, follow: false },
 };
 

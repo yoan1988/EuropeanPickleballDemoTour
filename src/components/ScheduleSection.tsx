@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   CalendarDays,
   ArrowUpRight,
+  ChevronDown,
   MapPin,
   Clock3,
   RotateCcw,
@@ -229,19 +230,25 @@ export default function ScheduleSection({
               >
                 Month
               </label>
-              <select
-                id="month-filter"
-                value={month}
-                onChange={(event) => setMonth(event.target.value)}
-                className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-500 text-navy"
-              >
-                <option value="all">All months</option>
-                {months.map((item) => (
-                  <option key={item} value={item}>
-                    {formatMonthKey(item)}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="month-filter"
+                  value={month}
+                  onChange={(event) => setMonth(event.target.value)}
+                  className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+                >
+                  <option value="all">All months</option>
+                  {months.map((item) => (
+                    <option key={item} value={item}>
+                      {formatMonthKey(item)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                />
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <label
@@ -250,19 +257,25 @@ export default function ScheduleSection({
               >
                 Country
               </label>
-              <select
-                id="country-filter"
-                value={country}
-                onChange={(event) => setCountry(event.target.value)}
-                className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-500 text-navy"
-              >
-                <option value="all">All countries</option>
-                {countries.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="country-filter"
+                  value={country}
+                  onChange={(event) => setCountry(event.target.value)}
+                  className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+                >
+                  <option value="all">All countries</option>
+                  {countries.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                />
+              </div>
             </div>
             {hasFilters && (
               <button

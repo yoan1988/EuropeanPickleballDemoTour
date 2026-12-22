@@ -7,7 +7,7 @@ import { getAdminBrands } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — New event",
+  title: "Admin - New event",
   robots: { index: false, follow: false },
 };
 

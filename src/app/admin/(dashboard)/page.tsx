@@ -214,7 +214,7 @@ export default async function AdminOverviewPage() {
           {upcomingCount === 0 ? (
             <div className="mt-4 rounded-xl bg-ice px-4 py-5 text-sm text-muted">
               <p>
-                No events scheduled — the website displays “New dates coming
+                No events scheduled-the website displays “New dates coming
                 soon. Stay tuned.”
               </p>
               <Link

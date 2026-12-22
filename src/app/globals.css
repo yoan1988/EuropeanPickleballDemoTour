@@ -364,6 +364,39 @@
   animation-play-state: paused;
 }
 
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+
+@keyframes pulsePlus {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 81, 164, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(35, 81, 164, 0);
+    transform: scale(1.08);
+  }
+}
+
+.pulse-plus {
+  animation: pulsePlus 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -8,7 +8,7 @@ import { getAdminBrand } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — Edit brand",
+  title: "Admin - Edit brand",
   robots: { index: false, follow: false },
 };
 

@@ -92,7 +92,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
           Brand logo
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Upload a logo (JPG, PNG, WebP, GIF or SVG — max 5 MB). A logo is
+          Upload a logo (JPG, PNG, WebP, GIF or SVG-max 5 MB). A logo is
           required for the brand to appear on the website; otherwise “Coming
           soon” is shown.
         </p>

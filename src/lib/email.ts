@@ -19,13 +19,13 @@ export async function sendEnquiryNotification(
 
   if (!apiKey) {
     console.info(
-      "[email] RESEND_API_KEY not configured — notification skipped for enquiry",
+      "[email] RESEND_API_KEY not configured-notification skipped for enquiry",
       enquiry.id,
     );
     return { sent: false, error: "RESEND_API_KEY not configured" };
   }
   if (!recipient) {
-    console.info("[email] No notification email configured — skipped");
+    console.info("[email] No notification email configured-skipped");
     return { sent: false, error: "No notification email configured" };
   }
 
@@ -77,7 +77,7 @@ export async function sendEnquiryNotification(
       body: JSON.stringify({
         from,
         to: [recipient],
-        subject: `New ${label} — ${enquiry.contact_name}${
+        subject: `New ${label}-${enquiry.contact_name}${
           enquiry.organization ? ` (${enquiry.organization})` : ""
         }`,
         html,

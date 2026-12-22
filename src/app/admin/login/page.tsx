@@ -37,11 +37,11 @@ export default async function AdminLoginPage() {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-white/70">
             Publish events, update participating brands, read enquiries and
-            keep the public website up to date — no code required.
+            keep the public website up to date-no code required.
           </p>
         </div>
         <p className="relative text-xs text-white/40">
-          European Pickleball Demo Tour — Try before you buy.
+          European Pickleball Demo Tour - Always try before making a decision.
         </p>
       </section>
 

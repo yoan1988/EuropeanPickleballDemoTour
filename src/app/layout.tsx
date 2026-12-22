@@ -22,11 +22,11 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "European Pickleball Demo Tour | Try Before You Buy",
+    default: "European Pickleball Demo Tour | Test the Best Paddles in Europe",
     template: "%s | European Pickleball Demo Tour",
   },
   description:
-    "The European Pickleball Demo Tour brings paddles from leading international brands to tournaments, Opens and clubs across Europe. Test before you buy — 100% free for players.",
+    "The European Pickleball Demo Tour brings paddles from leading international brands to tournaments, Opens and clubs across Europe. Free for players, at tournaments and clubs across Europe.",
   keywords: [
     "European Pickleball Demo Tour",
     "pickleball paddle demo",
@@ -45,14 +45,14 @@ export const metadata: Metadata = {
     locale: "en_GB",
     url: siteUrl,
     siteName: "European Pickleball Demo Tour",
-    title: "European Pickleball Demo Tour | Try Before You Buy",
+    title: "European Pickleball Demo Tour | Test the Best Paddles in Europe",
     description:
       "Test the latest pickleball paddles from leading international brands at tournaments, Opens and clubs across Europe. Free for players.",
     images: [{ url: "/images/hero-home.webp", width: 2400, height: 1466 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "European Pickleball Demo Tour | Try Before You Buy",
+    title: "European Pickleball Demo Tour | Test the Best Paddles in Europe",
     description:
       "Test the latest pickleball paddles from leading international brands across Europe. Free for players.",
     images: ["/images/hero-home.webp"],

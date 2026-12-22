@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Mail, Menu, MessageCircle, X } from "lucide-react";
 import Logo from "./Logo";
+import { InstagramIcon } from "./InstagramIcon";
+import type { SiteSettings } from "@/lib/types";
+import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
 
 const links = [
   { label: "Home", href: "#home" },
@@ -15,10 +18,14 @@ const links = [
   { label: "Contact", href: "#contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const hrefFor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
+  const whatsappUrl = buildWhatsAppUrl(
+    settings.whatsappNumber,
+    "Hello European Pickleball Demo Tour!",
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -35,7 +42,7 @@ export default function Navbar() {
         <a
           href={hrefFor("#home")}
           className="shrink-0 rounded-lg"
-          aria-label="European Pickleball Demo Tour — home"
+          aria-label="European Pickleball Demo Tour - home"
           onClick={() => setOpen(false)}
         >
           <Logo />
@@ -79,7 +86,7 @@ export default function Navbar() {
       {open && (
         <div
           id="mobile-menu"
-          className="border-t border-line bg-white lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-white lg:hidden"
         >
           <nav
             className="container-page flex flex-col gap-1 py-4"
@@ -102,6 +109,56 @@ export default function Navbar() {
             >
               Find an event
             </a>
+
+            <div className="mt-3 border-t border-line pt-3">
+              <p className="px-1 text-[0.62rem] font-700 uppercase tracking-[0.14em] text-muted">
+                Contact
+              </p>
+              <div className="mt-2 grid gap-2">
+                {whatsappUrl ? (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
+                  >
+                    <MessageCircle size={16} className="shrink-0 text-brand" />
+                    Chat on WhatsApp
+                  </a>
+                ) : null}
+                {isConfigured(settings.contactEmail) && (
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
+                  >
+                    <Mail size={16} className="shrink-0 text-brand" />
+                    <span className="truncate">{settings.contactEmail}</span>
+                  </a>
+                )}
+                <a
+                  href={settings.instagramPersonalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
+                >
+                  <InstagramIcon size={16} />
+                  <span className="truncate">
+                    {instagramHandle(settings.instagramPersonalUrl)}
+                  </span>
+                </a>
+                <a
+                  href={settings.instagramTourUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
+                >
+                  <InstagramIcon size={16} />
+                  <span className="truncate">
+                    {instagramHandle(settings.instagramTourUrl)}
+                  </span>
+                </a>
+              </div>
+            </div>
           </nav>
         </div>
       )}

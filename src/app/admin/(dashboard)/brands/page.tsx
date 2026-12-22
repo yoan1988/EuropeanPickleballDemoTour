@@ -22,7 +22,7 @@ import { getAdminBrands } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — Brands",
+  title: "Admin - Brands",
   robots: { index: false, follow: false },
 };
 
