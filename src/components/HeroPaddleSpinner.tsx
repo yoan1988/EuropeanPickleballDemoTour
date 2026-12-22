@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-const TARGETS = [0, 90, 180, 270];
+const TARGETS = [
+  { angle: 0, label: "top" },
+  { angle: 90, label: "right" },
+  { angle: 180, label: "bottom" },
+  { angle: 270, label: "left" },
+] as const;
 
 export default function HeroPaddleSpinner() {
   const rotorRef = useRef<HTMLDivElement>(null);
+  const [activeTarget, setActiveTarget] = useState<number | null>(null);
 
   useEffect(() => {
     const rotor = rotorRef.current;
@@ -20,8 +26,8 @@ export default function HeroPaddleSpinner() {
     const run = () => {
       if (cancelled) return;
 
-      const choices = TARGETS.filter((angle) => angle !== lastTarget);
-      const target = choices[Math.floor(Math.random() * choices.length)];
+      const choices = TARGETS.filter((item) => item.angle !== lastTarget);
+      const target = choices[Math.floor(Math.random() * choices.length)].angle;
       lastTarget = target;
 
       const currentMod = ((currentAngle % 360) + 360) % 360;
@@ -48,7 +54,13 @@ export default function HeroPaddleSpinner() {
         rotor.style.transform = `rotate(${endAngle}deg)`;
         animation.cancel();
         if (cancelled) return;
-        holdTimer = window.setTimeout(run, 900);
+
+        setActiveTarget(target);
+        holdTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setActiveTarget(null);
+          run();
+        }, 1050);
       };
     };
 
@@ -61,36 +73,41 @@ export default function HeroPaddleSpinner() {
     };
   }, []);
 
+  const labelClass = (angle: number, position: string) =>
+    `test-label absolute z-10 font-display text-xl font-700 ${position} ${
+      activeTarget === angle ? "test-label-active" : "text-navy"
+    }`;
+
   return (
     <div
       className="relative flex aspect-square w-full max-w-[440px] items-center justify-center"
-      aria-label="Pickleball paddle pointing to Test"
+      aria-label="Pickleball paddle pointing to TEST"
     >
-      <span className="absolute left-1/2 top-0 -translate-x-1/2 font-display text-xl font-700 text-navy">
-        Test
+      <span className={labelClass(0, "left-1/2 top-0 -translate-x-1/2")}>
+        TEST
       </span>
-      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 font-display text-xl font-700 text-navy">
-        Test
+      <span className={labelClass(90, "right-0 top-1/2 -translate-y-1/2")}>
+        TEST
       </span>
-      <span className="absolute left-0 top-1/2 -translate-y-1/2 font-display text-xl font-700 text-navy">
-        Test
+      <span className={labelClass(180, "bottom-0 left-1/2 -translate-x-1/2")}>
+        TEST
       </span>
-      <span className="absolute right-0 top-1/2 -translate-y-1/2 font-display text-xl font-700 text-navy">
-        Test
+      <span className={labelClass(270, "left-0 top-1/2 -translate-y-1/2")}>
+        TEST
       </span>
 
       <div
         ref={rotorRef}
-        className="flex h-[72%] w-[72%] items-center justify-center will-change-transform"
+        className="flex h-[72%] w-[72%] items-center justify-center overflow-hidden rounded-[38%] bg-white will-change-transform"
       >
         <Image
-          src="/images/black-pickleball-paddle-white-background.webp"
-          alt="Black pickleball paddle"
+          src="/images/black-pickleball-paddle-minimalist.webp"
+          alt="Black minimalist pickleball paddle"
           width={1254}
           height={1254}
           priority
-          sizes="(min-width: 1024px) 320px, 0px"
-          className="h-auto w-full object-contain"
+          sizes="(min-width: 1024px) 300px, 0px"
+          className="h-auto w-[88%] object-contain"
         />
       </div>
     </div>

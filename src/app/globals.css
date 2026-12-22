@@ -417,6 +417,29 @@
   animation: stepPulse 1.8s ease-in-out infinite;
 }
 
+@keyframes testBlink {
+  0%,
+  100% {
+    color: #e0a800;
+    opacity: 1;
+    text-shadow: 0 0 0 rgba(249, 214, 72, 0);
+  }
+  50% {
+    color: #f4c400;
+    opacity: 0.45;
+    text-shadow: 0 0 14px rgba(249, 214, 72, 0.9);
+  }
+}
+
+.test-label {
+  transition: color 0.2s ease;
+}
+
+.test-label-active {
+  color: #e0a800 !important;
+  animation: testBlink 0.75s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
