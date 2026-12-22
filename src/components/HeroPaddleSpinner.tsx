@@ -124,17 +124,17 @@ export default function HeroPaddleSpinner() {
               isActive ? "test-label-active text-navy" : "text-navy"
             }`}
           >
-            <span className="flex items-center gap-1 whitespace-nowrap">
-              <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
-              <span>{label}</span>
-            </span>
-            <span
-              aria-hidden="true"
-              className={`label-check ${isActive ? "is-visible" : ""}`}
-            >
-              <span>TEST</span>
-              <Check size={10} strokeWidth={3.5} />
-            </span>
+            {isActive ? (
+              <span aria-hidden="true" className="label-check is-visible">
+                <span>TEST</span>
+                <Check size={11} strokeWidth={3.5} />
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 whitespace-nowrap">
+                <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
+                <span>{label}</span>
+              </span>
+            )}
             {isActive && (
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
                 {RAY_ANGLES.map((rayAngle) => (
