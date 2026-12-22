@@ -228,7 +228,7 @@ export default function EventForm({
                   name="brand_ids"
                   value={brand.id}
                   defaultChecked={selectedBrandIds.has(brand.id)}
-                  className="h-4 w-4 accent-[#0b55e8]"
+                  className="h-4 w-4 accent-[#2351a4]"
                 />
                 {brand.name}
                 {!brand.visible && (
@@ -267,7 +267,7 @@ export default function EventForm({
                 type="checkbox"
                 name="remove_image"
                 value="yes"
-                className="h-4 w-4 accent-[#0b55e8]"
+                className="h-4 w-4 accent-[#2351a4]"
               />
               Remove current image
             </label>

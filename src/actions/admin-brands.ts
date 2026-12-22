@@ -60,6 +60,14 @@ export async function saveBrand(
     logoUrl = upload.url ?? logoUrl;
   }
 
+  if (visible && !logoUrl) {
+    return {
+      error:
+        "A logo is required for a brand displayed on the website. Upload a logo or hide the brand.",
+      fieldErrors: { logo: "Upload a logo to display this brand on the site." },
+    };
+  }
+
   const payload = {
     name,
     website_url: websiteUrl,

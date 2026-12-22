@@ -100,8 +100,8 @@ export default async function AdminBrandsPage({
                       className="h-12 w-auto max-w-full object-contain"
                     />
                   ) : (
-                    <span className="truncate font-display text-xl font-800 uppercase text-navy/70">
-                      {brand.name}
+                    <span className="font-display text-xs font-700 uppercase tracking-[0.12em] text-muted">
+                      Coming soon
                     </span>
                   )}
                 </div>
@@ -120,6 +120,11 @@ export default async function AdminBrandsPage({
                     >
                       {brand.visible ? "Visible" : "Hidden"}
                     </span>
+                    {!brand.logo_url && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">
+                        Logo required
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 truncate text-sm text-muted">
                     {brand.website_url ?? "No website configured"}

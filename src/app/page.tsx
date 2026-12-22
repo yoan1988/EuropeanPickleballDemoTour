@@ -1,23 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
   Check,
   Mail,
-  Megaphone,
   MessageCircle,
   Trophy,
-  Users,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import EnquiryForm from "@/components/EnquiryForm";
+import ContactForms from "@/components/ContactForms";
 import ScheduleSection from "@/components/ScheduleSection";
 import RevealProvider from "@/components/RevealProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import FormDisclosure from "@/components/FormDisclosure";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import {
@@ -105,6 +100,53 @@ export default async function HomePage() {
     "Hello European Pickleball Demo Tour!",
   );
 
+  const brandsWithLogos = brands.filter((brand) => Boolean(brand.logo_url));
+  const missingBrandLogo = brands.some((brand) => !brand.logo_url);
+  const brandItems = [
+    ...brandsWithLogos.map((brand) => ({
+      key: brand.id,
+      name: brand.name,
+      logo: brand.logo_url as string,
+      website: brand.website_url,
+    })),
+    ...(missingBrandLogo || brandsWithLogos.length === 0
+      ? [{ key: "coming-soon", name: "Coming soon", logo: null, website: null }]
+      : []),
+  ];
+
+  const renderBrandCard = (item: (typeof brandItems)[number]) => {
+    const card = (
+      <div className="flex h-20 min-w-[150px] items-center justify-center rounded-xl border border-line bg-white px-6 transition-colors hover:border-brand/40">
+        {item.logo ? (
+          <Image
+            src={item.logo}
+            alt={`${item.name} logo`}
+            width={160}
+            height={56}
+            className="h-10 w-auto max-w-[130px] object-contain"
+          />
+        ) : (
+          <span className="font-display text-sm font-700 uppercase tracking-[0.14em] text-muted">
+            Coming soon
+          </span>
+        )}
+      </div>
+    );
+    return item.website ? (
+      <a
+        key={item.key}
+        href={item.website}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${item.name} website`}
+      >
+        {card}
+      </a>
+    ) : (
+      <div key={item.key}>{card}</div>
+    );
+  };
+
   return (
     <>
       <a
@@ -148,7 +190,7 @@ export default async function HomePage() {
                   Find an event
                   <ArrowRight size={18} />
                 </a>
-                <a href="#for-brands" className="btn btn-outline-white">
+                <a href="#contact-brands" className="btn btn-outline-white">
                   Brands: join the tour
                 </a>
               </div>
@@ -273,55 +315,36 @@ export default async function HomePage() {
               </p>
             </div>
 
-            {brands.length > 0 ? (
-              <div className="reveal mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                {brands.map((brand) => {
-                  const card = (
-                    <div className="flex h-20 items-center justify-center rounded-xl border border-line bg-white px-4 transition-colors hover:border-brand/40">
-                      {brand.logo_url ? (
-                        <Image
-                          src={brand.logo_url}
-                          alt={`${brand.name} logo`}
-                          width={120}
-                          height={44}
-                          className="h-9 w-auto max-w-[120px] object-contain"
-                        />
-                      ) : (
-                        <span className="font-display text-xl font-800 uppercase tracking-wide text-navy/75">
-                          {brand.name}
-                        </span>
-                      )}
-                    </div>
-                  );
-                  return brand.website_url ? (
-                    <a
-                      key={brand.id}
-                      href={brand.website_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${brand.name} website`}
-                    >
-                      {card}
-                    </a>
-                  ) : (
-                    <div key={brand.id}>{card}</div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="mt-9 rounded-xl border border-dashed border-line px-5 py-6 text-center text-sm text-muted">
-                Participating brand logos will appear here.
-              </p>
-            )}
+            <div className="reveal mt-9">
+              {brandItems.length > 4 ? (
+                <div className="marquee-wrap overflow-hidden py-1">
+                  <div className="animate-marquee flex w-max">
+                    {[0, 1].map((copy) => (
+                      <div
+                        key={copy}
+                        className="flex gap-3 pr-3"
+                        aria-hidden={copy === 1 ? "true" : undefined}
+                      >
+                        {brandItems.map((item) => renderBrandCard(item))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap justify-center gap-3">
+                  {brandItems.map((item) => renderBrandCard(item))}
+                </div>
+              )}
+            </div>
 
             <div className="reveal mt-4">
-              <Link
-                href="#for-brands"
+              <a
+                href="#contact-brands"
                 className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand hover:text-brand-dark"
               >
                 + Your brand here
                 <ArrowRight size={15} />
-              </Link>
+              </a>
             </div>
 
             {/* Tournament references */}
@@ -414,7 +437,7 @@ export default async function HomePage() {
                   </div>
                 </div>
                 <div className="lg:col-span-4 lg:text-right">
-                  <a href="#brand-enquiry" className="btn btn-white">
+                  <a href="#contact-brands" className="btn btn-white">
                     Let’s talk
                     <ArrowRight size={18} />
                   </a>
@@ -422,48 +445,18 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="mt-12 grid gap-8 lg:grid-cols-12">
-              <div className="reveal lg:col-span-4">
-                <span className="eyebrow">Brand enquiry</span>
-                <h3 className="display-section mt-3 text-3xl text-navy">
-                  Let’s talk paddles.
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  Tell us about your brand. We’ll reply privately.
-                </p>
-                <div className="mt-6">
-                  <p className="mb-2 text-xs font-700 uppercase tracking-[0.12em] text-muted">
-                    Prefer WhatsApp?
-                  </p>
-                  <WhatsAppButton
-                    href={whatsappUrl}
-                    label="Chat on WhatsApp"
-                    className="btn btn-secondary btn-sm"
-                  />
-                </div>
-              </div>
-              <div className="reveal lg:col-span-8">
-                <FormDisclosure
-                  id="brand-enquiry"
-                  title="Brand enquiry"
-                  subtitle="Tell us about your brand — we’ll reply privately."
-                >
-                  <EnquiryForm type="brand" />
-                </FormDisclosure>
-              </div>
-            </div>
           </div>
         </section>
 
         {/* FOR CLUBS */}
         <section id="for-clubs" className="section bg-white">
-          <div className="container-page grid gap-10 lg:grid-cols-12">
-            <div className="reveal lg:col-span-5">
+          <div className="container-page">
+            <div className="reveal max-w-2xl">
               <span className="eyebrow">For clubs &amp; organizers</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
                 Bring the demo experience to your club.
               </h2>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
+              <p className="mt-4 text-base leading-relaxed text-muted">
                 Tournament, busy club or venue? We bring the paddles, the setup
                 and the experience — free for your players.
               </p>
@@ -484,19 +477,10 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-              <a href="#club-enquiry" className="btn btn-primary mt-7">
+              <a href="#contact-clubs" className="btn btn-primary mt-7">
                 Host a demo event
                 <ArrowRight size={18} />
               </a>
-            </div>
-            <div className="reveal lg:col-span-7">
-              <FormDisclosure
-                id="club-enquiry"
-                title="Club & organizer enquiry"
-                subtitle="Host a demo at your venue."
-              >
-                <EnquiryForm type="club" />
-              </FormDisclosure>
             </div>
           </div>
         </section>
@@ -521,6 +505,9 @@ export default async function HomePage() {
 
         {/* CONTACT */}
         <section id="contact" className="section bg-white">
+          <span id="contact-players" className="block" aria-hidden="true" />
+          <span id="contact-brands" className="block" aria-hidden="true" />
+          <span id="contact-clubs" className="block" aria-hidden="true" />
           <div className="container-page">
             <div className="reveal max-w-2xl">
               <span className="eyebrow">Contact</span>
@@ -529,74 +516,7 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  icon: Users,
-                  title: "Players",
-                  text: "Questions about events or paddle testing?",
-                  href: "#player-enquiry",
-                  cta: "Ask a question",
-                },
-                {
-                  icon: Megaphone,
-                  title: "Brands",
-                  text: "Want your paddles on tour?",
-                  href: "#brand-enquiry",
-                  cta: "Brand enquiry",
-                },
-                {
-                  icon: Building2,
-                  title: "Clubs & organizers",
-                  text: "Host a demo at your venue.",
-                  href: "#club-enquiry",
-                  cta: "Host a demo",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.title}
-                    href={item.href}
-                    className="reveal group rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40"
-                  >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ice text-brand">
-                      <Icon size={20} />
-                    </span>
-                    <h3 className="mt-4 font-display text-xl font-800 uppercase text-navy">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-muted">{item.text}</p>
-                    <span className="mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand">
-                      {item.cta}
-                      <ArrowRight size={15} />
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* PLAYER ENQUIRY */}
-            <div className="mt-12 grid gap-8 lg:grid-cols-12">
-              <div className="reveal lg:col-span-4">
-                <span className="eyebrow">Player questions</span>
-                <h3 className="display-section mt-3 text-3xl text-navy">
-                  Need a hand?
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  Ask about upcoming events or how the tour works.
-                </p>
-              </div>
-              <div className="reveal lg:col-span-8">
-                <FormDisclosure
-                  id="player-enquiry"
-                  title="Player enquiry"
-                  subtitle="Ask about events or paddle testing."
-                >
-                  <EnquiryForm type="player" />
-                </FormDisclosure>
-              </div>
-            </div>
+            <ContactForms />
 
             {/* WHATSAPP + INSTAGRAM */}
             <div className="mt-12 grid gap-4 lg:grid-cols-12">
@@ -680,7 +600,7 @@ export default async function HomePage() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with us on WhatsApp"
-          className="fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-[0_12px_28px_-12px_rgba(11,85,232,0.8)] transition-transform hover:scale-105"
+          className="fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-[0_12px_28px_-12px_rgba(35,81,164,0.8)] transition-transform hover:scale-105"
         >
           <MessageCircle size={22} />
         </a>

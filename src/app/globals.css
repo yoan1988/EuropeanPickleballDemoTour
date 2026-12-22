@@ -5,9 +5,9 @@
   --color-navy-900: #081a33;
   --color-navy-800: #102c52;
   --color-navy-700: #173a68;
-  --color-brand: #0b55e8;
-  --color-brand-dark: #073fad;
-  --color-brand-bright: #1b6bff;
+  --color-brand: #2351a4;
+  --color-brand-dark: #1b3f80;
+  --color-brand-bright: #3b6fc4;
   --color-sky: #8fc0ff;
   --color-ice: #f4f8ff;
   --color-mist: #e8f0fb;
@@ -147,7 +147,7 @@
   .btn-primary {
     background: var(--color-brand);
     color: #ffffff;
-    box-shadow: 0 10px 22px -14px rgba(11, 85, 232, 0.65);
+    box-shadow: 0 10px 22px -14px rgba(35, 81, 164, 0.65);
   }
 
   .btn-primary:hover {
@@ -233,7 +233,7 @@
   .field-input:focus {
     outline: none;
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 4px rgba(11, 85, 232, 0.14);
+    box-shadow: 0 0 0 4px rgba(35, 81, 164, 0.14);
   }
 
   textarea.field-input {
@@ -262,7 +262,7 @@
   .admin-input:focus {
     outline: none;
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(11, 85, 232, 0.13);
+    box-shadow: 0 0 0 3px rgba(35, 81, 164, 0.13);
   }
 
   .admin-label {
@@ -343,7 +343,7 @@ html.reveal-ready .reveal.is-visible {
   z-index: -1;
   background-image:
     radial-gradient(circle at 85% 15%, rgba(79, 147, 255, 0.55), transparent 55%),
-    linear-gradient(135deg, #0a1f3c 0%, #0d2f63 60%, #0b55e8 140%);
+    linear-gradient(135deg, #0a1f3c 0%, #0d2f63 60%, #2351a4 140%);
 }
 
 .destination-card::after {

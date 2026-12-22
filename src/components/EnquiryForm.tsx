@@ -294,7 +294,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
           name="consent"
           value="yes"
           required
-          className="mt-1 h-4 w-4 shrink-0 accent-[#0b55e8]"
+          className="mt-1 h-4 w-4 shrink-0 accent-[#2351a4]"
         />
         <span>
           I agree to the{" "}
