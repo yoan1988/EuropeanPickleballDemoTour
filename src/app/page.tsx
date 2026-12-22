@@ -12,6 +12,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
 import StepsSlider from "@/components/StepsSlider";
+import HeroPaddleSpinner from "@/components/HeroPaddleSpinner";
 import ScheduleSection from "@/components/ScheduleSection";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
@@ -201,15 +202,7 @@ export default async function HomePage() {
               </div>
 
               <div className="hidden justify-center lg:col-span-5 lg:flex">
-                <Image
-                  src="/images/black-pickleball-paddle-white-background.webp"
-                  alt="Black pickleball paddle"
-                  width={1254}
-                  height={1254}
-                  priority
-                  sizes="(min-width: 1024px) 380px, 0px"
-                  className="animate-spin-slow h-auto w-full max-w-[380px] object-contain"
-                />
+                <HeroPaddleSpinner />
               </div>
             </div>
           </div>
