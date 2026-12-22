@@ -45,6 +45,8 @@ export default function HeroPaddleSpinner() {
       currentAngle = endAngle;
 
       animation.onfinish = () => {
+        rotor.style.transform = `rotate(${endAngle}deg)`;
+        animation.cancel();
         if (cancelled) return;
         holdTimer = window.setTimeout(run, 900);
       };
