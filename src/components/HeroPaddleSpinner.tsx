@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-const TARGETS = [
-  { angle: 0, label: "top" },
-  { angle: 90, label: "right" },
-  { angle: 180, label: "bottom" },
-  { angle: 270, label: "left" },
-] as const;
+const TARGET_ANGLES = [0, 90, 180, 270] as const;
 
 export default function HeroPaddleSpinner() {
   const rotorRef = useRef<HTMLDivElement>(null);
@@ -26,8 +21,8 @@ export default function HeroPaddleSpinner() {
     const run = () => {
       if (cancelled) return;
 
-      const choices = TARGETS.filter((item) => item.angle !== lastTarget);
-      const target = choices[Math.floor(Math.random() * choices.length)].angle;
+      const choices = TARGET_ANGLES.filter((angle) => angle !== lastTarget);
+      const target = choices[Math.floor(Math.random() * choices.length)];
       lastTarget = target;
 
       const currentMod = ((currentAngle % 360) + 360) % 360;
@@ -74,8 +69,8 @@ export default function HeroPaddleSpinner() {
   }, []);
 
   const labelClass = (angle: number, position: string) =>
-    `test-label absolute z-10 font-display text-xl font-700 ${position} ${
-      activeTarget === angle ? "test-label-active" : "text-navy"
+    `test-label absolute z-10 flex h-14 w-14 items-center justify-center rounded-full font-display text-base font-800 tracking-[0.04em] ${position} ${
+      activeTarget === angle ? "test-label-active text-navy" : "text-navy"
     }`;
 
   return (
@@ -83,16 +78,16 @@ export default function HeroPaddleSpinner() {
       className="relative flex aspect-square w-full max-w-[440px] items-center justify-center"
       aria-label="Pickleball paddle pointing to TEST"
     >
-      <span className={labelClass(0, "left-1/2 top-0 -translate-x-1/2")}>
+      <span className={labelClass(180, "left-1/2 top-0 -translate-x-1/2")}>
         TEST
       </span>
-      <span className={labelClass(90, "right-0 top-1/2 -translate-y-1/2")}>
+      <span className={labelClass(270, "right-0 top-1/2 -translate-y-1/2")}>
         TEST
       </span>
-      <span className={labelClass(180, "bottom-0 left-1/2 -translate-x-1/2")}>
+      <span className={labelClass(0, "bottom-0 left-1/2 -translate-x-1/2")}>
         TEST
       </span>
-      <span className={labelClass(270, "left-0 top-1/2 -translate-y-1/2")}>
+      <span className={labelClass(90, "left-0 top-1/2 -translate-y-1/2")}>
         TEST
       </span>
 
