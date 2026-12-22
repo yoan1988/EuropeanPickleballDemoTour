@@ -1,12 +1,28 @@
-export default function Logo({ variant = "dark" }: { variant?: "dark" | "light" }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={variant === "light" ? "/logo-white.svg" : "/logo.svg"}
+import Image from "next/image";
+
+export default function Logo({
+  variant = "dark",
+}: {
+  variant?: "dark" | "light";
+}) {
+  const image = (
+    <Image
+      src="/images/logo-epdt.jpg"
       alt="European Pickleball Demo Tour"
-      width={286}
-      height={56}
-      className="h-9 w-auto md:h-10"
+      width={800}
+      height={299}
+      priority
+      className="h-10 w-auto md:h-12"
     />
   );
+
+  if (variant === "light") {
+    return (
+      <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-1.5">
+        {image}
+      </span>
+    );
+  }
+
+  return image;
 }

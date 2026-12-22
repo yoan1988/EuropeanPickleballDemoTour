@@ -17,9 +17,14 @@ import EnquiryForm from "@/components/EnquiryForm";
 import ScheduleSection from "@/components/ScheduleSection";
 import RevealProvider from "@/components/RevealProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import FormDisclosure from "@/components/FormDisclosure";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
-import { buildWhatsAppUrl, isConfigured } from "@/lib/settings";
+import {
+  buildWhatsAppUrl,
+  instagramHandle,
+  isConfigured,
+} from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -61,8 +66,22 @@ const playerBenefits = [
 const brandServices = ["Transport", "Event setup", "Player demos", "Brand exposure"];
 
 const destinations = [
-  { abbr: "PPA", title: "PPA Tour" },
-  { abbr: "APP", title: "APP Tour" },
+  {
+    abbr: "PPA",
+    title: "PPA Tour",
+    logo: "/images/tour-ppa.svg",
+    logoWidth: 1408,
+    logoHeight: 149,
+    logoClass: "h-6 w-auto max-w-[200px] object-contain sm:h-7 sm:max-w-[240px] md:h-8 md:max-w-[280px]",
+  },
+  {
+    abbr: "APP",
+    title: "APP Tour",
+    logo: "/images/tour-app.png",
+    logoWidth: 1678,
+    logoHeight: 323,
+    logoClass: "h-7 w-auto max-w-[120px] object-contain sm:h-8",
+  },
   { abbr: "OPEN", title: "International Opens" },
   { abbr: "EU", title: "Major European events" },
 ];
@@ -97,12 +116,12 @@ export default async function HomePage() {
           className="relative isolate overflow-hidden bg-navy text-white"
         >
           <Image
-            src="/images/hero-court-blue.svg"
-            alt=""
+            src="/images/hero-home.webp"
+            alt="Pickleball paddle and ball on a blue pickleball court"
             fill
             priority
             sizes="100vw"
-            className="-z-20 object-cover object-center"
+            className="-z-20 object-cover object-[60%_center] md:object-center"
           />
           <div
             aria-hidden="true"
@@ -319,15 +338,27 @@ export default async function HomePage() {
                   official partnership or endorsement implied.
                 </p>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {destinations.map((item) => (
                   <div
                     key={item.title}
-                    className="flex items-center gap-4 rounded-xl border border-line px-4 py-4"
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-line px-4 py-4"
                   >
-                    <span className="font-display text-2xl font-800 leading-none text-brand">
-                      {item.abbr}
-                    </span>
+                    <div className="flex h-8 items-center">
+                      {item.logo ? (
+                        <Image
+                          src={item.logo}
+                          alt={`${item.title} logo`}
+                          width={item.logoWidth}
+                          height={item.logoHeight}
+                          className={item.logoClass}
+                        />
+                      ) : (
+                        <span className="font-display text-2xl font-800 leading-none text-brand">
+                          {item.abbr}
+                        </span>
+                      )}
+                    </div>
                     <span className="font-display text-base font-700 uppercase leading-tight tracking-[0.04em] text-navy">
                       {item.title}
                     </span>
@@ -354,15 +385,15 @@ export default async function HomePage() {
 
             <div className="reveal relative mt-9 isolate overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:px-10 md:py-12">
               <Image
-                src="/images/hero-court-blue.svg"
+                src="/images/hero-home.webp"
                 alt=""
                 fill
-                sizes="(max-width: 1200px) 100vw, 1100px"
+                sizes="100vw"
                 className="-z-20 object-cover object-center"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 -z-10 bg-navy/70"
+                className="absolute inset-0 -z-10 bg-navy/80"
               />
               <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-8">
@@ -391,10 +422,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div
-              id="brand-enquiry"
-              className="mt-12 grid scroll-mt-28 gap-8 lg:grid-cols-12"
-            >
+            <div className="mt-12 grid gap-8 lg:grid-cols-12">
               <div className="reveal lg:col-span-4">
                 <span className="eyebrow">Brand enquiry</span>
                 <h3 className="display-section mt-3 text-3xl text-navy">
@@ -415,7 +443,13 @@ export default async function HomePage() {
                 </div>
               </div>
               <div className="reveal lg:col-span-8">
-                <EnquiryForm type="brand" />
+                <FormDisclosure
+                  id="brand-enquiry"
+                  title="Brand enquiry"
+                  subtitle="Tell us about your brand — we’ll reply privately."
+                >
+                  <EnquiryForm type="brand" />
+                </FormDisclosure>
               </div>
             </div>
           </div>
@@ -455,11 +489,14 @@ export default async function HomePage() {
                 <ArrowRight size={18} />
               </a>
             </div>
-            <div
-              id="club-enquiry"
-              className="reveal scroll-mt-28 lg:col-span-7"
-            >
-              <EnquiryForm type="club" />
+            <div className="reveal lg:col-span-7">
+              <FormDisclosure
+                id="club-enquiry"
+                title="Club & organizer enquiry"
+                subtitle="Host a demo at your venue."
+              >
+                <EnquiryForm type="club" />
+              </FormDisclosure>
             </div>
           </div>
         </section>
@@ -540,10 +577,7 @@ export default async function HomePage() {
             </div>
 
             {/* PLAYER ENQUIRY */}
-            <div
-              id="player-enquiry"
-              className="mt-12 grid scroll-mt-28 gap-8 lg:grid-cols-12"
-            >
+            <div className="mt-12 grid gap-8 lg:grid-cols-12">
               <div className="reveal lg:col-span-4">
                 <span className="eyebrow">Player questions</span>
                 <h3 className="display-section mt-3 text-3xl text-navy">
@@ -554,7 +588,13 @@ export default async function HomePage() {
                 </p>
               </div>
               <div className="reveal lg:col-span-8">
-                <EnquiryForm type="player" />
+                <FormDisclosure
+                  id="player-enquiry"
+                  title="Player enquiry"
+                  subtitle="Ask about events or paddle testing."
+                >
+                  <EnquiryForm type="player" />
+                </FormDisclosure>
               </div>
             </div>
 
@@ -593,7 +633,7 @@ export default async function HomePage() {
                     Personal
                   </span>
                   <span className="mt-0.5 block truncate font-display text-lg font-800 text-navy">
-                    @yohan-dubas
+                    {instagramHandle(settings.instagramPersonalUrl)}
                   </span>
                 </span>
               </a>
@@ -611,7 +651,7 @@ export default async function HomePage() {
                     Tour
                   </span>
                   <span className="mt-0.5 block truncate font-display text-lg font-800 text-navy">
-                    @european_pickleball_demo_tour
+                    {instagramHandle(settings.instagramTourUrl)}
                   </span>
                 </span>
               </a>

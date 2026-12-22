@@ -19,7 +19,7 @@ export default async function PrivacyPage() {
     <>
       <Navbar />
       <main className="bg-white pb-20 pt-28 md:pt-36">
-        <div className="container-page max-w-3xl">
+        <div className="container-page">
           <span className="eyebrow">Legal</span>
           <h1 className="display-section mt-4 text-4xl text-navy sm:text-5xl">
             Privacy Policy

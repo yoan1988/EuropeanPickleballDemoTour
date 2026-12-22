@@ -3,7 +3,7 @@ import { Mail, MessageCircle } from "lucide-react";
 import { InstagramIcon } from "./InstagramIcon";
 import Logo from "./Logo";
 import type { SiteSettings } from "@/lib/types";
-import { buildWhatsAppUrl, isConfigured } from "@/lib/settings";
+import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
 
 const navLinks = [
   { label: "Home", href: "/#home" },
@@ -36,7 +36,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white/10"
-                aria-label="Personal Instagram profile — @yohan-dubas"
+                aria-label={`Personal Instagram profile — ${instagramHandle(settings.instagramPersonalUrl)}`}
               >
                 <InstagramIcon size={19} />
               </a>
@@ -145,7 +145,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
                 <InstagramIcon size={16} />
-                @european_pickleball_demo_tour
+                {instagramHandle(settings.instagramTourUrl)}
               </a>
             </li>
             <li>
@@ -156,7 +156,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
                 <InstagramIcon size={16} />
-                @yohan-dubas
+                {instagramHandle(settings.instagramPersonalUrl)}
               </a>
             </li>
           </ul>
