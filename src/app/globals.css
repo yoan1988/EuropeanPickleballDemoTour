@@ -399,6 +399,19 @@
   animation: pulsePlus 1.8s ease-in-out infinite;
 }
 
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 26s linear infinite;
+}
+
 @keyframes stepPulse {
   0%,
   100% {
@@ -423,6 +436,10 @@
 
   .animate-marquee {
     animation: none;
+  }
+
+  .animate-spin-slow {
+    animation: none !important;
   }
 
   .marquee-fade .animate-marquee {

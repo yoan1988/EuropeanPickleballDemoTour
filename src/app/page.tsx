@@ -173,30 +173,44 @@ export default async function HomePage() {
         {/* HERO */}
         <section id="home" className="bg-white">
           <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
-            <div className="max-w-3xl">
-              <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy">
-                {settings.heroTitle}
-              </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
-                {settings.heroSubtitle}
-              </p>
+            <div className="grid w-full items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy">
+                  {settings.heroTitle}
+                </h1>
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
+                  {settings.heroSubtitle}
+                </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#schedule" className="btn btn-primary">
-                  Find an event
-                  <ArrowRight size={18} />
-                </a>
-                <a href="#contact-brands" className="btn btn-secondary">
-                  Brands: join the tour
-                </a>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <a href="#schedule" className="btn btn-primary">
+                    Find an event
+                    <ArrowRight size={18} />
+                  </a>
+                  <a href="#contact-brands" className="btn btn-secondary">
+                    Brands: join the tour
+                  </a>
+                </div>
+
+                <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
+                    <Check size={12} strokeWidth={3.5} />
+                  </span>
+                  100% free for players to try.
+                </p>
               </div>
 
-              <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
-                  <Check size={12} strokeWidth={3.5} />
-                </span>
-                100% free for players to try.
-              </p>
+              <div className="hidden justify-center lg:col-span-5 lg:flex">
+                <Image
+                  src="/images/black-pickleball-paddle-white-background.webp"
+                  alt="Black pickleball paddle"
+                  width={1254}
+                  height={1254}
+                  priority
+                  sizes="(min-width: 1024px) 380px, 0px"
+                  className="animate-spin-slow h-auto w-full max-w-[380px] object-contain"
+                />
+              </div>
             </div>
           </div>
         </section>
