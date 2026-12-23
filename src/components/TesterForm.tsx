@@ -6,6 +6,8 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitTester } from "@/actions/testers";
 import { formatEventDate } from "@/lib/format";
 import type { Brand, TesterEventOption, TesterFormState } from "@/lib/types";
+import { useI18n } from "@/components/I18nProvider";
+import { localePath } from "@/lib/i18n-shared";
 
 const initialState: TesterFormState = { status: "idle" };
 
@@ -29,6 +31,8 @@ export default function TesterForm({
   events?: TesterEventOption[];
   defaultBrandId?: string | null;
 }) {
+  const { locale, languages, t } = useI18n();
+  const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
   const [state, formAction, pending] = useActionState(
     submitTester,
     initialState,
@@ -45,7 +49,7 @@ export default function TesterForm({
           <CheckCircle2 size={24} />
         </span>
         <h3 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
-          Information saved
+          {t("tester.savedTitle")}
         </h3>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
           {state.message}
@@ -61,8 +65,9 @@ export default function TesterForm({
       noValidate
       className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
     >
+      <input type="hidden" name="_locale" value={locale} />
       <div className="hidden" aria-hidden="true">
-        <label htmlFor="tester-website-hp">Company website</label>
+        <label htmlFor="tester-website-hp">{t("tester.honeypot")}</label>
         <input
           id="tester-website-hp"
           name="website_hp"
@@ -83,7 +88,7 @@ export default function TesterForm({
       )}
 
       <div>
-        <span className="field-label">Brands tested *</span>
+        <span className="field-label">{t("tester.brandsTested")}</span>
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {brands.map((brand) => (
             <label
@@ -106,7 +111,7 @@ export default function TesterForm({
 
       <div className="mt-5">
         <label className="field-label" htmlFor="tester-event">
-          Event where you tested this gear (optional)
+          {t("tester.eventOptional")}
         </label>
         <select
           id="tester-event"
@@ -114,10 +119,10 @@ export default function TesterForm({
           defaultValue=""
           className="field-input"
         >
-          <option value="">Not specified</option>
+          <option value="">{t("tester.notSpecified")}</option>
           {events.map((event) => (
             <option key={event.id} value={event.id}>
-              {event.title} - {formatEventDate(event.start_date)} -{" "}
+              {event.title} - {formatEventDate(event.start_date, null, intlLocale)} -{" "}
               {event.city}, {event.country}
             </option>
           ))}
@@ -128,7 +133,7 @@ export default function TesterForm({
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="tester-full-name">
-            Full name *
+            {t("tester.fullName")}
           </label>
           <input
             id="tester-full-name"
@@ -137,13 +142,13 @@ export default function TesterForm({
             required
             autoComplete="name"
             className="field-input"
-            placeholder="Your full name"
+            placeholder={t("tester.namePlaceholder")}
           />
           <FieldError errors={errors} name="full_name" />
         </div>
         <div>
           <label className="field-label" htmlFor="tester-email">
-            Email address *
+            {t("tester.email")}
           </label>
           <input
             id="tester-email"
@@ -152,13 +157,13 @@ export default function TesterForm({
             required
             autoComplete="email"
             className="field-input"
-            placeholder="you@example.com"
+            placeholder={t("tester.emailPlaceholder")}
           />
           <FieldError errors={errors} name="email" />
         </div>
         <div>
           <label className="field-label" htmlFor="tester-phone">
-            Phone number (optional)
+            {t("tester.phone")}
           </label>
           <input
             id="tester-phone"
@@ -166,13 +171,13 @@ export default function TesterForm({
             type="tel"
             autoComplete="tel"
             className="field-input"
-            placeholder="+33 6 12 34 56 78"
+            placeholder={t("tester.phonePlaceholder")}
           />
           <FieldError errors={errors} name="phone" />
         </div>
         <div>
           <label className="field-label" htmlFor="tester-country">
-            Country *
+            {t("tester.country")}
           </label>
           <input
             id="tester-country"
@@ -181,13 +186,13 @@ export default function TesterForm({
             required
             autoComplete="country-name"
             className="field-input"
-            placeholder="Country"
+            placeholder={t("tester.countryPlaceholder")}
           />
           <FieldError errors={errors} name="country" />
         </div>
         <div className="sm:col-span-2">
           <label className="field-label" htmlFor="tester-city">
-            City *
+            {t("tester.city")}
           </label>
           <input
             id="tester-city"
@@ -196,7 +201,7 @@ export default function TesterForm({
             required
             autoComplete="address-level2"
             className="field-input"
-            placeholder="City"
+            placeholder={t("tester.cityPlaceholder")}
           />
           <FieldError errors={errors} name="city" />
         </div>
@@ -211,11 +216,9 @@ export default function TesterForm({
           className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
         />
         <span>
-          I consent to receive marketing communications from the brand
-          partner(s) of the Pickleball Demo Tour selected above. My
-          details will be used in accordance with the{" "}
-          <Link href="/privacy" className="font-600 text-brand underline underline-offset-2">
-            Privacy Policy
+          {t("tester.consent")}{" "}
+          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
+            {t("tester.privacy")}
           </Link>
           . *
         </span>
@@ -228,7 +231,7 @@ export default function TesterForm({
         ) : (
           <Send size={17} />
         )}
-        {pending ? "Saving…" : "Add my information"}
+        {pending ? t("tester.saving") : t("tester.submit")}
       </button>
     </form>
   );

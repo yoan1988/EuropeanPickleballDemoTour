@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail } from "@/lib/validation";
 import type { TesterFormState } from "@/lib/types";
+import { getTranslator } from "@/lib/i18n";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -16,14 +17,15 @@ export async function submitTester(
   _prevState: TesterFormState,
   formData: FormData,
 ): Promise<TesterFormState> {
+  const t = await getTranslator(value(formData, "_locale"));
   if (value(formData, "website_hp")) {
-    return { status: "success", message: "Thank you! Your information has been saved." };
+    return { status: "success", message: t("tester.honeypotSuccess") };
   }
   const startedAt = Number(value(formData, "form_started_at"));
   if (startedAt && Date.now() - startedAt < 1200) {
     return {
       status: "error",
-      message: "Please take a moment to complete the form and try again.",
+      message: t("form.error.takeMoment"),
     };
   }
 
@@ -44,15 +46,14 @@ export async function submitTester(
   const eventId = value(formData, "event_id");
   const fieldErrors: Record<string, string> = {};
 
-  if (fullName.length < 2) fieldErrors.full_name = "Please enter your full name.";
-  if (!isEmail(email)) fieldErrors.email = "Please enter a valid email address.";
-  if (phone && phone.length > 40) fieldErrors.phone = "Phone number is too long.";
-  if (!country) fieldErrors.country = "Please enter your country.";
-  if (!city) fieldErrors.city = "Please enter your city.";
-  if (brandIds.length === 0) fieldErrors.brand_ids = "Select at least one brand.";
+  if (fullName.length < 2) fieldErrors.full_name = t("form.error.fullNameRequired");
+  if (!isEmail(email)) fieldErrors.email = t("form.error.emailInvalid");
+  if (phone && phone.length > 40) fieldErrors.phone = t("form.error.phoneTooLong");
+  if (!country) fieldErrors.country = t("form.error.countryRequired");
+  if (!city) fieldErrors.city = t("form.error.cityRequired");
+  if (brandIds.length === 0) fieldErrors.brand_ids = t("form.error.brandRequired");
   if (!consent) {
-    fieldErrors.consent_marketing =
-      "Please accept to receive marketing from the brand partner(s).";
+    fieldErrors.consent_marketing = t("form.error.marketingRequired");
   }
   let validEventId: string | null = null;
   if (eventId) {
@@ -63,7 +64,7 @@ export async function submitTester(
       .eq("id", eventId)
       .maybeSingle();
     if (!event) {
-      fieldErrors.event_id = "Please select a valid event.";
+      fieldErrors.event_id = t("form.error.invalidEvent");
     } else {
       validEventId = eventId;
     }
@@ -72,7 +73,7 @@ export async function submitTester(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Please check the highlighted fields and try again.",
+      message: t("form.error.checkFields"),
       fieldErrors,
     };
   }
@@ -86,7 +87,7 @@ export async function submitTester(
   if ((brands ?? []).length !== brandIds.length) {
     return {
       status: "error",
-      message: "One of the selected brands is no longer available.",
+      message: t("form.error.brandsUnavailable"),
     };
   }
 
@@ -106,7 +107,7 @@ export async function submitTester(
   if (recent && recent.length > 0) {
     return {
       status: "error",
-      message: "Please wait a minute before sending another submission.",
+      message: t("form.error.waitMinuteSubmission"),
     };
   }
 
@@ -128,14 +129,14 @@ export async function submitTester(
     console.error("Failed to save tester:", error.message);
     return {
       status: "error",
-      message: "Something went wrong while saving your information. Please try again.",
+      message: t("form.error.genericSave"),
     };
   }
 
   revalidatePath("/admin/testers");
   return {
     status: "success",
-    message: "Thank you! Your tester information has been saved. The relevant brand partner(s) may contact you.",
+    message: t("tester.success"),
   };
 }
 

@@ -4,36 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import { Building2, Megaphone, Minus, Plus, Users } from "lucide-react";
 import EnquiryForm from "@/components/EnquiryForm";
 import type { EnquiryType } from "@/lib/types";
-
-const cards = [
-  {
-    key: "player" as const,
-    hash: "#contact-players",
-    icon: Users,
-    title: "Players",
-    text: "Questions about events or paddle testing?",
-    cta: "Ask a question",
-    formTitle: "Player enquiry",
-  },
-  {
-    key: "brand" as const,
-    hash: "#contact-brands",
-    icon: Megaphone,
-    title: "Brands",
-    text: "Want your paddles on tour?",
-    cta: "Brand enquiry",
-    formTitle: "Brand enquiry",
-  },
-  {
-    key: "club" as const,
-    hash: "#contact-clubs",
-    icon: Building2,
-    title: "Clubs & organizers",
-    text: "Host a demo at your venue.",
-    cta: "Host a demo",
-    formTitle: "Club & organizer enquiry",
-  },
-];
+import { useI18n } from "@/components/I18nProvider";
 
 const hashMap: Record<string, EnquiryType> = {
   "#contact-players": "player",
@@ -42,6 +13,36 @@ const hashMap: Record<string, EnquiryType> = {
 };
 
 export default function ContactForms() {
+  const { t } = useI18n();
+  const cards = [
+    {
+      key: "player" as const,
+      hash: "#contact-players",
+      icon: Users,
+      title: t("contact.players.title"),
+      text: t("contact.players.text"),
+      cta: t("contact.players.cta"),
+      formTitle: t("contact.players.formTitle"),
+    },
+    {
+      key: "brand" as const,
+      hash: "#contact-brands",
+      icon: Megaphone,
+      title: t("contact.brands.title"),
+      text: t("contact.brands.text"),
+      cta: t("contact.brands.cta"),
+      formTitle: t("contact.brands.formTitle"),
+    },
+    {
+      key: "club" as const,
+      hash: "#contact-clubs",
+      icon: Building2,
+      title: t("contact.clubs.title"),
+      text: t("contact.clubs.text"),
+      cta: t("contact.clubs.cta"),
+      formTitle: t("contact.clubs.formTitle"),
+    },
+  ];
   const [active, setActive] = useState<EnquiryType | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -88,7 +89,7 @@ export default function ContactForms() {
             onClick={() => setActive(null)}
             className="inline-flex items-center gap-1.5 text-sm font-600 text-brand transition-colors hover:text-brand-dark"
           >
-            Close
+            {t("common.close")}
             <Minus size={15} />
           </button>
         </div>
@@ -153,7 +154,7 @@ export default function ContactForms() {
                   isActive ? "text-white" : "text-brand"
                 }`}
               >
-                {isActive ? "Close form" : card.cta}
+                {isActive ? t("common.closeForm") : card.cta}
               </span>
             </button>
           );

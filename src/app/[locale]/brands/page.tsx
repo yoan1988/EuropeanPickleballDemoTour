@@ -7,27 +7,38 @@ import {
   getPublicCatalogOffers,
   getPublicCatalogProducts,
 } from "@/lib/brand-portal";
+import { getI18n } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Brands & Paddles | Pickleball Demo Tour",
-  description:
-    "Discover every participating pickleball brand, their paddles, demo models and coupon codes on the Pickleball Demo Tour.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const { t } = await getI18n(locale);
+  return {
+    title: t("meta.brands.title"),
+    description: t("meta.brands.description"),
+    alternates: { canonical: `/${locale}/brands` },
+  };
+}
 
 export default async function BrandsPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ brand?: string }>;
 }) {
-  const params = await searchParams;
+  const [{ locale }, search] = await Promise.all([params, searchParams]);
   const [settings, brands, products, offers, allEvents] = await Promise.all([
-    getSettings(),
-    getBrands(),
-    getPublicCatalogProducts(),
-    getPublicCatalogOffers(),
-    getEvents(),
+    getSettings(locale),
+    getBrands({ locale }),
+    getPublicCatalogProducts(locale),
+    getPublicCatalogOffers(locale),
+    getEvents(locale),
   ]);
   const events = allEvents.map((event) => ({
     id: event.id,
@@ -47,11 +58,11 @@ export default async function BrandsPage({
             products={products}
             offers={offers}
             events={events}
-            initialBrandId={params.brand ?? null}
+            initialBrandId={search.brand ?? null}
           />
         </div>
       </main>
-      <Footer settings={settings} />
+      <Footer settings={settings} locale={locale} />
     </>
   );
 }

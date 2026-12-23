@@ -5,26 +5,31 @@ import { usePathname } from "next/navigation";
 import { Mail, Menu, MessageCircle, X } from "lucide-react";
 import Logo from "./Logo";
 import { InstagramIcon } from "./InstagramIcon";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useI18n } from "@/components/I18nProvider";
 import type { SiteSettings } from "@/lib/types";
 import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
 
-const links = [
-  { label: "Home", href: "#home" },
-  { label: "The Concept", href: "#concept" },
-  { label: "For Players", href: "#for-players" },
-  { label: "For Brands", href: "#for-brands" },
-  { label: "For Clubs", href: "#for-clubs" },
-  { label: "Schedule", href: "#schedule" },
-  { label: "Contact", href: "#contact" },
+const linkDefs = [
+  { key: "nav.home", href: "#home" },
+  { key: "nav.concept", href: "#concept" },
+  { key: "nav.players", href: "#for-players" },
+  { key: "nav.brands", href: "#for-brands" },
+  { key: "nav.clubs", href: "#for-clubs" },
+  { key: "nav.schedule", href: "#schedule" },
+  { key: "nav.contact", href: "#contact" },
 ];
 
 export default function Navbar({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
+  const { locale, t } = useI18n();
   const [open, setOpen] = useState(false);
-  const hrefFor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
+  const homePath = `/${locale}`;
+  const isHome = pathname === homePath || pathname === `${homePath}/`;
+  const hrefFor = (hash: string) => (isHome ? hash : `${homePath}/${hash}`);
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    "Hello Pickleball Demo Tour!",
+    t("common.whatsAppGreeting"),
   );
 
   useEffect(() => {
@@ -42,40 +47,43 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
         <a
           href={hrefFor("#home")}
           className="shrink-0 rounded-lg"
-          aria-label="Pickleball Demo Tour - home"
+          aria-label={t("common.homeAria")}
           onClick={() => setOpen(false)}
         >
-          <Logo />
+          <Logo alt={t("site.name")} />
         </a>
 
         <nav
           className="hidden items-center gap-5 lg:flex"
-          aria-label="Main navigation"
+          aria-label={t("common.mainNav")}
         >
-          {links.map((link) => (
+          {linkDefs.map((link) => (
             <a
               key={link.href}
               href={hrefFor(link.href)}
               className="font-display text-[0.92rem] font-700 uppercase tracking-[0.07em] text-navy/80 transition-colors hover:text-brand"
             >
-              {link.label}
+              {t(link.key)}
             </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <LanguageSwitcher />
+          </div>
           <a
             href={hrefFor("#schedule")}
             className="btn btn-primary btn-sm hidden sm:inline-flex"
           >
-            Find an event
+            {t("nav.findEvent")}
           </a>
           <button
             type="button"
             className="inline-flex h-12 w-12 items-center justify-center text-navy lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <X size={44} /> : <Menu size={44} />}
@@ -90,16 +98,19 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
         >
           <nav
             className="container-page flex flex-col gap-1 py-4"
-            aria-label="Mobile navigation"
+            aria-label={t("common.mobileNav")}
           >
-            {links.map((link) => (
+            <div className="mb-2">
+              <LanguageSwitcher compact />
+            </div>
+            {linkDefs.map((link) => (
               <a
                 key={link.href}
                 href={hrefFor(link.href)}
                 onClick={() => setOpen(false)}
                 className="rounded-xl px-3 py-3 font-display text-lg font-700 uppercase tracking-[0.06em] text-navy transition-colors hover:bg-ice hover:text-brand"
               >
-                {link.label}
+                {t(link.key)}
               </a>
             ))}
             <a
@@ -107,12 +118,12 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
               onClick={() => setOpen(false)}
               className="btn btn-primary mt-3 w-full"
             >
-              Find an event
+              {t("nav.findEvent")}
             </a>
 
             <div className="mt-3 border-t border-line pt-3">
               <p className="px-1 text-[0.62rem] font-700 uppercase tracking-[0.14em] text-muted">
-                Contact
+                {t("nav.contact")}
               </p>
               <div className="mt-2 grid gap-2">
                 {whatsappUrl ? (
@@ -123,7 +134,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                     className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
                   >
                     <MessageCircle size={16} className="shrink-0 text-brand" />
-                    Chat on WhatsApp
+                    {t("common.chatWhatsApp")}
                   </a>
                 ) : null}
                 {isConfigured(settings.contactEmail) && (

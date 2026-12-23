@@ -6,6 +6,8 @@ import { ExternalLink, Plus, X } from "lucide-react";
 import TesterForm from "@/components/TesterForm";
 import { formatShortDate } from "@/lib/format";
 import { SPEC_FIELDS } from "@/lib/specs";
+import { useI18n } from "@/components/I18nProvider";
+import { localePath } from "@/lib/i18n-shared";
 import { richTextForDisplay } from "@/lib/rich-text";
 import type {
   Brand,
@@ -27,6 +29,8 @@ export default function BrandsDirectory({
   events?: TesterEventOption[];
   initialBrandId?: string | null;
 }) {
+  const { locale, languages, t } = useI18n();
+  const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(
     initialBrandId && brands.some((brand) => brand.id === initialBrandId)
       ? initialBrandId
@@ -52,7 +56,9 @@ export default function BrandsDirectory({
       window.history.replaceState(
         null,
         "",
-        brandId ? `/brands?brand=${brandId}` : "/brands",
+        brandId
+          ? `${localePath(locale, "/brands")}?brand=${brandId}`
+          : localePath(locale, "/brands"),
       );
     }
   };
@@ -71,14 +77,12 @@ export default function BrandsDirectory({
 
       <div className="flex items-start justify-between gap-4">
         <div className="max-w-3xl">
-          <span className="eyebrow">Directory</span>
+          <span className="eyebrow">{t("brands.eyebrow")}</span>
           <h1 className="display-section mt-3 text-3xl text-navy sm:text-5xl">
-            Brands &amp; paddles
+            {t("brands.title")}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted">
-            Discover every brand and compare approved demo paddles. Select a
-            brand to see its full details and coupon codes, or browse all
-            brands.
+            {t("brands.intro")}
           </p>
         </div>
         <button
@@ -88,7 +92,7 @@ export default function BrandsDirectory({
           className="btn btn-primary btn-sm shrink-0"
         >
           {showTesterForm ? <X size={16} /> : <Plus size={16} />}
-          {showTesterForm ? "Close form" : "Tested gear?"}
+          {showTesterForm ? t("common.closeForm") : t("brands.testedGear")}
         </button>
       </div>
 
@@ -103,18 +107,18 @@ export default function BrandsDirectory({
               : "border border-line bg-white text-navy hover:border-brand/40"
           }`}
         >
-          All brands
+          {t("brands.allBrands")}
         </button>
         <p className="text-sm text-muted">
           {selectedBrand
-            ? `Showing ${selectedBrand.name}. Click All brands to select another brand.`
-            : "Select one brand to see its details and paddles."}
+            ? t("brands.showing", { brand: selectedBrand.name })
+            : t("brands.selectBrand")}
         </p>
       </div>
 
       {brands.length === 0 ? (
         <p className="mt-5 rounded-2xl border border-dashed border-line bg-ice px-6 py-8 text-center text-sm text-muted">
-          Participating brands will appear here soon.
+          {t("brands.comingSoon")}
         </p>
       ) : selectedBrand ? (
         <section className="mt-5 rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8">
@@ -123,14 +127,14 @@ export default function BrandsDirectory({
               {selectedBrand.logo_url ? (
                 <Image
                   src={selectedBrand.logo_url}
-                  alt={`${selectedBrand.name} logo`}
+                  alt={t("common.brandLogoAlt", { name: selectedBrand.name })}
                   width={150}
                   height={56}
                   className="h-12 w-auto max-w-[150px] object-contain"
                 />
               ) : (
                 <span className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
-                  Logo coming soon
+                  {t("common.logoComingSoon")}
                 </span>
               )}
             </div>
@@ -139,8 +143,7 @@ export default function BrandsDirectory({
                 {selectedBrand.name}
               </h2>
               <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">
-                {selectedBrand.description ||
-                  "Brand description coming soon."}
+                {selectedBrand.description || t("brands.descriptionComingSoon")}
               </p>
               {selectedBrand.website_url && (
                 <a
@@ -158,11 +161,11 @@ export default function BrandsDirectory({
 
           <div className="mt-7 border-t border-line pt-6">
             <h3 className="font-display text-2xl font-800 uppercase text-navy">
-              Coupon codes
+              {t("brands.couponCodes")}
             </h3>
             {brandOffers.length === 0 ? (
               <p className="mt-2 text-sm text-muted">
-                No coupon code is currently available for this brand.
+                {t("brands.noCoupon")}
               </p>
             ) : (
               <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -190,15 +193,17 @@ export default function BrandsDirectory({
                           rel="noopener noreferrer"
                           className="btn btn-primary btn-sm"
                         >
-                          Use on brand site
+                          {t("brands.useOnSite")}
                           <ExternalLink size={14} />
                         </a>
                       )}
                     </div>
                     <p className="mt-3 text-xs text-muted">
                       {offer.expires_at
-                        ? `Expires ${formatShortDate(offer.expires_at)}`
-                        : "No expiry date"}
+                        ? t("brands.expires", {
+                            date: formatShortDate(offer.expires_at, intlLocale),
+                          })
+                        : t("brands.noExpiry")}
                     </p>
                   </article>
                 ))}
@@ -219,14 +224,14 @@ export default function BrandsDirectory({
                 {brand.logo_url ? (
                   <Image
                     src={brand.logo_url}
-                    alt={`${brand.name} logo`}
+                    alt={t("common.brandLogoAlt", { name: brand.name })}
                     width={150}
                     height={56}
                     className="h-12 w-auto max-w-[150px] object-contain"
                   />
                 ) : (
                   <span className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
-                    Logo coming soon
+                    {t("common.logoComingSoon")}
                   </span>
                 )}
               </span>
@@ -241,24 +246,23 @@ export default function BrandsDirectory({
       <section className="mt-14">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="eyebrow">Paddles</span>
+            <span className="eyebrow">{t("brands.paddlesEyebrow")}</span>
             <h2 className="display-section mt-2 text-3xl text-navy sm:text-4xl">
               {selectedBrand
-                ? `${selectedBrand.name} paddles`
-                : "All demo paddles"}
+                ? t("brands.brandPaddles", { brand: selectedBrand.name })
+                : t("brands.allPaddles")}
             </h2>
           </div>
           <p className="max-w-md text-xs leading-relaxed text-muted md:text-right">
-            Only approved paddles sent by brands for demo are listed. Purchases
-            are completed directly with each brand.
+            {t("brands.paddlesNote")}
           </p>
         </div>
 
         {filteredProducts.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-line bg-ice px-6 py-10 text-center text-sm text-muted">
             {selectedBrand
-              ? `Paddles from ${selectedBrand.name} are coming soon.`
-              : "Paddles are coming soon."}
+              ? t("brands.brandPaddlesSoon", { brand: selectedBrand.name })
+              : t("brands.paddlesSoon")}
           </div>
         ) : (
           <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -275,7 +279,7 @@ export default function BrandsDirectory({
               const selectedImage =
                 selectedImages[product.id] || images[0] || placeholder;
               const specRows = SPEC_FIELDS.map((field) => ({
-                label: field.label,
+                label: t(`spec.${field.key}`),
                 value: product.specifications?.[field.key],
               })).filter((row) => Boolean(row.value));
 
@@ -289,7 +293,7 @@ export default function BrandsDirectory({
                       type="button"
                       onClick={() => setExpandedProductId(product.id)}
                       className="flex w-full flex-col text-left"
-                      aria-label={`View details for ${product.name}`}
+                      aria-label={t("brands.viewProduct", { name: product.name })}
                     >
                       <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
                         <Image
@@ -338,7 +342,7 @@ export default function BrandsDirectory({
                       className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
                     >
                       <X size={15} />
-                      Close
+                      {t("common.close")}
                     </button>
                   </div>
 
@@ -368,7 +372,10 @@ export default function BrandsDirectory({
                                     [product.id]: url,
                                   }))
                                 }
-                                aria-label={`Show ${product.name} image ${index + 1}`}
+                                aria-label={t("brands.showImage", {
+                                  name: product.name,
+                                  number: index + 1,
+                                })}
                                 aria-pressed={selected}
                                 className={`relative h-20 w-24 overflow-hidden rounded-lg border-2 bg-white p-1 transition-colors ${
                                   selected
@@ -402,13 +409,13 @@ export default function BrandsDirectory({
                       {specRows.length > 0 && (
                         <div className="mt-5 overflow-hidden rounded-xl border border-line">
                           <p className="border-b border-line bg-ice px-3 py-2 font-display text-xs font-700 uppercase tracking-[0.1em] text-navy">
-                            Technical specifications
+                            {t("brands.technicalSpecs")}
                           </p>
                           <table className="w-full text-left text-xs">
                             <thead className="bg-ice/60 text-navy">
                               <tr>
-                                <th className="px-3 py-1.5 font-600">Specification</th>
-                                <th className="px-3 py-1.5 font-600">Value</th>
+                                <th className="px-3 py-1.5 font-600">{t("brands.specification")}</th>
+                                <th className="px-3 py-1.5 font-600">{t("brands.value")}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-line">
@@ -429,7 +436,7 @@ export default function BrandsDirectory({
                       {product.features && (
                         <div className="mt-5">
                           <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
-                            Technologies &amp; features
+                            {t("brands.features")}
                           </p>
                           <div
                             className="rich-text mt-1 text-sm leading-relaxed text-muted"
@@ -446,7 +453,7 @@ export default function BrandsDirectory({
                           rel="noopener noreferrer"
                           className="btn btn-primary btn-sm mt-6 self-start"
                         >
-                          Visit website
+                          {t("brands.visitWebsite")}
                           <ExternalLink size={14} />
                         </a>
                       )}

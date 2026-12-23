@@ -21,7 +21,7 @@ export default function AuthLayout({
         />
         <div className="hero-court-lines pointer-events-none absolute inset-0 opacity-30" />
         <div className="relative">
-          <Logo variant="light" />
+          <Logo variant="light" alt="Pickleball Demo Tour" />
         </div>
         <div className="relative max-w-md">
           <p className="font-display text-sm font-700 uppercase tracking-[0.2em] text-sky">
@@ -38,7 +38,7 @@ export default function AuthLayout({
       </section>
       <section className="flex flex-col items-center justify-center bg-white px-5 py-12">
         <div className="mb-8 lg:hidden">
-          <Logo />
+          <Logo alt="Pickleball Demo Tour" />
         </div>
         {children}
       </section>

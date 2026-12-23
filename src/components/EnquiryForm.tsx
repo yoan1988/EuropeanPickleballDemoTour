@@ -10,6 +10,8 @@ import {
   submitPlayerEnquiry,
 } from "@/actions/enquiries";
 import type { EnquiryFormState, EnquiryType } from "@/lib/types";
+import { useI18n } from "@/components/I18nProvider";
+import { localePath } from "@/lib/i18n-shared";
 
 const initialState: EnquiryFormState = { status: "idle" };
 
@@ -31,6 +33,7 @@ function FieldError({
 }
 
 export default function EnquiryForm({ type }: { type: EnquiryType }) {
+  const { locale, t } = useI18n();
   const [state, formAction, pending] = useActionState(
     actions[type],
     initialState,
@@ -50,7 +53,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
           <CheckCircle2 size={28} />
         </span>
         <h3 className="mt-5 font-display text-3xl font-800 uppercase text-navy">
-          Message received
+          {t("contact.messageReceived")}
         </h3>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
           {state.message}
@@ -69,8 +72,9 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
       noValidate
       className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
     >
+      <input type="hidden" name="_locale" value={locale} />
       <div className="hidden" aria-hidden="true">
-        <label htmlFor={`hp-${type}`}>Company website</label>
+        <label htmlFor={`hp-${type}`}>{t("enquiry.honeypot")}</label>
         <input
           id={`hp-${type}`}
           type="text"
@@ -93,7 +97,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor={`${type}-name`}>
-            Contact name *
+            {t("enquiry.contactName")}
           </label>
           <input
             id={`${type}-name`}
@@ -102,7 +106,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
             required
             autoComplete="name"
             className="field-input"
-            placeholder="Your full name"
+            placeholder={t("enquiry.namePlaceholder")}
           />
           <FieldError errors={errors} name="contact_name" />
         </div>
@@ -110,10 +114,10 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         <div>
           <label className="field-label" htmlFor={`${type}-organization`}>
             {isBrand
-              ? "Brand name *"
+              ? t("enquiry.organizationBrand")
               : isClub
-                ? "Club or organization name *"
-                : "Club / organization (optional)"}
+                ? t("enquiry.organizationClub")
+                : t("enquiry.organizationPlayer")}
           </label>
           <input
             id={`${type}-organization`}
@@ -122,7 +126,11 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
             required={isBrand || isClub}
             className="field-input"
             placeholder={
-              isBrand ? "Your paddle brand" : isClub ? "Your club or event" : "Optional"
+              isBrand
+                ? t("enquiry.orgBrandPlaceholder")
+                : isClub
+                  ? t("enquiry.orgClubPlaceholder")
+                  : t("enquiry.orgPlayerPlaceholder")
             }
           />
           <FieldError errors={errors} name="organization" />
@@ -130,7 +138,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
 
         <div>
           <label className="field-label" htmlFor={`${type}-email`}>
-            Email address *
+            {t("enquiry.email")}
           </label>
           <input
             id={`${type}-email`}
@@ -139,7 +147,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
             required
             autoComplete="email"
             className="field-input"
-            placeholder="you@example.com"
+            placeholder={t("enquiry.emailPlaceholder")}
           />
           <FieldError errors={errors} name="email" />
         </div>
@@ -147,7 +155,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         {isBrand && (
           <div>
             <label className="field-label" htmlFor="brand-website">
-              Website *
+              {t("enquiry.websiteRequired")}
             </label>
             <input
               id="brand-website"
@@ -155,7 +163,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               type="url"
               required
               className="field-input"
-              placeholder="https://yourbrand.com"
+              placeholder={t("enquiry.websitePlaceholder")}
             />
             <FieldError errors={errors} name="website" />
           </div>
@@ -164,7 +172,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         {isBrand && (
           <div>
             <label className="field-label" htmlFor="brand-country">
-              Country *
+              {t("enquiry.countryRequired")}
             </label>
             <input
               id="brand-country"
@@ -172,7 +180,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               type="text"
               required
               className="field-input"
-              placeholder="Country"
+              placeholder={t("enquiry.countryPlaceholder")}
             />
             <FieldError errors={errors} name="country" />
           </div>
@@ -181,7 +189,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         {isBrand && (
           <div>
             <label className="field-label" htmlFor="brand-instagram">
-              Instagram profile *
+              {t("enquiry.instagram")}
             </label>
             <input
               id="brand-instagram"
@@ -189,7 +197,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               type="text"
               required
               className="field-input"
-              placeholder="@yourbrand or profile URL"
+              placeholder={t("enquiry.instagramPlaceholder")}
             />
             <FieldError errors={errors} name="instagram" />
           </div>
@@ -199,7 +207,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
           <>
             <div>
               <label className="field-label" htmlFor="club-city">
-                City *
+                {t("enquiry.city")}
               </label>
               <input
                 id="club-city"
@@ -207,7 +215,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
                 type="text"
                 required
                 className="field-input"
-                placeholder="City"
+                placeholder={t("enquiry.cityPlaceholder")}
               />
               <FieldError errors={errors} name="city" />
             </div>
@@ -221,32 +229,32 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
                 type="text"
                 required
                 className="field-input"
-                placeholder="Country"
+                placeholder={t("enquiry.countryPlaceholder")}
               />
               <FieldError errors={errors} name="country" />
             </div>
             <div>
               <label className="field-label" htmlFor="club-website">
-                Website or Instagram (optional)
+                {t("enquiry.websiteOptional")}
               </label>
               <input
                 id="club-website"
                 name="website"
                 type="text"
                 className="field-input"
-                placeholder="https://… or @yourclub"
+                placeholder={t("enquiry.clubWebsitePlaceholder")}
               />
             </div>
             <div>
               <label className="field-label" htmlFor="club-dates">
-                Preferred dates (optional)
+                {t("enquiry.preferredDates")}
               </label>
               <input
                 id="club-dates"
                 name="preferred_dates"
                 type="text"
                 className="field-input"
-                placeholder="e.g. May 2027 or event dates"
+                placeholder={t("enquiry.preferredDatesPlaceholder")}
               />
             </div>
           </>
@@ -255,14 +263,14 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         {!isBrand && !isClub && (
           <div>
             <label className="field-label" htmlFor="player-country">
-              Country (optional)
+              {t("enquiry.countryOptional")}
             </label>
             <input
               id="player-country"
               name="country"
               type="text"
               className="field-input"
-              placeholder="Country"
+              placeholder={t("enquiry.countryPlaceholder")}
             />
           </div>
         )}
@@ -270,7 +278,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
 
       <div className="mt-5">
         <label className="field-label" htmlFor={`${type}-message`}>
-          Message *
+          {t("enquiry.message")}
         </label>
         <textarea
           id={`${type}-message`}
@@ -279,10 +287,10 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
           className="field-input"
           placeholder={
             isBrand
-              ? "Tell us about your paddles and what you'd like to showcase."
+              ? t("enquiry.messageBrandPlaceholder")
               : isClub
-                ? "Tell us about your club, tournament or venue."
-                : "How can we help?"
+                ? t("enquiry.messageClubPlaceholder")
+                : t("enquiry.messagePlayerPlaceholder")
           }
         />
         <FieldError errors={errors} name="message" />
@@ -297,13 +305,13 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
           className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
         />
         <span>
-          I agree to the{" "}
-          <Link href="/privacy" className="font-600 text-brand underline underline-offset-2">
-            Privacy Policy
+          {t("enquiry.consent")}{" "}
+          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
+            {t("enquiry.privacy")}
           </Link>{" "}
-          and{" "}
-          <Link href="/cookies" className="font-600 text-brand underline underline-offset-2">
-            Cookie Policy
+          {t("enquiry.consentAnd")}{" "}
+          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand underline underline-offset-2">
+            {t("enquiry.cookies")}
           </Link>
           . *
         </span>
@@ -318,10 +326,10 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
             <Send size={18} />
           )}
           {isBrand
-            ? "Get in touch"
+            ? t("enquiry.submitBrand")
             : isClub
-              ? "Send enquiry"
-              : "Send message"}
+              ? t("enquiry.submitClub")
+              : t("enquiry.submitPlayer")}
         </button>
       </div>
     </form>

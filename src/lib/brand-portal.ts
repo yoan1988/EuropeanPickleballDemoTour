@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
+import { getContentTranslations, localizeRecords } from "./i18n";
 import type {
   Brand,
   BrandOffer,
@@ -247,7 +248,7 @@ export async function getAdminApprovedProducts(): Promise<ProductFormOption[]> {
     .select("id, brand_id, name, brands(name)")
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
-  return ((data ?? []) as {
+  const products = ((data ?? []) as {
     id: string;
     brand_id: string;
     name: string;
@@ -261,6 +262,7 @@ export async function getAdminApprovedProducts(): Promise<ProductFormOption[]> {
       brand_name: brand?.name ?? "Brand",
     };
   });
+  return products;
 }
 
 export async function getBrandPortalBrand(brandId: string) {
@@ -285,7 +287,7 @@ export function payloadStringArray(payload: Record<string, unknown>, key: string
   return value.filter((item): item is string => typeof item === "string");
 }
 
-export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
+export async function getPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("brand_products")
@@ -297,7 +299,7 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
     console.error("Failed to load paddle catalog:", error.message);
     return [];
   }
-  return ((data ?? []) as {
+  const products = ((data ?? []) as {
     id: string;
     brand_id: string;
     name: string;
@@ -347,6 +349,9 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
       },
     ];
   });
+  if (locale === "en") return products;
+  const lookup = await getContentTranslations(locale);
+  return localizeRecords(lookup, "product", products, ["description", "features"]);
 }
 
 export async function getAdminTesters(): Promise<Tester[]> {
@@ -376,7 +381,7 @@ export async function getEventOptions(): Promise<TesterEventOption[]> {
   return (data ?? []) as TesterEventOption[];
 }
 
-export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
+export async function getPublicCatalogOffers(locale = "en"): Promise<CatalogOffer[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("brand_offers")
@@ -396,7 +401,7 @@ export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
     ((visibleBrands ?? []) as { id: string }[]).map((row) => row.id),
   );
   const today = new Date().toISOString().slice(0, 10);
-  return offers
+  const catalog = offers
     .filter(
       (offer) =>
         visible.has(offer.brand_id) &&
@@ -410,6 +415,9 @@ export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
       description,
       expires_at,
     }));
+  if (locale === "en") return catalog;
+  const lookup = await getContentTranslations(locale);
+  return localizeRecords(lookup, "offer", catalog, ["title", "description"]);
 }
 
 export async function getBrandSchedule(brandId: string): Promise<{

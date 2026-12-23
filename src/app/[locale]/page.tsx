@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,6 +16,8 @@ import HeroPaddleSpinner from "@/components/HeroPaddleSpinner";
 import ScheduleSection from "@/components/ScheduleSection";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
+import { getI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n-shared";
 import {
   buildWhatsAppUrl,
   instagramHandle,
@@ -25,93 +26,64 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "Pickleball Demo Tour | Test the Best Paddles in Europe" },
-};
-
-const steps = [
-  {
-    number: "01",
-    title: "Find us",
-    text: "At tournaments, Opens and clubs across Europe.",
-    image: "/images/pickleball-demo-tour-find-us.webp",
-    alt: "Players discovering the Pickleball Demo Tour at a pickleball court",
-  },
-  {
-    number: "02",
-    title: "Test the paddles",
-    text: "Compare power, control, spin and feel - side by side.",
-    image: "/images/pickleball-paddle-testing-demo.webp",
-    alt: "Player testing pickleball paddles at a demo event",
-  },
-  {
-    number: "03",
-    title: "Find your match",
-    text: "Choose your next paddle with confidence.",
-    image: "/images/find-your-pickleball-paddle.webp",
-    alt: "Player finding the right pickleball paddle",
-  },
-  {
-    number: "04",
-    title: "Get your code",
-    text: "Get an exclusive coupon code and order directly from the brand.",
-    image: "/images/pickleball-demo-tour-coupon-code.webp",
-    alt: "Player receiving an exclusive pickleball paddle coupon code",
-  },
-];
-
-const playerBenefits = [
-  "Top brands, all in one place",
-  "Compare paddles, side by side",
-  "Discover the latest models and technologies",
-  "Test as many as you want, 100% free",
-];
-
-const brandServices = [
-  "Transport & logistics",
-  "Event setup & management",
-  "Player demos & guidance",
-  "Brand exposure & social media content",
-];
-
-const destinations = [
-  {
-    abbr: "PPA",
-    title: "PPA Tour",
-    logo: "/images/tour-ppa.webp",
-    logoWidth: 512,
-    logoHeight: 512,
-    logoClass: "h-12 w-auto max-w-[140px] object-contain sm:h-14",
-  },
-  {
-    abbr: "APP",
-    title: "APP Tour",
-    logo: "/images/tour-app.png",
-    logoWidth: 1678,
-    logoHeight: 323,
-    logoClass: "h-8 w-auto max-w-[150px] object-contain sm:h-9",
-  },
-  { abbr: "OPEN", title: "International Opens" },
-  {
-    abbr: "EU",
-    title: "Major European events",
-    logo: "/images/europe.svg",
-    logoWidth: 900,
-    logoHeight: 600,
-    logoClass: "h-12 w-auto max-w-[160px] object-contain sm:h-14",
-  },
-];
-
-export default async function HomePage() {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const { t } = await getI18n(locale);
   const [settings, brands, events] = await Promise.all([
-    getSettings(),
-    getBrands(),
-    getEvents(),
+    getSettings(locale),
+    getBrands({ locale }),
+    getEvents(locale),
   ]);
+
+  const steps = [1, 2, 3, 4].map((index) => ({
+    number: `0${index}`,
+    title: t(`home.step.${index}.title`),
+    text: t(`home.step.${index}.text`),
+    image: [
+      "/images/pickleball-demo-tour-find-us.webp",
+      "/images/pickleball-paddle-testing-demo.webp",
+      "/images/find-your-pickleball-paddle.webp",
+      "/images/pickleball-demo-tour-coupon-code.webp",
+    ][index - 1],
+    alt: t(`home.step.${index}.alt`),
+  }));
+  const playerBenefits = [1, 2, 3, 4].map((index) => t(`home.players.benefit${index}`));
+  const brandServices = [1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`));
+  const destinations = [
+    {
+      abbr: "PPA",
+      title: t("home.destination.ppa"),
+      logo: "/images/tour-ppa.webp",
+      logoWidth: 512,
+      logoHeight: 512,
+      logoClass: "h-12 w-auto max-w-[140px] object-contain sm:h-14",
+    },
+    {
+      abbr: "APP",
+      title: t("home.destination.app"),
+      logo: "/images/tour-app.png",
+      logoWidth: 1678,
+      logoHeight: 323,
+      logoClass: "h-8 w-auto max-w-[150px] object-contain sm:h-9",
+    },
+    { abbr: "OPEN", title: t("home.destination.open") },
+    {
+      abbr: "EU",
+      title: t("home.destination.eu"),
+      logo: "/images/europe.svg",
+      logoWidth: 900,
+      logoHeight: 600,
+      logoClass: "h-12 w-auto max-w-[160px] object-contain sm:h-14",
+    },
+  ];
 
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    "Hello Pickleball Demo Tour!",
+    t("common.whatsAppGreeting"),
   );
 
   const brandsWithLogos = brands.filter((brand) => Boolean(brand.logo_url));
@@ -124,7 +96,7 @@ export default async function HomePage() {
       logo: brand.logo_url as string,
     })),
     ...(missingBrandLogo || brandsWithLogos.length === 0
-      ? [{ key: "coming-soon", brandId: null, name: "Coming soon", logo: null }]
+      ? [{ key: "coming-soon", brandId: null, name: t("common.comingSoon"), logo: null }]
       : []),
   ];
 
@@ -134,7 +106,7 @@ export default async function HomePage() {
         {item.logo ? (
           <Image
             src={item.logo}
-            alt={`${item.name} logo`}
+            alt={t("common.brandLogoAlt", { name: item.name })}
             width={160}
             height={56}
             className="h-10 w-auto max-w-[130px] object-contain"
@@ -149,8 +121,8 @@ export default async function HomePage() {
     return item.brandId ? (
       <a
         key={item.key}
-        href={`/brands?brand=${item.brandId}`}
-        aria-label={`Discover ${item.name}`}
+        href={`${localePath(locale, "/brands")}?brand=${item.brandId}`}
+        aria-label={t("common.discoverBrand", { name: item.name })}
       >
         {card}
       </a>
@@ -165,7 +137,7 @@ export default async function HomePage() {
         href="#home"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-navy"
       >
-        Skip to content
+        {t("common.skipToContent")}
       </a>
       <Navbar settings={settings} />
 
@@ -184,11 +156,11 @@ export default async function HomePage() {
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a href="#schedule" className="btn btn-primary">
-                    Find an event
+                    {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
                   </a>
                   <a href="#contact-brands" className="btn btn-secondary">
-                    Brands: join the tour
+                    {t("home.hero.ctaBrands")}
                   </a>
                 </div>
 
@@ -196,7 +168,7 @@ export default async function HomePage() {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
                     <Check size={12} strokeWidth={3.5} />
                   </span>
-                  100% free for players to try.
+                  {t("common.freeForPlayers")}
                 </p>
               </div>
 
@@ -211,15 +183,15 @@ export default async function HomePage() {
         <section id="concept" className="section bg-white">
           <div className="container-page">
             <div>
-              <span className="eyebrow">How it works</span>
+              <span className="eyebrow">{t("home.concept.eyebrow")}</span>
               <h2 className="display-section mt-3 max-w-3xl text-4xl text-navy sm:text-5xl">
-                Always try before making a decision.
+                {t("home.concept.title")}
               </h2>
             </div>
 
             <StepsSlider steps={steps} />
             <p className="mt-2 text-xs text-muted md:hidden">
-              Swipe to explore the 4 steps.
+              {t("home.concept.swipe")}
             </p>
           </div>
         </section>
@@ -228,15 +200,12 @@ export default async function HomePage() {
         <section id="for-players" className="section bg-ice">
           <div className="container-page grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-6">
-              <span className="eyebrow">For players</span>
+              <span className="eyebrow">{t("home.players.eyebrow")}</span>
               <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                The right paddle for you is waiting to be tested.
+                {t("home.players.title")}
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-                Buying a paddle without trying it first is a gamble. Don’t just
-                trust the marketing. Get on the court, test the latest models
-                from leading brands and discover for yourself what the right
-                paddle can do for your game.
+                {t("home.players.text")}
               </p>
 
               <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
@@ -254,7 +223,7 @@ export default async function HomePage() {
               </ul>
 
               <a href="#schedule" className="btn btn-primary mt-7">
-                Check the upcoming schedule
+                {t("home.players.cta")}
                 <ArrowRight size={18} />
               </a>
             </div>
@@ -263,7 +232,7 @@ export default async function HomePage() {
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
                 <Image
                   src="/images/hero-home.webp"
-                  alt="Pickleball paddle and ball on a blue court"
+                  alt={t("home.hero.heroAlt")}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover object-[65%_center]"
@@ -277,9 +246,9 @@ export default async function HomePage() {
         <section className="section bg-white">
           <div className="container-page">
             <div>
-              <span className="eyebrow">Participating brands</span>
+              <span className="eyebrow">{t("home.brands.eyebrow")}</span>
               <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                The brands. The technology. The experience.
+                {t("home.brands.title")}
               </h2>
             </div>
 
@@ -307,17 +276,17 @@ export default async function HomePage() {
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <Link
-                href="/brands"
+                href={localePath(locale, "/brands")}
                 className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy underline decoration-ball decoration-2 underline-offset-4 transition-colors hover:text-brand"
               >
-                Browse all brands &amp; paddles
+                {t("home.brands.browse")}
                 <ArrowRight size={15} />
               </Link>
               <a
                 href="#contact-brands"
                 className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f1cc3c]"
               >
-                + Your brand here
+                {t("home.brands.yourBrand")}
                 <ArrowRight size={15} />
               </a>
             </div>
@@ -328,12 +297,11 @@ export default async function HomePage() {
                 <div className="flex items-center gap-3">
                   <Trophy size={22} className="text-brand" />
                   <h3 className="font-display text-2xl font-800 uppercase text-navy sm:text-3xl">
-                    On tour across Europe
+                    {t("home.brands.tourTitle")}
                   </h3>
                 </div>
                 <p className="max-w-md text-xs leading-relaxed text-muted md:text-right">
-                  Event destinations and tournament references only - no
-                  official partnership or endorsement implied.
+                  {t("home.brands.disclaimer")}
                 </p>
               </div>
               <div className="marquee-wrap marquee-fade mt-7 overflow-hidden">
@@ -353,7 +321,7 @@ export default async function HomePage() {
                             {item.logo ? (
                               <Image
                                 src={item.logo}
-                                alt={`${item.title} logo`}
+                                alt={t("common.brandLogoAlt", { name: item.title })}
                                 width={item.logoWidth}
                                 height={item.logoHeight}
                                 className={item.logoClass}
@@ -363,7 +331,7 @@ export default async function HomePage() {
                                 size={34}
                                 strokeWidth={1.7}
                                 className="text-brand"
-                                aria-label="International Opens cup"
+                                aria-label={t("home.destination.openAria")}
                               />
                             )}
                           </div>
@@ -384,12 +352,12 @@ export default async function HomePage() {
         <section id="schedule" className="section bg-ice">
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className="eyebrow">Tour schedule</span>
+              <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                Where to find us next.
+                {t("home.schedule.title")}
               </h2>
               <p className="mt-3 text-base leading-relaxed text-muted">
-                Upcoming stops. Free for players.
+                {t("home.schedule.text")}
               </p>
             </div>
             <div className="mt-8">
@@ -402,14 +370,12 @@ export default async function HomePage() {
         <section id="for-brands" className="section bg-ice">
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className="eyebrow">For paddle brands</span>
+              <span className="eyebrow">{t("home.brandsSection.eyebrow")}</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                Your paddles. In players’ hands.
+                {t("home.brandsSection.title")}
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-                We bring your paddles directly to tournaments, clubs and
-                pickleball communities across Europe, giving players the chance
-                to test and compare your products on court.
+                {t("home.brandsSection.text")}
               </p>
             </div>
 
@@ -428,14 +394,12 @@ export default async function HomePage() {
               <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-8">
                   <h3 className="display-section text-3xl sm:text-4xl md:text-5xl">
-                    You send the demo paddles.
+                    {t("home.brandsSection.cardTitle1")}
                     <br />
-                    We take care of the rest.
+                    {t("home.brandsSection.cardTitle2")}
                   </h3>
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75">
-                    No need to attend events, hire staff, organise transport,
-                    set up demo areas or manage player sessions. We handle
-                    everything.
+                    {t("home.brandsSection.cardText")}
                   </p>
                   <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                     {brandServices.map((service) => (
@@ -453,7 +417,7 @@ export default async function HomePage() {
                 </div>
                 <div className="lg:col-span-4 lg:text-right">
                   <a href="#contact-brands" className="btn btn-white">
-                    Let’s talk
+                    {t("home.brandsSection.cta")}
                     <ArrowRight size={18} />
                   </a>
                 </div>
@@ -467,20 +431,15 @@ export default async function HomePage() {
         <section id="for-clubs" className="section bg-navy text-white">
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className="eyebrow text-sky">For clubs &amp; organizers</span>
+              <span className="eyebrow text-sky">{t("home.clubs.eyebrow")}</span>
               <h2 className="display-section mt-3 text-4xl text-white sm:text-5xl">
-                Bring the demo experience to your club.
+                {t("home.clubs.title")}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/75">
-                Tournament, busy club or venue? We bring the paddles, the setup
-                and the experience - free for your players.
+                {t("home.clubs.text")}
               </p>
               <ul className="mt-5 space-y-2">
-                {[
-                  "Paddles from leading brands",
-                  "Turnkey demo setup",
-                  "Free for your players",
-                ].map((item) => (
+                {[1, 2, 3].map((index) => t(`home.clubs.item${index}`)).map((item) => (
                   <li
                     key={item}
                     className="flex items-center gap-2.5 text-sm font-600 text-white/90"
@@ -493,7 +452,7 @@ export default async function HomePage() {
                 ))}
               </ul>
               <a href="#contact-clubs" className="btn btn-white mt-7">
-                Host a demo event
+                {t("home.clubs.cta")}
                 <ArrowRight size={18} />
               </a>
             </div>
@@ -507,9 +466,9 @@ export default async function HomePage() {
           <span id="contact-clubs" className="block" aria-hidden="true" />
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className="eyebrow">Contact</span>
+              <span className="eyebrow">{t("home.contact.eyebrow")}</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                Let’s get in touch.
+                {t("home.contact.title")}
               </h2>
             </div>
 
@@ -529,10 +488,10 @@ export default async function HomePage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                      WhatsApp
+                      {t("common.whatsapp")}
                     </span>
                     <span className="block truncate font-display text-base font-700 text-navy">
-                      Chat on WhatsApp
+                      {t("common.chatWhatsApp")}
                     </span>
                   </span>
                   <ArrowUpRight
@@ -546,7 +505,7 @@ export default async function HomePage() {
                     <MessageCircle size={18} />
                   </span>
                   <span className="font-display text-sm font-700 text-muted">
-                    WhatsApp coming soon
+                    {t("common.whatsAppComingSoon")}
                   </span>
                 </div>
               )}
@@ -561,7 +520,7 @@ export default async function HomePage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                      Email
+                      {t("common.email")}
                     </span>
                     <span className="block truncate font-display text-base font-700 text-navy">
                       {settings.contactEmail}
@@ -578,7 +537,7 @@ export default async function HomePage() {
                     <Mail size={18} />
                   </span>
                   <span className="font-display text-sm font-700 text-muted">
-                    Email coming soon
+                    {t("common.emailComingSoon")}
                   </span>
                 </div>
               )}
@@ -594,7 +553,7 @@ export default async function HomePage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                    Personal Instagram
+                    {t("common.personalInstagram")}
                   </span>
                   <span className="block truncate font-display text-base font-700 text-navy">
                     {instagramHandle(settings.instagramPersonalUrl)}
@@ -617,7 +576,7 @@ export default async function HomePage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                    Tour Instagram
+                    {t("common.tourInstagram")}
                   </span>
                   <span className="block truncate font-display text-base font-700 text-navy">
                     {instagramHandle(settings.instagramTourUrl)}
@@ -633,7 +592,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <Footer settings={settings} />
+      <Footer settings={settings} locale={locale} />
 
     </>
   );

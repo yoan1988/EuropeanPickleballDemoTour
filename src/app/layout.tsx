@@ -1,16 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
+import { getUiMessages } from "@/lib/i18n";
+import { makeTranslator } from "@/lib/i18n-shared";
 
 const barlow = Barlow_Condensed({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["600", "700", "800"],
   variable: "--font-barlow",
   display: "swap",
 });
 
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext", "cyrillic", "greek"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -19,50 +22,22 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   "https://european-pickleball-demo-tour.vercel.app";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Pickleball Demo Tour | Test the Best Paddles in Europe",
-    template: "%s | Pickleball Demo Tour",
-  },
-  description:
-    "The Pickleball Demo Tour brings paddles from leading international brands to tournaments, Opens and clubs across Europe. Free for players, at tournaments and clubs across Europe.",
-  keywords: [
-    "Pickleball Demo Tour",
-    "pickleball paddle demo",
-    "test pickleball paddles",
-    "pickleball Europe",
-    "pickleball events",
-    "JOOLA",
-    "Selkirk",
-    "CRBN",
-    "Paddletek",
-    "Gearbox",
-    "AIREO",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "en_GB",
-    url: siteUrl,
-    siteName: "Pickleball Demo Tour",
-    title: "Pickleball Demo Tour | Test the Best Paddles in Europe",
-    description:
-      "Test the latest pickleball paddles from leading international brands at tournaments, Opens and clubs across Europe. Free for players.",
-    images: [{ url: "/images/hero-home.webp", width: 2400, height: 1466 }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Pickleball Demo Tour | Test the Best Paddles in Europe",
-    description:
-      "Test the latest pickleball paddles from leading international brands across Europe. Free for players.",
-    images: ["/images/hero-home.webp"],
-  },
-  icons: {
-    icon: "/icon.png",
-    shortcut: "/icon.png",
-    apple: "/icon.png",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = makeTranslator(await getUiMessages("en"));
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: t("meta.home.title"),
+      template: `%s | ${t("site.name")}`,
+    },
+    description: t("meta.home.description"),
+    icons: {
+      icon: "/icon.png",
+      shortcut: "/icon.png",
+      apple: "/icon.png",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0a1f3c",
@@ -70,11 +45,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const requestHeaders = await headers();
+  const lang = requestHeaders.get("x-locale") || "en";
   return (
-    <html lang="en" className={`${barlow.variable} ${inter.variable}`}>
+    <html lang={lang} className={`${barlow.variable} ${inter.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

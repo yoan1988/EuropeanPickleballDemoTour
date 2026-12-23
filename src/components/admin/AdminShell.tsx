@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Inbox,
   LayoutDashboard,
+  Languages,
   LogOut,
   Receipt,
   Settings,
@@ -28,6 +29,7 @@ const navItems = [
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/testers", label: "Testers", icon: Users },
+  { href: "/admin/translations", label: "Translations", icon: Languages },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -75,7 +77,7 @@ export default function AdminShell({
     <div className="min-h-screen bg-[#f5f8fc]">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-navy px-4 py-6 text-white lg:flex">
         <Link href="/admin" className="rounded-lg px-2">
-          <Logo variant="light" />
+          <Logo variant="light" alt="Pickleball Demo Tour" />
         </Link>
         <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-sky">
           Admin dashboard
@@ -120,7 +122,7 @@ export default function AdminShell({
       <div className="sticky top-0 z-30 border-b border-line bg-white lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Link href="/admin">
-            <Logo />
+            <Logo alt="Pickleball Demo Tour" />
           </Link>
           <form action={signOutAction}>
             <button

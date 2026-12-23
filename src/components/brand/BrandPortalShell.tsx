@@ -75,7 +75,7 @@ export default function BrandPortalShell({
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <Link href="/brand-portal">
-                <Logo />
+                <Logo alt="Pickleball Demo Tour" />
               </Link>
               <span className="hidden h-8 w-px bg-line sm:block" />
               <div className="hidden sm:block">

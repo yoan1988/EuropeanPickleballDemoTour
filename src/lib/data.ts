@@ -9,6 +9,7 @@ import type {
 } from "./types";
 import { DEFAULT_SETTINGS } from "./settings";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
+import { contentKey, getContentTranslations, localizeRecords } from "./i18n";
 
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
   PPA: "PPA Tour",
@@ -48,7 +49,7 @@ function mapEventRow(row: RawEventRow): EventWithBrands {
   return { ...event, brands, demoProducts };
 }
 
-export async function getSettings(): Promise<SiteSettings> {
+export async function getSettings(locale = "en"): Promise<SiteSettings> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("site_settings")
@@ -65,11 +66,19 @@ export async function getSettings(): Promise<SiteSettings> {
       settings[row.key] = row.value ?? "";
     }
   }
+  if (locale !== "en") {
+    const lookup = await getContentTranslations(locale);
+    for (const key of Object.keys(DEFAULT_SETTINGS)) {
+      const translated = lookup.get(contentKey("setting", key, "value"));
+      if (translated !== undefined) settings[key] = translated;
+    }
+  }
   return settings as unknown as SiteSettings;
 }
 
 export async function getBrands(options?: {
   includeHidden?: boolean;
+  locale?: string;
 }): Promise<Brand[]> {
   const supabase = createPublicClient();
   let query = supabase
@@ -86,10 +95,13 @@ export async function getBrands(options?: {
     console.error("Failed to load brands:", error.message);
     return [];
   }
-  return (data ?? []) as Brand[];
+  const brands = (data ?? []) as Brand[];
+  if (!options?.locale || options.locale === "en") return brands;
+  const lookup = await getContentTranslations(options.locale);
+  return localizeRecords(lookup, "brand", brands, ["description"]);
 }
 
-export async function getEvents(): Promise<EventWithBrands[]> {
+export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("events")
@@ -104,7 +116,15 @@ export async function getEvents(): Promise<EventWithBrands[]> {
     return [];
   }
 
-  return (data ?? []).map((row) => mapEventRow(row as RawEventRow));
+  const events = (data ?? []).map((row) => mapEventRow(row as RawEventRow));
+  if (locale === "en") return events;
+  const lookup = await getContentTranslations(locale);
+  return localizeRecords(lookup, "event", events, [
+    "title",
+    "venue",
+    "description",
+    "country",
+  ]);
 }
 
 export async function getAdminBrands(): Promise<Brand[]> {

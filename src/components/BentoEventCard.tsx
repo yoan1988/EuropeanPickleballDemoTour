@@ -11,7 +11,8 @@ import {
   X,
 } from "lucide-react";
 import type { Brand, EventCategory, EventWithBrands } from "@/lib/types";
-import { formatCategory, formatEventDate } from "@/lib/format";
+import { formatEventDate } from "@/lib/format";
+import { useI18n } from "@/components/I18nProvider";
 
 const categoryStyles: Record<EventCategory, string> = {
   PPA: "bg-navy text-white",
@@ -52,6 +53,9 @@ export default function BentoEventCard({
   action?: ReactNode;
   badge?: ReactNode;
 }) {
+  const { locale, languages, t } = useI18n();
+  const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
+  const categoryLabel = t(`category.${event.category.toLowerCase()}`);
   const [open, setOpen] = useState(false);
   const imageSrc = event.image_url || "/images/event-placeholder.svg";
 
@@ -62,7 +66,7 @@ export default function BentoEventCard({
           type="button"
           onClick={() => setOpen(true)}
           className="flex w-full flex-col text-left"
-          aria-label={`View event details for ${event.title}`}
+          aria-label={t("event.viewDetails", { title: event.title })}
         >
           <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
             <Image
@@ -76,14 +80,14 @@ export default function BentoEventCard({
           <span className="flex w-full items-center justify-between gap-3 p-5">
             <span className="min-w-0">
               <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
-                {formatCategory(event.category)}
+                {categoryLabel}
               </span>
               <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
                 {event.title}
               </span>
               <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
                 <CalendarDays size={14} />
-                {formatEventDate(event.start_date, event.end_date)} -{" "}
+                {formatEventDate(event.start_date, event.end_date, intlLocale)} -{" "}
                 {event.city}, {event.country}
               </span>
               {badge && <span className="mt-2 inline-flex">{badge}</span>}
@@ -105,14 +109,14 @@ export default function BentoEventCard({
             <span
               className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] ${categoryStyles[event.category]}`}
             >
-              {formatCategory(event.category)}
+              {categoryLabel}
             </span>
             <span className="rounded-full bg-ice px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-navy">
-              {event.status === "completed" ? "Completed" : "Upcoming"}
+              {event.status === "completed" ? t("event.completed") : t("event.upcoming")}
             </span>
             <span className="flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.1em] text-navy">
               <CalendarDays size={15} />
-              {formatEventDate(event.start_date, event.end_date)}
+              {formatEventDate(event.start_date, event.end_date, intlLocale)}
             </span>
             {badge}
           </div>
@@ -126,7 +130,7 @@ export default function BentoEventCard({
           className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
         >
           <X size={15} />
-          Close
+          {t("common.close")}
         </button>
       </div>
 
@@ -168,7 +172,7 @@ export default function BentoEventCard({
           {event.brands.length > 0 && (
             <div className="mt-5">
               <p className="mb-2 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                Confirmed participating brands
+                {t("event.confirmedBrands")}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {event.brands.map((brand) => (
@@ -181,7 +185,7 @@ export default function BentoEventCard({
           {event.demoProducts.length > 0 && (
             <p className="mt-4 text-xs leading-relaxed text-muted">
               <span className="font-700 uppercase tracking-[0.1em] text-navy">
-                Demo paddles:
+                {t("event.demoPaddles")}
               </span>{" "}
               {event.demoProducts.map((product) => product.name).join(", ")}
             </p>
@@ -197,7 +201,7 @@ export default function BentoEventCard({
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                Event information
+                {t("event.info")}
                 <ArrowUpRight size={15} />
               </a>
             </div>

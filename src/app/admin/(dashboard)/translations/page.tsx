@@ -1,0 +1,183 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { saveContentTranslation, saveUiTranslation } from "@/actions/admin-translations";
+import type { LanguageRow } from "@/lib/i18n-shared";
+
+export const dynamic = "force-dynamic";
+const PAGE_SIZE = 60;
+
+export default async function AdminTranslationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ locale?: string; q?: string; tab?: string; page?: string }>;
+}) {
+  await requireAdmin();
+  const params = await searchParams;
+  const admin = createAdminClient();
+  const { data: languageData } = await admin
+    .from("languages")
+    .select("code, name, native_name, locale, aliases, countries, is_default, is_active, sort_order")
+    .order("sort_order", { ascending: true });
+  const languages = (languageData ?? []) as LanguageRow[];
+  const locale = languages.some((item) => item.code === params.locale)
+    ? (params.locale as string)
+    : (languages.find((item) => item.is_default)?.code ?? "en");
+  const query = (params.q ?? "").trim();
+  const tab = params.tab === "content" ? "content" : "ui";
+  const page = Math.max(1, Number(params.page ?? "1") || 1);
+
+  let uiRows: { key: string; value: string }[] = [];
+  let contentRows: { entity_type: string; entity_id: string; field: string; value: string }[] = [];
+  let total = 0;
+  let english: Record<string, string> = {};
+
+  if (tab === "ui") {
+    let request = admin
+      .from("ui_translations")
+      .select("key, value", { count: "exact" })
+      .eq("locale", locale)
+      .order("key", { ascending: true })
+      .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    if (query) request = request.or(`key.ilike.%${query}%,value.ilike.%${query}%`);
+    const { data, count } = await request;
+    uiRows = (data ?? []) as { key: string; value: string }[];
+    total = count ?? 0;
+    const { data: enData } = await admin
+      .from("ui_translations")
+      .select("key, value")
+      .eq("locale", "en");
+    english = Object.fromEntries(
+      ((enData ?? []) as { key: string; value: string }[]).map((row) => [row.key, row.value]),
+    );
+  } else {
+    let request = admin
+      .from("content_translations")
+      .select("entity_type, entity_id, field, value", { count: "exact" })
+      .eq("locale", locale)
+      .order("entity_type", { ascending: true })
+      .order("entity_id", { ascending: true })
+      .order("field", { ascending: true })
+      .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    if (query) {
+      request = request.or(
+        `entity_type.ilike.%${query}%,entity_id.ilike.%${query}%,field.ilike.%${query}%,value.ilike.%${query}%`,
+      );
+    }
+    const { data, count } = await request;
+    contentRows = (data ?? []) as typeof contentRows;
+    total = count ?? 0;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const href = (nextLocale: string, nextTab = tab, nextPage = 1) =>
+    `/admin/translations?locale=${nextLocale}&tab=${nextTab}${query ? `&q=${encodeURIComponent(query)}` : ""}${nextPage > 1 ? `&page=${nextPage}` : ""}`;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Localisation</p>
+          <h1 className="mt-2 font-display text-3xl font-800 uppercase text-navy">Translations</h1>
+          <p className="mt-2 text-sm text-muted">
+            Every public label and content translation is stored in the database and can be edited here.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link href={href(locale, "ui")} className={tab === "ui" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm"}>
+            UI strings
+          </Link>
+          <Link href={href(locale, "content")} className={tab === "content" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm"}>
+            Content
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-1.5">
+        {languages.map((language) => (
+          <Link
+            key={language.code}
+            href={href(language.code)}
+            className={`rounded-lg border px-2.5 py-1.5 text-xs font-600 ${
+              language.code === locale ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-brand/40"
+            }`}
+          >
+            {language.native_name} <span className="opacity-60">({language.code})</span>
+          </Link>
+        ))}
+      </div>
+
+      <form className="mt-5 flex flex-wrap items-center gap-2" action="/admin/translations" method="get">
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="tab" value={tab} />
+        <input name="q" defaultValue={query} placeholder="Search keys or translations" className="field-input h-10 max-w-sm" />
+        <button type="submit" className="btn btn-secondary btn-sm">Search</button>
+        <span className="text-xs text-muted">{total} entries</span>
+      </form>
+
+      {tab === "ui" ? (
+        <div className="mt-5 space-y-2">
+          {uiRows.map((row) => (
+            <form key={row.key} action={saveUiTranslation} className="grid gap-3 rounded-xl border border-line bg-white p-4 lg:grid-cols-12">
+              <input type="hidden" name="key" value={row.key} />
+              <input type="hidden" name="locale" value={locale} />
+              <div className="lg:col-span-3">
+                <p className="break-all font-mono text-xs font-600 text-navy">{row.key}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{english[row.key]}</p>
+              </div>
+              <textarea name="value" defaultValue={row.value} rows={2} className="field-input lg:col-span-8" />
+              <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
+            </form>
+          ))}
+          {uiRows.length === 0 && <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">No UI translations found.</p>}
+        </div>
+      ) : (
+        <div className="mt-5 space-y-2">
+          <form action={saveContentTranslation} className="grid gap-2 rounded-xl border border-dashed border-line bg-ice/50 p-4 lg:grid-cols-12">
+            <input type="hidden" name="locale" value={locale} />
+            <input name="entity_type" placeholder="entity_type (event, brand, product, offer, setting)" className="field-input lg:col-span-2" required />
+            <input name="entity_id" placeholder="entity_id (UUID or setting key)" className="field-input lg:col-span-3" required />
+            <input name="field" placeholder="field (title, description, ...)" className="field-input lg:col-span-2" required />
+            <textarea name="value" placeholder="Translated value" rows={2} className="field-input lg:col-span-4" required />
+            <button type="submit" className="btn btn-secondary btn-sm self-start lg:col-span-1">Add</button>
+          </form>
+          {contentRows.map((row) => (
+            <form
+              key={`${row.entity_type}-${row.entity_id}-${row.field}`}
+              action={saveContentTranslation}
+              className="grid gap-3 rounded-xl border border-line bg-white p-4 lg:grid-cols-12"
+            >
+              <input type="hidden" name="entity_type" value={row.entity_type} />
+              <input type="hidden" name="entity_id" value={row.entity_id} />
+              <input type="hidden" name="field" value={row.field} />
+              <input type="hidden" name="locale" value={locale} />
+              <div className="lg:col-span-3">
+                <p className="font-mono text-xs font-600 text-navy">{row.entity_type} / {row.field}</p>
+                <p className="mt-1 break-all font-mono text-[0.68rem] text-muted">{row.entity_id}</p>
+              </div>
+              <textarea name="value" defaultValue={row.value} rows={3} className="field-input lg:col-span-8" />
+              <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
+            </form>
+          ))}
+          {contentRows.length === 0 && <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">No content translations found.</p>}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+            <Link
+              key={number}
+              href={href(locale, tab, number)}
+              className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-600 ${
+                number === page ? "border-navy bg-navy text-white" : "border-line bg-white text-navy"
+              }`}
+            >
+              {number}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -4,16 +4,10 @@ import { createHash } from "crypto";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
+import { getTranslator } from "@/lib/i18n";
 import { sendEnquiryNotification } from "@/lib/email";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { Enquiry, EnquiryFormState, EnquiryType } from "@/lib/types";
-
-const SUCCESS_MESSAGES: Record<EnquiryType, string> = {
-  brand:
-    "Thank you! Your brand enquiry has been received. We’ll get back to you shortly to discuss the next steps.",
-  club: "Thank you! Your club or organizer enquiry has been received. We’ll be in touch soon.",
-  player: "Thanks for reaching out! We’ll get back to you as soon as possible.",
-};
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -44,16 +38,17 @@ async function handleEnquiry(
   type: EnquiryType,
   formData: FormData,
 ): Promise<EnquiryFormState> {
+  const t = await getTranslator(value(formData, "_locale"));
   // Honeypot: silently accept bot submissions without storing them.
   if (value(formData, "website_hp")) {
-    return { status: "success", message: SUCCESS_MESSAGES[type] };
+    return { status: "success", message: t(`enquiry.success.${type}`) };
   }
 
   const startedAt = Number(value(formData, "form_started_at"));
   if (startedAt && Date.now() - startedAt < 1200) {
     return {
       status: "error",
-      message: "Please take a moment to complete the form and try again.",
+      message: t("form.error.takeMoment"),
     };
   }
 
@@ -70,50 +65,50 @@ async function handleEnquiry(
   const consent = formData.get("consent") === "yes";
 
   if (contactName.length < 2) {
-    fieldErrors.contact_name = "Please enter your name.";
+    fieldErrors.contact_name = t("form.error.nameRequired");
   }
   if (!isEmail(email)) {
-    fieldErrors.email = "Please enter a valid email address.";
+    fieldErrors.email = t("form.error.emailInvalid");
   }
   if (message.length < 5) {
-    fieldErrors.message = "Please write a short message.";
+    fieldErrors.message = t("form.error.messageRequired");
   }
   if (message.length > 5000) {
-    fieldErrors.message = "Message is too long (5,000 characters max).";
+    fieldErrors.message = t("form.error.messageTooLong");
   }
   if (!consent) {
-    fieldErrors.consent = "Please accept the privacy policy to continue.";
+    fieldErrors.consent = t("form.error.consentRequired");
   }
 
   let website: string | null = null;
 
   if (type === "brand") {
     if (organization.length < 2) {
-      fieldErrors.organization = "Please enter your brand name.";
+      fieldErrors.organization = t("form.error.orgRequired");
     }
-    if (!country) fieldErrors.country = "Please enter your country.";
-    if (!instagram) fieldErrors.instagram = "Please enter your Instagram profile.";
+    if (!country) fieldErrors.country = t("form.error.countryRequired");
+    if (!instagram) fieldErrors.instagram = t("form.error.instagramRequired");
     if (!rawWebsite) {
-      fieldErrors.website = "Please enter your website.";
+      fieldErrors.website = t("form.error.websiteRequired");
     } else {
       website = normalizeUrl(rawWebsite);
       if (!isValidHttpUrl(website)) {
-        fieldErrors.website = "Please enter a valid website URL.";
+        fieldErrors.website = t("form.error.websiteInvalid");
       }
     }
   } else if (type === "club") {
     if (organization.length < 2) {
-      fieldErrors.organization = "Please enter your club or organization name.";
+      fieldErrors.organization = t("form.error.clubOrgRequired");
     }
-    if (!city) fieldErrors.city = "Please enter your city.";
-    if (!country) fieldErrors.country = "Please enter your country.";
+    if (!city) fieldErrors.city = t("form.error.cityRequired");
+    if (!country) fieldErrors.country = t("form.error.countryRequired");
     if (rawWebsite) website = rawWebsite.slice(0, 300);
   }
 
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Please check the highlighted fields and try again.",
+      message: t("form.error.checkFields"),
       fieldErrors,
     };
   }
@@ -137,7 +132,7 @@ async function handleEnquiry(
   if (recent && recent.length > 0) {
     return {
       status: "error",
-      message: "Please wait a minute before sending another message.",
+      message: t("form.error.waitMinute"),
     };
   }
 
@@ -169,7 +164,7 @@ async function handleEnquiry(
     console.error("Failed to save enquiry:", error?.message);
     return {
       status: "error",
-      message: "Something went wrong while sending your message. Please try again.",
+      message: t("form.error.genericMessage"),
     };
   }
 
@@ -183,5 +178,5 @@ async function handleEnquiry(
     console.error("Notification error:", emailError);
   }
 
-  return { status: "success", message: SUCCESS_MESSAGES[type] };
+  return { status: "success", message: t(`enquiry.success.${type}`) };
 }

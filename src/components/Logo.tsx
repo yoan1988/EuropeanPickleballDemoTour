@@ -2,13 +2,15 @@ import Image from "next/image";
 
 export default function Logo({
   variant = "dark",
+  alt,
 }: {
   variant?: "dark" | "light";
+  alt: string;
 }) {
   const image = (
     <Image
       src="/images/logo-pickleball-demo-tour.webp"
-      alt="Pickleball Demo Tour"
+      alt={alt}
       width={676}
       height={162}
       priority

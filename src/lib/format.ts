@@ -1,20 +1,21 @@
 export function formatEventDate(
   startDate: string,
   endDate?: string | null,
+  locale = "en-GB",
 ): string {
   const start = new Date(`${startDate}T00:00:00Z`);
   const end = endDate ? new Date(`${endDate}T00:00:00Z`) : null;
   if (Number.isNaN(start.getTime())) return startDate;
 
-  const day = new Intl.DateTimeFormat("en-GB", {
+  const day = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     timeZone: "UTC",
   });
-  const month = new Intl.DateTimeFormat("en-GB", {
+  const month = new Intl.DateTimeFormat(locale, {
     month: "short",
     timeZone: "UTC",
   });
-  const year = new Intl.DateTimeFormat("en-GB", {
+  const year = new Intl.DateTimeFormat(locale, {
     year: "numeric",
     timeZone: "UTC",
   });
@@ -39,10 +40,10 @@ export function formatEventDate(
   return `${day.format(start)} ${month.format(start)} ${year.format(start)} – ${day.format(end)} ${month.format(end)} ${year.format(end)}`;
 }
 
-export function formatDateTime(value: string): string {
+export function formatDateTime(value: string, locale = "en-GB"): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -51,10 +52,10 @@ export function formatDateTime(value: string): string {
   }).format(date);
 }
 
-export function formatShortDate(value: string): string {
+export function formatShortDate(value: string, locale = "en-GB"): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -76,10 +77,10 @@ export function formatCategory(category: string): string {
   }
 }
 
-export function formatMonthKey(key: string): string {
+export function formatMonthKey(key: string, locale = "en-GB"): string {
   const [year, month] = key.split("-").map(Number);
   if (!year || !month) return key;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",

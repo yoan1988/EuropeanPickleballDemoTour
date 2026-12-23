@@ -12,6 +12,7 @@ import {
 import BentoEventCard from "@/components/BentoEventCard";
 import type { EventWithBrands } from "@/lib/types";
 import { formatMonthKey } from "@/lib/format";
+import { useI18n } from "@/components/I18nProvider";
 
 type CategoryFilter = "all" | "tournaments" | "club";
 
@@ -20,6 +21,8 @@ export default function ScheduleSection({
 }: {
   events: EventWithBrands[];
 }) {
+  const { locale, languages, t } = useI18n();
+  const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [country, setCountry] = useState("all");
   const [month, setMonth] = useState("all");
@@ -86,7 +89,7 @@ export default function ScheduleSection({
           aria-controls="schedule-filters"
           className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:border-brand/40"
         >
-          Filters
+          {t("schedule.filters")}
           <span
             className={`flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ${
               filtersOpen ? "" : "pulse-plus"
@@ -106,13 +109,13 @@ export default function ScheduleSection({
             <div
               className="flex flex-wrap items-center gap-2"
               role="group"
-              aria-label="Filter events by type"
+              aria-label={t("schedule.filterAria")}
             >
               {(
                 [
-                  ["all", "All events"],
-                  ["tournaments", "Tournaments"],
-                  ["club", "Club demos"],
+                  ["all", t("schedule.allEvents")],
+                  ["tournaments", t("schedule.tournaments")],
+                  ["club", t("schedule.clubDemos")],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -137,7 +140,7 @@ export default function ScheduleSection({
                   htmlFor="month-filter"
                   className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
                 >
-                  Month
+                  {t("schedule.month")}
                 </label>
                 <div className="relative">
                   <select
@@ -146,10 +149,10 @@ export default function ScheduleSection({
                     onChange={(event) => setMonth(event.target.value)}
                     className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
                   >
-                    <option value="all">All months</option>
+                    <option value="all">{t("schedule.allMonths")}</option>
                     {months.map((item) => (
                       <option key={item} value={item}>
-                        {formatMonthKey(item)}
+                        {formatMonthKey(item, intlLocale)}
                       </option>
                     ))}
                   </select>
@@ -164,7 +167,7 @@ export default function ScheduleSection({
                   htmlFor="country-filter"
                   className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
                 >
-                  Country
+                  {t("schedule.country")}
                 </label>
                 <div className="relative">
                   <select
@@ -173,7 +176,7 @@ export default function ScheduleSection({
                     onChange={(event) => setCountry(event.target.value)}
                     className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
                   >
-                    <option value="all">All countries</option>
+                    <option value="all">{t("schedule.allCountries")}</option>
                     {countries.map((item) => (
                       <option key={item} value={item}>
                         {item}
@@ -193,7 +196,7 @@ export default function ScheduleSection({
                   className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
                 >
                   <RotateCcw size={14} />
-                  Reset
+                  {t("schedule.reset")}
                 </button>
               )}
             </div>
@@ -213,23 +216,23 @@ export default function ScheduleSection({
             <CalendarDays size={28} />
           </span>
           <h3 className="mx-auto mt-5 max-w-2xl font-display text-3xl font-800 uppercase leading-tight text-navy">
-            New dates coming soon. Stay tuned.
+            {t("schedule.emptyTitle")}
           </h3>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-            Follow us on Instagram for announcements.
+            {t("schedule.emptyText")}
           </p>
         </div>
       ) : (
         <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10 text-center">
           <p className="font-display text-2xl font-700 uppercase text-navy">
-            No events match these filters.
+            {t("schedule.noMatch")}
           </p>
           <button
             type="button"
             onClick={resetFilters}
             className="btn btn-secondary btn-sm mt-5"
           >
-            Reset filters
+            {t("schedule.resetFilters")}
           </button>
         </div>
       )}
@@ -243,7 +246,7 @@ export default function ScheduleSection({
             className="inline-flex items-center gap-2 font-display text-base font-700 uppercase tracking-[0.1em] text-navy transition-colors hover:text-brand"
           >
             <Clock3 size={18} />
-            {showCompleted ? "Hide" : "Show"} past events
+            {showCompleted ? t("schedule.hidePast") : t("schedule.showPast")}
             <span className="rounded-full bg-mist px-2.5 py-0.5 text-sm">
               {completed.length}
             </span>
@@ -256,7 +259,7 @@ export default function ScheduleSection({
                 ))
               ) : (
                 <p className="text-sm text-muted">
-                  No past events match these filters.
+                  {t("schedule.noPast")}
                 </p>
               )}
             </div>

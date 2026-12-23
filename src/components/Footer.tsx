@@ -4,31 +4,39 @@ import Logo from "./Logo";
 import { InstagramIcon } from "./InstagramIcon";
 import type { SiteSettings } from "@/lib/types";
 import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
+import { getI18n } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n-shared";
 
-const navLinks = [
-  { label: "Home", href: "/#home" },
-  { label: "The Concept", href: "/#concept" },
-  { label: "For Players", href: "/#for-players" },
-  { label: "For Brands", href: "/#for-brands" },
-  { label: "For Clubs", href: "/#for-clubs" },
-  { label: "Schedule", href: "/#schedule" },
-  { label: "Contact", href: "/#contact" },
-  { label: "Brands directory", href: "/brands" },
-  { label: "Brand login", href: "/brand-portal/login" },
-];
-
-export default function Footer({ settings }: { settings: SiteSettings }) {
+export default async function Footer({
+  settings,
+  locale,
+}: {
+  settings: SiteSettings;
+  locale: string;
+}) {
+  const { t } = await getI18n(locale);
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    "Hello Pickleball Demo Tour!",
+    t("common.whatsAppGreeting"),
   );
-  const year = new Date().getFullYear();
+  const home = localePath(locale);
+  const navLinks = [
+    { label: t("nav.home"), href: `${home}/#home` },
+    { label: t("nav.concept"), href: `${home}/#concept` },
+    { label: t("nav.players"), href: `${home}/#for-players` },
+    { label: t("nav.brands"), href: `${home}/#for-brands` },
+    { label: t("nav.clubs"), href: `${home}/#for-clubs` },
+    { label: t("nav.schedule"), href: `${home}/#schedule` },
+    { label: t("nav.contact"), href: `${home}/#contact` },
+    { label: t("footer.brandsDirectory"), href: localePath(locale, "/brands") },
+    { label: t("footer.brandLogin"), href: "/brand-portal/login" },
+  ];
 
   return (
     <footer className="border-t border-line bg-white text-navy">
       <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-14">
         <div className="lg:col-span-5">
-          <Logo />
+          <Logo alt={t("site.name")} />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             {settings.footerDescription}
           </p>
@@ -39,7 +47,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label={`Personal Instagram profile-${instagramHandle(settings.instagramPersonalUrl)}`}
+                aria-label={`${t("common.personalInstagram")} ${instagramHandle(settings.instagramPersonalUrl)}`}
               >
                 <InstagramIcon size={18} />
               </a>
@@ -50,7 +58,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label={`Tour Instagram profile-${instagramHandle(settings.instagramTourUrl)}`}
+                aria-label={`${t("common.tourInstagram")} ${instagramHandle(settings.instagramTourUrl)}`}
               >
                 <InstagramIcon size={18} />
               </a>
@@ -61,7 +69,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label="Contact us on WhatsApp"
+                aria-label={t("common.chatWhatsApp")}
               >
                 <MessageCircle size={18} />
               </a>
@@ -70,7 +78,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               <a
                 href={`mailto:${settings.contactEmail}`}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label={`Email ${settings.contactEmail}`}
+                aria-label={`${t("common.email")} ${settings.contactEmail}`}
               >
                 <Mail size={18} />
               </a>
@@ -80,7 +88,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
 
         <div className="lg:col-span-3">
           <h2 className="font-display text-xs font-700 uppercase tracking-[0.16em] text-muted">
-            Navigation
+            {t("footer.navigation")}
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 lg:grid-cols-1">
             {navLinks.map((link) => (
@@ -98,7 +106,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
 
         <div className="lg:col-span-4">
           <h2 className="font-display text-xs font-700 uppercase tracking-[0.16em] text-muted">
-            Get in touch
+            {t("footer.getInTouch")}
           </h2>
           <ul className="mt-4 space-y-3 text-sm text-navy/75">
             <li>
@@ -113,7 +121,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               ) : (
                 <span className="inline-flex items-center gap-2 text-muted">
                   <Mail size={15} />
-                  Email placeholder - to configure
+                  {t("common.emailPlaceholder")}
                 </span>
               )}
             </li>
@@ -126,12 +134,12 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                   className="inline-flex items-center gap-2 transition-colors hover:text-brand"
                 >
                   <MessageCircle size={15} />
-                  Chat on WhatsApp
+                  {t("common.chatWhatsApp")}
                 </a>
               ) : (
                 <span className="inline-flex items-center gap-2 text-muted">
                   <MessageCircle size={15} />
-                  WhatsApp placeholder - to configure
+                  {t("common.whatsAppPlaceholder")}
                 </span>
               )}
             </li>
@@ -163,16 +171,19 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
 
       <div className="border-t border-line">
         <div className="container-page flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            {settings.footerCopyright ||
-              `© ${year} Pickleball Demo Tour. All rights reserved.`}
-          </p>
+          <p>{settings.footerCopyright}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/privacy" className="transition-colors hover:text-brand">
-              Privacy Policy
+            <Link
+              href={localePath(locale, "/privacy")}
+              className="transition-colors hover:text-brand"
+            >
+              {t("footer.privacy")}
             </Link>
-            <Link href="/cookies" className="transition-colors hover:text-brand">
-              Cookie Policy
+            <Link
+              href={localePath(locale, "/cookies")}
+              className="transition-colors hover:text-brand"
+            >
+              {t("footer.cookies")}
             </Link>
           </div>
         </div>

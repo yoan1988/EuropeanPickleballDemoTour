@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { useI18n } from "@/components/I18nProvider";
 import {
   AudioWaveform,
   Check,
@@ -13,33 +14,33 @@ import {
 
 const TARGET_ANGLES = [0, 90, 180, 270] as const;
 
-const LABELS: {
+const LABEL_DEFS: {
   angle: number;
-  label: string;
+  key: string;
   icon: LucideIcon;
   position: string;
 }[] = [
   {
     angle: 180,
-    label: "POWER",
+    key: "hero.power",
     icon: Zap,
     position: "left-1/2 top-0 -translate-x-1/2",
   },
   {
     angle: 270,
-    label: "POP",
+    key: "hero.pop",
     icon: AudioWaveform,
     position: "right-0 top-1/2 -translate-y-1/2",
   },
   {
     angle: 0,
-    label: "SPIN",
+    key: "hero.spin",
     icon: Orbit,
     position: "bottom-0 left-1/2 -translate-x-1/2",
   },
   {
     angle: 90,
-    label: "CONTROL",
+    key: "hero.control",
     icon: Target,
     position: "left-0 top-1/2 -translate-y-1/2",
   },
@@ -48,6 +49,8 @@ const LABELS: {
 const RAY_ANGLES = [45, 135, 225, 315];
 
 export default function HeroPaddleSpinner() {
+  const { t } = useI18n();
+  const labels = LABEL_DEFS.map((item) => ({ ...item, label: t(item.key) }));
   const rotorRef = useRef<HTMLDivElement>(null);
   const [activeTarget, setActiveTarget] = useState<number | null>(null);
 
@@ -113,9 +116,9 @@ export default function HeroPaddleSpinner() {
   return (
     <div
       className="relative flex aspect-square w-full max-w-[440px] items-center justify-center"
-      aria-label="Pickleball paddle selecting a paddle attribute"
+      aria-label={t("hero.spinnerAria")}
     >
-      {LABELS.map(({ angle, label, icon: Icon, position }) => {
+      {labels.map(({ angle, label, icon: Icon, position }) => {
         const isActive = activeTarget === angle;
         return (
           <span
@@ -126,7 +129,7 @@ export default function HeroPaddleSpinner() {
           >
             {isActive ? (
               <span aria-hidden="true" className="label-check is-visible">
-                <span>TEST</span>
+                <span>{t("hero.test")}</span>
                 <Check size={11} strokeWidth={3.5} />
               </span>
             ) : (
@@ -156,7 +159,7 @@ export default function HeroPaddleSpinner() {
       >
         <Image
           src="/images/black-pickleball-paddle-minimalist.webp"
-          alt="Black minimalist pickleball paddle"
+          alt={t("hero.paddleAlt")}
           width={1254}
           height={1254}
           priority
