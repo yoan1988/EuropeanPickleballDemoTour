@@ -42,53 +42,53 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-white">
-      <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
+    <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-[0_1px_0_0_var(--color-line)]">
+      <div className="container-page flex h-16 items-center justify-between gap-2 md:h-[4.25rem]">
         <a
           href={hrefFor("#home")}
-          className="shrink-0 rounded-lg"
+          className="min-w-0 shrink-0 rounded-lg"
           aria-label={t("common.homeAria")}
           onClick={() => setOpen(false)}
         >
           <Logo alt={t("site.name")} />
         </a>
 
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <LanguageSwitcher compact />
+          <a
+            href={hrefFor("#schedule")}
+            className="btn btn-primary btn-sm hidden md:inline-flex"
+          >
+            {t("nav.findEvent")}
+          </a>
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center text-navy sm:h-10 sm:w-10 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={30} /> : <Menu size={30} />}
+          </button>
+        </div>
+      </div>
+
+      <div className="hidden border-t border-line/70 lg:block">
         <nav
-          className="hidden items-center gap-5 lg:flex"
+          className="container-page flex h-11 items-center justify-between gap-1"
           aria-label={t("common.mainNav")}
         >
           {linkDefs.map((link) => (
             <a
               key={link.href}
               href={hrefFor(link.href)}
-              className="font-display text-[0.92rem] font-700 uppercase tracking-[0.07em] text-navy/80 transition-colors hover:text-brand"
+              className="flex h-full flex-1 items-center justify-center whitespace-nowrap px-1 text-center font-display text-[0.72rem] font-700 uppercase leading-none tracking-[0.045em] text-navy/80 transition-colors hover:text-brand xl:text-[0.8rem] xl:tracking-[0.055em] 2xl:text-[0.84rem]"
             >
               {t(link.key)}
             </a>
           ))}
         </nav>
-
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <LanguageSwitcher />
-          </div>
-          <a
-            href={hrefFor("#schedule")}
-            className="btn btn-primary btn-sm hidden sm:inline-flex"
-          >
-            {t("nav.findEvent")}
-          </a>
-          <button
-            type="button"
-            className="inline-flex h-12 w-12 items-center justify-center text-navy lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X size={44} /> : <Menu size={44} />}
-          </button>
-        </div>
       </div>
 
       {open && (
@@ -100,9 +100,6 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
             className="container-page flex flex-col gap-1 py-4"
             aria-label={t("common.mobileNav")}
           >
-            <div className="mb-2">
-              <LanguageSwitcher compact />
-            </div>
             {linkDefs.map((link) => (
               <a
                 key={link.href}

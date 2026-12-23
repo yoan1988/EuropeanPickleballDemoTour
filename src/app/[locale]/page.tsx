@@ -44,8 +44,8 @@ export default async function HomePage({
     title: t(`home.step.${index}.title`),
     text: t(`home.step.${index}.text`),
     image: [
+      "/images/pickleball-demo-tour-exchange.webp",
       "/images/pickleball-demo-tour-find-us.webp",
-      "/images/pickleball-paddle-testing-demo.webp",
       "/images/find-your-pickleball-paddle.webp",
       "/images/pickleball-demo-tour-coupon-code.webp",
     ][index - 1],
@@ -145,8 +145,8 @@ export default async function HomePage({
         {/* HERO */}
         <section id="home" className="bg-white">
           <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
-            <div className="grid w-full items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+            <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
                 <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy">
                   {settings.heroTitle}
                 </h1>
@@ -154,7 +154,7 @@ export default async function HomePage({
                   {settings.heroSubtitle}
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
                   <a href="#schedule" className="btn btn-primary">
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
@@ -172,7 +172,7 @@ export default async function HomePage({
                 </p>
               </div>
 
-              <div className="hidden justify-center lg:col-span-5 lg:flex">
+              <div className="flex justify-center lg:col-span-5">
                 <HeroPaddleSpinner />
               </div>
             </div>

@@ -19,17 +19,25 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
 
   return (
     <label
-      className={`inline-flex items-center gap-1.5 rounded-lg border border-line bg-white text-navy ${
-        compact ? "h-10 px-2.5" : "h-11 px-3"
+      className={`inline-flex min-w-0 items-center gap-1 rounded-lg border border-line bg-white text-navy ${
+        compact ? "h-9 shrink px-1 sm:gap-1.5 sm:h-10 sm:px-2.5" : "h-11 px-3"
       }`}
     >
-      <Globe size={16} className="shrink-0 text-brand" aria-hidden="true" />
+      <Globe
+        size={compact ? 14 : 16}
+        className={`shrink-0 text-brand ${compact ? "hidden sm:block" : ""}`}
+        aria-hidden="true"
+      />
       <span className="sr-only">{t("common.switchLanguage")}</span>
       <select
         value={locale}
         onChange={(event) => onChange(event.target.value)}
         aria-label={t("common.language")}
-        className="max-w-[8.5rem] cursor-pointer bg-transparent font-display text-sm font-700 uppercase tracking-[0.04em] text-navy outline-none"
+        className={`min-w-0 cursor-pointer truncate bg-transparent font-display font-700 uppercase tracking-[0.03em] text-navy outline-none ${
+          compact
+            ? "max-w-[4.55rem] text-[0.68rem] sm:max-w-[7.5rem] sm:text-xs lg:max-w-[6rem] xl:max-w-[8rem]"
+            : "max-w-[8.5rem] text-sm"
+        }`}
       >
         {languages.map((language) => (
           <option key={language.code} value={language.code} lang={language.locale}>
