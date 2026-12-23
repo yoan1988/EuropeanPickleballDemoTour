@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createSupabaseAuthClient } from "./supabase/auth";
 
-const DEFAULT_ADMIN_EMAIL = "yoan.elittee@gmail.com";
+const DEFAULT_ADMIN_EMAIL = "yoansimons@gmail.com";
 
 export function getAdminEmails(): string[] {
   return (process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL)
