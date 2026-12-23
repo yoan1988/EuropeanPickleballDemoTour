@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -304,7 +305,14 @@ export default async function HomePage() {
               )}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <Link
+                href="/brands"
+                className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy underline decoration-ball decoration-2 underline-offset-4 transition-colors hover:text-brand"
+              >
+                Browse all brands &amp; paddles
+                <ArrowRight size={15} />
+              </Link>
               <a
                 href="#contact-brands"
                 className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f1cc3c]"

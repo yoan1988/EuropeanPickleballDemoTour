@@ -21,6 +21,7 @@ function fail(message: string): never {
 
 function revalidateAll(slug?: string | null) {
   revalidatePath("/");
+  revalidatePath("/brands");
   revalidatePath("/admin/approvals");
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal/products");

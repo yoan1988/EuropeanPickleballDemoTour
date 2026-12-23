@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Logo from "@/components/Logo";
+import { ArrowLeft } from "lucide-react";
+import AuthLayout from "@/components/AuthLayout";
 import BrandLoginForm from "@/components/brand/BrandLoginForm";
 import { getCurrentBrandContext } from "@/lib/brand-auth";
 
@@ -17,15 +18,23 @@ export default async function BrandLoginPage() {
   if (context) redirect("/brand-portal");
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-ice px-5 py-12">
-      <Link href="/" className="mb-8">
-        <Logo />
-      </Link>
+    <AuthLayout
+      eyebrow="Brand portal"
+      title="Manage your brand page, paddles and offers."
+      description="Submit your brand presentation, demo paddle information and promotional offers. Changes are reviewed by the tour admin before publication, so players always see accurate information."
+    >
       <BrandLoginForm />
-      <p className="mt-6 max-w-md text-center text-xs leading-relaxed text-muted">
+      <Link
+        href="/"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-muted transition-colors hover:text-brand"
+      >
+        <ArrowLeft size={16} />
+        Back to website
+      </Link>
+      <p className="mt-5 max-w-md text-center text-xs leading-relaxed text-muted">
         Access reserved for registered pickleball brands. Need access? Contact
         the European Pickleball Demo Tour team.
       </p>
-    </main>
+    </AuthLayout>
   );
 }

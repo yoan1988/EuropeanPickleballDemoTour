@@ -1,0 +1,211 @@
+"use client";
+
+import { useActionState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { submitTester } from "@/actions/testers";
+import type { Brand, TesterFormState } from "@/lib/types";
+
+const initialState: TesterFormState = { status: "idle" };
+
+function FieldError({
+  errors,
+  name,
+}: {
+  errors?: Record<string, string>;
+  name: string;
+}) {
+  if (!errors?.[name]) return null;
+  return <p className="field-error">{errors[name]}</p>;
+}
+
+export default function TesterForm({
+  brands,
+  defaultBrandId,
+}: {
+  brands: Brand[];
+  defaultBrandId?: string | null;
+}) {
+  const [state, formAction, pending] = useActionState(
+    submitTester,
+    initialState,
+  );
+  const startedRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (startedRef.current) startedRef.current.value = String(Date.now());
+  }, []);
+
+  if (state.status === "success") {
+    return (
+      <div className="flex flex-col items-center rounded-2xl border border-emerald-200 bg-emerald-50 px-6 py-10 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white">
+          <CheckCircle2 size={24} />
+        </span>
+        <h3 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
+          Information saved
+        </h3>
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+          {state.message}
+        </p>
+      </div>
+    );
+  }
+
+  const errors = state.fieldErrors;
+  return (
+    <form
+      action={formAction}
+      noValidate
+      className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
+    >
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="tester-website-hp">Company website</label>
+        <input
+          id="tester-website-hp"
+          name="website_hp"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+      <input ref={startedRef} type="hidden" name="form_started_at" />
+
+      {state.status === "error" && state.message && (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-500 text-red-700"
+        >
+          {state.message}
+        </div>
+      )}
+
+      <div>
+        <span className="field-label">Brands tested *</span>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {brands.map((brand) => (
+            <label
+              key={brand.id}
+              className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-500 text-navy transition-colors hover:bg-ice"
+            >
+              <input
+                type="checkbox"
+                name="brand_ids"
+                value={brand.id}
+                defaultChecked={brand.id === defaultBrandId}
+                className="h-4 w-4 accent-[#2353a2]"
+              />
+              {brand.name}
+            </label>
+          ))}
+        </div>
+        <FieldError errors={errors} name="brand_ids" />
+      </div>
+
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div>
+          <label className="field-label" htmlFor="tester-full-name">
+            Full name *
+          </label>
+          <input
+            id="tester-full-name"
+            name="full_name"
+            type="text"
+            required
+            autoComplete="name"
+            className="field-input"
+            placeholder="Your full name"
+          />
+          <FieldError errors={errors} name="full_name" />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="tester-email">
+            Email address *
+          </label>
+          <input
+            id="tester-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            className="field-input"
+            placeholder="you@example.com"
+          />
+          <FieldError errors={errors} name="email" />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="tester-phone">
+            Phone number (optional)
+          </label>
+          <input
+            id="tester-phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            className="field-input"
+            placeholder="+33 6 12 34 56 78"
+          />
+          <FieldError errors={errors} name="phone" />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="tester-country">
+            Country *
+          </label>
+          <input
+            id="tester-country"
+            name="country"
+            type="text"
+            required
+            autoComplete="country-name"
+            className="field-input"
+            placeholder="Country"
+          />
+          <FieldError errors={errors} name="country" />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="field-label" htmlFor="tester-city">
+            City *
+          </label>
+          <input
+            id="tester-city"
+            name="city"
+            type="text"
+            required
+            autoComplete="address-level2"
+            className="field-input"
+            placeholder="City"
+          />
+          <FieldError errors={errors} name="city" />
+        </div>
+      </div>
+
+      <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted">
+        <input
+          type="checkbox"
+          name="consent_marketing"
+          value="yes"
+          required
+          className="mt-1 h-4 w-4 shrink-0 accent-[#2353a2]"
+        />
+        <span>
+          I consent to receive marketing communications from the brand
+          partner(s) of the European Pickleball Demo Tour selected above. My
+          details will be used in accordance with the{" "}
+          <Link href="/privacy" className="font-600 text-brand underline underline-offset-2">
+            Privacy Policy
+          </Link>
+          . *
+        </span>
+      </label>
+      <FieldError errors={errors} name="consent_marketing" />
+
+      <button type="submit" className="btn btn-primary mt-6" disabled={pending}>
+        {pending ? (
+          <Loader2 size={18} className="animate-spin" />
+        ) : (
+          <Send size={17} />
+        )}
+        {pending ? "Saving…" : "Add my information"}
+      </button>
+    </form>
+  );
+}

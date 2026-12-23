@@ -5,11 +5,13 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   ensureBrandPortalAccount,
+  generateTempPassword,
   generateUniqueBrandSlug,
+  getBrandPortalAccount,
 } from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
-import type { BrandFormState } from "@/lib/types";
+import type { BrandFormState, BrandPasswordState } from "@/lib/types";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -126,6 +128,7 @@ export async function saveBrand(
   });
 
   revalidatePath("/");
+  revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath(`/admin/brands/${brandId}`);
 
@@ -156,6 +159,7 @@ export async function deleteBrand(formData: FormData): Promise<void> {
   if (error) console.error("Failed to delete brand:", error.message);
 
   revalidatePath("/");
+  revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath("/admin/approvals");
 }
@@ -168,15 +172,12 @@ export async function toggleBrandVisibility(formData: FormData): Promise<void> {
   const supabase = createAdminClient();
   const { data } = await supabase
     .from("brands")
-    .select("visible, logo_url")
+    .select("visible")
     .eq("id", id)
     .maybeSingle();
   if (!data) return;
 
-  const row = data as { visible: boolean; logo_url: string | null };
-  if (!row.visible && !row.logo_url) {
-    return;
-  }
+  const row = data as { visible: boolean };
 
   await supabase
     .from("brands")
@@ -187,6 +188,7 @@ export async function toggleBrandVisibility(formData: FormData): Promise<void> {
     .eq("id", id);
 
   revalidatePath("/");
+  revalidatePath("/brands");
   revalidatePath("/admin/brands");
 }
 
@@ -272,4 +274,70 @@ export async function deleteDemoPaddle(formData: FormData): Promise<void> {
   if (error) console.error("Failed to delete demo paddle:", error.message);
 
   revalidatePath(`/admin/brands/${brandId}`);
+}
+
+export async function resetBrandPortalPassword(
+  _prevState: BrandPasswordState,
+  formData: FormData,
+): Promise<BrandPasswordState> {
+  await requireAdmin();
+  const brandId = value(formData, "brand_id");
+  if (!brandId) return { error: "Brand not found." };
+
+  const supabase = createAdminClient();
+  const { data: brand } = await supabase
+    .from("brands")
+    .select("id, name, contact_email")
+    .eq("id", brandId)
+    .maybeSingle();
+  if (!brand) return { error: "Brand not found." };
+  const brandRow = brand as {
+    id: string;
+    name: string;
+    contact_email: string | null;
+  };
+  if (!brandRow.contact_email) {
+    return {
+      error: "Add and save a brand contact email first to create its portal account.",
+    };
+  }
+  const email = brandRow.contact_email.trim().toLowerCase();
+  const password = generateTempPassword();
+  const existing = await getBrandPortalAccount(brandId);
+
+  if (existing) {
+    const { error } = await supabase.auth.admin.updateUserById(
+      existing.user_id,
+      {
+        email,
+        password,
+        email_confirm: true,
+        app_metadata: { role: "brand", brand_id: brandId },
+      },
+    );
+    if (error) {
+      return { error: `Could not update the portal password: ${error.message}` };
+    }
+    if (existing.email.toLowerCase() !== email) {
+      await supabase
+        .from("brand_users")
+        .update({ email })
+        .eq("id", existing.id);
+    }
+    revalidatePath(`/admin/brands/${brandId}`);
+    return { success: true, email, password };
+  }
+
+  const result = await ensureBrandPortalAccount({
+    brandId,
+    brandName: brandRow.name,
+    email,
+  });
+  if ("error" in result) return { error: result.error };
+  revalidatePath(`/admin/brands/${brandId}`);
+  return {
+    success: true,
+    email: result.email,
+    password: result.password ?? password,
+  };
 }

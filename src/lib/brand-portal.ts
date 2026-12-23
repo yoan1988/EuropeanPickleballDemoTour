@@ -1,6 +1,5 @@
 import { randomBytes } from "crypto";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
-import { sendBrandPortalInvite } from "./email";
 import type {
   Brand,
   BrandOffer,
@@ -8,6 +7,7 @@ import type {
   BrandSubmission,
   DemoPaddle,
   ProductFormOption,
+  CatalogProduct,
 } from "./types";
 
 const SITE_URL =
@@ -148,23 +148,11 @@ export async function ensureBrandPortalAccount({
     created = true;
   }
 
-  let emailSent = false;
-  if (created && password) {
-    const result = await sendBrandPortalInvite({
-      to: normalized,
-      brandName,
-      email: normalized,
-      password,
-      loginUrl: `${SITE_URL}/brand-portal/login`,
-    });
-    emailSent = result.sent;
-  }
-
   return {
     email: normalized,
     password,
     link: `${SITE_URL}/brand-portal/login`,
-    emailSent,
+    emailSent: false,
     created,
   };
 }
@@ -368,4 +356,77 @@ export function payloadStringArray(payload: Record<string, unknown>, key: string
   const value = payload?.[key];
   if (!Array.isArray(value)) return [];
   return value.filter((item): item is string => typeof item === "string");
+}
+
+export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("brand_products")
+    .select(
+      "id, brand_id, name, description, specs, technologies, features, image_url, product_url, brands(name, slug, website_url, logo_url, visible)",
+    )
+    .order("name", { ascending: true });
+  if (error) {
+    console.error("Failed to load paddle catalog:", error.message);
+    return [];
+  }
+  return ((data ?? []) as {
+    id: string;
+    brand_id: string;
+    name: string;
+    description: string | null;
+    specs: string | null;
+    technologies: string | null;
+    features: string | null;
+    image_url: string | null;
+    product_url: string | null;
+    brands:
+      | {
+          name: string;
+          slug: string | null;
+          website_url: string | null;
+          logo_url: string | null;
+          visible: boolean;
+        }
+      | {
+          name: string;
+          slug: string | null;
+          website_url: string | null;
+          logo_url: string | null;
+          visible: boolean;
+        }[]
+      | null;
+  }[]).flatMap((row) => {
+    const brand = Array.isArray(row.brands) ? row.brands[0] : row.brands;
+    if (!brand || !brand.visible) return [];
+    return [
+      {
+        id: row.id,
+        brand_id: row.brand_id,
+        name: row.name,
+        description: row.description,
+        specs: row.specs,
+        technologies: row.technologies,
+        features: row.features,
+        image_url: row.image_url,
+        product_url: row.product_url,
+        brand_name: brand.name,
+        brand_slug: brand.slug,
+        brand_website: brand.website_url,
+        brand_logo: brand.logo_url,
+      },
+    ];
+  });
+}
+
+export async function getAdminTesters(): Promise<
+  import("./types").Tester[]
+> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("testers")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as import("./types").Tester[];
 }

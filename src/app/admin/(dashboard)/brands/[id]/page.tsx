@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import BrandForm from "@/components/admin/BrandForm";
+import BrandPortalAccess from "@/components/admin/BrandPortalAccess";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { addDemoPaddle, deleteDemoPaddle } from "@/actions/admin-brands";
 import { getAdminBrand } from "@/lib/data";
@@ -53,45 +54,12 @@ export default async function EditBrandPage({
       <BrandForm brand={brand} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-          <h2 className="font-display text-xl font-800 uppercase text-navy">
-            Brand portal
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            The private brand portal is created automatically from the brand
-            contact email. Brands submit changes there for admin approval.
-          </p>
-          <div className="mt-4 space-y-2 text-sm">
-            <p className="flex items-center gap-2 text-navy">
-              <CheckCircle2
-                size={16}
-                className={account ? "text-emerald-600" : "text-muted"}
-              />
-              {account
-                ? `Portal account active: ${account.email}`
-                : "No portal account yet - save a contact email above."}
-            </p>
-            <Link
-              href="/brand-portal/login"
-              target="_blank"
-              className="inline-flex text-sm font-600 text-brand hover:underline"
-            >
-              Open brand portal login
-            </Link>
-            {brand.slug && (
-              <p>
-                <Link
-                  href={`/brands/${brand.slug}`}
-                  target="_blank"
-                  className="text-sm font-600 text-brand hover:underline"
-                >
-                  View public brand page
-                </Link>
-              </p>
-            )}
-          </div>
-        </section>
-
+        <BrandPortalAccess
+          brandId={brand.id}
+          brandSlug={brand.slug ?? null}
+          accountEmail={account?.email ?? null}
+          contactEmail={brand.contact_email ?? null}
+        />
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <h2 className="font-display text-xl font-800 uppercase text-navy">
             Demo paddles received

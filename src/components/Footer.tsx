@@ -13,6 +13,8 @@ const navLinks = [
   { label: "For Clubs", href: "/#for-clubs" },
   { label: "Schedule", href: "/#schedule" },
   { label: "Contact", href: "/#contact" },
+  { label: "Brands directory", href: "/brands" },
+  { label: "Brand login", href: "/brand-portal/login" },
 ];
 
 export default function Footer({ settings }: { settings: SiteSettings }) {

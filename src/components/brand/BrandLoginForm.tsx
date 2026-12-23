@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { Loader2, Store } from "lucide-react";
 import { brandSignInAction, type BrandLoginState } from "@/actions/brand-auth";
 
@@ -15,9 +14,9 @@ export default function BrandLoginForm() {
   return (
     <form
       action={formAction}
-      className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8"
+      className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8"
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand/10 text-brand">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
         <Store size={24} />
       </span>
       <h1 className="mt-5 font-display text-3xl font-800 uppercase text-navy">
@@ -72,12 +71,6 @@ export default function BrandLoginForm() {
         {pending && <Loader2 size={18} className="animate-spin" />}
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <Link
-        href="/"
-        className="mt-5 inline-flex text-sm font-600 text-muted transition-colors hover:text-brand"
-      >
-        Back to the tour website
-      </Link>
     </form>
   );
 }

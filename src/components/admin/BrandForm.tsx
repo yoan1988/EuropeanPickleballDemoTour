@@ -71,18 +71,16 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               </p>
               {state.portal.password && (
                 <p>
-                  <span className="font-600 text-muted">
-                    Temporary password (shown once):
-                  </span>{" "}
+                  <span className="font-600 text-muted">Portal password:</span>{" "}
                   <code className="rounded bg-ice px-2 py-1 font-mono text-xs font-700 text-navy">
                     {state.portal.password}
                   </code>
                 </p>
               )}
               <p className="text-xs text-muted">
-                {state.portal.emailSent
-                  ? "The login details and access link were emailed to the brand."
-                  : "Email sending is not configured (RESEND_API_KEY missing). Share these credentials securely with the brand."}
+                No email is sent automatically. Share the email, access link and
+                password securely with the brand. The password stays valid until
+                you generate a new one from the brand admin page.
               </p>
             </div>
           </div>

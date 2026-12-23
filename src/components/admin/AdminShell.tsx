@@ -12,6 +12,7 @@ import {
   LogOut,
   Settings,
   Tags,
+  Users,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import { signOutAction } from "@/actions/auth";
@@ -22,6 +23,7 @@ const navItems = [
   { href: "/admin/brands", label: "Brands", icon: Tags },
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+  { href: "/admin/testers", label: "Testers", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

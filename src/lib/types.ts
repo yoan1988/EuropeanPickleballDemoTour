@@ -180,3 +180,44 @@ export interface EnquiryFormState {
   message?: string;
   fieldErrors?: Record<string, string>;
 }
+
+export interface Tester {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  country: string;
+  city: string;
+  brand_ids: string[];
+  consent_marketing: boolean;
+  created_at: string;
+}
+
+export interface TesterFormState {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Record<string, string>;
+}
+
+export interface BrandPasswordState {
+  error?: string;
+  success?: boolean;
+  email?: string;
+  password?: string;
+}
+
+export interface CatalogProduct {
+  id: string;
+  brand_id: string;
+  name: string;
+  description: string | null;
+  specs: string | null;
+  technologies: string | null;
+  features: string | null;
+  image_url: string | null;
+  product_url: string | null;
+  brand_name: string;
+  brand_slug: string | null;
+  brand_website: string | null;
+  brand_logo: string | null;
+}
