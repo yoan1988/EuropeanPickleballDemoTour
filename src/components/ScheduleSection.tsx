@@ -11,6 +11,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  X,
 } from "lucide-react";
 import type { Brand, EventCategory, EventWithBrands } from "@/lib/types";
 import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
@@ -48,94 +49,153 @@ function BrandBadge({ brand }: { brand: Brand }) {
 }
 
 function EventCard({ event }: { event: EventWithBrands }) {
+  const [open, setOpen] = useState(false);
   const imageSrc = event.image_url || "/images/event-placeholder.svg";
-  return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 hover:border-brand/40">
-      <div className="relative h-44 overflow-hidden bg-navy">
-        <Image
-          src={imageSrc}
-          alt={event.title}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
-          <span
-            className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] ${categoryStyles[event.category]}`}
-          >
-            {formatCategory(event.category)}
+
+  if (!open) {
+    return (
+      <article className="overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex w-full flex-col text-left"
+          aria-label={`View event details for ${event.title}`}
+        >
+          <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
+            <Image
+              src={imageSrc}
+              alt={event.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover"
+            />
           </span>
-          {event.status === "completed" && (
-            <span className="rounded-full bg-white/90 px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-navy">
-              Completed
+          <span className="flex w-full items-center justify-between gap-3 p-5">
+            <span className="min-w-0">
+              <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
+                {formatCategory(event.category)}
+              </span>
+              <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
+                {event.title}
+              </span>
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
+                <CalendarDays size={14} />
+                {formatEventDate(event.start_date, event.end_date)} -{" "}
+                {event.city}, {event.country}
+              </span>
             </span>
-          )}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+              <Plus size={17} />
+            </span>
+          </span>
+        </button>
+      </article>
+    );
+  }
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft md:col-span-2 lg:col-span-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] ${categoryStyles[event.category]}`}
+            >
+              {formatCategory(event.category)}
+            </span>
+            <span className="rounded-full bg-ice px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-navy">
+              {event.status === "completed" ? "Completed" : "Upcoming"}
+            </span>
+            <span className="flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.1em] text-navy">
+              <CalendarDays size={15} />
+              {formatEventDate(event.start_date, event.end_date)}
+            </span>
+          </div>
+          <h3 className="mt-2 font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl">
+            {event.title}
+          </h3>
         </div>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
+        >
+          <X size={15} />
+          Close
+        </button>
       </div>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-center gap-2 font-display text-sm font-700 uppercase tracking-[0.12em] text-brand">
-          <CalendarDays size={16} />
-          {formatEventDate(event.start_date, event.end_date)}
+      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
+            <Image
+              src={imageSrc}
+              alt={event.title}
+              fill
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className="object-cover"
+            />
+          </div>
         </div>
-        <h3 className="mt-2 font-display text-2xl font-800 uppercase leading-tight text-navy">
-          {event.title}
-        </h3>
-        <div className="mt-3 space-y-1.5 text-sm text-muted">
-          <p className="flex items-center gap-2">
-            <MapPin size={15} className="shrink-0 text-brand" />
-            <span className="font-600 text-navy">
-              {event.city}, {event.country}
-            </span>
-          </p>
-          {event.venue && (
+
+        <div className="flex flex-col lg:col-span-5">
+          <div className="space-y-2 text-sm text-muted">
             <p className="flex items-center gap-2">
-              <Clock3 size={15} className="shrink-0 text-brand" />
-              {event.venue}
+              <MapPin size={15} className="shrink-0 text-brand" />
+              <span className="font-600 text-navy">
+                {event.city}, {event.country}
+              </span>
+            </p>
+            {event.venue && (
+              <p className="flex items-center gap-2">
+                <Clock3 size={15} className="shrink-0 text-brand" />
+                {event.venue}
+              </p>
+            )}
+          </div>
+
+          {event.description && (
+            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted">
+              {event.description}
             </p>
           )}
-        </div>
-        {event.description && (
-          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
-            {event.description}
-          </p>
-        )}
 
-        {event.brands.length > 0 && (
-          <div className="mt-4">
-            <p className="mb-2 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-              Confirmed participating brands
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {event.brands.map((brand) => (
-                <BrandBadge key={brand.id} brand={brand} />
-              ))}
+          {event.brands.length > 0 && (
+            <div className="mt-5">
+              <p className="mb-2 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
+                Confirmed participating brands
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {event.brands.map((brand) => (
+                  <BrandBadge key={brand.id} brand={brand} />
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {event.demoProducts.length > 0 && (
-          <p className="mt-3 text-xs leading-relaxed text-muted">
-            <span className="font-700 uppercase tracking-[0.1em] text-navy">
-              Demo paddles:
-            </span>{" "}
-            {event.demoProducts.map((product) => product.name).join(", ")}
-          </p>
-        )}
+          {event.demoProducts.length > 0 && (
+            <p className="mt-4 text-xs leading-relaxed text-muted">
+              <span className="font-700 uppercase tracking-[0.1em] text-navy">
+                Demo paddles:
+              </span>{" "}
+              {event.demoProducts.map((product) => product.name).join(", ")}
+            </p>
+          )}
 
-        {event.external_url && (
-          <div className="mt-5 pt-1">
-            <a
-              href={event.external_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.1em] text-brand transition-colors hover:text-brand-dark"
-            >
-              Event information
-              <ArrowUpRight size={16} />
-            </a>
-          </div>
-        )}
+          {event.external_url && (
+            <div className="mt-5">
+              <a
+                href={event.external_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+              >
+                Event information
+                <ArrowUpRight size={15} />
+              </a>
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );
