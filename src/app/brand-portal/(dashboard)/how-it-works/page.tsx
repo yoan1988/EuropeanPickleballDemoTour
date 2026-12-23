@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import {
-  BadgePercent,
-  BookOpen,
-  CalendarDays,
-  Check,
-  FileText,
-  Package,
-  Receipt,
-} from "lucide-react";
+import { Check } from "lucide-react";
+import BrandHowItWorksSteps from "@/components/brand/BrandHowItWorksSteps";
 import {
   ALL_EVENTS_MONTHLY_CENTS,
   ALL_EVENTS_MONTHS,
@@ -22,51 +14,6 @@ export const metadata: Metadata = {
   title: "How it works",
   robots: { index: false, follow: false },
 };
-
-const steps = [
-  {
-    icon: Package,
-    title: "1. Send your demo paddles",
-    text: "Send the paddle models you want players to test. The tour team registers each model received for demo in your portal.",
-    image: "/images/brand-how-it-works-demo-paddles.webp",
-    alt: "Brand sending pickleball demo paddles to the tour",
-  },
-  {
-    icon: BookOpen,
-    title: "2. Publish approved content",
-    text: "Only registered demo paddles can be listed. Add descriptions, up to 8 images, technical specifications and technologies & features. Every submission is reviewed by admin before going live.",
-    image: "/images/brand-how-it-works-publish-content.webp",
-    alt: "Brand publishing paddle content from the portal",
-  },
-  {
-    icon: BadgePercent,
-    title: "3. Add optional offers",
-    text: "You can add discount codes and promotional offers. Players are always redirected to your own website to buy - the tour never sells paddles, processes orders or takes sales commissions.",
-    image: "/images/brand-how-it-works-offers.webp",
-    alt: "Brand managing promotional offers online",
-  },
-  {
-    icon: CalendarDays,
-    title: "4. Select your events",
-    text: "Open your Schedule tab, open an event card and select the events you want to join. A selection is locked once clicked, so the tour team can plan demo collections.",
-    image: "/images/brand-how-it-works-select-events.webp",
-    alt: "Brand selecting pickleball tour events online",
-  },
-  {
-    icon: Receipt,
-    title: "5. Request your invoice",
-    text: "Request an invoice for your selected events (€100 per event) or choose the All-Events Pass (€900 for a 3-month commitment, billed once). The tour team uploads the PDF invoice and confirms payment in your portal.",
-    image: "/images/brand-how-it-works-invoice-payment.webp",
-    alt: "Brand managing invoice payment online",
-  },
-  {
-    icon: FileText,
-    title: "6. Confirm payment & attend",
-    text: "Download your invoice PDF from the Schedule billing section. Once payment is confirmed, your participation is validated and your paddles join the event demo collection.",
-    image: "/images/brand-how-it-works-attend-event.webp",
-    alt: "Players sharing pickleball paddles at a demo event",
-  },
-];
 
 export default function BrandHowItWorksPage() {
   return (
@@ -132,38 +79,7 @@ export default function BrandHowItWorksPage() {
         <h2 className="display-section mt-2 text-3xl text-navy sm:text-4xl">
           From demo paddles to paid participation
         </h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {steps.map((step) => {
-            const Icon = step.icon;
-            return (
-              <article
-                key={step.title}
-                className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-ice">
-                  <Image
-                    src={step.image}
-                    alt={step.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                    className="object-cover object-[center_30%]"
-                  />
-                </div>
-                <div className="p-5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                    <Icon size={20} />
-                  </span>
-                  <h3 className="mt-4 font-display text-xl font-800 uppercase text-navy">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {step.text}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <BrandHowItWorksSteps />
       </section>
 
       <section>
