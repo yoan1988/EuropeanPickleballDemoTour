@@ -6,6 +6,7 @@ import { Ban, Pencil, Plus } from "lucide-react";
 import BrandProductForm from "@/components/brand/BrandProductForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { revokeBrandDemoPaddle } from "@/actions/brand-portal";
+import { richTextForDisplay } from "@/lib/rich-text";
 import type { BrandProduct, BrandSubmission, DemoPaddle } from "@/lib/types";
 
 export type ProductStatus =
@@ -63,8 +64,13 @@ export default function BrandProductsManager({
         const { demoPaddle, product, status, pendingSubmission } = item;
         const isEditing = editingId === demoPaddle.id;
         const meta = STATUS_META[status];
+        const pendingImages = pendingSubmission?.payload?.image_urls;
         const imageUrl =
+          (Array.isArray(product?.image_urls) && product.image_urls[0]) ||
           product?.image_url ||
+          (Array.isArray(pendingImages) &&
+            typeof pendingImages[0] === "string" &&
+            pendingImages[0]) ||
           payloadString(pendingSubmission?.payload, "image_url") ||
           null;
         const displayName =
@@ -117,9 +123,12 @@ export default function BrandProductsManager({
                   Demo model: {demoPaddle.model_name}
                 </p>
                 {description ? (
-                  <p className="mt-1 line-clamp-2 text-sm text-muted">
-                    {description}
-                  </p>
+                  <div
+                    className="rich-text mt-1 line-clamp-2 text-sm text-muted"
+                    dangerouslySetInnerHTML={{
+                      __html: richTextForDisplay(description),
+                    }}
+                  />
                 ) : (
                   <p className="mt-1 text-sm text-muted">
                     Add the paddle description, specifications and image so it

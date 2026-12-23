@@ -3,7 +3,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, LogOut, Package, Store } from "lucide-react";
+import {
+  BadgePercent,
+  CalendarDays,
+  LogOut,
+  Package,
+  Store,
+} from "lucide-react";
 import Logo from "@/components/Logo";
 import { brandSignOutAction } from "@/actions/brand-auth";
 
@@ -11,6 +17,7 @@ const navItems = [
   { href: "/brand-portal", label: "Brand page", icon: Store },
   { href: "/brand-portal/products", label: "Paddles", icon: Package },
   { href: "/brand-portal/offers", label: "Offers", icon: BadgePercent },
+  { href: "/brand-portal/schedule", label: "Schedule", icon: CalendarDays },
 ];
 
 export default function BrandPortalShell({

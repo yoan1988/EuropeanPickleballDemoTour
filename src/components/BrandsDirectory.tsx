@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ExternalLink, Plus, X } from "lucide-react";
 import TesterForm from "@/components/TesterForm";
 import { formatShortDate } from "@/lib/format";
+import { SPEC_FIELDS } from "@/lib/specs";
+import { richTextForDisplay } from "@/lib/rich-text";
 import type { Brand, CatalogOffer, CatalogProduct } from "@/lib/types";
 
 export default function BrandsDirectory({
@@ -247,6 +249,16 @@ export default function BrandsDirectory({
           <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {filteredProducts.map((product) => {
               const productUrl = product.product_url || product.brand_website;
+              const images =
+                product.image_urls && product.image_urls.length > 0
+                  ? product.image_urls
+                  : product.image_url
+                    ? [product.image_url]
+                    : [];
+              const specRows = SPEC_FIELDS.map((field) => ({
+                label: field.label,
+                value: product.specifications?.[field.key],
+              })).filter((row) => Boolean(row.value));
               return (
                 <article
                   key={product.id}
@@ -254,13 +266,31 @@ export default function BrandsDirectory({
                 >
                   <div className="relative aspect-[16/10] bg-ice">
                     <Image
-                      src={product.image_url || "/images/event-placeholder.svg"}
+                      src={images[0] || "/images/event-placeholder.svg"}
                       alt={product.name}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                       className="object-contain p-4"
                     />
                   </div>
+                  {images.length > 1 && (
+                    <div className="grid grid-cols-4 gap-1.5 border-t border-line bg-white p-2">
+                      {images.slice(0, 8).map((url, index) => (
+                        <div
+                          key={`${url}-${index}`}
+                          className="relative aspect-square overflow-hidden rounded-lg bg-ice"
+                        >
+                          <Image
+                            src={url}
+                            alt={`${product.name} image ${index + 1}`}
+                            fill
+                            sizes="120px"
+                            className="object-contain p-1"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex flex-1 flex-col p-5">
                     <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
                       {product.brand_name}
@@ -269,14 +299,52 @@ export default function BrandsDirectory({
                       {product.name}
                     </h3>
                     {product.description && (
-                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
-                        {product.description}
-                      </p>
+                      <div
+                        className="rich-text mt-2 text-sm leading-relaxed text-muted"
+                        dangerouslySetInnerHTML={{
+                          __html: richTextForDisplay(product.description),
+                        }}
+                      />
                     )}
-                    {product.specs && (
-                      <p className="mt-2 line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-muted">
-                        {product.specs}
-                      </p>
+                    {specRows.length > 0 && (
+                      <div className="mt-4 overflow-hidden rounded-xl border border-line">
+                        <p className="border-b border-line bg-ice px-3 py-2 font-display text-xs font-700 uppercase tracking-[0.1em] text-navy">
+                          Technical specifications
+                        </p>
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-ice/60 text-navy">
+                            <tr>
+                              <th className="px-3 py-1.5 font-600">Specification</th>
+                              <th className="px-3 py-1.5 font-600">Value</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-line">
+                            {specRows.map((row) => (
+                              <tr key={row.label}>
+                                <td className="px-3 py-1.5 text-muted">
+                                  {row.label}
+                                </td>
+                                <td className="px-3 py-1.5 font-600 text-navy">
+                                  {row.value}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {product.features && (
+                      <div className="mt-4">
+                        <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
+                          Technologies &amp; features
+                        </p>
+                        <div
+                          className="rich-text mt-1 text-sm leading-relaxed text-muted"
+                          dangerouslySetInnerHTML={{
+                            __html: richTextForDisplay(product.features),
+                          }}
+                        />
+                      </div>
                     )}
                     {productUrl && (
                       <a

@@ -9,6 +9,8 @@ import type {
   ProductFormOption,
   CatalogProduct,
   CatalogOffer,
+  BrandEventRequest,
+  EventRow,
 } from "./types";
 
 const SITE_URL =
@@ -284,7 +286,7 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
   const { data, error } = await supabase
     .from("brand_products")
     .select(
-      "id, brand_id, name, description, specs, technologies, features, image_url, product_url, brands(name, website_url, visible)",
+      "id, brand_id, name, description, specs, technologies, features, image_url, image_urls, specifications, product_url, brands(name, website_url, visible)",
     )
     .order("name", { ascending: true });
   if (error) {
@@ -300,6 +302,8 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
     technologies: string | null;
     features: string | null;
     image_url: string | null;
+    image_urls: string[] | null;
+    specifications: Record<string, string> | null;
     product_url: string | null;
     brands:
       | {
@@ -326,6 +330,13 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
         technologies: row.technologies,
         features: row.features,
         image_url: row.image_url,
+        image_urls:
+          Array.isArray(row.image_urls) && row.image_urls.length > 0
+            ? row.image_urls.filter((url): url is string => typeof url === "string")
+            : row.image_url
+              ? [row.image_url]
+              : [],
+        specifications: row.specifications ?? {},
         product_url: row.product_url,
         brand_name: brand.name,
         brand_website: brand.website_url,
@@ -380,4 +391,41 @@ export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
       description,
       expires_at,
     }));
+}
+
+export async function getBrandSchedule(brandId: string): Promise<{
+  events: EventRow[];
+  requests: BrandEventRequest[];
+}> {
+  const admin = createAdminClient();
+  const [eventsRes, requestsRes] = await Promise.all([
+    admin
+      .from("events")
+      .select("*")
+      .eq("status", "upcoming")
+      .order("start_date", { ascending: true }),
+    admin
+      .from("brand_event_requests")
+      .select("*")
+      .eq("brand_id", brandId)
+      .order("created_at", { ascending: false }),
+  ]);
+  if (eventsRes.error) throw new Error(eventsRes.error.message);
+  if (requestsRes.error) throw new Error(requestsRes.error.message);
+  return {
+    events: (eventsRes.data ?? []) as EventRow[],
+    requests: (requestsRes.data ?? []) as BrandEventRequest[],
+  };
+}
+
+export async function getAdminEventRequests(): Promise<BrandEventRequest[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("brand_event_requests")
+    .select(
+      "*, brands(name, contact_email), events(title, city, country, start_date)",
+    )
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as BrandEventRequest[];
 }

@@ -35,6 +35,8 @@ export interface BrandProduct {
   technologies: string | null;
   features: string | null;
   image_url: string | null;
+  image_urls?: string[];
+  specifications?: Record<string, string> | null;
   product_url: string | null;
   created_at?: string;
   updated_at?: string;
@@ -213,6 +215,8 @@ export interface CatalogProduct {
   technologies: string | null;
   features: string | null;
   image_url: string | null;
+  image_urls: string[];
+  specifications: Record<string, string>;
   product_url: string | null;
   brand_name: string;
   brand_website: string | null;
@@ -225,4 +229,19 @@ export interface CatalogOffer {
   code: string;
   description: string | null;
   expires_at: string | null;
+}
+
+export interface BrandEventRequest {
+  id: string;
+  brand_id: string;
+  event_id: string;
+  status: "requested" | "invoiced" | "paid";
+  created_at: string;
+  brands?: { name: string; contact_email: string | null } | null;
+  events?: {
+    title: string;
+    city: string;
+    country: string;
+    start_date: string;
+  } | null;
 }

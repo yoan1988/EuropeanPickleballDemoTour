@@ -525,3 +525,35 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.rich-editor:empty::before,
+.rich-editor:has(> ul > li:only-child > br:only-child)::before {
+  content: attr(data-placeholder);
+  color: #8494a9;
+  pointer-events: none;
+}
+
+.rich-editor:has(> ul > li:only-child > br:only-child) {
+  position: relative;
+}
+
+.rich-text b,
+.rich-text strong {
+  font-weight: 800;
+  color: var(--color-navy);
+}
+
+.rich-text ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+
+.rich-text li {
+  margin: 0.1rem 0;
+}
+
+.rich-text p,
+.rich-text div {
+  margin: 0.25rem 0;
+}

@@ -7,6 +7,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminDemoPaddles, getPendingSubmissions } from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
+import { SPEC_FIELDS } from "@/lib/specs";
+import {
+  normalizeFeatureListHtml,
+  richTextToPlain,
+  sanitizeRichText,
+} from "@/lib/rich-text";
 import type { BrandOffer, BrandProduct, BrandPortalState } from "@/lib/types";
 
 function value(formData: FormData, key: string): string {
@@ -129,20 +135,33 @@ export async function submitBrandProduct(
 
   const productId = value(formData, "product_id");
   const name = value(formData, "name");
-  const description = value(formData, "description");
-  const specs = value(formData, "specs");
-  const technologies = value(formData, "technologies");
-  const features = value(formData, "features");
+  const rawDescription = String(formData.get("description") ?? "");
+  const description = sanitizeRichText(rawDescription);
+  const rawFeatures = String(formData.get("features") ?? "");
+  const features = normalizeFeatureListHtml(rawFeatures);
   const rawProductUrl = value(formData, "product_url");
-  const removeImage = value(formData, "remove_image") === "yes";
   const demoPaddleId = value(formData, "demo_paddle_id");
 
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2) fieldErrors.name = "Paddle model name is required.";
-  if (description.length > 4000) fieldErrors.description = "Description is too long.";
-  if (specs.length > 4000) fieldErrors.specs = "Specifications are too long.";
-  if (technologies.length > 4000) fieldErrors.technologies = "Technologies text is too long.";
-  if (features.length > 4000) fieldErrors.features = "Features text is too long.";
+  if (richTextToPlain(description).length === 0) {
+    fieldErrors.description = "Description is required.";
+  } else if (richTextToPlain(description).length > 400) {
+    fieldErrors.description = "Description is limited to 400 characters.";
+  }
+  if (richTextToPlain(features).length > 1500) {
+    fieldErrors.features = "Technologies and features are limited to 1,500 characters.";
+  }
+
+  const specifications: Record<string, string> = {};
+  for (const field of SPEC_FIELDS) {
+    const specValue = value(formData, `spec_${field.key}`);
+    if (specValue.length > 160) {
+      fieldErrors[`spec_${field.key}`] = "Maximum 160 characters.";
+    } else if (specValue) {
+      specifications[field.key] = specValue;
+    }
+  }
 
   let productUrl: string | null = null;
   if (rawProductUrl) {
@@ -150,6 +169,21 @@ export async function submitBrandProduct(
     if (!isValidHttpUrl(productUrl)) {
       fieldErrors.product_url = "Enter a valid product URL.";
     }
+  }
+
+  const keptImages = Array.from(
+    new Set(
+      formData
+        .getAll("keep_image")
+        .map((item) => String(item))
+        .filter(Boolean),
+    ),
+  );
+  const newImageFiles = formData
+    .getAll("images")
+    .filter((item): item is File => item instanceof File && item.size > 0);
+  if (keptImages.length + newImageFiles.length > 8) {
+    fieldErrors.images = "You can upload up to 8 images per paddle.";
   }
 
   let existingProduct: BrandProduct | null = null;
@@ -192,10 +226,14 @@ export async function submitBrandProduct(
     return { error: "Please fix the highlighted fields.", fieldErrors };
   }
 
-  let imageUrl = removeImage ? null : (existingProduct?.image_url ?? null);
-  const imageUpload = await uploadOptionalImage(formData, "image");
-  if (imageUpload.error) return { error: imageUpload.error };
-  if (imageUpload.url) imageUrl = imageUpload.url;
+  const uploadedImages: string[] = [];
+  for (const file of newImageFiles) {
+    const upload = await uploadImage(file, "brands");
+    if (upload.error) return { error: upload.error };
+    if (upload.url) uploadedImages.push(upload.url);
+  }
+  const imageUrls = [...keptImages, ...uploadedImages].slice(0, 8);
+  const imageUrl = imageUrls[0] ?? null;
 
   const demoLink = existingProduct?.demo_paddle_id ?? (demoPaddleId || null);
   const demoModel = await getDemoModelName(demoLink);
@@ -205,10 +243,12 @@ export async function submitBrandProduct(
       await upsertPending(brand.id, "product_update", existingProduct.id, {
         name,
         description: description || null,
-        specs: specs || null,
-        technologies: technologies || null,
+        specifications,
         features: features || null,
+        technologies: null,
+        specs: null,
         image_url: imageUrl,
+        image_urls: imageUrls,
         product_url: productUrl,
         demo_paddle_id: demoLink,
         demo_model: demoModel,
@@ -220,10 +260,12 @@ export async function submitBrandProduct(
         demo_model: demoModel,
         name,
         description: description || null,
-        specs: specs || null,
-        technologies: technologies || null,
+        specifications,
         features: features || null,
+        technologies: null,
+        specs: null,
         image_url: imageUrl,
+        image_urls: imageUrls,
         product_url: productUrl,
       });
     }
@@ -416,4 +458,36 @@ export async function revokeBrandDemoPaddle(formData: FormData): Promise<void> {
   });
   revalidatePath("/brand-portal/products");
   redirect("/brand-portal/products?submitted=1");
+}
+
+export async function requestEventParticipation(
+  formData: FormData,
+): Promise<void> {
+  const { brand } = await requireBrand();
+  const eventId = String(formData.get("event_id") ?? "");
+  if (!eventId) return;
+  const admin = createAdminClient();
+  const { data: event } = await admin
+    .from("events")
+    .select("id, status")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!event || (event as { status: string }).status !== "upcoming") {
+    redirect("/brand-portal/schedule?error=unavailable");
+  }
+  const { error } = await admin.from("brand_event_requests").upsert(
+    {
+      brand_id: brand.id,
+      event_id: eventId,
+      status: "requested",
+    },
+    { onConflict: "brand_id,event_id", ignoreDuplicates: true },
+  );
+  if (error) {
+    console.error("Failed to request event participation:", error.message);
+    redirect("/brand-portal/schedule?error=request");
+  }
+  revalidatePath("/brand-portal/schedule");
+  revalidatePath("/admin/event-requests");
+  redirect("/brand-portal/schedule?requested=1");
 }

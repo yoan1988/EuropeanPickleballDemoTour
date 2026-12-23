@@ -4,7 +4,9 @@ import { useActionState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
+import RichTextEditor from "@/components/RichTextEditor";
 import { submitBrandProduct } from "@/actions/brand-portal";
+import { SPEC_FIELDS } from "@/lib/specs";
 import type {
   BrandPortalState,
   BrandProduct,
@@ -42,10 +44,50 @@ export default function BrandProductForm({
     initialState,
   );
   const payload = pendingSubmission?.payload ?? {};
-  const pick = <T,>(key: string, fallback: T): T =>
-    key in payload ? ((payload[key] as T) ?? fallback) : fallback;
-  const imageUrl = pick<string | null>("image_url", product?.image_url ?? null);
-  const name = pick<string>("name", product?.name ?? "");
+
+  const textValue = (key: string, fallback: string): string => {
+    if (key in payload) {
+      const value = payload[key];
+      return typeof value === "string" ? value : "";
+    }
+    return fallback;
+  };
+
+  const name = textValue("name", product?.name ?? "");
+  const description = textValue("description", product?.description ?? "");
+  const productUrl = textValue("product_url", product?.product_url ?? "");
+  const features = textValue(
+    "features",
+    product?.features || product?.technologies || "",
+  );
+
+  const productImages =
+    product?.image_urls && product.image_urls.length > 0
+      ? product.image_urls
+      : product?.image_url
+        ? [product.image_url]
+        : [];
+  const existingImages = Array.isArray(payload.image_urls)
+    ? (payload.image_urls as unknown[]).filter(
+        (item): item is string => typeof item === "string",
+      )
+    : "image_url" in payload && typeof payload.image_url === "string"
+      ? [payload.image_url]
+      : productImages;
+
+  const liveSpecs = product?.specifications ?? {};
+  const payloadSpecs =
+    payload.specifications &&
+    typeof payload.specifications === "object" &&
+    !Array.isArray(payload.specifications)
+      ? (payload.specifications as Record<string, unknown>)
+      : null;
+  const specValue = (key: string): string => {
+    if (payloadSpecs && typeof payloadSpecs[key] === "string") {
+      return payloadSpecs[key] as string;
+    }
+    return liveSpecs[key] ?? "";
+  };
 
   return (
     <form action={formAction} className="space-y-6">
@@ -87,17 +129,12 @@ export default function BrandProductForm({
         <p className="mt-3 rounded-xl bg-ice px-4 py-3 text-sm text-navy">
           Demo paddle sent for the tour:{" "}
           <span className="font-600">
-            {demoModel || pick<string>("demo_model", "Demo model")}
+            {demoModel || textValue("demo_model", "Demo model")}
           </span>
         </p>
-        <p className="mt-1.5 text-xs text-muted">
-          Only paddles registered by the tour team as sent for demo can be
-          listed.
-        </p>
-        <FieldError errors={state.fieldErrors} name="demo_paddle_id" />
 
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+        <div className="mt-5 grid gap-5">
+          <div>
             <label className="admin-label" htmlFor="product-name">
               Paddle name *
             </label>
@@ -112,119 +149,158 @@ export default function BrandProductForm({
             />
             <FieldError errors={state.fieldErrors} name="name" />
           </div>
-          <div className="sm:col-span-2">
-            <label className="admin-label" htmlFor="product-description">
-              Description
-            </label>
-            <textarea
+          <div>
+            <span className="admin-label">Description * (max 400 characters)</span>
+            <RichTextEditor
               id="product-description"
               name="description"
-              rows={3}
-              defaultValue={pick<string>("description", product?.description ?? "")}
-              className="admin-input"
+              initialHtml={description}
+              maxLength={400}
               placeholder="Present the paddle, its playing style and key benefits."
             />
             <FieldError errors={state.fieldErrors} name="description" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="product-specs">
-              Specifications
-            </label>
-            <textarea
-              id="product-specs"
-              name="specs"
-              rows={4}
-              defaultValue={pick<string>("specs", product?.specs ?? "")}
-              className="admin-input"
-              placeholder="Weight, core, face material, grip, length…"
-            />
-            <FieldError errors={state.fieldErrors} name="specs" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="product-technologies">
-              Technologies
-            </label>
-            <textarea
-              id="product-technologies"
-              name="technologies"
-              rows={4}
-              defaultValue={pick<string>(
-                "technologies",
-                product?.technologies ?? "",
-              )}
-              className="admin-input"
-              placeholder="Technology names and construction details."
-            />
-            <FieldError errors={state.fieldErrors} name="technologies" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="admin-label" htmlFor="product-features">
-              Features
-            </label>
-            <textarea
-              id="product-features"
-              name="features"
-              rows={3}
-              defaultValue={pick<string>("features", product?.features ?? "")}
-              className="admin-input"
-              placeholder="Power, control, spin, feel, best for…"
-            />
-            <FieldError errors={state.fieldErrors} name="features" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="admin-label" htmlFor="product-url">
-              Product page URL (optional)
-            </label>
-            <input
-              id="product-url"
-              name="product_url"
-              type="url"
-              defaultValue={pick<string>("product_url", product?.product_url ?? "")}
-              className="admin-input"
-              placeholder="https://brand.com/products/model"
-            />
-            <FieldError errors={state.fieldErrors} name="product_url" />
           </div>
         </div>
       </section>
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Paddle image
+          Technical specifications
         </h2>
-        {imageUrl && (
-          <div className="mt-4">
-            <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-xl border border-line bg-ice">
-              <Image
-                src={imageUrl}
-                alt={name || "Paddle image"}
-                fill
-                sizes="384px"
-                className="object-contain"
-              />
-            </div>
-            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-navy">
-              <input
-                type="checkbox"
-                name="remove_image"
-                value="yes"
-                className="h-4 w-4 accent-[#2353a2]"
-              />
-              Remove current image
-            </label>
+        <p className="mt-1 text-sm text-muted">
+          Paddle specifications as a table. Examples are illustrative, not
+          verified specifications of this model.
+        </p>
+        <div className="mt-4 overflow-hidden rounded-xl border border-line">
+          <div className="grid grid-cols-2 bg-ice px-4 py-2 font-display text-xs font-700 uppercase tracking-[0.1em] text-navy">
+            <span>Specification</span>
+            <span>Value</span>
+          </div>
+          <div className="divide-y divide-line">
+            {SPEC_FIELDS.map((field) => (
+              <div
+                key={field.key}
+                className="grid grid-cols-2 items-center gap-3 px-4 py-2.5"
+              >
+                <label
+                  htmlFor={`spec-${field.key}`}
+                  className="text-sm font-600 text-navy"
+                >
+                  {field.label}
+                </label>
+                <div>
+                  <input
+                    id={`spec-${field.key}`}
+                    name={`spec_${field.key}`}
+                    type="text"
+                    defaultValue={specValue(field.key)}
+                    className="admin-input"
+                    placeholder={field.placeholder}
+                  />
+                  <FieldError
+                    errors={state.fieldErrors}
+                    name={`spec_${field.key}`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          Technologies &amp; features
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Bullet-point list. Select text and use Bold or Bullets to format your
+          content.
+        </p>
+        <div className="mt-4">
+          <RichTextEditor
+            id="product-features"
+            name="features"
+            initialHtml={features}
+            maxLength={1500}
+            defaultList
+            placeholder="Add a technology or feature and press Enter for a new bullet."
+          />
+          <FieldError errors={state.fieldErrors} name="features" />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          Paddle images
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Upload up to 8 images. You can keep or remove current images below.
+        </p>
+
+        {existingImages.length > 0 && (
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {existingImages.map((url, index) => (
+              <label
+                key={`${url}-${index}`}
+                className="group block overflow-hidden rounded-xl border border-line bg-ice"
+              >
+                <span className="relative block aspect-[4/3]">
+                  <Image
+                    src={url}
+                    alt={name || `Paddle image ${index + 1}`}
+                    fill
+                    sizes="200px"
+                    className="object-contain p-2"
+                  />
+                </span>
+                <span className="flex items-center gap-2 p-2 text-xs font-600 text-navy">
+                  <input
+                    type="checkbox"
+                    name="keep_image"
+                    value={url}
+                    defaultChecked
+                    className="h-3.5 w-3.5 accent-[#2353a2]"
+                  />
+                  Keep image
+                </span>
+              </label>
+            ))}
           </div>
         )}
+
         <div className="mt-4">
-          <label className="admin-label" htmlFor="product-image">
-            {imageUrl ? "Replace image" : "Upload image"}
+          <label className="admin-label" htmlFor="product-images">
+            Add images (max 8 total)
           </label>
           <input
-            id="product-image"
-            name="image"
+            id="product-images"
+            name="images"
             type="file"
+            multiple
             accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
             className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-display file:text-sm file:font-700 file:uppercase file:tracking-[0.08em] file:text-white hover:file:bg-navy-700"
           />
+          <FieldError errors={state.fieldErrors} name="images" />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          Product link
+        </h2>
+        <div className="mt-4">
+          <label className="admin-label" htmlFor="product-url">
+            Product page URL (optional)
+          </label>
+          <input
+            id="product-url"
+            name="product_url"
+            type="url"
+            defaultValue={productUrl}
+            className="admin-input"
+            placeholder="https://brand.com/products/model"
+          />
+          <FieldError errors={state.fieldErrors} name="product_url" />
         </div>
       </section>
 

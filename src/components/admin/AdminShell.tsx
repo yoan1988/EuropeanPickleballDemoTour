@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CalendarCheck,
   CalendarDays,
   ClipboardCheck,
   ExternalLink,
@@ -20,6 +21,7 @@ import { signOutAction } from "@/actions/auth";
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/events", label: "Events", icon: CalendarDays },
+  { href: "/admin/event-requests", label: "Event requests", icon: CalendarCheck },
   { href: "/admin/brands", label: "Brands", icon: Tags },
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },

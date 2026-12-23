@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { reviewSubmission } from "@/actions/admin-approvals";
-import { getAllPendingSubmissions, payloadString } from "@/lib/brand-portal";
+import { getAllPendingSubmissions, payloadString, payloadStringArray } from "@/lib/brand-portal";
+import { normalizeSpecs } from "@/lib/specs";
+import { richTextForDisplay } from "@/lib/rich-text";
 import { formatDateTime } from "@/lib/format";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 
@@ -37,6 +39,50 @@ function Detail({
         {label}
       </p>
       <p className="mt-0.5 whitespace-pre-line text-sm text-navy">{value}</p>
+    </div>
+  );
+}
+
+function RichDetail({
+  label,
+  html,
+}: {
+  label: string;
+  html: string | null | undefined;
+}) {
+  if (!html) return null;
+  return (
+    <div>
+      <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
+        {label}
+      </p>
+      <div
+        className="rich-text mt-0.5 text-sm text-navy"
+        dangerouslySetInnerHTML={{ __html: richTextForDisplay(html) }}
+      />
+    </div>
+  );
+}
+
+function ImagePreviewList({ label, urls }: { label: string; urls: string[] }) {
+  if (urls.length === 0) return null;
+  return (
+    <div>
+      <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
+        {label} ({urls.length})
+      </p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {urls.map((url, index) => (
+          <Image
+            key={`${url}-${index}`}
+            src={url}
+            alt={`${label} ${index + 1}`}
+            width={180}
+            height={120}
+            className="h-24 w-auto max-w-[200px] rounded-lg border border-line bg-ice object-contain p-1"
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -97,16 +143,46 @@ function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
       </div>
     );
   }
+  const images = payloadStringArray(p, "image_urls");
+  const specs = normalizeSpecs(p.specifications);
+  const specRows = Object.entries(specs);
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
       <Detail label="Paddle name" value={payloadString(p, "name")} />
       <Detail label="Demo paddle" value={payloadString(p, "demo_model")} />
-      <Detail label="Description" value={payloadString(p, "description")} />
+      <RichDetail label="Description" html={payloadString(p, "description")} />
       <Detail label="Product URL" value={payloadString(p, "product_url")} />
-      <Detail label="Specifications" value={payloadString(p, "specs")} />
-      <Detail label="Technologies" value={payloadString(p, "technologies")} />
-      <Detail label="Features" value={payloadString(p, "features")} />
-      <ImagePreview url={payloadString(p, "image_url")} label="Paddle image" />
+      {specRows.length > 0 && (
+        <div className="sm:col-span-2">
+          <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
+            Technical specifications
+          </p>
+          <table className="mt-1 w-full max-w-xl text-left text-sm">
+            <tbody className="divide-y divide-line rounded-lg border border-line">
+              {specRows.map(([key, value]) => (
+                <tr key={key}>
+                  <td className="px-3 py-1.5 text-muted">{key}</td>
+                  <td className="px-3 py-1.5 font-600 text-navy">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <RichDetail
+        label="Technologies & features"
+        html={payloadString(p, "features")}
+      />
+      <ImagePreviewList
+        label="Paddle images"
+        urls={
+          images.length > 0
+            ? images
+            : payloadString(p, "image_url")
+              ? [payloadString(p, "image_url")]
+              : []
+        }
+      />
     </div>
   );
 }

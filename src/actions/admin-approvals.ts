@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
+import { normalizeSpecs } from "@/lib/specs";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -13,6 +14,18 @@ function value(formData: FormData, key: string): string {
 function text(payload: Record<string, unknown>, key: string): string | null {
   const value = payload?.[key];
   return typeof value === "string" && value.trim().length > 0 ? value : null;
+}
+
+
+function payloadImageUrls(payload: Record<string, unknown>): string[] {
+  if (Array.isArray(payload.image_urls)) {
+    const list = payload.image_urls.filter(
+      (item): item is string => typeof item === "string" && item.length > 0,
+    );
+    if (list.length > 0) return list.slice(0, 8);
+  }
+  const single = text(payload, "image_url");
+  return single ? [single] : [];
 }
 
 function fail(message: string): never {
@@ -94,15 +107,16 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .eq("demo_paddle_id", demoPaddleId)
       .maybeSingle();
     if (existingProduct) fail("This demo paddle is already linked to a paddle.");
+    const imageUrls = payloadImageUrls(payload);
     const { error } = await admin.from("brand_products").insert({
       brand_id: brandId,
       demo_paddle_id: demoPaddleId,
       name: text(payload, "name") ?? "Paddle",
       description: text(payload, "description"),
-      specs: text(payload, "specs"),
-      technologies: text(payload, "technologies"),
+      specifications: normalizeSpecs(payload.specifications),
       features: text(payload, "features"),
-      image_url: text(payload, "image_url"),
+      image_url: imageUrls[0] ?? null,
+      image_urls: imageUrls,
       product_url: text(payload, "product_url"),
     });
     if (error) fail(`Could not publish paddle: ${error.message}`);
@@ -115,15 +129,16 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .eq("brand_id", brandId)
       .maybeSingle();
     if (!existing) fail("Paddle not found for this brand.");
+    const imageUrls = payloadImageUrls(payload);
     const { error } = await admin
       .from("brand_products")
       .update({
         name: text(payload, "name") ?? "Paddle",
         description: text(payload, "description"),
-        specs: text(payload, "specs"),
-        technologies: text(payload, "technologies"),
+        specifications: normalizeSpecs(payload.specifications),
         features: text(payload, "features"),
-        image_url: text(payload, "image_url"),
+        image_url: imageUrls[0] ?? null,
+        image_urls: imageUrls,
         product_url: text(payload, "product_url"),
         updated_at: now,
       })

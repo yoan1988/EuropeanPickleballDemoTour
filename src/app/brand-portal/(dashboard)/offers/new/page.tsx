@@ -23,11 +23,42 @@ export default function NewBrandOfferPage() {
         <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">
           Add an offer
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Add a promotional offer and discount code. Admin approval is required
-          before it is published.
+      </div>
+
+      <div className="max-w-3xl rounded-2xl border border-line bg-white p-5 text-sm leading-relaxed text-muted shadow-soft sm:p-6">
+        <p>
+          At events, players interested in purchasing your paddles are directed
+          to your own website to complete their orders. You can optionally
+          offer discount codes by adding them in the{" "}
+          <Link href="/brand-portal/offers" className="font-600 text-brand underline underline-offset-2">
+            Offers
+          </Link>{" "}
+          tab.
+        </p>
+        <p className="mt-4">
+          The tour platform never sells paddles, processes orders or takes
+          commissions on sales. You only pay a fixed participation fee per
+          event, with no additional sales fees.
+        </p>
+        <p className="mt-4">
+          Visit the{" "}
+          <Link href="/brand-portal/schedule" className="font-600 text-brand underline underline-offset-2">
+            Schedule
+          </Link>{" "}
+          to see upcoming events and select the ones you would like to
+          participate in.
+        </p>
+        <p className="mt-4 text-xs">
+          Use the links to <strong>Offers</strong> and{" "}
+          <strong>Schedule</strong> to go directly to those sections of your
+          portal or to the{" "}
+          <Link href="/#schedule" target="_blank" className="font-600 text-brand underline underline-offset-2">
+            event calendar
+          </Link>
+          .
         </p>
       </div>
+
       <BrandOfferForm />
     </div>
   );
