@@ -7,17 +7,24 @@ import TesterForm from "@/components/TesterForm";
 import { formatShortDate } from "@/lib/format";
 import { SPEC_FIELDS } from "@/lib/specs";
 import { richTextForDisplay } from "@/lib/rich-text";
-import type { Brand, CatalogOffer, CatalogProduct } from "@/lib/types";
+import type {
+  Brand,
+  CatalogOffer,
+  CatalogProduct,
+  TesterEventOption,
+} from "@/lib/types";
 
 export default function BrandsDirectory({
   brands,
   products,
   offers,
+  events = [],
   initialBrandId,
 }: {
   brands: Brand[];
   products: CatalogProduct[];
   offers: CatalogOffer[];
+  events?: TesterEventOption[];
   initialBrandId?: string | null;
 }) {
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(
@@ -54,7 +61,11 @@ export default function BrandsDirectory({
     <div>
       {showTesterForm && (
         <div className="mb-8">
-          <TesterForm brands={brands} defaultBrandId={selectedBrandId} />
+          <TesterForm
+            brands={brands}
+            events={events}
+            defaultBrandId={selectedBrandId}
+          />
         </div>
       )}
 

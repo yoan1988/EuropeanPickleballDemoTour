@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BrandsDirectory from "@/components/BrandsDirectory";
-import { getBrands, getSettings } from "@/lib/data";
+import { getBrands, getEvents, getSettings } from "@/lib/data";
 import {
   getPublicCatalogOffers,
   getPublicCatalogProducts,
@@ -22,12 +22,20 @@ export default async function BrandsPage({
   searchParams: Promise<{ brand?: string }>;
 }) {
   const params = await searchParams;
-  const [settings, brands, products, offers] = await Promise.all([
+  const [settings, brands, products, offers, allEvents] = await Promise.all([
     getSettings(),
     getBrands(),
     getPublicCatalogProducts(),
     getPublicCatalogOffers(),
+    getEvents(),
   ]);
+  const events = allEvents.map((event) => ({
+    id: event.id,
+    title: event.title,
+    start_date: event.start_date,
+    city: event.city,
+    country: event.country,
+  }));
 
   return (
     <>
@@ -38,6 +46,7 @@ export default async function BrandsPage({
             brands={brands}
             products={products}
             offers={offers}
+            events={events}
             initialBrandId={params.brand ?? null}
           />
         </div>

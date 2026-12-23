@@ -41,6 +41,7 @@ export async function submitTester(
     ),
   );
   const consent = formData.get("consent_marketing") === "yes";
+  const eventId = value(formData, "event_id");
   const fieldErrors: Record<string, string> = {};
 
   if (fullName.length < 2) fieldErrors.full_name = "Please enter your full name.";
@@ -52,6 +53,20 @@ export async function submitTester(
   if (!consent) {
     fieldErrors.consent_marketing =
       "Please accept to receive marketing from the brand partner(s).";
+  }
+  let validEventId: string | null = null;
+  if (eventId) {
+    const adminEventCheck = createAdminClient();
+    const { data: event } = await adminEventCheck
+      .from("events")
+      .select("id")
+      .eq("id", eventId)
+      .maybeSingle();
+    if (!event) {
+      fieldErrors.event_id = "Please select a valid event.";
+    } else {
+      validEventId = eventId;
+    }
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -102,6 +117,7 @@ export async function submitTester(
     country: country.slice(0, 120),
     city: city.slice(0, 120),
     brand_ids: brandIds,
+    event_id: validEventId,
     consent_marketing: true,
     consent_at: new Date().toISOString(),
     ip_hash: ipHash,

@@ -4,7 +4,8 @@ import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitTester } from "@/actions/testers";
-import type { Brand, TesterFormState } from "@/lib/types";
+import { formatEventDate } from "@/lib/format";
+import type { Brand, TesterEventOption, TesterFormState } from "@/lib/types";
 
 const initialState: TesterFormState = { status: "idle" };
 
@@ -21,9 +22,11 @@ function FieldError({
 
 export default function TesterForm({
   brands,
+  events = [],
   defaultBrandId,
 }: {
   brands: Brand[];
+  events?: TesterEventOption[];
   defaultBrandId?: string | null;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -99,6 +102,27 @@ export default function TesterForm({
           ))}
         </div>
         <FieldError errors={errors} name="brand_ids" />
+      </div>
+
+      <div className="mt-5">
+        <label className="field-label" htmlFor="tester-event">
+          Event where you tested this gear (optional)
+        </label>
+        <select
+          id="tester-event"
+          name="event_id"
+          defaultValue=""
+          className="field-input"
+        >
+          <option value="">Not specified</option>
+          {events.map((event) => (
+            <option key={event.id} value={event.id}>
+              {event.title} - {formatEventDate(event.start_date)} -{" "}
+              {event.city}, {event.country}
+            </option>
+          ))}
+        </select>
+        <FieldError errors={errors} name="event_id" />
       </div>
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">

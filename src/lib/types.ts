@@ -181,6 +181,14 @@ export interface EnquiryFormState {
   fieldErrors?: Record<string, string>;
 }
 
+export interface TesterEventOption {
+  id: string;
+  title: string;
+  start_date: string;
+  city: string;
+  country: string;
+}
+
 export interface Tester {
   id: string;
   full_name: string;
@@ -189,8 +197,10 @@ export interface Tester {
   country: string;
   city: string;
   brand_ids: string[];
+  event_id: string | null;
   consent_marketing: boolean;
   created_at: string;
+  events?: TesterEventOption | null;
 }
 
 export interface TesterFormState {

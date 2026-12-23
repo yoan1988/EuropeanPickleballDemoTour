@@ -13,6 +13,8 @@ import type {
   BrandInvoice,
   EventRow,
   EventWithBrands,
+  Tester,
+  TesterEventOption,
 } from "./types";
 
 const SITE_URL =
@@ -347,16 +349,31 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
   });
 }
 
-export async function getAdminTesters(): Promise<
-  import("./types").Tester[]
-> {
+export async function getAdminTesters(): Promise<Tester[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("testers")
-    .select("*")
+    .select(
+      "*, events(title, start_date, city, country)",
+    )
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []) as import("./types").Tester[];
+  return ((data ?? []) as (Tester & {
+    events?: TesterEventOption | TesterEventOption[] | null;
+  })[]).map((row) => ({
+    ...row,
+    events: Array.isArray(row.events) ? (row.events[0] ?? null) : row.events,
+  }));
+}
+
+export async function getEventOptions(): Promise<TesterEventOption[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("events")
+    .select("id, title, start_date, city, country")
+    .order("start_date", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as TesterEventOption[];
 }
 
 export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
