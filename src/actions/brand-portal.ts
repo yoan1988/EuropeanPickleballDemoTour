@@ -91,30 +91,11 @@ export async function submitBrandProfile(
   if (logoUpload.error) return { error: logoUpload.error };
   if (logoUpload.url) logoUrl = logoUpload.url;
 
-  const keptGallery = formData
-    .getAll("keep_gallery")
-    .map((item) => String(item))
-    .filter(Boolean);
-  const newGalleryFiles = formData
-    .getAll("gallery")
-    .filter((item): item is File => item instanceof File && item.size > 0);
-  if (keptGallery.length + newGalleryFiles.length > 8) {
-    return { error: "You can keep up to 8 gallery images." };
-  }
-  const uploadedGallery: string[] = [];
-  for (const file of newGalleryFiles) {
-    const upload = await uploadImage(file, "brands");
-    if (upload.error) return { error: upload.error };
-    if (upload.url) uploadedGallery.push(upload.url);
-  }
-  const galleryUrls = [...keptGallery, ...uploadedGallery].slice(0, 8);
-
   try {
     await upsertPending(brand.id, "profile", null, {
       description: description || null,
       website_url: websiteUrl,
       logo_url: logoUrl,
-      gallery_urls: galleryUrls,
     });
   } catch (error) {
     console.error("Profile submission error:", error);

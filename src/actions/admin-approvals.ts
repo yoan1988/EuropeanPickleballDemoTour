@@ -19,14 +19,13 @@ function fail(message: string): never {
   redirect(`/admin/approvals?error=${encodeURIComponent(message)}`);
 }
 
-function revalidateAll(slug?: string | null) {
+function revalidateAll() {
   revalidatePath("/");
   revalidatePath("/brands");
   revalidatePath("/admin/approvals");
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal/products");
   revalidatePath("/brand-portal/offers");
-  if (slug) revalidatePath(`/brands/${slug}`);
 }
 
 export async function reviewSubmission(formData: FormData): Promise<void> {
@@ -39,7 +38,7 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
   const admin = createAdminClient();
   const { data } = await admin
     .from("brand_submissions")
-    .select("*, brands(name, slug)")
+    .select("*, brands(name)")
     .eq("id", id)
     .maybeSingle();
   if (!data) fail("Submission not found.");
@@ -48,7 +47,6 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
   const brand = Array.isArray(submission.brands)
     ? submission.brands[0]
     : submission.brands;
-  const slug = brand?.slug ?? null;
   const brandName = brand?.name ?? "Brand";
 
   if (decision === "reject") {
@@ -60,7 +58,7 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
         reviewed_at: new Date().toISOString(),
       })
       .eq("id", submission.id);
-    revalidateAll(slug);
+    revalidateAll();
     redirect("/admin/approvals?done=rejected");
   }
 
@@ -70,22 +68,16 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
   const now = new Date().toISOString();
 
   if (type === "profile") {
-    const gallery = Array.isArray(payload.gallery_urls)
-      ? (payload.gallery_urls as unknown[]).filter(
-          (item): item is string => typeof item === "string",
-        )
-      : [];
     const { error } = await admin
       .from("brands")
       .update({
         description: text(payload, "description"),
         website_url: text(payload, "website_url"),
         logo_url: text(payload, "logo_url"),
-        gallery_urls: gallery,
         updated_at: now,
       })
       .eq("id", brandId);
-    if (error) fail(`Could not update brand page: ${error.message}`);
+    if (error) fail(`Could not update brand: ${error.message}`);
   } else if (type === "product_create") {
     const demoPaddleId = text(payload, "demo_paddle_id");
     if (!demoPaddleId) fail("Missing demo paddle reference.");
@@ -198,6 +190,6 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
     .eq("id", submission.id);
   if (statusError) fail(`Could not mark submission approved: ${statusError.message}`);
 
-  revalidateAll(slug);
+  revalidateAll();
   redirect(`/admin/approvals?done=approved&brand=${encodeURIComponent(brandName)}`);
 }

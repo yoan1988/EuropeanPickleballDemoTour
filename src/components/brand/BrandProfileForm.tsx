@@ -45,9 +45,6 @@ export default function BrandProfileForm({
     "logo_url" in payload
       ? (payload.logo_url as string | null)
       : (brand.logo_url ?? null);
-  const gallery = Array.isArray(payload.gallery_urls)
-    ? (payload.gallery_urls as string[])
-    : (brand.gallery_urls ?? []);
 
   return (
     <form action={formAction} className="space-y-6">
@@ -166,59 +163,6 @@ export default function BrandProfileForm({
             className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-display file:text-sm file:font-700 file:uppercase file:tracking-[0.08em] file:text-white hover:file:bg-navy-700"
           />
           <FieldError errors={state.fieldErrors} name="logo" />
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Gallery images
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          Keep or remove current images, and upload new ones (max 8 images
-          total).
-        </p>
-        {gallery.length > 0 && (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {gallery.map((url, index) => (
-              <label
-                key={`${url}-${index}`}
-                className="group relative block overflow-hidden rounded-xl border border-line bg-ice"
-              >
-                <span className="relative block aspect-[4/3]">
-                  <Image
-                    src={url}
-                    alt={`${brand.name} gallery image ${index + 1}`}
-                    fill
-                    sizes="200px"
-                    className="object-cover"
-                  />
-                </span>
-                <span className="flex items-center gap-2 p-2 text-xs font-600 text-navy">
-                  <input
-                    type="checkbox"
-                    name="keep_gallery"
-                    value={url}
-                    defaultChecked
-                    className="h-3.5 w-3.5 accent-[#2353a2]"
-                  />
-                  Keep image
-                </span>
-              </label>
-            ))}
-          </div>
-        )}
-        <div className="mt-4">
-          <label className="admin-label" htmlFor="brand-profile-gallery">
-            Add images
-          </label>
-          <input
-            id="brand-profile-gallery"
-            name="gallery"
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
-            className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-display file:text-sm file:font-700 file:uppercase file:tracking-[0.08em] file:text-white hover:file:bg-navy-700"
-          />
         </div>
       </section>
 

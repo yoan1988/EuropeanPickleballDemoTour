@@ -90,15 +90,6 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
           <Link href={`/admin/brands/${state.brandId}`} className="btn btn-primary btn-sm">
             Manage brand
           </Link>
-          {state.slug && (
-            <Link
-              href={`/brands/${state.slug}`}
-              target="_blank"
-              className="btn btn-secondary btn-sm"
-            >
-              View public page
-            </Link>
-          )}
           <Link href="/admin/brands" className="btn btn-secondary btn-sm">
             Back to brands
           </Link>

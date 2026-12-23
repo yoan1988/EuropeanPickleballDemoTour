@@ -45,10 +45,7 @@ export default async function EditBrandPage({
         <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">
           Edit brand
         </h1>
-        <p className="mt-2 text-sm text-muted">
-          {brand.name}
-          {brand.slug ? ` - /brands/${brand.slug}` : ""}
-        </p>
+        <p className="mt-2 text-sm text-muted">{brand.name}</p>
       </div>
 
       <BrandForm brand={brand} />
@@ -56,7 +53,6 @@ export default async function EditBrandPage({
       <div className="grid gap-6 lg:grid-cols-2">
         <BrandPortalAccess
           brandId={brand.id}
-          brandSlug={brand.slug ?? null}
           accountEmail={account?.email ?? null}
           contactEmail={brand.contact_email ?? null}
         />

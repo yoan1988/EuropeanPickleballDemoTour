@@ -6,7 +6,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   ensureBrandPortalAccount,
   generateTempPassword,
-  generateUniqueBrandSlug,
   getBrandPortalAccount,
 } from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
@@ -53,16 +52,16 @@ export async function saveBrand(
   }
 
   const supabase = createAdminClient();
-  let existing: { logo_url: string | null; slug: string | null } | null = null;
+  let existing: { logo_url: string | null } | null = null;
 
   if (id) {
     const { data, error } = await supabase
       .from("brands")
-      .select("logo_url, slug")
+      .select("logo_url")
       .eq("id", id)
       .maybeSingle();
     if (error || !data) return { error: "Brand not found." };
-    existing = data as { logo_url: string | null; slug: string | null };
+    existing = data as { logo_url: string | null };
   }
 
   let logoUrl: string | null = removeLogo ? null : (existing?.logo_url ?? null);
@@ -81,7 +80,6 @@ export async function saveBrand(
   }
 
   let brandId = id;
-  let slug = existing?.slug ?? null;
   const payload = {
     name,
     description: description || null,
@@ -99,7 +97,6 @@ export async function saveBrand(
       return { error: "Could not save the brand. Please try again." };
     }
   } else {
-    slug = await generateUniqueBrandSlug(name);
     const { data: maxRow } = await supabase
       .from("brands")
       .select("sort_order")
@@ -110,15 +107,14 @@ export async function saveBrand(
 
     const { data: inserted, error } = await supabase
       .from("brands")
-      .insert({ ...payload, slug, sort_order: nextSort })
-      .select("id, slug")
+      .insert({ ...payload, sort_order: nextSort })
+      .select("id")
       .single();
     if (error || !inserted) {
       console.error("Failed to create brand:", error.message);
       return { error: "Could not create the brand. Please try again." };
     }
     brandId = (inserted as { id: string }).id;
-    slug = (inserted as { slug: string }).slug;
   }
 
   const portal = await ensureBrandPortalAccount({
@@ -136,7 +132,6 @@ export async function saveBrand(
     return {
       success: true,
       brandId,
-      slug: slug ?? undefined,
       portalError: portal.error,
     };
   }
@@ -144,7 +139,6 @@ export async function saveBrand(
   return {
     success: true,
     brandId,
-    slug: slug ?? undefined,
     portal,
   };
 }

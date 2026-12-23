@@ -6,9 +6,7 @@ export type EnquiryStatus = "new" | "read" | "contacted";
 export interface Brand {
   id: string;
   name: string;
-  slug?: string | null;
   description?: string | null;
-  gallery_urls?: string[];
   contact_email?: string | null;
   website_url: string | null;
   logo_url: string | null;
@@ -72,7 +70,7 @@ export interface BrandSubmission {
   admin_note: string | null;
   created_at: string;
   reviewed_at: string | null;
-  brands?: { name: string; slug: string } | null;
+  brands?: { name: string } | null;
 }
 
 export interface EventRow {
@@ -138,7 +136,6 @@ export interface BrandFormState {
   fieldErrors?: Record<string, string>;
   success?: boolean;
   brandId?: string;
-  slug?: string;
   portalError?: string;
   portal?: {
     email: string;
@@ -217,7 +214,14 @@ export interface CatalogProduct {
   image_url: string | null;
   product_url: string | null;
   brand_name: string;
-  brand_slug: string | null;
   brand_website: string | null;
-  brand_logo: string | null;
+}
+
+export interface CatalogOffer {
+  id: string;
+  brand_id: string;
+  title: string;
+  code: string;
+  description: string | null;
+  expires_at: string | null;
 }

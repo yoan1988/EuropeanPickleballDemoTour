@@ -10,7 +10,7 @@ export default async function BrandDashboardLayout({
 }) {
   const { brand } = await requireBrand();
   return (
-    <BrandPortalShell brandName={brand.name} brandSlug={brand.slug}>
+    <BrandPortalShell brandName={brand.name}>
       {children}
     </BrandPortalShell>
   );

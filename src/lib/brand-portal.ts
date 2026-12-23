@@ -8,42 +8,12 @@ import type {
   DemoPaddle,
   ProductFormOption,
   CatalogProduct,
+  CatalogOffer,
 } from "./types";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
   "https://european-pickleball-demo-tour.vercel.app";
-
-export function slugifyBrand(name: string): string {
-  const base = name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return base || "brand";
-}
-
-export async function generateUniqueBrandSlug(
-  name: string,
-  excludeId?: string,
-): Promise<string> {
-  const admin = createAdminClient();
-  const base = slugifyBrand(name);
-  let candidate = base;
-  let suffix = 2;
-  for (;;) {
-    const { data } = await admin
-      .from("brands")
-      .select("id")
-      .eq("slug", candidate)
-      .maybeSingle();
-    if (!data || (excludeId && (data as { id: string }).id === excludeId)) {
-      return candidate;
-    }
-    candidate = `${base}-${suffix++}`;
-  }
-}
 
 export function generateTempPassword(): string {
   return `Brd!${randomBytes(12).toString("base64url")}`;
@@ -197,55 +167,6 @@ export async function getAvailableDemoPaddles(brandId: string) {
   return paddles.filter((item) => !item.used);
 }
 
-export async function getPublicBrandBySlug(slug: string): Promise<Brand | null> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("brands")
-    .select(
-      "id, name, slug, description, gallery_urls, website_url, logo_url, visible",
-    )
-    .eq("slug", slug)
-    .eq("visible", true)
-    .maybeSingle();
-  if (error) {
-    console.error("Failed to load brand:", error.message);
-    return null;
-  }
-  return (data as Brand) ?? null;
-}
-
-export async function getPublicBrandProducts(brandId: string) {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("brand_products")
-    .select("*")
-    .eq("brand_id", brandId)
-    .order("name", { ascending: true });
-  if (error) {
-    console.error("Failed to load brand products:", error.message);
-    return [] as BrandProduct[];
-  }
-  return (data ?? []) as BrandProduct[];
-}
-
-export async function getPublicBrandOffers(brandId: string) {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("brand_offers")
-    .select("*")
-    .eq("brand_id", brandId)
-    .eq("active", true)
-    .order("created_at", { ascending: false });
-  if (error) {
-    console.error("Failed to load brand offers:", error.message);
-    return [] as BrandOffer[];
-  }
-  const today = new Date().toISOString().slice(0, 10);
-  return ((data ?? []) as BrandOffer[]).filter(
-    (offer) => !offer.expires_at || offer.expires_at >= today,
-  );
-}
-
 export async function getBrandProducts(brandId: string) {
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -306,7 +227,7 @@ export async function getAllPendingSubmissions() {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("brand_submissions")
-    .select("*, brands(name, slug)")
+    .select("*, brands(name)")
     .eq("status", "pending")
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
@@ -363,7 +284,7 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
   const { data, error } = await supabase
     .from("brand_products")
     .select(
-      "id, brand_id, name, description, specs, technologies, features, image_url, product_url, brands(name, slug, website_url, logo_url, visible)",
+      "id, brand_id, name, description, specs, technologies, features, image_url, product_url, brands(name, website_url, visible)",
     )
     .order("name", { ascending: true });
   if (error) {
@@ -383,16 +304,12 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
     brands:
       | {
           name: string;
-          slug: string | null;
           website_url: string | null;
-          logo_url: string | null;
           visible: boolean;
         }
       | {
           name: string;
-          slug: string | null;
           website_url: string | null;
-          logo_url: string | null;
           visible: boolean;
         }[]
       | null;
@@ -411,9 +328,7 @@ export async function getPublicCatalogProducts(): Promise<CatalogProduct[]> {
         image_url: row.image_url,
         product_url: row.product_url,
         brand_name: brand.name,
-        brand_slug: brand.slug,
         brand_website: brand.website_url,
-        brand_logo: brand.logo_url,
       },
     ];
   });
@@ -429,4 +344,40 @@ export async function getAdminTesters(): Promise<
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as import("./types").Tester[];
+}
+
+export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("brand_offers")
+    .select("id, brand_id, title, code, description, expires_at, active")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Failed to load catalog offers:", error.message);
+    return [];
+  }
+  const offers = (data ?? []) as (CatalogOffer & { active: boolean })[];
+  const { data: visibleBrands } = await supabase
+    .from("brands")
+    .select("id")
+    .eq("visible", true);
+  const visible = new Set(
+    ((visibleBrands ?? []) as { id: string }[]).map((row) => row.id),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  return offers
+    .filter(
+      (offer) =>
+        visible.has(offer.brand_id) &&
+        (!offer.expires_at || offer.expires_at >= today),
+    )
+    .map(({ id, brand_id, title, code, description, expires_at }) => ({
+      id,
+      brand_id,
+      title,
+      code,
+      description,
+      expires_at,
+    }));
 }

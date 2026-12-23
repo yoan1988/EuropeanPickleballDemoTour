@@ -3,13 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BadgePercent,
-  ExternalLink,
-  LogOut,
-  Package,
-  Store,
-} from "lucide-react";
+import { BadgePercent, LogOut, Package, Store } from "lucide-react";
 import Logo from "@/components/Logo";
 import { brandSignOutAction } from "@/actions/brand-auth";
 
@@ -21,11 +15,9 @@ const navItems = [
 
 export default function BrandPortalShell({
   brandName,
-  brandSlug,
   children,
 }: {
   brandName: string;
-  brandSlug?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -81,16 +73,6 @@ export default function BrandPortalShell({
                 </Link>
               );
             })}
-            {brandSlug && (
-              <Link
-                href={`/brands/${brandSlug}`}
-                target="_blank"
-                className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3.5 py-2.5 font-display text-sm font-700 uppercase tracking-[0.06em] text-navy transition-colors hover:border-brand/40"
-              >
-                <ExternalLink size={15} />
-                Public page
-              </Link>
-            )}
             <form action={brandSignOutAction} className="hidden lg:block">
               <button
                 type="submit"

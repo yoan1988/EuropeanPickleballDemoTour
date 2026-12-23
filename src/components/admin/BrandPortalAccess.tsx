@@ -10,12 +10,10 @@ const initialState: BrandPasswordState = {};
 
 export default function BrandPortalAccess({
   brandId,
-  brandSlug,
   accountEmail,
   contactEmail,
 }: {
   brandId: string;
-  brandSlug: string | null;
   accountEmail: string | null;
   contactEmail: string | null;
 }) {
@@ -53,15 +51,6 @@ export default function BrandPortalAccess({
           >
             Open brand portal login
           </Link>
-          {brandSlug && (
-            <Link
-              href={`/brands/${brandSlug}`}
-              target="_blank"
-              className="text-sm font-600 text-brand hover:underline"
-            >
-              View public brand page
-            </Link>
-          )}
         </p>
       </div>
 

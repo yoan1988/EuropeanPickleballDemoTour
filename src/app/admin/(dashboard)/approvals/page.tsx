@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { reviewSubmission } from "@/actions/admin-approvals";
-import { getAllPendingSubmissions, payloadString, payloadStringArray } from "@/lib/brand-portal";
+import { getAllPendingSubmissions, payloadString } from "@/lib/brand-portal";
 import { formatDateTime } from "@/lib/format";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 
@@ -63,31 +62,11 @@ function ImagePreview({ url, label }: { url: string; label: string }) {
 function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
   const p = submission.payload ?? {};
   if (submission.type === "profile") {
-    const gallery = payloadStringArray(p, "gallery_urls");
     return (
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Detail label="Description" value={payloadString(p, "description")} />
         <Detail label="Website" value={payloadString(p, "website_url")} />
         <ImagePreview url={payloadString(p, "logo_url")} label="Logo" />
-        <div className="sm:col-span-2">
-          <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
-            Gallery ({gallery.length})
-          </p>
-          {gallery.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {gallery.map((url) => (
-                <Image
-                  key={url}
-                  src={url}
-                  alt="Gallery"
-                  width={120}
-                  height={90}
-                  className="h-20 w-28 rounded-lg border border-line bg-ice object-cover"
-                />
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     );
   }
@@ -211,15 +190,6 @@ export default async function AdminApprovalsPage({
                       Submitted {formatDateTime(submission.created_at)}
                     </p>
                   </div>
-                  {brand?.slug && (
-                    <Link
-                      href={`/brands/${brand.slug}`}
-                      target="_blank"
-                      className="text-sm font-600 text-brand hover:underline"
-                    >
-                      View live brand page
-                    </Link>
-                  )}
                 </div>
 
                 <SubmissionPayload submission={submission} />

@@ -75,7 +75,7 @@ export async function getBrands(options?: {
   let query = supabase
     .from("brands")
     .select(
-      "id, name, slug, description, gallery_urls, website_url, logo_url, visible, sort_order, created_at, updated_at",
+      "id, name, description, website_url, logo_url, visible, sort_order, created_at, updated_at",
     )
     .order("sort_order", { ascending: true });
   if (!options?.includeHidden) {
@@ -94,7 +94,7 @@ export async function getEvents(): Promise<EventWithBrands[]> {
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, event_brands(brands(id, name, slug, description, gallery_urls, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name))",
+      "*, event_brands(brands(id, name, description, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name))",
     )
     .order("start_date", { ascending: true })
     .order("sort_order", { ascending: true });

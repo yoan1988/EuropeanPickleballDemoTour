@@ -119,12 +119,12 @@ export default async function HomePage() {
   const brandItems = [
     ...brandsWithLogos.map((brand) => ({
       key: brand.id,
+      brandId: brand.id,
       name: brand.name,
       logo: brand.logo_url as string,
-      slug: brand.slug ?? null,
     })),
     ...(missingBrandLogo || brandsWithLogos.length === 0
-      ? [{ key: "coming-soon", name: "Coming soon", logo: null, slug: null }]
+      ? [{ key: "coming-soon", brandId: null, name: "Coming soon", logo: null }]
       : []),
   ];
 
@@ -146,10 +146,10 @@ export default async function HomePage() {
         )}
       </div>
     );
-    return item.slug ? (
+    return item.brandId ? (
       <a
         key={item.key}
-        href={`/brands/${item.slug}`}
+        href={`/brands?brand=${item.brandId}`}
         aria-label={`Discover ${item.name}`}
       >
         {card}
