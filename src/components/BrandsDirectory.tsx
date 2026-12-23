@@ -280,7 +280,7 @@ export default function BrandsDirectory({
                       className="flex w-full flex-col text-left"
                       aria-label={`View details for ${product.name}`}
                     >
-                      <span className="relative block aspect-[16/10] w-full overflow-hidden bg-ice">
+                      <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
                         <Image
                           src={images[0] || placeholder}
                           alt={product.name}
@@ -333,7 +333,7 @@ export default function BrandsDirectory({
 
                   <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
                     <div className="lg:col-span-7">
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ice">
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
                         <Image
                           key={selectedImage}
                           src={selectedImage}
@@ -359,7 +359,7 @@ export default function BrandsDirectory({
                                 }
                                 aria-label={`Show ${product.name} image ${index + 1}`}
                                 aria-pressed={selected}
-                                className={`relative h-20 w-24 overflow-hidden rounded-lg border-2 bg-ice p-1 transition-colors ${
+                                className={`relative h-20 w-24 overflow-hidden rounded-lg border-2 bg-white p-1 transition-colors ${
                                   selected
                                     ? "border-brand"
                                     : "border-line hover:border-brand/40"
