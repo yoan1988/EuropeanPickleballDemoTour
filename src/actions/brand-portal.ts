@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireBrand } from "@/lib/brand-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminDemoPaddles } from "@/lib/brand-portal";
+import { getAdminDemoPaddles, getPendingSubmissions } from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { BrandOffer, BrandProduct, BrandPortalState } from "@/lib/types";
@@ -166,11 +166,22 @@ export async function submitBrandProduct(
     if (!demoPaddleId) {
       fieldErrors.demo_paddle_id = "Select one of the demo paddles you sent.";
     } else {
+      const { data: pendingRows } = await admin
+        .from("brand_submissions")
+        .select("payload")
+        .eq("brand_id", brand.id)
+        .eq("type", "product_create")
+        .eq("status", "pending");
+      const hasPendingCreate = (
+        (pendingRows ?? []) as { payload: Record<string, unknown> }[]
+      ).some((row) => row.payload?.demo_paddle_id === demoPaddleId);
       const paddles = await getAdminDemoPaddles(brand.id);
       const demo = paddles.find((item) => item.id === demoPaddleId);
       if (!demo) {
         fieldErrors.demo_paddle_id = "Select a demo paddle registered for your brand.";
-      } else if (demo.used) {
+      } else if (demo.revoked_at) {
+        fieldErrors.demo_paddle_id = "This demo paddle has been revoked.";
+      } else if (demo.used && !hasPendingCreate) {
         fieldErrors.demo_paddle_id =
           "This demo paddle is already linked to a paddle or a pending submission.";
       }
@@ -360,4 +371,49 @@ export async function deleteBrandOffer(formData: FormData): Promise<void> {
   });
   revalidatePath("/brand-portal/offers");
   redirect("/brand-portal/offers?submitted=1");
+}
+
+export async function revokeBrandDemoPaddle(formData: FormData): Promise<void> {
+  const { brand } = await requireBrand();
+  const demoPaddleId = String(formData.get("demo_paddle_id") ?? "");
+  if (!demoPaddleId) return;
+  const admin = createAdminClient();
+  const { data: paddle } = await admin
+    .from("demo_paddles")
+    .select("*")
+    .eq("id", demoPaddleId)
+    .eq("brand_id", brand.id)
+    .maybeSingle();
+  if (!paddle) return;
+  const paddleRow = paddle as { id: string; model_name: string; revoked_at: string | null };
+  if (paddleRow.revoked_at) redirect("/brand-portal/products?pending=1");
+
+  const pending = await getPendingSubmissions(brand.id);
+  const alreadyPending = pending.some(
+    (item) =>
+      item.type === "product_delete" &&
+      item.payload?.demo_paddle_id === demoPaddleId,
+  );
+  if (alreadyPending) redirect("/brand-portal/products?pending=1");
+
+  const { data: product } = await admin
+    .from("brand_products")
+    .select("id, name")
+    .eq("demo_paddle_id", demoPaddleId)
+    .eq("brand_id", brand.id)
+    .maybeSingle();
+  const productRow = product as { id: string; name: string } | null;
+
+  await admin.from("brand_submissions").insert({
+    brand_id: brand.id,
+    type: "product_delete",
+    target_id: productRow?.id ?? null,
+    payload: {
+      demo_paddle_id: demoPaddleId,
+      demo_model: paddleRow.model_name,
+      product_name: productRow?.name ?? null,
+    },
+  });
+  revalidatePath("/brand-portal/products");
+  redirect("/brand-portal/products?submitted=1");
 }

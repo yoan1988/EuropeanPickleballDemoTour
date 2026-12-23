@@ -9,7 +9,6 @@ import type {
   BrandPortalState,
   BrandProduct,
   BrandSubmission,
-  DemoPaddle,
 } from "@/lib/types";
 
 const initialState: BrandPortalState = {};
@@ -27,14 +26,16 @@ function FieldError({
 
 export default function BrandProductForm({
   product,
-  demoPaddles = [],
+  demoPaddleId,
   demoModel,
   pendingSubmission,
+  onCancel,
 }: {
   product?: BrandProduct | null;
-  demoPaddles?: DemoPaddle[];
+  demoPaddleId?: string;
   demoModel?: string;
   pendingSubmission?: BrandSubmission | null;
+  onCancel?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(
     submitBrandProduct,
@@ -49,6 +50,11 @@ export default function BrandProductForm({
   return (
     <form action={formAction} className="space-y-6">
       {product?.id && <input type="hidden" name="product_id" value={product.id} />}
+      <input
+        type="hidden"
+        name="demo_paddle_id"
+        value={product?.demo_paddle_id ?? demoPaddleId ?? ""}
+      />
 
       {pendingSubmission && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -78,37 +84,17 @@ export default function BrandProductForm({
         <h2 className="font-display text-xl font-800 uppercase text-navy">
           Paddle model
         </h2>
-        {product ? (
-          <p className="mt-3 rounded-xl bg-ice px-4 py-3 text-sm text-navy">
-            Demo paddle sent for the tour:{" "}
-            <span className="font-600">{demoModel || "Demo model"}</span>
-          </p>
-        ) : (
-          <div className="mt-5">
-            <label className="admin-label" htmlFor="product-demo-paddle">
-              Demo paddle sent for the tour *
-            </label>
-            <select
-              id="product-demo-paddle"
-              name="demo_paddle_id"
-              required
-              defaultValue={pick<string>("demo_paddle_id", "")}
-              className="admin-input"
-            >
-              <option value="">Select a demo paddle</option>
-              {demoPaddles.map((paddle) => (
-                <option key={paddle.id} value={paddle.id}>
-                  {paddle.model_name}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-muted">
-              You can only add paddles that you sent to the tour for demo and
-              that were registered by the tour team.
-            </p>
-            <FieldError errors={state.fieldErrors} name="demo_paddle_id" />
-          </div>
-        )}
+        <p className="mt-3 rounded-xl bg-ice px-4 py-3 text-sm text-navy">
+          Demo paddle sent for the tour:{" "}
+          <span className="font-600">
+            {demoModel || pick<string>("demo_model", "Demo model")}
+          </span>
+        </p>
+        <p className="mt-1.5 text-xs text-muted">
+          Only paddles registered by the tour team as sent for demo can be
+          listed.
+        </p>
+        <FieldError errors={state.fieldErrors} name="demo_paddle_id" />
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -251,9 +237,15 @@ export default function BrandProductForm({
           )}
           {pending ? "Submitting…" : "Submit for approval"}
         </button>
-        <Link href="/brand-portal/products" className="btn btn-secondary">
-          Cancel
-        </Link>
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className="btn btn-secondary">
+            Cancel
+          </button>
+        ) : (
+          <Link href="/brand-portal/products" className="btn btn-secondary">
+            Cancel
+          </Link>
+        )}
       </div>
     </form>
   );

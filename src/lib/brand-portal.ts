@@ -142,9 +142,9 @@ export async function getAdminDemoPaddles(brandId: string): Promise<DemoPaddle[]
       .not("demo_paddle_id", "is", null),
     admin
       .from("brand_submissions")
-      .select("payload")
+      .select("type, payload")
       .eq("brand_id", brandId)
-      .eq("type", "product_create")
+      .in("type", ["product_create", "product_delete"])
       .eq("status", "pending"),
   ]);
   if (paddlesRes.error) throw new Error(paddlesRes.error.message);
@@ -164,7 +164,7 @@ export async function getAdminDemoPaddles(brandId: string): Promise<DemoPaddle[]
 
 export async function getAvailableDemoPaddles(brandId: string) {
   const paddles = await getAdminDemoPaddles(brandId);
-  return paddles.filter((item) => !item.used);
+  return paddles.filter((item) => !item.used && !item.revoked_at);
 }
 
 export async function getBrandProducts(brandId: string) {

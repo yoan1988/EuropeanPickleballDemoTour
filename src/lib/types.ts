@@ -21,6 +21,7 @@ export interface DemoPaddle {
   brand_id: string;
   model_name: string;
   created_at?: string;
+  revoked_at?: string | null;
   used?: boolean;
 }
 

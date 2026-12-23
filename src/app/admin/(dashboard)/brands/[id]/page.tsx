@@ -96,12 +96,18 @@ export default async function EditBrandPage({
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-wide ${
-                        paddle.used
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-emerald-100 text-emerald-700"
+                        paddle.revoked_at
+                          ? "bg-red-100 text-red-700"
+                          : paddle.used
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-emerald-100 text-emerald-700"
                       }`}
                     >
-                      {paddle.used ? "Linked / pending" : "Available"}
+                      {paddle.revoked_at
+                        ? "Revoked"
+                        : paddle.used
+                          ? "Linked / pending"
+                          : "Available"}
                     </span>
                   </div>
                   {!paddle.used && (

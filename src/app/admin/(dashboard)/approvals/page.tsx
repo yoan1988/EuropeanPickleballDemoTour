@@ -17,7 +17,7 @@ const TYPE_LABELS: Record<SubmissionType, string> = {
   profile: "Brand page update",
   product_create: "New paddle",
   product_update: "Paddle update",
-  product_delete: "Paddle deletion",
+  product_delete: "Revoke paddle from demo",
   offer_create: "New offer",
   offer_update: "Offer update",
   offer_delete: "Offer deletion",
@@ -72,8 +72,9 @@ function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
   }
   if (submission.type === "product_delete") {
     return (
-      <div className="mt-4">
-        <Detail label="Paddle to delete" value={payloadString(p, "product_name")} />
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Detail label="Demo paddle" value={payloadString(p, "demo_model")} />
+        <Detail label="Product name" value={payloadString(p, "product_name")} />
       </div>
     );
   }

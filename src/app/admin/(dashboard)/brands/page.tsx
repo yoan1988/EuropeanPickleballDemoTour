@@ -90,17 +90,17 @@ export default async function AdminBrandsPage({
               className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex h-20 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-ice p-3">
+                <div className="flex h-16 w-[150px] shrink-0 items-center justify-center bg-white">
                   {brand.logo_url ? (
                     <Image
                       src={brand.logo_url}
                       alt={`${brand.name} logo`}
-                      width={130}
+                      width={150}
                       height={56}
-                      className="h-12 w-auto max-w-full object-contain"
+                      className="h-12 w-auto max-w-[150px] object-contain"
                     />
                   ) : (
-                    <span className="font-display text-xs font-700 uppercase tracking-[0.12em] text-muted">
+                    <span className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
                       Coming soon
                     </span>
                   )}

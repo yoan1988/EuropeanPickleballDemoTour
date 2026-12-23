@@ -131,13 +131,41 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .eq("brand_id", brandId);
     if (error) fail(`Could not update paddle: ${error.message}`);
   } else if (type === "product_delete") {
-    if (!submission.target_id) fail("Missing paddle reference.");
-    const { error } = await admin
-      .from("brand_products")
-      .delete()
-      .eq("id", submission.target_id)
-      .eq("brand_id", brandId);
-    if (error) fail(`Could not delete paddle: ${error.message}`);
+    const demoPaddleId = text(payload, "demo_paddle_id");
+    if (!submission.target_id && !demoPaddleId) {
+      fail("Missing paddle reference.");
+    }
+    if (submission.target_id) {
+      const { data: existing } = await admin
+        .from("brand_products")
+        .select("id")
+        .eq("id", submission.target_id)
+        .eq("brand_id", brandId)
+        .maybeSingle();
+      if (existing) {
+        const { error } = await admin
+          .from("brand_products")
+          .delete()
+          .eq("id", submission.target_id)
+          .eq("brand_id", brandId);
+        if (error) fail(`Could not delete paddle: ${error.message}`);
+      }
+    }
+    if (demoPaddleId) {
+      const { data: demo } = await admin
+        .from("demo_paddles")
+        .select("id")
+        .eq("id", demoPaddleId)
+        .eq("brand_id", brandId)
+        .maybeSingle();
+      if (!demo) fail("Demo paddle not found for this brand.");
+      const { error } = await admin
+        .from("demo_paddles")
+        .update({ revoked_at: now })
+        .eq("id", demoPaddleId)
+        .eq("brand_id", brandId);
+      if (error) fail(`Could not revoke demo paddle: ${error.message}`);
+    }
   } else if (type === "offer_create") {
     const { error } = await admin.from("brand_offers").insert({
       brand_id: brandId,

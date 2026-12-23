@@ -102,17 +102,17 @@ export default function BrandsDirectory({
       ) : selectedBrand ? (
         <section className="mt-5 rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
-            <div className="flex aspect-square w-36 shrink-0 items-center justify-center rounded-xl border border-line bg-white p-4 sm:w-44 md:w-52">
+            <div className="flex h-16 w-[150px] shrink-0 items-center justify-center bg-white">
               {selectedBrand.logo_url ? (
                 <Image
                   src={selectedBrand.logo_url}
                   alt={`${selectedBrand.name} logo`}
-                  width={220}
-                  height={90}
-                  className="h-full w-auto max-w-full object-contain"
+                  width={150}
+                  height={56}
+                  className="h-12 w-auto max-w-[150px] object-contain"
                 />
               ) : (
-                <span className="font-display text-sm font-700 uppercase tracking-[0.12em] text-muted">
+                <span className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
                   Logo coming soon
                 </span>
               )}
