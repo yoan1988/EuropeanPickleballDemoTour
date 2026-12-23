@@ -104,7 +104,7 @@ function EventCard({ event }: { event: EventWithBrands }) {
         {event.brands.length > 0 && (
           <div className="mt-4">
             <p className="mb-2 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-              Participating brands
+              Confirmed participating brands
             </p>
             <div className="flex flex-wrap gap-1.5">
               {event.brands.map((brand) => (
@@ -112,6 +112,15 @@ function EventCard({ event }: { event: EventWithBrands }) {
               ))}
             </div>
           </div>
+        )}
+
+        {event.demoProducts.length > 0 && (
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            <span className="font-700 uppercase tracking-[0.1em] text-navy">
+              Demo paddles:
+            </span>{" "}
+            {event.demoProducts.map((product) => product.name).join(", ")}
+          </p>
         )}
 
         {event.external_url && (

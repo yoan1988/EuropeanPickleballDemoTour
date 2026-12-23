@@ -6,12 +6,73 @@ export type EnquiryStatus = "new" | "read" | "contacted";
 export interface Brand {
   id: string;
   name: string;
+  slug?: string | null;
+  description?: string | null;
+  gallery_urls?: string[];
+  contact_email?: string | null;
   website_url: string | null;
   logo_url: string | null;
   visible: boolean;
   sort_order: number;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface DemoPaddle {
+  id: string;
+  brand_id: string;
+  model_name: string;
+  created_at?: string;
+  used?: boolean;
+}
+
+export interface BrandProduct {
+  id: string;
+  brand_id: string;
+  demo_paddle_id: string | null;
+  name: string;
+  description: string | null;
+  specs: string | null;
+  technologies: string | null;
+  features: string | null;
+  image_url: string | null;
+  product_url: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BrandOffer {
+  id: string;
+  brand_id: string;
+  title: string;
+  code: string;
+  description: string | null;
+  expires_at: string | null;
+  active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type SubmissionType =
+  | "profile"
+  | "product_create"
+  | "product_update"
+  | "product_delete"
+  | "offer_create"
+  | "offer_update"
+  | "offer_delete";
+
+export interface BrandSubmission {
+  id: string;
+  brand_id: string;
+  type: SubmissionType;
+  target_id: string | null;
+  payload: Record<string, unknown>;
+  status: "pending" | "approved" | "rejected";
+  admin_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+  brands?: { name: string; slug: string } | null;
 }
 
 export interface EventRow {
@@ -32,8 +93,14 @@ export interface EventRow {
   updated_at?: string;
 }
 
+export interface EventProductSummary {
+  id: string;
+  name: string;
+}
+
 export interface EventWithBrands extends EventRow {
   brands: Brand[];
+  demoProducts: EventProductSummary[];
 }
 
 export interface Enquiry {
@@ -69,6 +136,31 @@ export interface SiteSettings {
 export interface BrandFormState {
   error?: string;
   fieldErrors?: Record<string, string>;
+  success?: boolean;
+  brandId?: string;
+  slug?: string;
+  portalError?: string;
+  portal?: {
+    email: string;
+    password?: string;
+    link: string;
+    emailSent: boolean;
+    created: boolean;
+  };
+}
+
+export interface BrandPortalState {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  success?: boolean;
+  message?: string;
+}
+
+export interface ProductFormOption {
+  id: string;
+  brand_id: string;
+  name: string;
+  brand_name: string;
 }
 
 export interface EventFormState {

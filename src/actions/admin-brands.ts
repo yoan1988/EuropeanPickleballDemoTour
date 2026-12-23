@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  ensureBrandPortalAccount,
+  generateUniqueBrandSlug,
+} from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
-import { isValidHttpUrl, normalizeUrl } from "@/lib/validation";
+import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { BrandFormState } from "@/lib/types";
 
 function value(formData: FormData, key: string): string {
@@ -20,6 +23,8 @@ export async function saveBrand(
 
   const id = value(formData, "id");
   const name = value(formData, "name");
+  const description = value(formData, "description");
+  const contactEmail = value(formData, "contact_email").toLowerCase();
   const rawWebsite = value(formData, "website_url");
   const visible = formData.get("visible") === "on";
   const removeLogo = formData.get("remove_logo") === "yes";
@@ -27,6 +32,11 @@ export async function saveBrand(
 
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2) fieldErrors.name = "Brand name is required.";
+  if (!contactEmail || !isEmail(contactEmail)) {
+    fieldErrors.contact_email =
+      "A valid contact email is required to create the private brand portal.";
+  }
+  if (description.length > 4000) fieldErrors.description = "Description is too long.";
 
   let websiteUrl: string | null = null;
   if (rawWebsite) {
@@ -41,16 +51,16 @@ export async function saveBrand(
   }
 
   const supabase = createAdminClient();
-  let existing: { logo_url: string | null } | null = null;
+  let existing: { logo_url: string | null; slug: string | null } | null = null;
 
   if (id) {
     const { data, error } = await supabase
       .from("brands")
-      .select("logo_url")
+      .select("logo_url, slug")
       .eq("id", id)
       .maybeSingle();
     if (error || !data) return { error: "Brand not found." };
-    existing = data as { logo_url: string | null };
+    existing = data as { logo_url: string | null; slug: string | null };
   }
 
   let logoUrl: string | null = removeLogo ? null : (existing?.logo_url ?? null);
@@ -68,8 +78,12 @@ export async function saveBrand(
     };
   }
 
+  let brandId = id;
+  let slug = existing?.slug ?? null;
   const payload = {
     name,
+    description: description || null,
+    contact_email: contactEmail,
     website_url: websiteUrl,
     logo_url: logoUrl,
     visible,
@@ -83,6 +97,7 @@ export async function saveBrand(
       return { error: "Could not save the brand. Please try again." };
     }
   } else {
+    slug = await generateUniqueBrandSlug(name);
     const { data: maxRow } = await supabase
       .from("brands")
       .select("sort_order")
@@ -91,18 +106,44 @@ export async function saveBrand(
       .maybeSingle();
     const nextSort = ((maxRow as { sort_order: number } | null)?.sort_order ?? -1) + 1;
 
-    const { error } = await supabase
+    const { data: inserted, error } = await supabase
       .from("brands")
-      .insert({ ...payload, sort_order: nextSort });
-    if (error) {
+      .insert({ ...payload, slug, sort_order: nextSort })
+      .select("id, slug")
+      .single();
+    if (error || !inserted) {
       console.error("Failed to create brand:", error.message);
       return { error: "Could not create the brand. Please try again." };
     }
+    brandId = (inserted as { id: string }).id;
+    slug = (inserted as { slug: string }).slug;
   }
+
+  const portal = await ensureBrandPortalAccount({
+    brandId,
+    brandName: name,
+    email: contactEmail,
+  });
 
   revalidatePath("/");
   revalidatePath("/admin/brands");
-  redirect("/admin/brands?saved=1");
+  revalidatePath(`/admin/brands/${brandId}`);
+
+  if ("error" in portal) {
+    return {
+      success: true,
+      brandId,
+      slug: slug ?? undefined,
+      portalError: portal.error,
+    };
+  }
+
+  return {
+    success: true,
+    brandId,
+    slug: slug ?? undefined,
+    portal,
+  };
 }
 
 export async function deleteBrand(formData: FormData): Promise<void> {
@@ -116,7 +157,7 @@ export async function deleteBrand(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/brands");
-  redirect("/admin/brands?deleted=1");
+  revalidatePath("/admin/approvals");
 }
 
 export async function toggleBrandVisibility(formData: FormData): Promise<void> {
@@ -127,14 +168,22 @@ export async function toggleBrandVisibility(formData: FormData): Promise<void> {
   const supabase = createAdminClient();
   const { data } = await supabase
     .from("brands")
-    .select("visible")
+    .select("visible, logo_url")
     .eq("id", id)
     .maybeSingle();
   if (!data) return;
 
+  const row = data as { visible: boolean; logo_url: string | null };
+  if (!row.visible && !row.logo_url) {
+    return;
+  }
+
   await supabase
     .from("brands")
-    .update({ visible: !(data as { visible: boolean }).visible, updated_at: new Date().toISOString() })
+    .update({
+      visible: !row.visible,
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", id);
 
   revalidatePath("/");
@@ -171,4 +220,56 @@ export async function moveBrand(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/brands");
+}
+
+export async function addDemoPaddle(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const brandId = String(formData.get("brand_id") ?? "");
+  const modelName = String(formData.get("model_name") ?? "").trim();
+  if (!brandId || modelName.length < 2) return;
+
+  const supabase = createAdminClient();
+  const { error } = await supabase.from("demo_paddles").insert({
+    brand_id: brandId,
+    model_name: modelName.slice(0, 140),
+  });
+  if (error) console.error("Failed to add demo paddle:", error.message);
+
+  revalidatePath(`/admin/brands/${brandId}`);
+}
+
+export async function deleteDemoPaddle(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const brandId = String(formData.get("brand_id") ?? "");
+  const paddleId = String(formData.get("demo_paddle_id") ?? "");
+  if (!brandId || !paddleId) return;
+
+  const supabase = createAdminClient();
+  const { data: product } = await supabase
+    .from("brand_products")
+    .select("id")
+    .eq("demo_paddle_id", paddleId)
+    .limit(1)
+    .maybeSingle();
+  if (product) return;
+
+  const { data: pending } = await supabase
+    .from("brand_submissions")
+    .select("payload")
+    .eq("brand_id", brandId)
+    .eq("type", "product_create")
+    .eq("status", "pending");
+  const usedInPending = ((pending ?? []) as { payload: Record<string, unknown> }[]).some(
+    (row) => row.payload?.demo_paddle_id === paddleId,
+  );
+  if (usedInPending) return;
+
+  const { error } = await supabase
+    .from("demo_paddles")
+    .delete()
+    .eq("id", paddleId)
+    .eq("brand_id", brandId);
+  if (error) console.error("Failed to delete demo paddle:", error.message);
+
+  revalidatePath(`/admin/brands/${brandId}`);
 }

@@ -1,0 +1,382 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireBrand } from "@/lib/brand-auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getAdminDemoPaddles } from "@/lib/brand-portal";
+import { uploadImage } from "@/lib/uploads";
+import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
+import type { BrandOffer, BrandProduct, BrandPortalState } from "@/lib/types";
+
+function value(formData: FormData, key: string): string {
+  return String(formData.get(key) ?? "").trim();
+}
+
+async function upsertPending(
+  brandId: string,
+  type: string,
+  targetId: string | null,
+  payload: Record<string, unknown>,
+) {
+  const admin = createAdminClient();
+  let query = admin
+    .from("brand_submissions")
+    .select("id")
+    .eq("brand_id", brandId)
+    .eq("type", type)
+    .eq("status", "pending");
+  query = targetId ? query.eq("target_id", targetId) : query.is("target_id", null);
+  const { data: existing } = await query.limit(1).maybeSingle();
+
+  if (existing && typeof (existing as { id?: string }).id === "string") {
+    const { error } = await admin
+      .from("brand_submissions")
+      .update({ payload })
+      .eq("id", (existing as { id: string }).id);
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await admin.from("brand_submissions").insert({
+      brand_id: brandId,
+      type,
+      target_id: targetId,
+      payload,
+    });
+    if (error) throw new Error(error.message);
+  }
+}
+
+async function uploadOptionalImage(
+  formData: FormData,
+  field: string,
+): Promise<{ url?: string | null; error?: string }> {
+  const file = formData.get(field);
+  if (file instanceof File && file.size > 0) {
+    const upload = await uploadImage(file, "brands");
+    if (upload.error) return { error: upload.error };
+    return { url: upload.url ?? null };
+  }
+  return {};
+}
+
+export async function submitBrandProfile(
+  _prevState: BrandPortalState,
+  formData: FormData,
+): Promise<BrandPortalState> {
+  const { brand } = await requireBrand();
+
+  const description = value(formData, "description");
+  const rawWebsite = value(formData, "website_url");
+  const removeLogo = value(formData, "remove_logo") === "yes";
+  const fieldErrors: Record<string, string> = {};
+
+  if (description.length > 4000) {
+    fieldErrors.description = "Description is too long (4,000 characters max).";
+  }
+
+  let websiteUrl: string | null = null;
+  if (rawWebsite) {
+    websiteUrl = normalizeUrl(rawWebsite);
+    if (!isValidHttpUrl(websiteUrl)) {
+      fieldErrors.website_url = "Enter a valid website URL.";
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors };
+  }
+
+  let logoUrl = removeLogo ? null : (brand.logo_url ?? null);
+  const logoUpload = await uploadOptionalImage(formData, "logo");
+  if (logoUpload.error) return { error: logoUpload.error };
+  if (logoUpload.url) logoUrl = logoUpload.url;
+
+  const keptGallery = formData
+    .getAll("keep_gallery")
+    .map((item) => String(item))
+    .filter(Boolean);
+  const newGalleryFiles = formData
+    .getAll("gallery")
+    .filter((item): item is File => item instanceof File && item.size > 0);
+  if (keptGallery.length + newGalleryFiles.length > 8) {
+    return { error: "You can keep up to 8 gallery images." };
+  }
+  const uploadedGallery: string[] = [];
+  for (const file of newGalleryFiles) {
+    const upload = await uploadImage(file, "brands");
+    if (upload.error) return { error: upload.error };
+    if (upload.url) uploadedGallery.push(upload.url);
+  }
+  const galleryUrls = [...keptGallery, ...uploadedGallery].slice(0, 8);
+
+  try {
+    await upsertPending(brand.id, "profile", null, {
+      description: description || null,
+      website_url: websiteUrl,
+      logo_url: logoUrl,
+      gallery_urls: galleryUrls,
+    });
+  } catch (error) {
+    console.error("Profile submission error:", error);
+    return { error: "Could not submit your changes. Please try again." };
+  }
+
+  revalidatePath("/brand-portal");
+  return {
+    success: true,
+    message: "Your brand page changes are pending admin approval.",
+  };
+}
+
+async function getDemoModelName(demoPaddleId: string | null) {
+  if (!demoPaddleId) return "";
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("demo_paddles")
+    .select("model_name")
+    .eq("id", demoPaddleId)
+    .maybeSingle();
+  return (data as { model_name?: string } | null)?.model_name ?? "";
+}
+
+export async function submitBrandProduct(
+  _prevState: BrandPortalState,
+  formData: FormData,
+): Promise<BrandPortalState> {
+  const { brand } = await requireBrand();
+  const admin = createAdminClient();
+
+  const productId = value(formData, "product_id");
+  const name = value(formData, "name");
+  const description = value(formData, "description");
+  const specs = value(formData, "specs");
+  const technologies = value(formData, "technologies");
+  const features = value(formData, "features");
+  const rawProductUrl = value(formData, "product_url");
+  const removeImage = value(formData, "remove_image") === "yes";
+  const demoPaddleId = value(formData, "demo_paddle_id");
+
+  const fieldErrors: Record<string, string> = {};
+  if (name.length < 2) fieldErrors.name = "Paddle model name is required.";
+  if (description.length > 4000) fieldErrors.description = "Description is too long.";
+  if (specs.length > 4000) fieldErrors.specs = "Specifications are too long.";
+  if (technologies.length > 4000) fieldErrors.technologies = "Technologies text is too long.";
+  if (features.length > 4000) fieldErrors.features = "Features text is too long.";
+
+  let productUrl: string | null = null;
+  if (rawProductUrl) {
+    productUrl = normalizeUrl(rawProductUrl);
+    if (!isValidHttpUrl(productUrl)) {
+      fieldErrors.product_url = "Enter a valid product URL.";
+    }
+  }
+
+  let existingProduct: BrandProduct | null = null;
+  if (productId) {
+    const { data } = await admin
+      .from("brand_products")
+      .select("*")
+      .eq("id", productId)
+      .eq("brand_id", brand.id)
+      .maybeSingle();
+    existingProduct = (data as BrandProduct | null) ?? null;
+    if (!existingProduct) return { error: "Paddle not found." };
+  } else {
+    if (!demoPaddleId) {
+      fieldErrors.demo_paddle_id = "Select one of the demo paddles you sent.";
+    } else {
+      const paddles = await getAdminDemoPaddles(brand.id);
+      const demo = paddles.find((item) => item.id === demoPaddleId);
+      if (!demo) {
+        fieldErrors.demo_paddle_id = "Select a demo paddle registered for your brand.";
+      } else if (demo.used) {
+        fieldErrors.demo_paddle_id =
+          "This demo paddle is already linked to a paddle or a pending submission.";
+      }
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors };
+  }
+
+  let imageUrl = removeImage ? null : (existingProduct?.image_url ?? null);
+  const imageUpload = await uploadOptionalImage(formData, "image");
+  if (imageUpload.error) return { error: imageUpload.error };
+  if (imageUpload.url) imageUrl = imageUpload.url;
+
+  const demoLink = existingProduct?.demo_paddle_id ?? (demoPaddleId || null);
+  const demoModel = await getDemoModelName(demoLink);
+
+  try {
+    if (existingProduct) {
+      await upsertPending(brand.id, "product_update", existingProduct.id, {
+        name,
+        description: description || null,
+        specs: specs || null,
+        technologies: technologies || null,
+        features: features || null,
+        image_url: imageUrl,
+        product_url: productUrl,
+        demo_paddle_id: demoLink,
+        demo_model: demoModel,
+      });
+    } else {
+      await upsertPending(brand.id, "product_create", null, {
+        brand_id: brand.id,
+        demo_paddle_id: demoPaddleId,
+        demo_model: demoModel,
+        name,
+        description: description || null,
+        specs: specs || null,
+        technologies: technologies || null,
+        features: features || null,
+        image_url: imageUrl,
+        product_url: productUrl,
+      });
+    }
+  } catch (error) {
+    console.error("Product submission error:", error);
+    return { error: "Could not submit this paddle. Please try again." };
+  }
+
+  revalidatePath("/brand-portal/products");
+  redirect("/brand-portal/products?submitted=1");
+}
+
+export async function deleteBrandProduct(formData: FormData): Promise<void> {
+  const { brand } = await requireBrand();
+  const id = String(formData.get("product_id") ?? "");
+  if (!id) return;
+  const admin = createAdminClient();
+  const { data: product } = await admin
+    .from("brand_products")
+    .select("*")
+    .eq("id", id)
+    .eq("brand_id", brand.id)
+    .maybeSingle();
+  if (!product) return;
+
+  const { data: existingPending } = await admin
+    .from("brand_submissions")
+    .select("id")
+    .eq("brand_id", brand.id)
+    .eq("target_id", id)
+    .eq("status", "pending")
+    .in("type", ["product_update", "product_delete"])
+    .limit(1)
+    .maybeSingle();
+  if (existingPending) {
+    redirect("/brand-portal/products?pending=1");
+  }
+
+  const productRow = product as BrandProduct;
+  await admin.from("brand_submissions").insert({
+    brand_id: brand.id,
+    type: "product_delete",
+    target_id: productRow.id,
+    payload: {
+      product_name: productRow.name,
+      demo_paddle_id: productRow.demo_paddle_id,
+    },
+  });
+  revalidatePath("/brand-portal/products");
+  redirect("/brand-portal/products?submitted=1");
+}
+
+export async function submitBrandOffer(
+  _prevState: BrandPortalState,
+  formData: FormData,
+): Promise<BrandPortalState> {
+  const { brand } = await requireBrand();
+  const admin = createAdminClient();
+
+  const offerId = value(formData, "offer_id");
+  const title = value(formData, "title");
+  const code = value(formData, "code").toUpperCase();
+  const description = value(formData, "description");
+  const expiresAt = value(formData, "expires_at");
+  const active = formData.get("active") === "on";
+
+  const fieldErrors: Record<string, string> = {};
+  if (title.length < 2) fieldErrors.title = "Offer title is required.";
+  if (code.length < 2) fieldErrors.code = "Discount code is required.";
+  if (title.length > 160) fieldErrors.title = "Title is too long.";
+  if (code.length > 60) fieldErrors.code = "Code is too long.";
+  if (description.length > 1500) fieldErrors.description = "Description is too long.";
+  if (expiresAt && !isValidDateString(expiresAt)) {
+    fieldErrors.expires_at = "Expiry date is invalid.";
+  }
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors };
+  }
+
+  let existingOffer: BrandOffer | null = null;
+  if (offerId) {
+    const { data } = await admin
+      .from("brand_offers")
+      .select("*")
+      .eq("id", offerId)
+      .eq("brand_id", brand.id)
+      .maybeSingle();
+    existingOffer = (data as BrandOffer | null) ?? null;
+    if (!existingOffer) return { error: "Offer not found." };
+  }
+
+  const payload = {
+    title,
+    code,
+    description: description || null,
+    expires_at: expiresAt || null,
+    active,
+  };
+
+  try {
+    if (existingOffer) {
+      await upsertPending(brand.id, "offer_update", existingOffer.id, payload);
+    } else {
+      await upsertPending(brand.id, "offer_create", null, payload);
+    }
+  } catch (error) {
+    console.error("Offer submission error:", error);
+    return { error: "Could not submit this offer. Please try again." };
+  }
+
+  revalidatePath("/brand-portal/offers");
+  redirect("/brand-portal/offers?submitted=1");
+}
+
+export async function deleteBrandOffer(formData: FormData): Promise<void> {
+  const { brand } = await requireBrand();
+  const id = String(formData.get("offer_id") ?? "");
+  if (!id) return;
+  const admin = createAdminClient();
+  const { data: offer } = await admin
+    .from("brand_offers")
+    .select("*")
+    .eq("id", id)
+    .eq("brand_id", brand.id)
+    .maybeSingle();
+  if (!offer) return;
+
+  const { data: pending } = await admin
+    .from("brand_submissions")
+    .select("id")
+    .eq("brand_id", brand.id)
+    .eq("target_id", id)
+    .eq("status", "pending")
+    .in("type", ["offer_update", "offer_delete"])
+    .limit(1)
+    .maybeSingle();
+  if (pending) redirect("/brand-portal/offers?pending=1");
+
+  const offerRow = offer as BrandOffer;
+  await admin.from("brand_submissions").insert({
+    brand_id: brand.id,
+    type: "offer_delete",
+    target_id: offerRow.id,
+    payload: { title: offerRow.title, code: offerRow.code },
+  });
+  revalidatePath("/brand-portal/offers");
+  redirect("/brand-portal/offers?submitted=1");
+}

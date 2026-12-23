@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import EventForm from "@/components/admin/EventForm";
 import { getAdminBrands } from "@/lib/data";
+import { getAdminApprovedProducts } from "@/lib/brand-portal";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default async function NewEventPage() {
-  const brands = await getAdminBrands();
+  const [brands, products] = await Promise.all([
+    getAdminBrands(),
+    getAdminApprovedProducts(),
+  ]);
   return (
     <div className="space-y-6">
       <div>
@@ -30,7 +34,7 @@ export default async function NewEventPage() {
           Only create events with confirmed dates and locations.
         </p>
       </div>
-      <EventForm brands={brands} />
+      <EventForm brands={brands} products={products} />
     </div>
   );
 }

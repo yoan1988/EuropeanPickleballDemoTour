@@ -1,11 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Loader2, Save } from "lucide-react";
 import { saveEvent } from "@/actions/admin-events";
-import type { Brand, EventFormState, EventWithBrands } from "@/lib/types";
+import type {
+  Brand,
+  EventFormState,
+  EventWithBrands,
+  ProductFormOption,
+} from "@/lib/types";
 
 const initialState: EventFormState = {};
 
@@ -22,16 +27,26 @@ function FieldError({
 
 export default function EventForm({
   brands,
+  products = [],
   event,
 }: {
   brands: Brand[];
+  products?: ProductFormOption[];
   event?: EventWithBrands | null;
 }) {
   const [state, formAction, pending] = useActionState(
     saveEvent,
     initialState,
   );
-  const selectedBrandIds = new Set(event?.brands.map((brand) => brand.id) ?? []);
+  const [selectedBrandIds, setSelectedBrandIds] = useState<string[]>(
+    event?.brands.map((brand) => brand.id) ?? [],
+  );
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(
+    event?.demoProducts.map((product) => product.id) ?? [],
+  );
+  const selectedProducts = products.filter((product) =>
+    selectedBrandIds.includes(product.brand_id),
+  );
 
   return (
     <form action={formAction} className="space-y-6">
@@ -227,7 +242,25 @@ export default function EventForm({
                   type="checkbox"
                   name="brand_ids"
                   value={brand.id}
-                  defaultChecked={selectedBrandIds.has(brand.id)}
+                  checked={selectedBrandIds.includes(brand.id)}
+                  onChange={(changeEvent) => {
+                    const checked = changeEvent.target.checked;
+                    setSelectedBrandIds((prev) =>
+                      checked
+                        ? [...prev, brand.id]
+                        : prev.filter((item) => item !== brand.id),
+                    );
+                    if (!checked) {
+                      const brandProductIds = new Set(
+                        products
+                          .filter((product) => product.brand_id === brand.id)
+                          .map((product) => product.id),
+                      );
+                      setSelectedProductIds((prev) =>
+                        prev.filter((id) => !brandProductIds.has(id)),
+                      );
+                    }
+                  }}
                   className="h-4 w-4 accent-[#2353a2]"
                 />
                 {brand.name}
@@ -236,6 +269,54 @@ export default function EventForm({
                     hidden
                   </span>
                 )}
+              </label>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          Demo paddle collection
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Only approved paddles belonging to the selected participating brands
+          can be included in this event&apos;s demo collection.
+        </p>
+        {selectedBrandIds.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm text-muted">
+            Select at least one participating brand above.
+          </p>
+        ) : selectedProducts.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm text-muted">
+            No approved paddles for the selected brands yet. Paddles become
+            available after admin approval in Approvals.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {selectedProducts.map((product) => (
+              <label
+                key={product.id}
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-500 text-navy transition-colors hover:bg-ice"
+              >
+                <input
+                  type="checkbox"
+                  name="demo_product_ids"
+                  value={product.id}
+                  checked={selectedProductIds.includes(product.id)}
+                  onChange={(changeEvent) =>
+                    setSelectedProductIds((prev) =>
+                      changeEvent.target.checked
+                        ? [...prev, product.id]
+                        : prev.filter((id) => id !== product.id),
+                    )
+                  }
+                  className="h-4 w-4 accent-[#2353a2]"
+                />
+                <span>
+                  <span className="font-600">{product.brand_name}</span> -{" "}
+                  {product.name}
+                </span>
               </label>
             ))}
           </div>

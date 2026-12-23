@@ -35,6 +35,14 @@ export async function saveEvent(
   const brandIds = Array.from(
     new Set(formData.getAll("brand_ids").map((item) => String(item)).filter(Boolean)),
   );
+  const demoProductIds = Array.from(
+    new Set(
+      formData
+        .getAll("demo_product_ids")
+        .map((item) => String(item))
+        .filter(Boolean),
+    ),
+  );
   const removeImage = formData.get("remove_image") === "yes";
   const imageFile = formData.get("image");
 
@@ -64,14 +72,32 @@ export async function saveEvent(
     }
   }
 
+  const supabase = createAdminClient();
+
+  if (demoProductIds.length > 0) {
+    const { data: productRows, error: productError } = await supabase
+      .from("brand_products")
+      .select("id, brand_id")
+      .in("id", demoProductIds);
+    const rows = (productRows ?? []) as { id: string; brand_id: string }[];
+    if (
+      productError ||
+      rows.length !== demoProductIds.length ||
+      rows.some((row) => !brandIds.includes(row.brand_id))
+    ) {
+      return {
+        error:
+          "Only approved paddles belonging to the selected participating brands can be included in the demo collection.",
+      };
+    }
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return {
       error: "Please fix the highlighted fields.",
       fieldErrors,
     };
   }
-
-  const supabase = createAdminClient();
   let existing: { image_url: string | null } | null = null;
 
   if (id) {
@@ -169,6 +195,31 @@ export async function saveEvent(
     if (insertLinksError) {
       console.error("Failed to save event brands:", insertLinksError.message);
       return { error: "Event saved, but brands could not be linked. Please try again." };
+    }
+  }
+
+  const { error: deleteDemoError } = await supabase
+    .from("event_demo_products")
+    .delete()
+    .eq("event_id", eventId);
+  if (deleteDemoError) {
+    console.error("Failed to reset event demo paddles:", deleteDemoError.message);
+  }
+  if (demoProductIds.length > 0) {
+    const { error: insertDemoError } = await supabase
+      .from("event_demo_products")
+      .insert(
+        demoProductIds.map((productId) => ({
+          event_id: eventId,
+          product_id: productId,
+        })),
+      );
+    if (insertDemoError) {
+      console.error("Failed to save event demo paddles:", insertDemoError.message);
+      return {
+        error:
+          "Event saved, but demo paddles could not be linked. Please try again.",
+      };
     }
   }
 

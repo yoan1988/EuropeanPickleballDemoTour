@@ -2,6 +2,7 @@ import type {
   Brand,
   Enquiry,
   EventCategory,
+  EventProductSummary,
   EventRow,
   EventWithBrands,
   SiteSettings,
@@ -21,6 +22,31 @@ export const ENQUIRY_TYPE_LABELS = {
   club: "Club & organizer",
   player: "Player",
 } as const;
+
+
+type RawEventRow = EventRow & {
+  event_brands?: { brands: Brand | Brand[] | null }[];
+  event_demo_products?: {
+    brand_products: EventProductSummary | EventProductSummary[] | null;
+  }[];
+};
+
+function mapEventRow(row: RawEventRow): EventWithBrands {
+  const { event_brands, event_demo_products, ...event } = row;
+  const brands: Brand[] = [];
+  for (const link of event_brands ?? []) {
+    const value = link.brands;
+    if (Array.isArray(value)) brands.push(...value);
+    else if (value) brands.push(value);
+  }
+  const demoProducts: EventProductSummary[] = [];
+  for (const link of event_demo_products ?? []) {
+    const value = link.brand_products;
+    if (Array.isArray(value)) demoProducts.push(...value);
+    else if (value) demoProducts.push(value);
+  }
+  return { ...event, brands, demoProducts };
+}
 
 export async function getSettings(): Promise<SiteSettings> {
   const supabase = createPublicClient();
@@ -46,9 +72,12 @@ export async function getBrands(options?: {
   includeHidden?: boolean;
 }): Promise<Brand[]> {
   const supabase = createPublicClient();
-  let query = supabase.from("brands").select("*").order("sort_order", {
-    ascending: true,
-  });
+  let query = supabase
+    .from("brands")
+    .select(
+      "id, name, slug, description, gallery_urls, website_url, logo_url, visible, sort_order, created_at, updated_at",
+    )
+    .order("sort_order", { ascending: true });
   if (!options?.includeHidden) {
     query = query.eq("visible", true);
   }
@@ -64,7 +93,9 @@ export async function getEvents(): Promise<EventWithBrands[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("events")
-    .select("*, event_brands(brands(*))")
+    .select(
+      "*, event_brands(brands(id, name, slug, description, gallery_urls, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name))",
+    )
     .order("start_date", { ascending: true })
     .order("sort_order", { ascending: true });
 
@@ -73,18 +104,7 @@ export async function getEvents(): Promise<EventWithBrands[]> {
     return [];
   }
 
-  return (data ?? []).map((row) => {
-    const { event_brands, ...event } = row as EventRow & {
-      event_brands?: { brands: Brand | Brand[] | null }[];
-    };
-    const brands: Brand[] = [];
-    for (const link of event_brands ?? []) {
-      const value = link.brands;
-      if (Array.isArray(value)) brands.push(...value);
-      else if (value) brands.push(value);
-    }
-    return { ...event, brands };
-  });
+  return (data ?? []).map((row) => mapEventRow(row as RawEventRow));
 }
 
 export async function getAdminBrands(): Promise<Brand[]> {
@@ -101,44 +121,28 @@ export async function getAdminEvents(): Promise<EventWithBrands[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("events")
-    .select("*, event_brands(brands(*))")
+    .select(
+      "*, event_brands(brands(*)), event_demo_products(brand_products(id, name))",
+    )
     .order("sort_order", { ascending: true })
     .order("start_date", { ascending: true });
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((row) => {
-    const { event_brands, ...event } = row as EventRow & {
-      event_brands?: { brands: Brand | Brand[] | null }[];
-    };
-    const brands: Brand[] = [];
-    for (const link of event_brands ?? []) {
-      const value = link.brands;
-      if (Array.isArray(value)) brands.push(...value);
-      else if (value) brands.push(value);
-    }
-    return { ...event, brands };
-  });
+  return (data ?? []).map((row) => mapEventRow(row as RawEventRow));
 }
 
 export async function getAdminEvent(id: string): Promise<EventWithBrands | null> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("events")
-    .select("*, event_brands(brands(*))")
+    .select(
+      "*, event_brands(brands(*)), event_demo_products(brand_products(id, name))",
+    )
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
-  const { event_brands, ...event } = data as EventRow & {
-    event_brands?: { brands: Brand | Brand[] | null }[];
-  };
-  const brands: Brand[] = [];
-  for (const link of event_brands ?? []) {
-    const value = link.brands;
-    if (Array.isArray(value)) brands.push(...value);
-    else if (value) brands.push(value);
-  }
-  return { ...event, brands };
+  return mapEventRow(data as RawEventRow);
 }
 
 export async function getAdminBrand(id: string): Promise<Brand | null> {

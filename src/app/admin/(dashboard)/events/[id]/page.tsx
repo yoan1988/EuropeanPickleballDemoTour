@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import EventForm from "@/components/admin/EventForm";
 import { getAdminBrands, getAdminEvent } from "@/lib/data";
+import { getAdminApprovedProducts } from "@/lib/brand-portal";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,10 @@ export default async function EditEventPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [event, brands] = await Promise.all([
+  const [event, brands, products] = await Promise.all([
     getAdminEvent(id),
     getAdminBrands(),
+    getAdminApprovedProducts(),
   ]);
   if (!event) notFound();
 
@@ -39,7 +41,7 @@ export default async function EditEventPage({
         </h1>
         <p className="mt-2 text-sm text-muted">{event.title}</p>
       </div>
-      <EventForm brands={brands} event={event} />
+      <EventForm brands={brands} products={products} event={event} />
     </div>
   );
 }

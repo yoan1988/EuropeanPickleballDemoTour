@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Loader2, Save } from "lucide-react";
+import { CheckCircle2, Loader2, Save, TriangleAlert } from "lucide-react";
 import { saveBrand } from "@/actions/admin-brands";
 import type { Brand, BrandFormState } from "@/lib/types";
 
@@ -25,6 +25,89 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
     saveBrand,
     initialState,
   );
+
+  if (state.success && state.brandId) {
+    return (
+      <div className="space-y-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-emerald-700" />
+          <div>
+            <h2 className="font-display text-2xl font-800 uppercase text-navy">
+              Brand saved
+            </h2>
+            <p className="mt-1 text-sm text-emerald-900">
+              The brand is registered and its private portal is ready.
+            </p>
+          </div>
+        </div>
+
+        {state.portalError && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <TriangleAlert size={18} className="mt-0.5 shrink-0" />
+            <span>{state.portalError}</span>
+          </div>
+        )}
+
+        {state.portal && (
+          <div className="rounded-xl border border-line bg-white p-5 text-sm">
+            <p className="font-display text-lg font-800 uppercase text-navy">
+              Brand portal access
+            </p>
+            <div className="mt-3 space-y-2 text-navy">
+              <p>
+                <span className="font-600 text-muted">Login email:</span>{" "}
+                {state.portal.email}
+              </p>
+              <p>
+                <span className="font-600 text-muted">Access link:</span>{" "}
+                <a
+                  href={state.portal.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all font-600 text-brand underline"
+                >
+                  {state.portal.link}
+                </a>
+              </p>
+              {state.portal.password && (
+                <p>
+                  <span className="font-600 text-muted">
+                    Temporary password (shown once):
+                  </span>{" "}
+                  <code className="rounded bg-ice px-2 py-1 font-mono text-xs font-700 text-navy">
+                    {state.portal.password}
+                  </code>
+                </p>
+              )}
+              <p className="text-xs text-muted">
+                {state.portal.emailSent
+                  ? "The login details and access link were emailed to the brand."
+                  : "Email sending is not configured (RESEND_API_KEY missing). Share these credentials securely with the brand."}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/admin/brands/${state.brandId}`} className="btn btn-primary btn-sm">
+            Manage brand
+          </Link>
+          {state.slug && (
+            <Link
+              href={`/brands/${state.slug}`}
+              target="_blank"
+              className="btn btn-secondary btn-sm"
+            >
+              View public page
+            </Link>
+          )}
+          <Link href="/admin/brands" className="btn btn-secondary btn-sm">
+            Back to brands
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form action={formAction} className="space-y-6">
@@ -60,6 +143,24 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
             <FieldError errors={state.fieldErrors} name="name" />
           </div>
           <div>
+            <label className="admin-label" htmlFor="brand-contact-email">
+              Brand contact email (portal login) *
+            </label>
+            <input
+              id="brand-contact-email"
+              name="contact_email"
+              type="email"
+              required
+              defaultValue={brand?.contact_email ?? ""}
+              className="admin-input"
+              placeholder="brand@example.com"
+            />
+            <p className="mt-1.5 text-xs text-muted">
+              Used to create the private brand portal account and send access details.
+            </p>
+            <FieldError errors={state.fieldErrors} name="contact_email" />
+          </div>
+          <div>
             <label className="admin-label" htmlFor="brand-website">
               Website URL (optional)
             </label>
@@ -72,6 +173,20 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               placeholder="https://brand.com"
             />
             <FieldError errors={state.fieldErrors} name="website_url" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="brand-description">
+              Short description (optional)
+            </label>
+            <textarea
+              id="brand-description"
+              name="description"
+              rows={3}
+              defaultValue={brand?.description ?? ""}
+              className="admin-input"
+              placeholder="Brand presentation shown on its public page"
+            />
+            <FieldError errors={state.fieldErrors} name="description" />
           </div>
           <div className="sm:col-span-2">
             <label className="flex cursor-pointer items-center gap-2.5 text-sm font-500 text-navy">
@@ -92,9 +207,9 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
           Brand logo
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Upload a logo (JPG, PNG, WebP, GIF or SVG-max 5 MB). A logo is
-          required for the brand to appear on the website; otherwise “Coming
-          soon” is shown.
+          Upload a logo (JPG, PNG, WebP, GIF or SVG - max 5 MB). A logo is
+          required for the brand to appear on the website; otherwise &ldquo;Coming
+          soon&rdquo; is shown.
         </p>
 
         {brand?.logo_url && (

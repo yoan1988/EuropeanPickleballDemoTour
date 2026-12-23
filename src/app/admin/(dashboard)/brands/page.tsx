@@ -127,7 +127,7 @@ export default async function AdminBrandsPage({
                     )}
                   </div>
                   <p className="mt-1 truncate text-sm text-muted">
-                    {brand.website_url ?? "No website configured"}
+                    {brand.website_url ?? "No website configured"}{brand.contact_email ? ` · Portal: ${brand.contact_email}` : " · No portal email"}
                   </p>
                 </div>
 

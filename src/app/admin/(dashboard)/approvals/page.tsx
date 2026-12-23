@@ -1,0 +1,266 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
+import { reviewSubmission } from "@/actions/admin-approvals";
+import { getAllPendingSubmissions, payloadString, payloadStringArray } from "@/lib/brand-portal";
+import { formatDateTime } from "@/lib/format";
+import type { BrandSubmission, SubmissionType } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Admin - Approvals",
+  robots: { index: false, follow: false },
+};
+
+const TYPE_LABELS: Record<SubmissionType, string> = {
+  profile: "Brand page update",
+  product_create: "New paddle",
+  product_update: "Paddle update",
+  product_delete: "Paddle deletion",
+  offer_create: "New offer",
+  offer_update: "Offer update",
+  offer_delete: "Offer deletion",
+};
+
+function Detail({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | null | undefined;
+}) {
+  if (!value) return null;
+  return (
+    <div>
+      <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
+        {label}
+      </p>
+      <p className="mt-0.5 whitespace-pre-line text-sm text-navy">{value}</p>
+    </div>
+  );
+}
+
+function ImagePreview({ url, label }: { url: string; label: string }) {
+  if (!url) return null;
+  return (
+    <div>
+      <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
+        {label}
+      </p>
+      <Image
+        src={url}
+        alt={label}
+        width={240}
+        height={150}
+        className="mt-1 h-28 w-auto max-w-[240px] rounded-lg border border-line bg-ice object-contain p-1"
+      />
+    </div>
+  );
+}
+
+function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
+  const p = submission.payload ?? {};
+  if (submission.type === "profile") {
+    const gallery = payloadStringArray(p, "gallery_urls");
+    return (
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <Detail label="Description" value={payloadString(p, "description")} />
+        <Detail label="Website" value={payloadString(p, "website_url")} />
+        <ImagePreview url={payloadString(p, "logo_url")} label="Logo" />
+        <div className="sm:col-span-2">
+          <p className="text-[0.65rem] font-700 uppercase tracking-[0.12em] text-muted">
+            Gallery ({gallery.length})
+          </p>
+          {gallery.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {gallery.map((url) => (
+                <Image
+                  key={url}
+                  src={url}
+                  alt="Gallery"
+                  width={120}
+                  height={90}
+                  className="h-20 w-28 rounded-lg border border-line bg-ice object-cover"
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+  if (submission.type === "product_delete") {
+    return (
+      <div className="mt-4">
+        <Detail label="Paddle to delete" value={payloadString(p, "product_name")} />
+      </div>
+    );
+  }
+  if (submission.type === "offer_delete") {
+    return (
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Detail label="Offer to delete" value={payloadString(p, "title")} />
+        <Detail label="Code" value={payloadString(p, "code")} />
+      </div>
+    );
+  }
+  if (submission.type === "offer_create" || submission.type === "offer_update") {
+    return (
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <Detail label="Title" value={payloadString(p, "title")} />
+        <Detail label="Code" value={payloadString(p, "code")} />
+        <Detail label="Description" value={payloadString(p, "description")} />
+        <Detail label="Expires" value={payloadString(p, "expires_at") || "No expiry"} />
+        <Detail label="Active" value={p.active === false ? "No" : "Yes"} />
+      </div>
+    );
+  }
+  return (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <Detail label="Paddle name" value={payloadString(p, "name")} />
+      <Detail label="Demo paddle" value={payloadString(p, "demo_model")} />
+      <Detail label="Description" value={payloadString(p, "description")} />
+      <Detail label="Product URL" value={payloadString(p, "product_url")} />
+      <Detail label="Specifications" value={payloadString(p, "specs")} />
+      <Detail label="Technologies" value={payloadString(p, "technologies")} />
+      <Detail label="Features" value={payloadString(p, "features")} />
+      <ImagePreview url={payloadString(p, "image_url")} label="Paddle image" />
+    </div>
+  );
+}
+
+export default async function AdminApprovalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ done?: string; error?: string; brand?: string }>;
+}) {
+  const params = await searchParams;
+  const submissions = await getAllPendingSubmissions();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
+          Brand content control
+        </p>
+        <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
+          Approvals
+        </h1>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          Brand portal submissions stay private until approved here. Approving
+          applies the change to the public brand page; rejecting discards it.
+        </p>
+      </div>
+
+      {params.done === "approved" && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          <CheckCircle2 size={17} />
+          Submission approved{params.brand ? ` for ${params.brand}` : ""} and published.
+        </div>
+      )}
+      {params.done === "rejected" && (
+        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-500 text-slate-700">
+          <XCircle size={17} />
+          Submission rejected. The brand will see it was not approved.
+        </div>
+      )}
+      {params.error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-500 text-red-700">
+          {params.error}
+        </div>
+      )}
+
+      {submissions.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <ClipboardCheck size={24} />
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
+            No pending approvals
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+            New brand page edits, paddle submissions and offers from brand
+            portals will appear here.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {submissions.map((submission) => {
+            const brand = submission.brands;
+            return (
+              <article
+                key={submission.id}
+                className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">
+                        {TYPE_LABELS[submission.type]}
+                      </span>
+                      <span className="rounded-lg bg-amber-100 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">
+                        Pending
+                      </span>
+                    </div>
+                    <h2 className="mt-2 font-display text-2xl font-800 uppercase text-navy">
+                      {brand?.name ?? "Brand"}
+                    </h2>
+                    <p className="mt-1 text-xs text-muted">
+                      Submitted {formatDateTime(submission.created_at)}
+                    </p>
+                  </div>
+                  {brand?.slug && (
+                    <Link
+                      href={`/brands/${brand.slug}`}
+                      target="_blank"
+                      className="text-sm font-600 text-brand hover:underline"
+                    >
+                      View live brand page
+                    </Link>
+                  )}
+                </div>
+
+                <SubmissionPayload submission={submission} />
+
+                <form
+                  action={reviewSubmission}
+                  className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center"
+                >
+                  <input type="hidden" name="submission_id" value={submission.id} />
+                  <input
+                    type="text"
+                    name="admin_note"
+                    placeholder="Optional note for the brand (rejection reason…)"
+                    className="admin-input flex-1"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="submit"
+                      name="decision"
+                      value="approve"
+                      className="btn btn-primary btn-sm"
+                    >
+                      <CheckCircle2 size={16} />
+                      Approve &amp; publish
+                    </button>
+                    <button
+                      type="submit"
+                      name="decision"
+                      value="reject"
+                      className="btn btn-secondary btn-sm"
+                    >
+                      <XCircle size={16} />
+                      Reject
+                    </button>
+                  </div>
+                </form>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

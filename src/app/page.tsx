@@ -120,10 +120,10 @@ export default async function HomePage() {
       key: brand.id,
       name: brand.name,
       logo: brand.logo_url as string,
-      website: brand.website_url,
+      slug: brand.slug ?? null,
     })),
     ...(missingBrandLogo || brandsWithLogos.length === 0
-      ? [{ key: "coming-soon", name: "Coming soon", logo: null, website: null }]
+      ? [{ key: "coming-soon", name: "Coming soon", logo: null, slug: null }]
       : []),
   ];
 
@@ -145,13 +145,11 @@ export default async function HomePage() {
         )}
       </div>
     );
-    return item.website ? (
+    return item.slug ? (
       <a
         key={item.key}
-        href={item.website}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${item.name} website`}
+        href={`/brands/${item.slug}`}
+        aria-label={`Discover ${item.name}`}
       >
         {card}
       </a>
