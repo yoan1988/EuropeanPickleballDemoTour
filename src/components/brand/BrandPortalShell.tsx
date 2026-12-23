@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgePercent,
+  BookOpen,
   CalendarDays,
   LogOut,
   Package,
@@ -18,6 +19,7 @@ const navItems = [
   { href: "/brand-portal/products", label: "Paddles", icon: Package },
   { href: "/brand-portal/offers", label: "Offers", icon: BadgePercent },
   { href: "/brand-portal/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/brand-portal/how-it-works", label: "How it works", icon: BookOpen },
 ];
 
 export default function BrandPortalShell({

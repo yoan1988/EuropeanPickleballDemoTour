@@ -1,10 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ExternalLink } from "lucide-react";
-import { requestEventParticipation } from "@/actions/brand-portal";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+} from "lucide-react";
+import BrandScheduleEvents from "@/components/brand/BrandScheduleEvents";
+import {
+  requestAllEventsInvoice,
+  requestEventInvoices,
+} from "@/actions/invoices";
 import { requireBrand } from "@/lib/brand-auth";
-import { getBrandSchedule } from "@/lib/brand-portal";
-import { formatCategory, formatEventDate } from "@/lib/format";
+import {
+  getBrandInvoices,
+  getBrandSchedule,
+} from "@/lib/brand-portal";
+import { getInvoiceSignedUrl } from "@/lib/invoices";
+import { formatDateTime } from "@/lib/format";
+import {
+  ALL_EVENTS_MONTHLY_CENTS,
+  ALL_EVENTS_PRICE_CENTS,
+  EVENT_PRICE_CENTS,
+  formatEuros,
+} from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -12,42 +32,88 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const REQUEST_STATUS_LABELS = {
-  requested: "Requested - invoice pending",
-  invoiced: "Invoiced",
-  paid: "Paid",
+const INVOICE_STATUS = {
+  requested: {
+    label: "Invoice requested",
+    className: "bg-amber-100 text-amber-800",
+  },
+  sent: {
+    label: "Invoice available",
+    className: "bg-blue-100 text-blue-800",
+  },
+  paid: {
+    label: "Paid",
+    className: "bg-emerald-100 text-emerald-700",
+  },
 } as const;
 
 export default async function BrandPortalSchedulePage({
   searchParams,
 }: {
-  searchParams: Promise<{ requested?: string; error?: string }>;
+  searchParams: Promise<{
+    requested?: string;
+    error?: string;
+    billing?: string;
+  }>;
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
-  const { events, requests } = await getBrandSchedule(brand.id);
-  const requestByEvent = new Map(
-    requests.map((request) => [request.event_id, request]),
+  const [{ events, requests }, invoices] = await Promise.all([
+    getBrandSchedule(brand.id),
+    getBrandInvoices(brand.id),
+  ]);
+  const signedUrls = await Promise.all(
+    invoices.map((invoice) => getInvoiceSignedUrl(invoice.invoice_pdf_path)),
   );
+
+  const invoicedEventIds = new Set(
+    invoices
+      .filter((invoice) => invoice.invoice_type === "event" && invoice.event_id)
+      .map((invoice) => invoice.event_id as string),
+  );
+  const eventsWithoutInvoice = requests.filter(
+    (request) => !invoicedEventIds.has(request.event_id),
+  );
+  const pendingAllEvents = invoices.find(
+    (invoice) =>
+      invoice.invoice_type === "all_events" &&
+      (invoice.status === "requested" || invoice.status === "sent"),
+  );
+  const hasActiveAllEvents = invoices.some(
+    (invoice) =>
+      invoice.invoice_type === "all_events" && invoice.status === "paid",
+  );
+
+  const billingMessages: Record<string, string> = {
+    requested:
+      "Your invoice request has been sent to the tour team. It will appear below with its PDF.",
+    package:
+      "All-Events Pass requested. Every upcoming event is now locked for your brand.",
+    none: "No new selected event needs an invoice.",
+    pending: "An All-Events Pass invoice is already awaiting processing.",
+    error: "Could not create the billing request. Please try again.",
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
           <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
-            Event calendar
+            Event calendar &amp; billing
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
             Schedule
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Select the events you would like to participate in. Once selected,
-            your choice is locked and the tour team will send you an invoice for
-            the fixed participation fee. The platform never sells paddles,
-            processes orders or takes commissions on sales.
+            Open an event to select your participation (locked once clicked),
+            then request your invoice below. The tour team uploads the PDF
+            invoice and confirms payment.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/brand-portal/how-it-works" className="btn btn-secondary btn-sm">
+            How it works
+          </Link>
           <Link href="/brand-portal/offers" className="btn btn-secondary btn-sm">
             Offers
           </Link>
@@ -65,8 +131,20 @@ export default async function BrandPortalSchedulePage({
       {params.requested && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
-          Participation request registered and locked. The tour team will send
-          your invoice.
+          Participation request registered and locked.
+        </div>
+      )}
+      {params.billing && billingMessages[params.billing] && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm font-500 ${
+            params.billing === "requested" || params.billing === "package"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : params.billing === "error"
+                ? "border-red-200 bg-red-50 text-red-700"
+                : "border-line bg-ice text-navy"
+          }`}
+        >
+          {billingMessages[params.billing]}
         </div>
       )}
       {params.error && (
@@ -88,87 +166,123 @@ export default async function BrandPortalSchedulePage({
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {events.map((event) => {
-            const request = requestByEvent.get(event.id);
-            const status = request?.status;
-            return (
-              <article
-                key={event.id}
-                className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
-              >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">
-                        {formatCategory(event.category)}
-                      </span>
-                      <span className="font-display text-sm font-700 uppercase tracking-[0.08em] text-navy">
-                        {formatEventDate(event.start_date, event.end_date)}
-                      </span>
-                    </div>
-                    <h2 className="mt-2 font-display text-2xl font-800 uppercase text-navy">
-                      {event.title}
-                    </h2>
-                    <p className="mt-1 text-sm text-muted">
-                      {event.city}, {event.country}
-                      {event.venue ? ` - ${event.venue}` : ""}
-                    </p>
-                    {event.description && (
-                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-                        {event.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="shrink-0">
-                    {request ? (
-                      <div>
-                        <label className="flex cursor-not-allowed items-center gap-2.5 text-sm font-600 text-navy">
-                          <input
-                            type="checkbox"
-                            checked
-                            readOnly
-                            disabled
-                            className="h-5 w-5 accent-[#285fbf]"
-                          />
-                          Participation selected
-                        </label>
-                        <p className="mt-1.5 text-xs font-600 uppercase tracking-[0.08em] text-brand">
-                          {REQUEST_STATUS_LABELS[status ?? "requested"]}
-                        </p>
-                      </div>
-                    ) : (
-                      <form action={requestEventParticipation}>
-                        <input type="hidden" name="event_id" value={event.id} />
-                        <button
-                          type="submit"
-                          className="flex items-center gap-2.5 rounded-lg border border-line px-4 py-3 text-left text-sm font-600 text-navy transition-colors hover:border-brand hover:bg-ice"
-                          title="Once selected, this choice cannot be undone."
-                        >
-                          <input
-                            type="checkbox"
-                            aria-hidden="true"
-                            tabIndex={-1}
-                            className="pointer-events-none h-5 w-5 accent-[#285fbf]"
-                          />
-                          <span>
-                            Select this event
-                            <span className="mt-0.5 block text-xs font-400 text-muted">
-                              Locked once clicked - invoice sent by the tour
-                              team
-                            </span>
-                          </span>
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <BrandScheduleEvents events={events} requests={requests} />
       )}
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-2xl font-800 uppercase text-navy">
+          Billing &amp; invoices
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Single event participation is {formatEuros(EVENT_PRICE_CENTS)} per
+          event. The All-Events Pass covers all events for a 3-month commitment
+          at {formatEuros(ALL_EVENTS_MONTHLY_CENTS)}/month, billed once at{" "}
+          {formatEuros(ALL_EVENTS_PRICE_CENTS)}, renewable.
+        </p>
+
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-line p-4">
+            <p className="font-display text-lg font-800 uppercase text-navy">
+              Selected events
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {requests.length === 0
+                ? "Select events above first."
+                : eventsWithoutInvoice.length === 0
+                  ? "All selected events already have an invoice requested."
+                  : `${eventsWithoutInvoice.length} selected event(s) without an invoice - total ${formatEuros(eventsWithoutInvoice.length * EVENT_PRICE_CENTS)}.`}
+            </p>
+            {eventsWithoutInvoice.length > 0 && (
+              <form action={requestEventInvoices} className="mt-3">
+                <button type="submit" className="btn btn-primary btn-sm">
+                  <FileText size={16} />
+                  Request invoice for {eventsWithoutInvoice.length} event(s) -{" "}
+                  {formatEuros(eventsWithoutInvoice.length * EVENT_PRICE_CENTS)}
+                </button>
+              </form>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-line p-4">
+            <p className="font-display text-lg font-800 uppercase text-navy">
+              All-Events Pass
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-muted">
+              All events during a 3-month commitment for{" "}
+              {formatEuros(ALL_EVENTS_PRICE_CENTS)} billed once (
+              {formatEuros(ALL_EVENTS_MONTHLY_CENTS)}/month), renewable. Every
+              currently upcoming event is locked when requested.
+            </p>
+            {pendingAllEvents ? (
+              <p className="mt-3 text-sm font-600 text-brand">
+                All-Events Pass invoice {pendingAllEvents.status === "sent" ? "available" : "requested"} - check
+                invoices below.
+              </p>
+            ) : (
+              <form action={requestAllEventsInvoice} className="mt-3">
+                <button type="submit" className="btn btn-primary btn-sm">
+                  {hasActiveAllEvents
+                    ? `Renew All-Events Pass - ${formatEuros(ALL_EVENTS_PRICE_CENTS)}`
+                    : `Request All-Events Pass - ${formatEuros(ALL_EVENTS_PRICE_CENTS)}`}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <h3 className="font-display text-xl font-800 uppercase text-navy">
+            Your invoices
+          </h3>
+          {invoices.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">
+              No invoice requested yet. Select events or the All-Events Pass
+              above, then request your invoice.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {invoices.map((invoice, index) => {
+                const meta = INVOICE_STATUS[invoice.status];
+                return (
+                  <article
+                    key={invoice.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-600 text-navy">{invoice.title}</p>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${meta.className}`}
+                        >
+                          {meta.label}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-muted">
+                        {formatEuros(invoice.amount_cents)} - requested{" "}
+                        {formatDateTime(invoice.created_at)}
+                        {invoice.paid_at
+                          ? ` - paid ${formatDateTime(invoice.paid_at)}`
+                          : ""}
+                      </p>
+                    </div>
+                    {signedUrls[index] && (
+                      <a
+                        href={signedUrls[index] as string}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary btn-sm"
+                      >
+                        <Download size={15} />
+                        Download PDF invoice
+                      </a>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

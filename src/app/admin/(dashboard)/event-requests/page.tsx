@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { CalendarCheck, CheckCircle2 } from "lucide-react";
-import { updateEventRequestStatus } from "@/actions/admin-event-requests";
+import Link from "next/link";
+import { CalendarCheck, Receipt } from "lucide-react";
 import { getAdminEventRequests } from "@/lib/brand-portal";
 import { formatDateTime, formatEventDate } from "@/lib/format";
 
@@ -27,12 +27,17 @@ export default async function AdminEventRequestsPage() {
           Tour operations
         </p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
-          Event requests
+          Event selections
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-          Brands lock their participation from their Schedule tab. Send the
-          fixed participation-fee invoice, then track it as invoiced and paid.
+          Brands lock their event participation from their Schedule tab. Billing
+          (invoice request, PDF upload and paid confirmation) is managed from
+          the Invoices section.
         </p>
+        <Link href="/admin/invoices" className="btn btn-primary btn-sm mt-4">
+          <Receipt size={16} />
+          Open invoices
+        </Link>
       </div>
 
       {requests.length === 0 ? (
@@ -96,28 +101,7 @@ export default async function AdminEventRequestsPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {request.status === "requested" && (
-                      <form action={updateEventRequestStatus}>
-                        <input type="hidden" name="id" value={request.id} />
-                        <input type="hidden" name="status" value="invoiced" />
-                        <button type="submit" className="btn btn-primary btn-sm">
-                          <CheckCircle2 size={16} />
-                          Mark invoice sent
-                        </button>
-                      </form>
-                    )}
-                    {request.status === "invoiced" && (
-                      <form action={updateEventRequestStatus}>
-                        <input type="hidden" name="id" value={request.id} />
-                        <input type="hidden" name="status" value="paid" />
-                        <button type="submit" className="btn btn-primary btn-sm">
-                          <CheckCircle2 size={16} />
-                          Mark as paid
-                        </button>
-                      </form>
-                    )}
-                  </div>
+
                 </div>
               </article>
             );

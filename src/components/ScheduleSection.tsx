@@ -1,205 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import {
   CalendarDays,
-  ArrowUpRight,
   ChevronDown,
-  MapPin,
   Clock3,
   Minus,
   Plus,
   RotateCcw,
-  X,
 } from "lucide-react";
-import type { Brand, EventCategory, EventWithBrands } from "@/lib/types";
-import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
+import BentoEventCard from "@/components/BentoEventCard";
+import type { EventWithBrands } from "@/lib/types";
+import { formatMonthKey } from "@/lib/format";
 
 type CategoryFilter = "all" | "tournaments" | "club";
-
-const categoryStyles: Record<EventCategory, string> = {
-  PPA: "bg-navy text-white",
-  APP: "bg-brand text-white",
-  OPEN: "bg-sky text-navy",
-  CLUB_DEMO: "bg-ball text-navy",
-};
-
-function BrandBadge({ brand }: { brand: Brand }) {
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ice px-2.5 py-1"
-      title={brand.name}
-    >
-      {brand.logo_url ? (
-        <Image
-          src={brand.logo_url}
-          alt={brand.name}
-          width={64}
-          height={22}
-          className="h-4 w-auto max-w-[64px] object-contain"
-        />
-      ) : (
-        <span className="font-display text-xs font-700 uppercase tracking-[0.08em] text-navy">
-          {brand.name}
-        </span>
-      )}
-    </span>
-  );
-}
-
-function EventCard({ event }: { event: EventWithBrands }) {
-  const [open, setOpen] = useState(false);
-  const imageSrc = event.image_url || "/images/event-placeholder.svg";
-
-  if (!open) {
-    return (
-      <article className="overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex w-full flex-col text-left"
-          aria-label={`View event details for ${event.title}`}
-        >
-          <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
-            <Image
-              src={imageSrc}
-              alt={event.title}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover"
-            />
-          </span>
-          <span className="flex w-full items-center justify-between gap-3 p-5">
-            <span className="min-w-0">
-              <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
-                {formatCategory(event.category)}
-              </span>
-              <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
-                {event.title}
-              </span>
-              <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
-                <CalendarDays size={14} />
-                {formatEventDate(event.start_date, event.end_date)} -{" "}
-                {event.city}, {event.country}
-              </span>
-            </span>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-              <Plus size={17} />
-            </span>
-          </span>
-        </button>
-      </article>
-    );
-  }
-
-  return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft md:col-span-2 lg:col-span-3">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] ${categoryStyles[event.category]}`}
-            >
-              {formatCategory(event.category)}
-            </span>
-            <span className="rounded-full bg-ice px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-navy">
-              {event.status === "completed" ? "Completed" : "Upcoming"}
-            </span>
-            <span className="flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.1em] text-navy">
-              <CalendarDays size={15} />
-              {formatEventDate(event.start_date, event.end_date)}
-            </span>
-          </div>
-          <h3 className="mt-2 font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl">
-            {event.title}
-          </h3>
-        </div>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
-        >
-          <X size={15} />
-          Close
-        </button>
-      </div>
-
-      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
-            <Image
-              src={imageSrc}
-              alt={event.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 60vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col lg:col-span-5">
-          <div className="space-y-2 text-sm text-muted">
-            <p className="flex items-center gap-2">
-              <MapPin size={15} className="shrink-0 text-brand" />
-              <span className="font-600 text-navy">
-                {event.city}, {event.country}
-              </span>
-            </p>
-            {event.venue && (
-              <p className="flex items-center gap-2">
-                <Clock3 size={15} className="shrink-0 text-brand" />
-                {event.venue}
-              </p>
-            )}
-          </div>
-
-          {event.description && (
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted">
-              {event.description}
-            </p>
-          )}
-
-          {event.brands.length > 0 && (
-            <div className="mt-5">
-              <p className="mb-2 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
-                Confirmed participating brands
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {event.brands.map((brand) => (
-                  <BrandBadge key={brand.id} brand={brand} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {event.demoProducts.length > 0 && (
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              <span className="font-700 uppercase tracking-[0.1em] text-navy">
-                Demo paddles:
-              </span>{" "}
-              {event.demoProducts.map((product) => product.name).join(", ")}
-            </p>
-          )}
-
-          {event.external_url && (
-            <div className="mt-5">
-              <a
-                href={event.external_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-sm"
-              >
-                Event information
-                <ArrowUpRight size={15} />
-              </a>
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
 
 export default function ScheduleSection({
   events,
@@ -390,7 +204,7 @@ export default function ScheduleSection({
       {upcoming.length > 0 ? (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {upcoming.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <BentoEventCard key={event.id} event={event} />
           ))}
         </div>
       ) : upcomingAll.length === 0 ? (
@@ -438,7 +252,7 @@ export default function ScheduleSection({
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {completed.length > 0 ? (
                 completed.map((event) => (
-                  <EventCard key={event.id} event={event} />
+                  <BentoEventCard key={event.id} event={event} />
                 ))
               ) : (
                 <p className="text-sm text-muted">

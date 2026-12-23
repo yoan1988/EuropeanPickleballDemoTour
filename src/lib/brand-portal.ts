@@ -10,7 +10,9 @@ import type {
   CatalogProduct,
   CatalogOffer,
   BrandEventRequest,
+  BrandInvoice,
   EventRow,
+  EventWithBrands,
 } from "./types";
 
 const SITE_URL =
@@ -394,14 +396,16 @@ export async function getPublicCatalogOffers(): Promise<CatalogOffer[]> {
 }
 
 export async function getBrandSchedule(brandId: string): Promise<{
-  events: EventRow[];
+  events: EventWithBrands[];
   requests: BrandEventRequest[];
 }> {
   const admin = createAdminClient();
   const [eventsRes, requestsRes] = await Promise.all([
     admin
       .from("events")
-      .select("*")
+      .select(
+        "*, event_brands(brands(id, name, description, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name))",
+      )
       .eq("status", "upcoming")
       .order("start_date", { ascending: true }),
     admin
@@ -412,8 +416,28 @@ export async function getBrandSchedule(brandId: string): Promise<{
   ]);
   if (eventsRes.error) throw new Error(eventsRes.error.message);
   if (requestsRes.error) throw new Error(requestsRes.error.message);
+  const events = ((eventsRes.data ?? []) as (EventRow & {
+    event_brands?: { brands: Brand | Brand[] | null }[];
+    event_demo_products?: {
+      brand_products: { id: string; name: string } | { id: string; name: string }[] | null;
+    }[];
+  })[]).map((row) => {
+    const { event_brands, event_demo_products, ...event } = row;
+    const brands: Brand[] = [];
+    for (const link of event_brands ?? []) {
+      if (Array.isArray(link.brands)) brands.push(...link.brands);
+      else if (link.brands) brands.push(link.brands);
+    }
+    const demoProducts: { id: string; name: string }[] = [];
+    for (const link of event_demo_products ?? []) {
+      const value = link.brand_products;
+      if (Array.isArray(value)) demoProducts.push(...value);
+      else if (value) demoProducts.push(value);
+    }
+    return { ...event, brands, demoProducts };
+  });
   return {
-    events: (eventsRes.data ?? []) as EventRow[],
+    events,
     requests: (requestsRes.data ?? []) as BrandEventRequest[],
   };
 }
@@ -428,4 +452,27 @@ export async function getAdminEventRequests(): Promise<BrandEventRequest[]> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as BrandEventRequest[];
+}
+
+export async function getBrandInvoices(brandId: string): Promise<BrandInvoice[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("brand_invoices")
+    .select("*")
+    .eq("brand_id", brandId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as BrandInvoice[];
+}
+
+export async function getAllInvoices(): Promise<BrandInvoice[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("brand_invoices")
+    .select(
+      "*, brands(name, contact_email), events(title, city, country, start_date)",
+    )
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as BrandInvoice[];
 }

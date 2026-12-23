@@ -245,3 +245,24 @@ export interface BrandEventRequest {
     start_date: string;
   } | null;
 }
+
+export interface BrandInvoice {
+  id: string;
+  brand_id: string;
+  invoice_type: "event" | "all_events";
+  event_id: string | null;
+  title: string;
+  amount_cents: number;
+  status: "requested" | "sent" | "paid";
+  invoice_pdf_path: string | null;
+  created_at: string;
+  updated_at: string;
+  paid_at: string | null;
+  brands?: { name: string; contact_email: string | null } | null;
+  events?: {
+    title: string;
+    city: string;
+    country: string;
+    start_date: string;
+  } | null;
+}
