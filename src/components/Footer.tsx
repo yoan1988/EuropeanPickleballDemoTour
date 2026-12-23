@@ -20,7 +20,7 @@ const navLinks = [
 export default function Footer({ settings }: { settings: SiteSettings }) {
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    "Hello European Pickleball Demo Tour!",
+    "Hello Pickleball Demo Tour!",
   );
   const year = new Date().getFullYear();
 
@@ -165,7 +165,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         <div className="container-page flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             {settings.footerCopyright ||
-              `© ${year} European Pickleball Demo Tour. All rights reserved.`}
+              `© ${year} Pickleball Demo Tour. All rights reserved.`}
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/privacy" className="transition-colors hover:text-brand">

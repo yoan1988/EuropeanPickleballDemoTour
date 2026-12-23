@@ -26,7 +26,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "European Pickleball Demo Tour | Test the Best Paddles in Europe" },
+  title: { absolute: "Pickleball Demo Tour | Test the Best Paddles in Europe" },
 };
 
 const steps = [
@@ -35,7 +35,7 @@ const steps = [
     title: "Find us",
     text: "At tournaments, Opens and clubs across Europe.",
     image: "/images/pickleball-demo-tour-find-us.webp",
-    alt: "Players discovering the European Pickleball Demo Tour at a pickleball court",
+    alt: "Players discovering the Pickleball Demo Tour at a pickleball court",
   },
   {
     number: "02",
@@ -111,7 +111,7 @@ export default async function HomePage() {
 
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    "Hello European Pickleball Demo Tour!",
+    "Hello Pickleball Demo Tour!",
   );
 
   const brandsWithLogos = brands.filter((brand) => Boolean(brand.logo_url));

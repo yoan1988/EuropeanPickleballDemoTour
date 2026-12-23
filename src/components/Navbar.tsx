@@ -24,7 +24,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   const hrefFor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    "Hello European Pickleball Demo Tour!",
+    "Hello Pickleball Demo Tour!",
   );
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
         <a
           href={hrefFor("#home")}
           className="shrink-0 rounded-lg"
-          aria-label="European Pickleball Demo Tour - home"
+          aria-label="Pickleball Demo Tour - home"
           onClick={() => setOpen(false)}
         >
           <Logo />

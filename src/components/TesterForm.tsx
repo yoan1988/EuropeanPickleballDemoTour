@@ -188,7 +188,7 @@ export default function TesterForm({
         />
         <span>
           I consent to receive marketing communications from the brand
-          partner(s) of the European Pickleball Demo Tour selected above. My
+          partner(s) of the Pickleball Demo Tour selected above. My
           details will be used in accordance with the{" "}
           <Link href="/privacy" className="font-600 text-brand underline underline-offset-2">
             Privacy Policy

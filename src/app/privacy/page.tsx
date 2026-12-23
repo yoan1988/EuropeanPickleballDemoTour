@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How European Pickleball Demo Tour collects, uses and protects personal data submitted through enquiry forms.",
+    "How Pickleball Demo Tour collects, uses and protects personal data submitted through enquiry forms.",
 };
 
 export default async function PrivacyPage() {
@@ -34,7 +34,7 @@ export default async function PrivacyPage() {
                 Who we are
               </h2>
               <p className="mt-2">
-                European Pickleball Demo Tour (“we”, “us”, “our”) operates this
+                Pickleball Demo Tour (“we”, “us”, “our”) operates this
                 website to present demo events, participating paddle brands and
                 related information across Europe. We are responsible for the
                 personal data described in this policy.

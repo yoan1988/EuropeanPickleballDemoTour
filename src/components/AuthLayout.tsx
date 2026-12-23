@@ -33,7 +33,7 @@ export default function AuthLayout({
           </p>
         </div>
         <p className="relative text-xs text-white/40">
-          European Pickleball Demo Tour - Always try before making a decision.
+          Pickleball Demo Tour - Always try before making a decision.
         </p>
       </section>
       <section className="flex flex-col items-center justify-center bg-white px-5 py-12">

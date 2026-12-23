@@ -11,9 +11,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Brands & Paddles | European Pickleball Demo Tour",
+  title: "Brands & Paddles | Pickleball Demo Tour",
   description:
-    "Discover every participating pickleball brand, their paddles, demo models and coupon codes on the European Pickleball Demo Tour.",
+    "Discover every participating pickleball brand, their paddles, demo models and coupon codes on the Pickleball Demo Tour.",
 };
 
 export default async function BrandsPage({

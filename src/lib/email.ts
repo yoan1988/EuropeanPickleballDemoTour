@@ -46,7 +46,7 @@ export async function sendEnquiryNotification(
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;color:#0A1F3C;max-width:620px;margin:0 auto">
       <div style="background:#0A1F3C;padding:20px 24px;border-radius:12px 12px 0 0">
-        <p style="margin:0;color:#8FC0FF;font-size:12px;letter-spacing:2px;text-transform:uppercase">European Pickleball Demo Tour</p>
+        <p style="margin:0;color:#8FC0FF;font-size:12px;letter-spacing:2px;text-transform:uppercase">Pickleball Demo Tour</p>
         <h1 style="margin:6px 0 0;color:#ffffff;font-size:22px">New ${escapeHtml(label)}</h1>
       </div>
       <div style="border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;padding:24px">
@@ -118,7 +118,7 @@ export async function sendBrandPortalInvite({
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;color:#0A1F3C;max-width:620px;margin:0 auto">
       <div style="background:#0A1F3C;padding:20px 24px;border-radius:12px 12px 0 0">
-        <p style="margin:0;color:#8FC0FF;font-size:12px;letter-spacing:2px;text-transform:uppercase">European Pickleball Demo Tour</p>
+        <p style="margin:0;color:#8FC0FF;font-size:12px;letter-spacing:2px;text-transform:uppercase">Pickleball Demo Tour</p>
         <h1 style="margin:6px 0 0;color:#ffffff;font-size:22px">Brand portal access</h1>
       </div>
       <div style="border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;padding:24px;line-height:1.6">

@@ -24,7 +24,7 @@ export default function LoginForm() {
         Admin sign in
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Access the European Pickleball Demo Tour management dashboard.
+        Access the Pickleball Demo Tour management dashboard.
       </p>
 
       {state.error && (

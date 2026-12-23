@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS = {
     "Test the latest paddles from leading international brands at tournaments and clubs across Europe.",
   footerDescription:
     "Bringing the world's leading pickleball paddles to players across Europe.",
-  footerCopyright: "© 2027 European Pickleball Demo Tour. All rights reserved.",
+  footerCopyright: "© 2027 Pickleball Demo Tour. All rights reserved.",
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;

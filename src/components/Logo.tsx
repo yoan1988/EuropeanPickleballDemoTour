@@ -7,12 +7,12 @@ export default function Logo({
 }) {
   const image = (
     <Image
-      src="/images/logo-epdt.jpg"
-      alt="European Pickleball Demo Tour"
-      width={800}
-      height={299}
+      src="/images/logo-pickleball-demo-tour.webp"
+      alt="Pickleball Demo Tour"
+      width={676}
+      height={162}
       priority
-      className="h-10 w-auto md:h-12"
+      className="h-9 w-auto md:h-10"
     />
   );
 

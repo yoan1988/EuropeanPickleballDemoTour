@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description:
-    "How European Pickleball Demo Tour uses cookies and similar technologies.",
+    "How Pickleball Demo Tour uses cookies and similar technologies.",
 };
 
 export default async function CookiePolicyPage() {

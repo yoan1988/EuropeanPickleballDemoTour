@@ -33,7 +33,7 @@ export default async function BrandLoginPage() {
       </Link>
       <p className="mt-5 max-w-md text-center text-xs leading-relaxed text-muted">
         Access reserved for registered pickleball brands. Need access? Contact
-        the European Pickleball Demo Tour team.
+        the Pickleball Demo Tour team.
       </p>
     </AuthLayout>
   );
