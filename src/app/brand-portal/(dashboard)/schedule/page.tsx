@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   CalendarDays,
   CheckCircle2,
   Download,
-  ExternalLink,
   FileText,
 } from "lucide-react";
 import BrandScheduleEvents from "@/components/brand/BrandScheduleEvents";
@@ -109,22 +107,6 @@ export default async function BrandPortalSchedulePage({
             then request your invoice below. The tour team uploads the PDF
             invoice and confirms payment.
           </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/brand-portal/how-it-works" className="btn btn-secondary btn-sm">
-            How it works
-          </Link>
-          <Link href="/brand-portal/offers" className="btn btn-secondary btn-sm">
-            Offers
-          </Link>
-          <Link
-            href="/#schedule"
-            target="_blank"
-            className="btn btn-secondary btn-sm"
-          >
-            Public calendar
-            <ExternalLink size={15} />
-          </Link>
         </div>
       </div>
 
@@ -262,6 +244,11 @@ export default async function BrandPortalSchedulePage({
                         {formatDateTime(invoice.created_at)}
                         {invoice.paid_at
                           ? ` - paid ${formatDateTime(invoice.paid_at)}`
+                          : ""}
+                        {invoice.invoice_type === "all_events" &&
+                        invoice.coverage_start &&
+                        invoice.coverage_end
+                          ? ` - active ${invoice.coverage_start} to ${invoice.coverage_end} (renewable)`
                           : ""}
                       </p>
                     </div>

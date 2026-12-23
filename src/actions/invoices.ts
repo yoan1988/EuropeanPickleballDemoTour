@@ -23,6 +23,61 @@ function revalidateBilling() {
   revalidatePath("/admin/event-requests");
 }
 
+async function syncAllEventsPaid(
+  admin: ReturnType<typeof createAdminClient>,
+  brandId: string,
+) {
+  const now = new Date().toISOString();
+  const { data: events } = await admin
+    .from("events")
+    .select("id")
+    .eq("status", "upcoming");
+  const rows = ((events ?? []) as { id: string }[]).map((event) => ({
+    brand_id: brandId,
+    event_id: event.id,
+    status: "paid",
+    updated_at: now,
+  }));
+  if (rows.length > 0) {
+    await admin
+      .from("brand_event_requests")
+      .upsert(rows, { onConflict: "brand_id,event_id" });
+  }
+  await admin
+    .from("brand_event_requests")
+    .update({ status: "paid", updated_at: now })
+    .eq("brand_id", brandId)
+    .in("status", ["requested", "invoiced"]);
+}
+
+async function syncAllEventsInvoiced(
+  admin: ReturnType<typeof createAdminClient>,
+  brandId: string,
+) {
+  const now = new Date().toISOString();
+  const { data: events } = await admin
+    .from("events")
+    .select("id")
+    .eq("status", "upcoming");
+  const rows = ((events ?? []) as { id: string }[]).map((event) => ({
+    brand_id: brandId,
+    event_id: event.id,
+    status: "invoiced",
+    updated_at: now,
+  }));
+  if (rows.length > 0) {
+    await admin.from("brand_event_requests").upsert(rows, {
+      onConflict: "brand_id,event_id",
+      ignoreDuplicates: true,
+    });
+  }
+  await admin
+    .from("brand_event_requests")
+    .update({ status: "invoiced", updated_at: now })
+    .eq("brand_id", brandId)
+    .eq("status", "requested");
+}
+
 export async function requestEventInvoices(): Promise<void> {
   const { brand } = await requireBrand();
   const admin = createAdminClient();
@@ -188,17 +243,9 @@ export async function uploadInvoicePdf(formData: FormData): Promise<void> {
     }
   } else if (invoiceRow.invoice_type === "all_events") {
     if (invoiceRow.status === "paid") {
-      await admin
-        .from("brand_event_requests")
-        .update({ status: "paid", updated_at: now })
-        .eq("brand_id", invoiceRow.brand_id)
-        .in("status", ["requested", "invoiced"]);
+      await syncAllEventsPaid(admin, invoiceRow.brand_id);
     } else {
-      await admin
-        .from("brand_event_requests")
-        .update({ status: "invoiced", updated_at: now })
-        .eq("brand_id", invoiceRow.brand_id)
-        .eq("status", "requested");
+      await syncAllEventsInvoiced(admin, invoiceRow.brand_id);
     }
   }
 
@@ -222,9 +269,21 @@ export async function markInvoicePaid(formData: FormData): Promise<void> {
     redirect("/admin/invoices?error=Upload%20the%20invoice%20PDF%20before%20marking%20it%20paid.");
   }
   const now = new Date().toISOString();
+  const updatePayload: Record<string, unknown> = {
+    status: "paid",
+    paid_at: now,
+    updated_at: now,
+  };
+  if (invoiceRow.invoice_type === "all_events") {
+    const start = new Date();
+    const end = new Date(start);
+    end.setUTCMonth(end.getUTCMonth() + 3);
+    updatePayload.coverage_start = start.toISOString().slice(0, 10);
+    updatePayload.coverage_end = end.toISOString().slice(0, 10);
+  }
   const { error } = await admin
     .from("brand_invoices")
-    .update({ status: "paid", paid_at: now, updated_at: now })
+    .update(updatePayload)
     .eq("id", invoiceRow.id);
   if (error) {
     redirect(`/admin/invoices?error=${encodeURIComponent(error.message)}`);
@@ -236,11 +295,7 @@ export async function markInvoicePaid(formData: FormData): Promise<void> {
       .eq("brand_id", invoiceRow.brand_id)
       .eq("event_id", invoiceRow.event_id);
   } else if (invoiceRow.invoice_type === "all_events") {
-    await admin
-      .from("brand_event_requests")
-      .update({ status: "paid", updated_at: now })
-      .eq("brand_id", invoiceRow.brand_id)
-      .in("status", ["requested", "invoiced"]);
+    await syncAllEventsPaid(admin, invoiceRow.brand_id);
   }
   revalidateBilling();
   redirect("/admin/invoices?paid=1");

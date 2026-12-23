@@ -48,7 +48,8 @@ export default async function BrandPortalOffersPage({
           <p className="mt-2 max-w-2xl text-sm text-muted">
             Share promotional offers and discount codes with players. Purchases
             are completed directly on your website - the tour never sells
-            paddles or processes orders.
+            paddles or processes orders. Up to 3 offers per brand; only one can
+            be active publicly at a time.
           </p>
         </div>
         <Link href="/brand-portal/offers/new" className="btn btn-primary btn-sm">

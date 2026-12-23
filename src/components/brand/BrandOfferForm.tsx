@@ -147,7 +147,10 @@ export default function BrandOfferForm({
         </div>
         <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-xs leading-relaxed text-muted">
           Players are directed to your own website to complete purchases. The
-          tour platform never sells paddles or processes orders.
+          tour platform never sells paddles or processes orders. You can have up
+          to 3 offers, and only one offer can be active publicly at a time.
+          Activating this offer will replace the current active one once
+          approved.
         </p>
       </section>
 

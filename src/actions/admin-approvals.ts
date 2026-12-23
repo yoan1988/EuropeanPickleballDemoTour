@@ -182,13 +182,29 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       if (error) fail(`Could not revoke demo paddle: ${error.message}`);
     }
   } else if (type === "offer_create") {
+    const { count } = await admin
+      .from("brand_offers")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId);
+    if ((count ?? 0) >= 3) {
+      fail("This brand already has 3 offers. Reject this submission or ask the brand to delete one.");
+    }
+    const active = payload.active !== false;
+    if (active) {
+      const { error: deactivateError } = await admin
+        .from("brand_offers")
+        .update({ active: false, updated_at: now })
+        .eq("brand_id", brandId)
+        .eq("active", true);
+      if (deactivateError) fail(`Could not update active offer: ${deactivateError.message}`);
+    }
     const { error } = await admin.from("brand_offers").insert({
       brand_id: brandId,
       title: text(payload, "title") ?? "Offer",
       code: text(payload, "code") ?? "OFFER",
       description: text(payload, "description"),
       expires_at: text(payload, "expires_at"),
-      active: payload.active !== false,
+      active,
     });
     if (error) fail(`Could not publish offer: ${error.message}`);
   } else if (type === "offer_update") {
@@ -200,6 +216,16 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .eq("brand_id", brandId)
       .maybeSingle();
     if (!existing) fail("Offer not found for this brand.");
+    const active = payload.active !== false;
+    if (active) {
+      const { error: deactivateError } = await admin
+        .from("brand_offers")
+        .update({ active: false, updated_at: now })
+        .eq("brand_id", brandId)
+        .eq("active", true)
+        .neq("id", submission.target_id);
+      if (deactivateError) fail(`Could not update active offer: ${deactivateError.message}`);
+    }
     const { error } = await admin
       .from("brand_offers")
       .update({
@@ -207,7 +233,7 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
         code: text(payload, "code") ?? "OFFER",
         description: text(payload, "description"),
         expires_at: text(payload, "expires_at"),
-        active: payload.active !== false,
+        active,
         updated_at: now,
       })
       .eq("id", submission.target_id)

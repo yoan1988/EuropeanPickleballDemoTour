@@ -147,6 +147,11 @@ export default async function AdminInvoicesPage({
                       {invoice.paid_at
                         ? ` - paid ${formatDateTime(invoice.paid_at)}`
                         : ""}
+                      {invoice.invoice_type === "all_events" &&
+                      invoice.coverage_start &&
+                      invoice.coverage_end
+                        ? ` - coverage ${invoice.coverage_start} to ${invoice.coverage_end}`
+                        : ""}
                     </p>
                     {brand?.contact_email && (
                       <p className="mt-1 text-sm">

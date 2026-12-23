@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import {
-  ArrowRight,
   BadgePercent,
   BookOpen,
   CalendarDays,
@@ -29,31 +28,43 @@ const steps = [
     icon: Package,
     title: "1. Send your demo paddles",
     text: "Send the paddle models you want players to test. The tour team registers each model received for demo in your portal.",
+    image: "/images/brand-how-it-works-demo-paddles.webp",
+    alt: "Brand sending pickleball demo paddles to the tour",
   },
   {
     icon: BookOpen,
     title: "2. Publish approved content",
     text: "Only registered demo paddles can be listed. Add descriptions, up to 8 images, technical specifications and technologies & features. Every submission is reviewed by admin before going live.",
+    image: "/images/brand-how-it-works-publish-content.webp",
+    alt: "Brand publishing paddle content from the portal",
   },
   {
     icon: BadgePercent,
     title: "3. Add optional offers",
     text: "You can add discount codes and promotional offers. Players are always redirected to your own website to buy - the tour never sells paddles, processes orders or takes sales commissions.",
+    image: "/images/brand-how-it-works-offers.webp",
+    alt: "Brand managing promotional offers online",
   },
   {
     icon: CalendarDays,
     title: "4. Select your events",
     text: "Open your Schedule tab, open an event card and select the events you want to join. A selection is locked once clicked, so the tour team can plan demo collections.",
+    image: "/images/brand-how-it-works-select-events.webp",
+    alt: "Brand selecting pickleball tour events online",
   },
   {
     icon: Receipt,
     title: "5. Request your invoice",
     text: "Request an invoice for your selected events (€100 per event) or choose the All-Events Pass (€900 for a 3-month commitment, billed once). The tour team uploads the PDF invoice and confirms payment in your portal.",
+    image: "/images/brand-how-it-works-invoice-payment.webp",
+    alt: "Brand managing invoice payment online",
   },
   {
     icon: FileText,
     title: "6. Confirm payment & attend",
     text: "Download your invoice PDF from the Schedule billing section. Once payment is confirmed, your participation is validated and your paddles join the event demo collection.",
+    image: "/images/brand-how-it-works-attend-event.webp",
+    alt: "Players sharing pickleball paddles at a demo event",
   },
 ];
 
@@ -127,17 +138,28 @@ export default function BrandHowItWorksPage() {
             return (
               <article
                 key={step.title}
-                className="rounded-2xl border border-line bg-white p-5 shadow-soft"
+                className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                  <Icon size={20} />
-                </span>
-                <h3 className="mt-4 font-display text-xl font-800 uppercase text-navy">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {step.text}
-                </p>
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-ice">
+                  <Image
+                    src={step.image}
+                    alt={step.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                    className="object-cover object-[center_30%]"
+                  />
+                </div>
+                <div className="p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                    <Icon size={20} />
+                  </span>
+                  <h3 className="mt-4 font-display text-xl font-800 uppercase text-navy">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {step.text}
+                  </p>
+                </div>
               </article>
             );
           })}
@@ -238,34 +260,6 @@ export default function BrandHowItWorksPage() {
         </ol>
       </section>
 
-      <section className="rounded-2xl border border-line bg-ice p-6">
-        <h2 className="font-display text-2xl font-800 uppercase text-navy">
-          Quick links
-        </h2>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/brand-portal/schedule" className="btn btn-primary btn-sm">
-            <CalendarDays size={16} />
-            Schedule &amp; billing
-            <ArrowRight size={15} />
-          </Link>
-          <Link href="/brand-portal/products" className="btn btn-secondary btn-sm">
-            <Package size={16} />
-            My paddles
-          </Link>
-          <Link href="/brand-portal/offers" className="btn btn-secondary btn-sm">
-            <BadgePercent size={16} />
-            Offers &amp; codes
-          </Link>
-          <Link
-            href="/#schedule"
-            target="_blank"
-            className="btn btn-secondary btn-sm"
-          >
-            Public event calendar
-            <ArrowRight size={15} />
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

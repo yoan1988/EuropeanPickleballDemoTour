@@ -1,18 +1,22 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgePercent,
   BookOpen,
   CalendarDays,
+  ChevronDown,
   LogOut,
+  Mail,
+  MessageCircle,
   Package,
   Store,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import { brandSignOutAction } from "@/actions/brand-auth";
+import { buildWhatsAppUrl } from "@/lib/settings";
 
 const navItems = [
   { href: "/brand-portal", label: "Brand page", icon: Store },
@@ -24,14 +28,45 @@ const navItems = [
 
 export default function BrandPortalShell({
   brandName,
+  contactEmail,
+  whatsappNumber,
   children,
 }: {
   brandName: string;
+  contactEmail?: string;
+  whatsappNumber?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const [contactOpen, setContactOpen] = useState(false);
+  const contactRef = useRef<HTMLDivElement>(null);
   const isActive = (href: string) =>
     href === "/brand-portal" ? pathname === href : pathname.startsWith(href);
+  const whatsappUrl = buildWhatsAppUrl(
+    whatsappNumber,
+    "Hello Pickleball Demo Tour team!",
+  );
+
+  useEffect(() => {
+    if (!contactOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        contactRef.current &&
+        !contactRef.current.contains(event.target as Node)
+      ) {
+        setContactOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setContactOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [contactOpen]);
 
   return (
     <div className="min-h-screen bg-[#f7f8fa]">
@@ -82,6 +117,82 @@ export default function BrandPortalShell({
                 </Link>
               );
             })}
+            <div className="relative" ref={contactRef}>
+              <button
+                type="button"
+                onClick={() => setContactOpen((value) => !value)}
+                aria-expanded={contactOpen}
+                aria-haspopup="menu"
+                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
+                  contactOpen
+                    ? "bg-brand text-white"
+                    : "bg-ice text-navy hover:bg-mist"
+                }`}
+              >
+                <Mail size={16} />
+                Contact
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform ${
+                    contactOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {contactOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-card"
+                >
+                  {contactEmail ? (
+                    <a
+                      role="menuitem"
+                      href={`mailto:${contactEmail}`}
+                      onClick={() => setContactOpen(false)}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-600 text-navy transition-colors hover:bg-ice"
+                    >
+                      <Mail size={16} className="shrink-0 text-brand" />
+                      <span className="min-w-0">
+                        <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
+                          Email
+                        </span>
+                        <span className="block truncate">{contactEmail}</span>
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted">
+                      <Mail size={16} />
+                      Email not configured
+                    </span>
+                  )}
+                  {whatsappUrl ? (
+                    <a
+                      role="menuitem"
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setContactOpen(false)}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-600 text-navy transition-colors hover:bg-ice"
+                    >
+                      <MessageCircle
+                        size={16}
+                        className="shrink-0 text-brand"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
+                          WhatsApp
+                        </span>
+                        <span className="block">Chat with the tour team</span>
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted">
+                      <MessageCircle size={16} />
+                      WhatsApp not configured
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
             <form action={brandSignOutAction} className="hidden lg:block">
               <button
                 type="submit"

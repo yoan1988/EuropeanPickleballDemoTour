@@ -355,6 +355,27 @@ export async function submitBrandOffer(
       .maybeSingle();
     existingOffer = (data as BrandOffer | null) ?? null;
     if (!existingOffer) return { error: "Offer not found." };
+  } else {
+    const [offersRes, pendingRes] = await Promise.all([
+      admin
+        .from("brand_offers")
+        .select("id")
+        .eq("brand_id", brand.id),
+      admin
+        .from("brand_submissions")
+        .select("id")
+        .eq("brand_id", brand.id)
+        .eq("type", "offer_create")
+        .eq("status", "pending"),
+    ]);
+    const totalOffers =
+      (offersRes.data?.length ?? 0) + (pendingRes.data?.length ?? 0);
+    if (totalOffers >= 3) {
+      return {
+        error:
+          "You can add up to 3 offers. Delete an existing offer before adding a new one.",
+      };
+    }
   }
 
   const payload = {

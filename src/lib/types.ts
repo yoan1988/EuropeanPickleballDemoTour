@@ -265,6 +265,8 @@ export interface BrandInvoice {
   amount_cents: number;
   status: "requested" | "sent" | "paid";
   invoice_pdf_path: string | null;
+  coverage_start: string | null;
+  coverage_end: string | null;
   created_at: string;
   updated_at: string;
   paid_at: string | null;
