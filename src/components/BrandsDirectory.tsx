@@ -102,7 +102,7 @@ export default function BrandsDirectory({
       ) : selectedBrand ? (
         <section className="mt-5 rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
-            <div className="flex h-32 w-full shrink-0 items-center justify-center rounded-xl border border-line bg-ice p-5 md:w-64">
+            <div className="flex aspect-square w-36 shrink-0 items-center justify-center rounded-xl border border-line bg-white p-4 sm:w-44 md:w-52">
               {selectedBrand.logo_url ? (
                 <Image
                   src={selectedBrand.logo_url}
