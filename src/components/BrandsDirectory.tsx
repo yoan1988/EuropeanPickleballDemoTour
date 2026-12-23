@@ -26,6 +26,8 @@ export default function BrandsDirectory({
       : null,
   );
   const [showTesterForm, setShowTesterForm] = useState(false);
+  const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
+  const [selectedImages, setSelectedImages] = useState<Record<string, string>>({});
   const selectedBrand =
     brands.find((brand) => brand.id === selectedBrandId) ?? null;
   const filteredProducts = selectedBrandId
@@ -37,6 +39,8 @@ export default function BrandsDirectory({
 
   const chooseBrand = (brandId: string | null) => {
     setSelectedBrandId(brandId);
+    setExpandedProductId(null);
+    setSelectedImages({});
     if (typeof window !== "undefined") {
       window.history.replaceState(
         null,
@@ -255,108 +259,187 @@ export default function BrandsDirectory({
                   : product.image_url
                     ? [product.image_url]
                     : [];
+              const placeholder = "/images/event-placeholder.svg";
+              const isExpanded = expandedProductId === product.id;
+              const selectedImage =
+                selectedImages[product.id] || images[0] || placeholder;
               const specRows = SPEC_FIELDS.map((field) => ({
                 label: field.label,
                 value: product.specifications?.[field.key],
               })).filter((row) => Boolean(row.value));
+
+              if (!isExpanded) {
+                return (
+                  <article
+                    key={product.id}
+                    className="overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setExpandedProductId(product.id)}
+                      className="flex w-full flex-col text-left"
+                      aria-label={`View details for ${product.name}`}
+                    >
+                      <span className="relative block aspect-[16/10] w-full overflow-hidden bg-ice">
+                        <Image
+                          src={images[0] || placeholder}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                          className="object-contain p-4"
+                        />
+                      </span>
+                      <span className="flex w-full items-center justify-between gap-3 p-5">
+                        <span className="min-w-0">
+                          <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
+                            {product.brand_name}
+                          </span>
+                          <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
+                            {product.name}
+                          </span>
+                        </span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                          <Plus size={17} />
+                        </span>
+                      </span>
+                    </button>
+                  </article>
+                );
+              }
+
               return (
                 <article
                   key={product.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white"
+                  className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft md:col-span-2 xl:col-span-3"
                 >
-                  <div className="relative aspect-[16/10] bg-ice">
-                    <Image
-                      src={images[0] || "/images/event-placeholder.svg"}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      className="object-contain p-4"
-                    />
-                  </div>
-                  {images.length > 1 && (
-                    <div className="grid grid-cols-4 gap-1.5 border-t border-line bg-white p-2">
-                      {images.slice(0, 8).map((url, index) => (
-                        <div
-                          key={`${url}-${index}`}
-                          className="relative aspect-square overflow-hidden rounded-lg bg-ice"
-                        >
-                          <Image
-                            src={url}
-                            alt={`${product.name} image ${index + 1}`}
-                            fill
-                            sizes="120px"
-                            className="object-contain p-1"
-                          />
-                        </div>
-                      ))}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+                    <div className="min-w-0">
+                      <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
+                        {product.brand_name}
+                      </p>
+                      <h3 className="mt-0.5 font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl">
+                        {product.name}
+                      </h3>
                     </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
-                      {product.brand_name}
-                    </p>
-                    <h3 className="mt-1 font-display text-2xl font-800 uppercase text-navy">
-                      {product.name}
-                    </h3>
-                    {product.description && (
-                      <div
-                        className="rich-text mt-2 text-sm leading-relaxed text-muted"
-                        dangerouslySetInnerHTML={{
-                          __html: richTextForDisplay(product.description),
-                        }}
-                      />
-                    )}
-                    {specRows.length > 0 && (
-                      <div className="mt-4 overflow-hidden rounded-xl border border-line">
-                        <p className="border-b border-line bg-ice px-3 py-2 font-display text-xs font-700 uppercase tracking-[0.1em] text-navy">
-                          Technical specifications
-                        </p>
-                        <table className="w-full text-left text-xs">
-                          <thead className="bg-ice/60 text-navy">
-                            <tr>
-                              <th className="px-3 py-1.5 font-600">Specification</th>
-                              <th className="px-3 py-1.5 font-600">Value</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-line">
-                            {specRows.map((row) => (
-                              <tr key={row.label}>
-                                <td className="px-3 py-1.5 text-muted">
-                                  {row.label}
-                                </td>
-                                <td className="px-3 py-1.5 font-600 text-navy">
-                                  {row.value}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                    {product.features && (
-                      <div className="mt-4">
-                        <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
-                          Technologies &amp; features
-                        </p>
-                        <div
-                          className="rich-text mt-1 text-sm leading-relaxed text-muted"
-                          dangerouslySetInnerHTML={{
-                            __html: richTextForDisplay(product.features),
-                          }}
+                    <button
+                      type="button"
+                      onClick={() => setExpandedProductId(null)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
+                    >
+                      <X size={15} />
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
+                    <div className="lg:col-span-7">
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ice">
+                        <Image
+                          key={selectedImage}
+                          src={selectedImage}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 60vw"
+                          className="object-contain p-4"
                         />
                       </div>
-                    )}
-                    {productUrl && (
-                      <a
-                        href={productUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-auto inline-flex items-center gap-1.5 pt-4 font-display text-sm font-700 uppercase tracking-[0.06em] text-brand hover:underline"
-                      >
-                        Visit website
-                        <ExternalLink size={14} />
-                      </a>
-                    )}
+                      {images.length > 1 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {images.map((url, index) => {
+                            const selected = selectedImage === url;
+                            return (
+                              <button
+                                key={`${url}-${index}`}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedImages((prev) => ({
+                                    ...prev,
+                                    [product.id]: url,
+                                  }))
+                                }
+                                aria-label={`Show ${product.name} image ${index + 1}`}
+                                aria-pressed={selected}
+                                className={`relative h-20 w-24 overflow-hidden rounded-lg border-2 bg-ice p-1 transition-colors ${
+                                  selected
+                                    ? "border-brand"
+                                    : "border-line hover:border-brand/40"
+                                }`}
+                              >
+                                <Image
+                                  src={url}
+                                  alt=""
+                                  fill
+                                  sizes="96px"
+                                  className="object-contain p-1"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col lg:col-span-5">
+                      {product.description && (
+                        <div
+                          className="rich-text text-sm leading-relaxed text-muted"
+                          dangerouslySetInnerHTML={{
+                            __html: richTextForDisplay(product.description),
+                          }}
+                        />
+                      )}
+                      {specRows.length > 0 && (
+                        <div className="mt-5 overflow-hidden rounded-xl border border-line">
+                          <p className="border-b border-line bg-ice px-3 py-2 font-display text-xs font-700 uppercase tracking-[0.1em] text-navy">
+                            Technical specifications
+                          </p>
+                          <table className="w-full text-left text-xs">
+                            <thead className="bg-ice/60 text-navy">
+                              <tr>
+                                <th className="px-3 py-1.5 font-600">Specification</th>
+                                <th className="px-3 py-1.5 font-600">Value</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                              {specRows.map((row) => (
+                                <tr key={row.label}>
+                                  <td className="px-3 py-1.5 text-muted">
+                                    {row.label}
+                                  </td>
+                                  <td className="px-3 py-1.5 font-600 text-navy">
+                                    {row.value}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      {product.features && (
+                        <div className="mt-5">
+                          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
+                            Technologies &amp; features
+                          </p>
+                          <div
+                            className="rich-text mt-1 text-sm leading-relaxed text-muted"
+                            dangerouslySetInnerHTML={{
+                              __html: richTextForDisplay(product.features),
+                            }}
+                          />
+                        </div>
+                      )}
+                      {productUrl && (
+                        <a
+                          href={productUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-primary btn-sm mt-6 self-start"
+                        >
+                          Visit website
+                          <ExternalLink size={14} />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
