@@ -259,7 +259,7 @@ export default function BrandProductForm({
                     name="keep_image"
                     value={url}
                     defaultChecked
-                    className="h-3.5 w-3.5 accent-[#2353a2]"
+                    className="h-3.5 w-3.5 accent-[#285fbf]"
                   />
                   Keep image
                 </span>

@@ -92,7 +92,7 @@ export default function TesterForm({
                 name="brand_ids"
                 value={brand.id}
                 defaultChecked={brand.id === defaultBrandId}
-                className="h-4 w-4 accent-[#2353a2]"
+                className="h-4 w-4 accent-[#285fbf]"
               />
               {brand.name}
             </label>
@@ -184,7 +184,7 @@ export default function TesterForm({
           name="consent_marketing"
           value="yes"
           required
-          className="mt-1 h-4 w-4 shrink-0 accent-[#2353a2]"
+          className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
         />
         <span>
           I consent to receive marketing communications from the brand

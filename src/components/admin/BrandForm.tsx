@@ -183,7 +183,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
                 type="checkbox"
                 name="visible"
                 defaultChecked={brand ? brand.visible : true}
-                className="h-4 w-4 accent-[#2353a2]"
+                className="h-4 w-4 accent-[#285fbf]"
               />
               Show this brand on the public website
             </label>
@@ -217,7 +217,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
                 type="checkbox"
                 name="remove_logo"
                 value="yes"
-                className="h-4 w-4 accent-[#2353a2]"
+                className="h-4 w-4 accent-[#285fbf]"
               />
               Remove current logo
             </label>

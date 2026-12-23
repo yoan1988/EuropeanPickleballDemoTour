@@ -145,7 +145,7 @@ export default function BrandProfileForm({
                 type="checkbox"
                 name="remove_logo"
                 value="yes"
-                className="h-4 w-4 accent-[#2353a2]"
+                className="h-4 w-4 accent-[#285fbf]"
               />
               Remove current logo
             </label>

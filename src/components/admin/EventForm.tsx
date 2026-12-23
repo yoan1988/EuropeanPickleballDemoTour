@@ -261,7 +261,7 @@ export default function EventForm({
                       );
                     }
                   }}
-                  className="h-4 w-4 accent-[#2353a2]"
+                  className="h-4 w-4 accent-[#285fbf]"
                 />
                 {brand.name}
                 {!brand.visible && (
@@ -311,7 +311,7 @@ export default function EventForm({
                         : prev.filter((id) => id !== product.id),
                     )
                   }
-                  className="h-4 w-4 accent-[#2353a2]"
+                  className="h-4 w-4 accent-[#285fbf]"
                 />
                 <span>
                   <span className="font-600">{product.brand_name}</span> -{" "}
@@ -348,7 +348,7 @@ export default function EventForm({
                 type="checkbox"
                 name="remove_image"
                 value="yes"
-                className="h-4 w-4 accent-[#2353a2]"
+                className="h-4 w-4 accent-[#285fbf]"
               />
               Remove current image
             </label>

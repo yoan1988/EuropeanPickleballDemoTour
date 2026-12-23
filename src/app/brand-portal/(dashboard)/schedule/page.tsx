@@ -130,7 +130,7 @@ export default async function BrandPortalSchedulePage({
                             checked
                             readOnly
                             disabled
-                            className="h-5 w-5 accent-[#2353a2]"
+                            className="h-5 w-5 accent-[#285fbf]"
                           />
                           Participation selected
                         </label>
@@ -150,7 +150,7 @@ export default async function BrandPortalSchedulePage({
                             type="checkbox"
                             aria-hidden="true"
                             tabIndex={-1}
-                            className="pointer-events-none h-5 w-5 accent-[#2353a2]"
+                            className="pointer-events-none h-5 w-5 accent-[#285fbf]"
                           />
                           <span>
                             Select this event
