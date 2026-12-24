@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HelpCircle, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 
 interface FaqItem {
   question: string;
@@ -31,14 +31,11 @@ export default function FaqSection({
             {title}
           </h2>
         </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 flex flex-col gap-4">
           {items.map((item, index) => {
             const isActive = active === index;
             return (
-              <article
-                key={item.question}
-                className={isActive ? "md:col-span-2 lg:col-span-3" : ""}
-              >
+              <article key={item.question}>
                 <button
                   type="button"
                   onClick={() => setActive(isActive ? null : index)}
@@ -51,21 +48,12 @@ export default function FaqSection({
                   }`}
                 >
                   <span className="flex items-start justify-between gap-3">
-                    <span className="flex min-w-0 items-start gap-3">
-                      <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                          isActive ? "bg-white/15 text-white" : "bg-ice text-brand"
-                        }`}
-                      >
-                        <HelpCircle size={20} />
-                      </span>
-                      <span
-                        className={`font-display text-xl font-800 uppercase leading-tight ${
-                          isActive ? "text-white" : "text-navy"
-                        }`}
-                      >
-                        {item.question}
-                      </span>
+                    <span
+                      className={`min-w-0 font-display text-xl font-800 uppercase leading-tight ${
+                        isActive ? "text-white" : "text-navy"
+                      }`}
+                    >
+                      {item.question}
                     </span>
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
@@ -80,7 +68,7 @@ export default function FaqSection({
                   {isActive && (
                     <span
                       id={`faq-answer-${index}`}
-                      className="mt-4 block border-t border-white/20 pt-4 text-sm leading-relaxed text-white/85 sm:pl-[3.25rem]"
+                      className="mt-4 block border-t border-white/20 pt-4 text-sm leading-relaxed text-white/85"
                     >
                       {item.answer}
                     </span>

@@ -1,13 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Mail,
-  MessageCircle,
-  Trophy,
-} from "lucide-react";
+import { ArrowRight, Check, Trophy } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
@@ -19,15 +12,10 @@ import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import StructuredData from "@/components/StructuredData";
 import FaqSection from "@/components/FaqSection";
 import { SITE_URL } from "@/lib/site";
-import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n-shared";
-import {
-  buildWhatsAppUrl,
-  instagramHandle,
-  isConfigured,
-} from "@/lib/settings";
+
 
 export const dynamic = "force-dynamic";
 
@@ -66,49 +54,44 @@ export default async function HomePage({
     {
       title: t("home.destination.ppa"),
       logo: "/images/ppa-tour-logo.webp",
-      sizeClass: "h-[84px] w-[84px] sm:h-[101px] sm:w-[101px]",
+      zoomClass: "scale-[1.05]",
     },
     {
       title: t("home.destination.app"),
       logo: "/images/app-tour-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
     {
       title: t("home.destination.epf"),
       logo: "/images/european-pickleball-federation-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
     {
       title: t("home.destination.mlp"),
       logo: "/images/major-league-pickleball-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
     {
       title: t("home.destination.england"),
       logo: "/images/pickleball-england-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
     {
       title: t("home.destination.usa"),
       logo: "/images/usa-pickleball-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
     {
       title: t("home.destination.cnpl"),
       logo: "/images/cnpl-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
     {
       title: t("home.destination.npl"),
       logo: "/images/npl-australia-logo.webp",
-      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
+      zoomClass: "scale-[1.10]",
     },
   ];
-
-  const whatsappUrl = buildWhatsAppUrl(
-    settings.whatsappNumber,
-    t("common.whatsAppGreeting"),
-  );
 
   const brandItems = brands.map((brand) => ({
     key: brand.id,
@@ -400,7 +383,7 @@ export default async function HomePage({
                           className="flex w-[150px] shrink-0 flex-col items-center gap-3 sm:w-[180px]"
                         >
                           <div
-                            className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-soft ${item.sizeClass}`}
+                            className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-soft sm:h-24 sm:w-24"
                           >
                             <Image
                               src={item.logo}
@@ -409,7 +392,7 @@ export default async function HomePage({
                               height={512}
                               loading="eager"
                               unoptimized
-                              className="h-full w-full rounded-full object-cover"
+                              className={`h-full w-full rounded-full object-cover ${item.zoomClass}`}
                             />
                           </div>
                           <span className="text-center font-display text-sm font-700 uppercase leading-tight tracking-[0.04em] text-navy sm:text-base">
@@ -561,97 +544,6 @@ export default async function HomePage({
 
             <ContactForms />
 
-            {/* CONTACT METHODS */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {whatsappUrl ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
-                    <MessageCircle size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                      {t("common.whatsapp")}
-                    </span>
-                    <span className="block truncate font-display text-base font-700 text-navy">
-                      {t("common.chatWhatsApp")}
-                    </span>
-                  </span>
-                  <ArrowUpRight
-                    size={16}
-                    className="shrink-0 text-muted transition-colors group-hover:text-brand"
-                  />
-                </a>
-              ) : (
-                <div className="flex items-center gap-3 rounded-xl border border-dashed border-line bg-white px-4 py-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
-                    <MessageCircle size={18} />
-                  </span>
-                  <span className="font-display text-sm font-700 text-muted">
-                    {t("common.whatsAppComingSoon")}
-                  </span>
-                </div>
-              )}
-
-              {isConfigured(settings.contactEmail) ? (
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
-                    <Mail size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                      {t("common.email")}
-                    </span>
-                    <span className="block truncate font-display text-base font-700 text-navy">
-                      {settings.contactEmail}
-                    </span>
-                  </span>
-                  <ArrowUpRight
-                    size={16}
-                    className="shrink-0 text-muted transition-colors group-hover:text-brand"
-                  />
-                </a>
-              ) : (
-                <div className="flex items-center gap-3 rounded-xl border border-dashed border-line bg-white px-4 py-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
-                    <Mail size={18} />
-                  </span>
-                  <span className="font-display text-sm font-700 text-muted">
-                    {t("common.emailComingSoon")}
-                  </span>
-                </div>
-              )}
-
-              <a
-                href={settings.instagramTourUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
-                  <InstagramIcon size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                    {t("common.tourInstagram")}
-                  </span>
-                  <span className="block truncate font-display text-base font-700 text-navy">
-                    {instagramHandle(settings.instagramTourUrl)}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  size={16}
-                  className="shrink-0 text-muted transition-colors group-hover:text-brand"
-                />
-              </a>
-            </div>
           </div>
         </section>
       </main>
