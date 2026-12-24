@@ -382,18 +382,7 @@ export default async function HomePage({
               </p>
             </div>
 
-            <div className="relative mt-9 isolate overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:px-10 md:py-12">
-              <Image
-                src="/images/pickleball-court.webp"
-                alt=""
-                fill
-                sizes="100vw"
-                className="-z-20 object-cover object-center"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 -z-10 bg-navy/80"
-              />
+            <div className="mt-9 rounded-2xl bg-[#142038] px-6 py-10 text-white sm:px-10 md:py-12">
               <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-8">
                   <h3 className="display-section text-3xl sm:text-4xl md:text-5xl">
@@ -419,9 +408,6 @@ export default async function HomePage({
                   </ul>
                 </div>
                 <div className="lg:col-span-4 lg:text-right">
-                  <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75">
-                    {t("home.brandsSection.regionNote")}
-                  </p>
                   <a href="#contact-brands" className="btn btn-white">
                     {t("home.brandsSection.cta")}
                     <ArrowRight size={18} />
