@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #0a1f3c;
+  --color-navy: #112047;
   --color-navy-900: #081a33;
   --color-navy-800: #102c52;
   --color-navy-700: #173a68;
@@ -320,7 +320,7 @@
   z-index: -1;
   background-image:
     radial-gradient(circle at 85% 15%, rgba(79, 147, 255, 0.55), transparent 55%),
-    linear-gradient(135deg, #0a1f3c 0%, #0d2f63 60%, #285fbf 140%);
+    linear-gradient(135deg, #112047 0%, #0d2f63 60%, #285fbf 140%);
 }
 
 .destination-card::after {

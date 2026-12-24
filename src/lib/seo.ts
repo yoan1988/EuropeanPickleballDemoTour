@@ -35,10 +35,10 @@ export async function buildPageMetadata({
   siteName,
   ogTitle,
   ogDescription,
-  image = "/images/hero-home.webp",
+  image = "/images/pickleball-demo-tour-find-us.webp",
   twitterImage,
-  imageWidth = 2400,
-  imageHeight = 1466,
+  imageWidth = 1200,
+  imageHeight = 1200,
   type = "website",
 }: {
   locale: string;
@@ -61,6 +61,7 @@ export async function buildPageMetadata({
   const language = languages.find((item) => item.code === locale);
   const ogTitleValue = ogTitle || title;
   const ogDescriptionValue = ogDescription || description;
+  const imageUrl = new URL(image, SITE_URL).toString();
   return {
     title,
     description,
@@ -79,7 +80,15 @@ export async function buildPageMetadata({
       siteName,
       title: ogTitleValue,
       description: ogDescriptionValue,
-      images: [{ url: image, width: imageWidth, height: imageHeight, alt: siteName }],
+      images: [
+        {
+          url: imageUrl,
+          width: imageWidth,
+          height: imageHeight,
+          alt: siteName,
+          type: "image/webp",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
