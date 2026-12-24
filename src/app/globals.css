@@ -26,7 +26,6 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -561,4 +560,15 @@
 
 body {
   overflow-wrap: break-word;
+}
+
+:root { --header-offset: 4rem; }
+@media (min-width: 768px) {
+  :root { --header-offset: 4.25rem; }
+}
+@media (min-width: 1024px) {
+  :root { --header-offset: 7.0625rem; }
+}
+section[id], span[id] {
+  scroll-margin-top: var(--header-offset);
 }

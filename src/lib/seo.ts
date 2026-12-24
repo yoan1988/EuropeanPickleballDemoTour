@@ -36,6 +36,7 @@ export async function buildPageMetadata({
   ogTitle,
   ogDescription,
   image = "/images/hero-home.webp",
+  twitterImage,
   imageWidth = 2400,
   imageHeight = 1466,
   type = "website",
@@ -50,6 +51,7 @@ export async function buildPageMetadata({
   image?: string;
   imageWidth?: number;
   imageHeight?: number;
+  twitterImage?: string;
   type?: "website" | "article";
 }): Promise<Metadata> {
   const [alternates, languages] = await Promise.all([
@@ -83,7 +85,7 @@ export async function buildPageMetadata({
       card: "summary_large_image",
       title: ogTitleValue,
       description: ogDescriptionValue,
-      images: [image],
+      images: [twitterImage || image],
     },
   };
 }

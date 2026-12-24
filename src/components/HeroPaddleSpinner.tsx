@@ -155,7 +155,7 @@ export default function HeroPaddleSpinner() {
 
       <div
         ref={rotorRef}
-        className="flex h-[68%] w-[68%] items-center justify-center overflow-hidden rounded-[38%] bg-white will-change-transform"
+        className="flex h-[58%] w-[58%] items-center justify-center overflow-hidden rounded-[38%] bg-white will-change-transform sm:h-[68%] sm:w-[68%]"
       >
         <Image
           src="/images/black-pickleball-paddle-minimalist.webp"

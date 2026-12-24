@@ -26,6 +26,7 @@ export async function generateMetadata({
     siteName: t("site.name"),
     ogTitle: t("meta.home.title"),
     ogDescription: t("meta.home.ogDescription"),
+    twitterImage: "/images/pickleball-demo-tour-find-us.webp",
   });
   return {
     ...meta,

@@ -53,7 +53,7 @@ export default async function Footer({
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-soft transition-transform hover:scale-105"
                 style={{
                   background:
-                    "linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)",
+                    "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
                 }}
                 aria-label={`${t("common.tourInstagram")} ${instagramHandle(settings.instagramTourUrl)}`}
               >

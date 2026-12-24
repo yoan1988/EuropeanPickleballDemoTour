@@ -26,6 +26,8 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   const [open, setOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const lastScrollY = useRef(0);
+  const navLocked = useRef(false);
+  const navLockTimer = useRef<number | undefined>(undefined);
   const homePath = `/${locale}`;
   const isHome = pathname === homePath || pathname === `${homePath}/`;
   const hrefFor = (hash: string) => (isHome ? hash : `${homePath}/${hash}`);
@@ -35,17 +37,55 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   );
 
   useEffect(() => {
+    lastScrollY.current = window.scrollY;
+    const lockNav = () => {
+      navLocked.current = true;
+      setNavHidden(false);
+      window.clearTimeout(navLockTimer.current);
+      navLockTimer.current = window.setTimeout(() => {
+        navLocked.current = false;
+      }, 1800);
+    };
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      try {
+        const url = new URL(anchor.href, window.location.href);
+        if (
+          url.pathname === window.location.pathname &&
+          url.search === window.location.search &&
+          url.hash
+        ) {
+          lockNav();
+        }
+      } catch {
+        // ignore malformed links
+      }
+    };
     const onScroll = () => {
       const y = window.scrollY;
       const last = lastScrollY.current;
       if (Math.abs(y - last) < 6) return;
+      if (navLocked.current) {
+        lastScrollY.current = y;
+        setNavHidden(false);
+        return;
+      }
       if (y <= 80) setNavHidden(false);
       else if (y > last) setNavHidden(true);
       else setNavHidden(false);
       lastScrollY.current = y;
     };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("pdt:nav-lock", lockNav);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("pdt:nav-lock", lockNav);
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(navLockTimer.current);
+    };
   }, []);
 
   useEffect(() => {

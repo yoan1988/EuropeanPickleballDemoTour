@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/components/I18nProvider";
 import { replaceLocaleInPath } from "@/lib/i18n-shared";
@@ -13,30 +13,25 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
   const onChange = (code: string) => {
     document.cookie = `NEXT_LOCALE=${encodeURIComponent(code)}; path=/; max-age=31536000; samesite=lax`;
     const nextPath = replaceLocaleInPath(pathname, code);
-    router.push(`${nextPath}${window.location.search}${window.location.hash}`);
-    router.refresh();
+    window.dispatchEvent(new CustomEvent("pdt:nav-lock"));
+    router.push(`${nextPath}${window.location.search}${window.location.hash}`, { scroll: false });
   };
 
   return (
     <label
-      className={`inline-flex min-w-0 items-center gap-1 rounded-lg border border-line bg-white text-navy ${
-        compact ? "h-9 shrink px-1 sm:gap-1.5 sm:h-10 sm:px-2.5" : "h-11 px-3"
+      className={`relative inline-flex min-w-0 shrink-0 items-center bg-transparent text-navy ${
+        compact ? "h-10 px-0.5 sm:px-2" : "h-11 px-2"
       }`}
     >
-      <Globe
-        size={compact ? 14 : 16}
-        className={`shrink-0 text-brand ${compact ? "hidden sm:block" : ""}`}
-        aria-hidden="true"
-      />
       <span className="sr-only">{t("common.switchLanguage")}</span>
       <select
         value={locale}
         onChange={(event) => onChange(event.target.value)}
         aria-label={t("common.language")}
-        className={`min-w-0 cursor-pointer truncate bg-transparent font-display font-700 uppercase tracking-[0.03em] text-navy outline-none ${
+        className={`min-w-0 cursor-pointer appearance-none truncate border-0 bg-transparent pr-6 font-display text-[0.92rem] font-700 uppercase leading-none tracking-[0.07em] text-navy outline-none ${
           compact
-            ? "max-w-[4.55rem] text-[0.68rem] sm:max-w-[7.5rem] sm:text-xs lg:max-w-[6rem] xl:max-w-[8rem]"
-            : "max-w-[8.5rem] text-sm"
+            ? "max-w-[5.6rem] sm:max-w-[7.75rem] lg:max-w-[6rem] xl:max-w-[8.5rem]"
+            : "max-w-[8.5rem]"
         }`}
       >
         {languages.map((language) => (
@@ -45,6 +40,12 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
           </option>
         ))}
       </select>
+      <ChevronDown
+        size={compact ? 19 : 20}
+        strokeWidth={3.5}
+        className="pointer-events-none absolute right-0 top-1/2 shrink-0 -translate-y-1/2 text-navy sm:right-2"
+        aria-hidden="true"
+      />
     </label>
   );
 }

@@ -63,7 +63,7 @@ export default function TypingHeroTitle({
   }
 
   const cursor = (
-    <span className="ml-0.5 inline-block h-[0.82em] w-[0.07em] translate-y-[0.08em] animate-pulse bg-brand align-baseline" />
+    <span className="ml-0.5 inline-block h-[0.82em] w-[0.07em] translate-y-[0.08em] animate-pulse bg-ball align-baseline" />
   );
 
   return (
@@ -71,16 +71,16 @@ export default function TypingHeroTitle({
       <span className="sr-only">{template.replace("{region}", regions[0] ?? "")}</span>
       <span aria-hidden="true" className="grid">
         {regions.map((region, index) => (
-          <span key={`${region}-${index}`} className="invisible col-start-1 row-start-1">
+          <span key={`${region}-${index}`} className="invisible col-start-1 row-start-1 whitespace-pre-wrap">
             {before}
             {region}
             {cursor}
             {after}
           </span>
         ))}
-        <span className="col-start-1 row-start-1">
+        <span className="col-start-1 row-start-1 whitespace-pre-wrap">
           {before}
-          {text}
+          <span className="text-ball">{text}</span>
           {cursor}
           {after}
         </span>
