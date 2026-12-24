@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import BrandHowItWorksSteps from "@/components/brand/BrandHowItWorksSteps";
+import { getI18n } from "@/lib/i18n";
 import {
   ALL_EVENTS_MONTHLY_CENTS,
   ALL_EVENTS_MONTHS,
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function BrandHowItWorksPage() {
+export default async function BrandHowItWorksPage() {
+  const { t } = await getI18n("en");
   return (
     <div className="space-y-8">
       <div className="max-w-3xl">
@@ -30,6 +32,13 @@ export default function BrandHowItWorksPage() {
           selling directly to players - explained from A to Z.
         </p>
       </div>
+
+      <section className="rounded-2xl border border-brand/25 bg-brand/5 p-5 text-sm leading-relaxed text-navy sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          {t("brandPortal.regionalHowTitle")}
+        </h2>
+        <p className="mt-2 text-muted">{t("brandPortal.regionalHowNote")}</p>
+      </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">

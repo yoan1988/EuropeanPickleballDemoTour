@@ -4,6 +4,7 @@ import BrandProductsManager, {
   type BrandProductManagerItem,
 } from "@/components/brand/BrandProductsManager";
 import { requireBrand } from "@/lib/brand-auth";
+import { getI18n } from "@/lib/i18n";
 import {
   getAdminDemoPaddles,
   getBrandProducts,
@@ -23,6 +24,7 @@ export default async function BrandPortalProductsPage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
+  const { t } = await getI18n("en");
   const [demoPaddles, products, pending] = await Promise.all([
     getAdminDemoPaddles(brand.id),
     getBrandProducts(brand.id),
@@ -108,6 +110,16 @@ export default async function BrandPortalProductsPage({
           Only paddles sent by {brand.name} to the tour for demo are listed
           here. Add the missing details, edit submitted info or request a model
           revocation. Every change is reviewed by admin before publication.
+        </p>
+      </div>
+
+      <div className="flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
+        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+          <CheckCircle2 size={13} />
+        </span>
+        <p>
+          <strong className="font-700">{t("brandPortal.regionalPaddlesTitle")}</strong>{" "}
+          {t("brandPortal.regionalPaddlesNote")}
         </p>
       </div>
 

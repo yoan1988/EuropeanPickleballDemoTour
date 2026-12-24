@@ -285,6 +285,12 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         )}
       </div>
 
+      {isBrand && (
+        <p className="mt-5 rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
+          {t("enquiry.brandRegionNote")}
+        </p>
+      )}
+
       <div className="mt-5">
         <label className="field-label" htmlFor={`${type}-message`}>
           {t("enquiry.message")}

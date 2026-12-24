@@ -13,7 +13,8 @@ export default function TypingHeroTitle({
 }) {
   const [text, setText] = useState(regions[0] ?? "");
   const hasPlaceholder = template.includes("{region}");
-  const [before, after] = hasPlaceholder ? template.split("{region}") : [template, ""];
+  const [before = template, ...rest] = hasPlaceholder ? template.split("{region}") : [template];
+  const after = rest.join("{region}");
 
   useEffect(() => {
     if (!hasPlaceholder || regions.length === 0) return;
@@ -61,14 +62,28 @@ export default function TypingHeroTitle({
     return <h1 className={className}>{template}</h1>;
   }
 
+  const cursor = (
+    <span className="ml-0.5 inline-block h-[0.82em] w-[0.07em] translate-y-[0.08em] animate-pulse bg-brand align-baseline" />
+  );
+
   return (
     <h1 className={className}>
       <span className="sr-only">{template.replace("{region}", regions[0] ?? "")}</span>
-      <span aria-hidden="true">
-        {before}
-        <span>{text}</span>
-        <span className="ml-0.5 inline-block h-[0.82em] w-[0.07em] translate-y-[0.08em] animate-pulse bg-brand align-baseline" />
-        {after}
+      <span aria-hidden="true" className="grid">
+        {regions.map((region, index) => (
+          <span key={`${region}-${index}`} className="invisible col-start-1 row-start-1">
+            {before}
+            {region}
+            {cursor}
+            {after}
+          </span>
+        ))}
+        <span className="col-start-1 row-start-1">
+          {before}
+          {text}
+          {cursor}
+          {after}
+        </span>
       </span>
     </h1>
   );

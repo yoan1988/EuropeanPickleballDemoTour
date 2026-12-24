@@ -16,6 +16,7 @@ import {
   getBrandSchedule,
 } from "@/lib/brand-portal";
 import { getInvoiceSignedUrl } from "@/lib/invoices";
+import { getI18n } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 import {
   ALL_EVENTS_MONTHLY_CENTS,
@@ -56,6 +57,7 @@ export default async function BrandPortalSchedulePage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
+  const { t } = await getI18n("en");
   const [{ events, requests }, invoices] = await Promise.all([
     getBrandSchedule(brand.id),
     getBrandInvoices(brand.id),
@@ -77,6 +79,8 @@ export default async function BrandPortalSchedulePage({
       invoice.invoice_type === "all_events" &&
       (invoice.status === "requested" || invoice.status === "sent"),
   );
+  const eventRegions = Array.from(new Set(events.map((event) => event.region).filter(Boolean)));
+  const regionNames = eventRegions.map((code) => t(`region.${code}`)).join(", ");
   const hasActiveAllEvents = invoices.some(
     (invoice) =>
       invoice.invoice_type === "all_events" && invoice.status === "paid",
@@ -109,6 +113,13 @@ export default async function BrandPortalSchedulePage({
           </p>
         </div>
       </div>
+
+      {eventRegions.length > 0 && (
+        <div className="rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
+          <strong className="font-700">{t("brandPortal.scheduleRegionsTitle")}</strong>{" "}
+          {t("brandPortal.scheduleRegionsNote", { regions: regionNames })}
+        </div>
+      )}
 
       {params.requested && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

@@ -419,6 +419,9 @@ export default async function HomePage({
                   </ul>
                 </div>
                 <div className="lg:col-span-4 lg:text-right">
+                  <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75">
+                    {t("home.brandsSection.regionNote")}
+                  </p>
                   <a href="#contact-brands" className="btn btn-white">
                     {t("home.brandsSection.cta")}
                     <ArrowRight size={18} />
