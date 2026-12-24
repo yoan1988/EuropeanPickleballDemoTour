@@ -396,6 +396,8 @@ export default async function HomePage({
                               alt={t("common.brandLogoAlt", { name: item.title })}
                               width={512}
                               height={512}
+                              loading="eager"
+                              unoptimized
                               className="h-full w-full rounded-full object-cover"
                             />
                           </div>
