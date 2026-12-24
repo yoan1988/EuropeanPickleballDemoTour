@@ -430,8 +430,9 @@ export default async function HomePage({
           />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy/70" />
           <div className="container-page">
-            <div className="max-w-2xl">
-              <span className="eyebrow text-white/80">{t("home.clubs.eyebrow")}</span>
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="max-w-2xl lg:col-span-8">
+                <span className="eyebrow text-white/80">{t("home.clubs.eyebrow")}</span>
               <h2 className="display-section mt-3 text-4xl text-white sm:text-5xl">
                 {t("home.clubs.title")}
               </h2>
@@ -451,10 +452,13 @@ export default async function HomePage({
                   </li>
                 ))}
               </ul>
-              <a href="#contact-clubs" className="btn btn-white mt-7">
-                {t("home.clubs.cta")}
-                <ArrowRight size={18} />
-              </a>
+              </div>
+              <div className="lg:col-span-4 lg:text-right">
+                <a href="#contact-clubs" className="btn btn-white">
+                  {t("home.clubs.cta")}
+                  <ArrowRight size={18} />
+                </a>
+              </div>
             </div>
           </div>
         </section>
