@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getRegions } from "@/lib/regions";
 import {
   makeTranslator,
   type LanguageRow,
@@ -76,14 +77,15 @@ export async function getTranslator(locale: string): Promise<Translator> {
 }
 
 export async function getI18n(locale: string) {
-  const languages = await getLanguages();
+  const [languages, regions] = await Promise.all([getLanguages(), getRegions()]);
   const validLocale = languages.some((language) => language.code === locale)
     ? locale
     : languages.find((language) => language.is_default)?.code ?? FALLBACK_LOCALE;
-  const [messages] = await Promise.all([getUiMessages(validLocale)]);
+  const messages = await getUiMessages(validLocale);
   return {
     locale: validLocale,
     languages,
+    regions,
     messages,
     t: makeTranslator(messages),
   };

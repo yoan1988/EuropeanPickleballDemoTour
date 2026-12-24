@@ -89,6 +89,7 @@ export default function BentoEventCard({
                 <CalendarDays size={14} />
                 {formatEventDate(event.start_date, event.end_date, intlLocale)} -{" "}
                 {event.city}, {event.country}
+                {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
               {badge && <span className="mt-2 inline-flex">{badge}</span>}
             </span>
@@ -153,6 +154,7 @@ export default function BentoEventCard({
               <MapPin size={15} className="shrink-0 text-brand" />
               <span className="font-600 text-navy">
                 {event.city}, {event.country}
+                {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
             </p>
             {event.venue && (

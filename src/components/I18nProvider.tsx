@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { RegionRow } from "@/lib/regions";
 import {
   makeTranslator,
   type LanguageRow,
@@ -11,6 +12,7 @@ import {
 interface I18nContextValue {
   locale: string;
   languages: LanguageRow[];
+  regions: RegionRow[];
   messages: Messages;
   t: Translator;
 }
@@ -20,17 +22,19 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export function I18nProvider({
   locale,
   languages,
+  regions,
   messages,
   children,
 }: {
   locale: string;
   languages: LanguageRow[];
+  regions: RegionRow[];
   messages: Messages;
   children: ReactNode;
 }) {
   const value = useMemo<I18nContextValue>(
-    () => ({ locale, languages, messages, t: makeTranslator(messages) }),
-    [locale, languages, messages],
+    () => ({ locale, languages, regions, messages, t: makeTranslator(messages) }),
+    [locale, languages, regions, messages],
   );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

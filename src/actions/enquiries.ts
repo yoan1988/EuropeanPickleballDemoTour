@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
+import { getRegions, isValidRegion } from "@/lib/regions";
 import { sendEnquiryNotification } from "@/lib/email";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { Enquiry, EnquiryFormState, EnquiryType } from "@/lib/types";
@@ -57,6 +58,7 @@ async function handleEnquiry(
   const email = value(formData, "email").toLowerCase();
   const organization = value(formData, "organization");
   const country = value(formData, "country");
+  const rawRegion = value(formData, "region");
   const city = value(formData, "city");
   const rawWebsite = value(formData, "website");
   const instagram = value(formData, "instagram");
@@ -75,6 +77,12 @@ async function handleEnquiry(
   }
   if (message.length > 5000) {
     fieldErrors.message = t("form.error.messageTooLong");
+  }
+  if (rawRegion) {
+    const regions = await getRegions();
+    if (!isValidRegion(rawRegion, regions)) {
+      fieldErrors.region = t("form.error.regionInvalid");
+    }
   }
   if (!consent) {
     fieldErrors.consent = t("form.error.consentRequired");
@@ -142,6 +150,7 @@ async function handleEnquiry(
     email: email.slice(0, 254),
     organization: organization ? organization.slice(0, 200) : null,
     country: country ? country.slice(0, 120) : null,
+    region: rawRegion || null,
     city: city ? city.slice(0, 120) : null,
     website: website ? website.slice(0, 300) : null,
     instagram: instagram ? instagram.slice(0, 200) : null,

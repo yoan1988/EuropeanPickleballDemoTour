@@ -11,6 +11,7 @@ import type {
   EventWithBrands,
   ProductFormOption,
 } from "@/lib/types";
+import type { RegionRow } from "@/lib/regions";
 
 const initialState: EventFormState = {};
 
@@ -29,10 +30,12 @@ export default function EventForm({
   brands,
   products = [],
   event,
+  regions,
 }: {
   brands: Brand[];
   products?: ProductFormOption[];
   event?: EventWithBrands | null;
+  regions: RegionRow[];
 }) {
   const [state, formAction, pending] = useActionState(
     saveEvent,
@@ -129,6 +132,26 @@ export default function EventForm({
               className="admin-input"
             />
             <FieldError errors={state.fieldErrors} name="city" />
+          </div>
+
+          <div>
+            <label className="admin-label" htmlFor="event-region">
+              Region *
+            </label>
+            <select
+              id="event-region"
+              name="region"
+              required
+              defaultValue={event?.region ?? "europe"}
+              className="admin-input"
+            >
+              {regions.map((region) => (
+                <option key={region.code} value={region.code}>
+                  {region.name}
+                </option>
+              ))}
+            </select>
+            <FieldError errors={state.fieldErrors} name="region" />
           </div>
 
           <div>

@@ -82,6 +82,7 @@ export interface EventRow {
   city: string;
   country: string;
   venue: string | null;
+  region: string;
   start_date: string;
   end_date: string | null;
   category: EventCategory;
@@ -112,6 +113,7 @@ export interface Enquiry {
   organization: string | null;
   country: string | null;
   city: string | null;
+  region?: string | null;
   website: string | null;
   instagram: string | null;
   preferred_dates: string | null;
@@ -187,6 +189,7 @@ export interface TesterEventOption {
   start_date: string;
   city: string;
   country: string;
+  region?: string | null;
 }
 
 export interface Tester {
@@ -195,6 +198,7 @@ export interface Tester {
   email: string;
   phone: string | null;
   country: string;
+  region?: string | null;
   city: string;
   brand_ids: string[];
   event_id: string | null;

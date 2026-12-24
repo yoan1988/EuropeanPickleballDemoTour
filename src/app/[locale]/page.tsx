@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
 import StepsSlider from "@/components/StepsSlider";
 import HeroPaddleSpinner from "@/components/HeroPaddleSpinner";
+import TypingHeroTitle from "@/components/TypingHeroTitle";
 import ScheduleSection from "@/components/ScheduleSection";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
@@ -32,7 +33,7 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const { t } = await getI18n(locale);
+  const { t, regions } = await getI18n(locale);
   const [settings, brands, events] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
@@ -144,12 +145,14 @@ export default async function HomePage({
       <main>
         {/* HERO */}
         <section id="home" className="bg-white">
-          <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36">
+          <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36 lg:pt-72">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-7">
-                <h1 className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy">
-                  {settings.heroTitle}
-                </h1>
+                <TypingHeroTitle
+                  template={settings.heroTitle}
+                  regions={regions.map((region) => t(`region.${region.code}`))}
+                  className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy"
+                />
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
                   {settings.heroSubtitle}
                 </p>
@@ -381,7 +384,7 @@ export default async function HomePage({
 
             <div className="relative mt-9 isolate overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:px-10 md:py-12">
               <Image
-                src="/images/hero-home.webp"
+                src="/images/pickleball-court.webp"
                 alt=""
                 fill
                 sizes="100vw"
@@ -428,10 +431,10 @@ export default async function HomePage({
         </section>
 
         {/* FOR CLUBS */}
-        <section id="for-clubs" className="section bg-navy text-white">
+        <section id="for-clubs" className="section bg-brand text-white">
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className="eyebrow text-sky">{t("home.clubs.eyebrow")}</span>
+              <span className="eyebrow text-white/80">{t("home.clubs.eyebrow")}</span>
               <h2 className="display-section mt-3 text-4xl text-white sm:text-5xl">
                 {t("home.clubs.title")}
               </h2>
@@ -475,7 +478,7 @@ export default async function HomePage({
             <ContactForms />
 
             {/* CONTACT METHODS */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {whatsappUrl ? (
                 <a
                   href={whatsappUrl}
@@ -541,29 +544,6 @@ export default async function HomePage({
                   </span>
                 </div>
               )}
-
-              <a
-                href={settings.instagramPersonalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition-colors hover:border-brand/40"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-brand">
-                  <InstagramIcon size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
-                    {t("common.personalInstagram")}
-                  </span>
-                  <span className="block truncate font-display text-base font-700 text-navy">
-                    {instagramHandle(settings.instagramPersonalUrl)}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  size={16}
-                  className="shrink-0 text-muted transition-colors group-hover:text-brand"
-                />
-              </a>
 
               <a
                 href={settings.instagramTourUrl}

@@ -46,6 +46,7 @@ export default async function BrandsPage({
     start_date: event.start_date,
     city: event.city,
     country: event.country,
+    region: event.region,
   }));
 
   return (

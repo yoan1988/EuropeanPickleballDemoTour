@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { uploadImage } from "@/lib/uploads";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { EventCategory, EventFormState, EventStatus } from "@/lib/types";
+import { getRegions, isValidRegion } from "@/lib/regions";
 
 const CATEGORIES: EventCategory[] = ["PPA", "APP", "OPEN", "CLUB_DEMO"];
 const STATUSES: EventStatus[] = ["upcoming", "completed"];
@@ -25,6 +26,7 @@ export async function saveEvent(
   const title = value(formData, "title");
   const city = value(formData, "city");
   const country = value(formData, "country");
+  const region = value(formData, "region");
   const venue = value(formData, "venue");
   const startDate = value(formData, "start_date");
   const endDate = value(formData, "end_date");
@@ -50,6 +52,8 @@ export async function saveEvent(
   if (title.length < 2) fieldErrors.title = "Title is required.";
   if (!city) fieldErrors.city = "City is required.";
   if (!country) fieldErrors.country = "Country is required.";
+  const regions = await getRegions();
+  if (!isValidRegion(region, regions)) fieldErrors.region = "Region is required.";
   if (!isValidDateString(startDate)) fieldErrors.start_date = "Start date is required.";
   if (endDate && !isValidDateString(endDate)) {
     fieldErrors.end_date = "End date is invalid.";
@@ -123,6 +127,7 @@ export async function saveEvent(
     title,
     city,
     country,
+    region,
     venue: venue || null,
     start_date: startDate,
     end_date: endDate || null,

@@ -20,16 +20,18 @@ export default async function Footer({
     t("common.whatsAppGreeting"),
   );
   const home = localePath(locale);
-  const navLinks = [
+  const playerLinks = [
     { label: t("nav.home"), href: `${home}/#home` },
     { label: t("nav.concept"), href: `${home}/#concept` },
     { label: t("nav.players"), href: `${home}/#for-players` },
+    { label: t("nav.schedule"), href: `${home}/#schedule` },
+    { label: t("nav.contact"), href: `${home}/#contact` },
+  ];
+  const businessLinks = [
     { label: t("nav.brands"), href: `${home}/#for-brands` },
     { label: t("nav.clubs"), href: `${home}/#for-clubs` },
     { label: t("nav.schedule"), href: `${home}/#schedule` },
     { label: t("nav.contact"), href: `${home}/#contact` },
-    { label: t("footer.brandsDirectory"), href: localePath(locale, "/brands") },
-    { label: t("footer.brandLogin"), href: "/brand-portal/login" },
   ];
 
   return (
@@ -41,17 +43,6 @@ export default async function Footer({
             {settings.footerDescription}
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
-            {isConfigured(settings.instagramPersonalUrl) && (
-              <a
-                href={settings.instagramPersonalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
-                aria-label={`${t("common.personalInstagram")} ${instagramHandle(settings.instagramPersonalUrl)}`}
-              >
-                <InstagramIcon size={18} />
-              </a>
-            )}
             {isConfigured(settings.instagramTourUrl) && (
               <a
                 href={settings.instagramTourUrl}
@@ -88,10 +79,10 @@ export default async function Footer({
 
         <div className="lg:col-span-3">
           <h2 className="font-display text-xs font-700 uppercase tracking-[0.16em] text-muted">
-            {t("footer.navigation")}
+            {t("footer.forPlayers")}
           </h2>
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 lg:grid-cols-1">
-            {navLinks.map((link) => (
+          <ul className="mt-4 space-y-2">
+            {playerLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -106,64 +97,26 @@ export default async function Footer({
 
         <div className="lg:col-span-4">
           <h2 className="font-display text-xs font-700 uppercase tracking-[0.16em] text-muted">
-            {t("footer.getInTouch")}
+            {t("footer.forBusiness")}
           </h2>
-          <ul className="mt-4 space-y-3 text-sm text-navy/75">
-            <li>
-              {isConfigured(settings.contactEmail) ? (
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="inline-flex items-center gap-2 transition-colors hover:text-brand"
+          <ul className="mt-4 space-y-2">
+            {businessLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="text-sm text-navy/75 transition-colors hover:text-brand"
                 >
-                  <Mail size={15} />
-                  {settings.contactEmail}
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-2 text-muted">
-                  <Mail size={15} />
-                  {t("common.emailPlaceholder")}
-                </span>
-              )}
-            </li>
-            <li>
-              {whatsappUrl ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-brand"
-                >
-                  <MessageCircle size={15} />
-                  {t("common.chatWhatsApp")}
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-2 text-muted">
-                  <MessageCircle size={15} />
-                  {t("common.whatsAppPlaceholder")}
-                </span>
-              )}
-            </li>
-            <li>
-              <a
-                href={settings.instagramTourUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 transition-colors hover:text-brand"
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li className="!mt-4 border-t border-line pt-4">
+              <Link
+                href="/brand-portal/login"
+                className="text-sm font-600 text-navy transition-colors hover:text-brand"
               >
-                <InstagramIcon size={15} />
-                {instagramHandle(settings.instagramTourUrl)}
-              </a>
-            </li>
-            <li>
-              <a
-                href={settings.instagramPersonalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 transition-colors hover:text-brand"
-              >
-                <InstagramIcon size={15} />
-                {instagramHandle(settings.instagramPersonalUrl)}
-              </a>
+                {t("footer.brandLogin")}
+              </Link>
             </li>
           </ul>
         </div>

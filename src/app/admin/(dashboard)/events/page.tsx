@@ -14,6 +14,7 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { deleteEvent, moveEvent } from "@/actions/admin-events";
 import { getAdminEvents } from "@/lib/data";
 import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
+import { getRegions } from "@/lib/regions";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,8 @@ export default async function AdminEventsPage({
   searchParams: Promise<{ saved?: string; deleted?: string; month?: string }>;
 }) {
   const params = await searchParams;
-  const allEvents = await getAdminEvents();
+  const [allEvents, regions] = await Promise.all([getAdminEvents(), getRegions()]);
+  const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
   const months = Array.from(
     new Set(allEvents.map((event) => event.start_date.slice(0, 7))),
   ).sort();
@@ -170,6 +172,7 @@ export default async function AdminEventsPage({
                   <p className="mt-1 text-sm text-muted">
                     {formatEventDate(event.start_date, event.end_date)} ·{" "}
                     {event.city}, {event.country}
+                    {event.region ? ` · ${regionNames[event.region] ?? event.region}` : ""}
                     {event.venue ? ` · ${event.venue}` : ""}
                   </p>
                   {event.brands.length > 0 && (

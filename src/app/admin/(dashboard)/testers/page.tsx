@@ -13,6 +13,7 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { deleteTester } from "@/actions/testers";
 import { getAdminBrands } from "@/lib/data";
 import { getAdminTesters, getEventOptions } from "@/lib/brand-portal";
+import { getRegions } from "@/lib/regions";
 import { formatDateTime, formatShortDate } from "@/lib/format";
 import {
   filterTesters,
@@ -34,20 +35,30 @@ export default async function AdminTestersPage({
 }) {
   const params = await searchParams;
   const filters = parseTesterFilters(params);
-  const [allTesters, brands, events] = await Promise.all([
+  const [allTesters, brands, events, regions] = await Promise.all([
     getAdminTesters(),
     getAdminBrands(),
     getEventOptions(),
+    getRegions(),
   ]);
   const filtered = filterTesters(allTesters, brands, filters);
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
   const countries = Array.from(
     new Set(allTesters.map((tester) => tester.country).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b));
+  const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
+  const testerRegions = Array.from(
+    new Set(allTesters.map((tester) => tester.region).filter((value): value is string => Boolean(value))),
+  ).sort(
+    (a, b) =>
+      (regions.find((region) => region.code === a)?.sort_order ?? 99) -
+      (regions.find((region) => region.code === b)?.sort_order ?? 99),
+  );
   const exportQuery = testerFiltersToQuery(filters);
   const hasFilters =
     Boolean(filters.q) ||
     Boolean(filters.event) ||
+    Boolean(filters.region) ||
     Boolean(filters.country) ||
     Boolean(filters.from) ||
     Boolean(filters.to) ||
@@ -116,6 +127,26 @@ export default async function AdminTestersPage({
               ))}
             </select>
           </div>
+          {testerRegions.length > 0 && (
+            <div className="md:col-span-3">
+              <label className="admin-label" htmlFor="tester-region-filter">
+                Region
+              </label>
+              <select
+                id="tester-region-filter"
+                name="region"
+                defaultValue={filters.region}
+                className="admin-input"
+              >
+                <option value="">All regions</option>
+                {testerRegions.map((code) => (
+                  <option key={code} value={code}>
+                    {regionNames[code] ?? code}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="md:col-span-3">
             <label className="admin-label" htmlFor="tester-country-filter">
               Country
@@ -273,6 +304,7 @@ export default async function AdminTestersPage({
                 <p>
                   <span className="font-700 text-muted">Location:</span>{" "}
                   {tester.city}, {tester.country}
+                  {tester.region ? ` · ${regionNames[tester.region] ?? tester.region}` : ""}
                 </p>
                 <p>
                   <span className="font-700 text-muted">Event:</span>{" "}

@@ -3,6 +3,7 @@ import type { Brand, Tester } from "./types";
 export interface TesterFilters {
   q: string;
   event: string;
+  region: string;
   country: string;
   from: string;
   to: string;
@@ -25,6 +26,7 @@ export function parseTesterFilters(params: SearchParamsRecord): TesterFilters {
   return {
     q: first(params.q).trim(),
     event: first(params.event).trim(),
+    region: first(params.region).trim(),
     country: first(params.country).trim(),
     from: first(params.from).trim(),
     to: first(params.to).trim(),
@@ -38,6 +40,7 @@ export function testerFiltersFromURLSearchParams(
   return {
     q: (params.get("q") ?? "").trim(),
     event: (params.get("event") ?? "").trim(),
+    region: (params.get("region") ?? "").trim(),
     country: (params.get("country") ?? "").trim(),
     from: (params.get("from") ?? "").trim(),
     to: (params.get("to") ?? "").trim(),
@@ -49,6 +52,7 @@ export function testerFiltersToQuery(filters: TesterFilters): string {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.event) params.set("event", filters.event);
+  if (filters.region) params.set("region", filters.region);
   if (filters.country) params.set("country", filters.country);
   if (filters.from) params.set("from", filters.from);
   if (filters.to) params.set("to", filters.to);
@@ -71,6 +75,7 @@ export function filterTesters(
     } else if (filters.event && tester.event_id !== filters.event) {
       return false;
     }
+    if (filters.region && tester.region !== filters.region) return false;
     if (filters.country && tester.country !== filters.country) return false;
 
     const submittedDate = tester.created_at.slice(0, 10);
@@ -91,6 +96,7 @@ export function filterTesters(
         tester.phone ?? "",
         tester.city,
         tester.country,
+        tester.region ?? "",
         tester.events?.title ?? "",
         ...tester.brand_ids.map((id) => brandNameById.get(id) ?? ""),
       ]
@@ -107,12 +113,17 @@ function csvCell(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
-export function buildTestersCsv(testers: Tester[], brands: Brand[]): string {
+export function buildTestersCsv(
+  testers: Tester[],
+  brands: Brand[],
+  regionNames: Record<string, string> = {},
+): string {
   const brandNameById = new Map(brands.map((brand) => [brand.id, brand.name]));
   const header = [
     "Full name",
     "Email",
     "Phone",
+    "Region",
     "Country",
     "City",
     "Brands",
@@ -128,6 +139,7 @@ export function buildTestersCsv(testers: Tester[], brands: Brand[]): string {
         tester.full_name,
         tester.email,
         tester.phone ?? "",
+        tester.region ? regionNames[tester.region] ?? tester.region : "",
         tester.country,
         tester.city,
         tester.brand_ids

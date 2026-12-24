@@ -125,22 +125,9 @@ export default function SettingsForm({
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Instagram profiles
+          Tour Instagram
         </h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className="admin-label" htmlFor="settings-ig-personal">
-              Personal Instagram URL
-            </label>
-            <input
-              id="settings-ig-personal"
-              name="instagramPersonalUrl"
-              type="url"
-              defaultValue={settings.instagramPersonalUrl}
-              className="admin-input"
-            />
-            <FieldError errors={state.fieldErrors} name="instagramPersonalUrl" />
-          </div>
           <div>
             <label className="admin-label" htmlFor="settings-ig-tour">
               Tour Instagram URL

@@ -144,17 +144,6 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                   </a>
                 )}
                 <a
-                  href={settings.instagramPersonalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
-                >
-                  <InstagramIcon size={16} />
-                  <span className="truncate">
-                    {instagramHandle(settings.instagramPersonalUrl)}
-                  </span>
-                </a>
-                <a
                   href={settings.instagramTourUrl}
                   target="_blank"
                   rel="noopener noreferrer"

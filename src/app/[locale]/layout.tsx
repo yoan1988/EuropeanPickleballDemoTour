@@ -63,10 +63,10 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const { languages, messages } = await getI18n(locale);
+  const { languages, regions, messages } = await getI18n(locale);
   if (!languages.some((language) => language.code === locale)) notFound();
   return (
-    <I18nProvider locale={locale} languages={languages} messages={messages}>
+    <I18nProvider locale={locale} languages={languages} regions={regions} messages={messages}>
       {children}
     </I18nProvider>
   );

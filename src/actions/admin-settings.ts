@@ -21,7 +21,7 @@ export async function saveSettings(
   const whatsappNumber = value(formData, "whatsappNumber");
   const contactEmail = value(formData, "contactEmail").toLowerCase();
   const notificationEmail = value(formData, "notificationEmail").toLowerCase();
-  const rawInstagramPersonal = value(formData, "instagramPersonalUrl");
+  const instagramPersonalUrl = "";
   const rawInstagramTour = value(formData, "instagramTourUrl");
   const heroTitle = value(formData, "heroTitle");
   const heroSubtitle = value(formData, "heroSubtitle");
@@ -38,14 +38,6 @@ export async function saveSettings(
   }
   if (notificationEmail && !isEmail(notificationEmail)) {
     fieldErrors.notificationEmail = "Enter a valid email address.";
-  }
-
-  let instagramPersonalUrl = "";
-  if (rawInstagramPersonal) {
-    instagramPersonalUrl = normalizeUrl(rawInstagramPersonal);
-    if (!isValidHttpUrl(instagramPersonalUrl)) {
-      fieldErrors.instagramPersonalUrl = "Enter a valid URL.";
-    }
   }
 
   let instagramTourUrl = "";

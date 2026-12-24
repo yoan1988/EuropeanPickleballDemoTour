@@ -8,6 +8,7 @@ import { formatEventDate } from "@/lib/format";
 import type { Brand, TesterEventOption, TesterFormState } from "@/lib/types";
 import { useI18n } from "@/components/I18nProvider";
 import { localePath } from "@/lib/i18n-shared";
+import RegionSelect from "@/components/RegionSelect";
 
 const initialState: TesterFormState = { status: "idle" };
 
@@ -190,6 +191,7 @@ export default function TesterForm({
           />
           <FieldError errors={errors} name="country" />
         </div>
+        <RegionSelect id="tester-region" label={t("tester.region")} />
         <div className="sm:col-span-2">
           <label className="field-label" htmlFor="tester-city">
             {t("tester.city")}

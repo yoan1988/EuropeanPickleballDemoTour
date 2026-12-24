@@ -375,7 +375,7 @@ export async function getEventOptions(): Promise<TesterEventOption[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("events")
-    .select("id, title, start_date, city, country")
+    .select("id, title, start_date, city, country, region")
     .order("start_date", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as TesterEventOption[];

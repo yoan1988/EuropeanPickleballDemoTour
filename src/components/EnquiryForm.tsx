@@ -12,6 +12,7 @@ import {
 import type { EnquiryFormState, EnquiryType } from "@/lib/types";
 import { useI18n } from "@/components/I18nProvider";
 import { localePath } from "@/lib/i18n-shared";
+import RegionSelect from "@/components/RegionSelect";
 
 const initialState: EnquiryFormState = { status: "idle" };
 
@@ -187,6 +188,10 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
         )}
 
         {isBrand && (
+          <RegionSelect id="brand-region" label={t("enquiry.regionOptional")} />
+        )}
+
+        {isBrand && (
           <div>
             <label className="field-label" htmlFor="brand-instagram">
               {t("enquiry.instagram")}
@@ -233,6 +238,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               />
               <FieldError errors={errors} name="country" />
             </div>
+            <RegionSelect id="club-region" label={t("enquiry.regionOptional")} />
             <div>
               <label className="field-label" htmlFor="club-website">
                 {t("enquiry.websiteOptional")}
@@ -273,6 +279,9 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               placeholder={t("enquiry.countryPlaceholder")}
             />
           </div>
+        )}
+        {!isBrand && !isClub && (
+          <RegionSelect id="player-region" label={t("enquiry.regionOptional")} />
         )}
       </div>
 

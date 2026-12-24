@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail } from "@/lib/validation";
 import type { TesterFormState } from "@/lib/types";
 import { getTranslator } from "@/lib/i18n";
+import { getRegions, isValidRegion } from "@/lib/regions";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -33,6 +34,7 @@ export async function submitTester(
   const email = value(formData, "email").toLowerCase();
   const phone = value(formData, "phone");
   const country = value(formData, "country");
+  const rawRegion = value(formData, "region");
   const city = value(formData, "city");
   const brandIds = Array.from(
     new Set(
@@ -50,6 +52,12 @@ export async function submitTester(
   if (!isEmail(email)) fieldErrors.email = t("form.error.emailInvalid");
   if (phone && phone.length > 40) fieldErrors.phone = t("form.error.phoneTooLong");
   if (!country) fieldErrors.country = t("form.error.countryRequired");
+  if (rawRegion) {
+    const regions = await getRegions();
+    if (!isValidRegion(rawRegion, regions)) {
+      fieldErrors.region = t("form.error.regionInvalid");
+    }
+  }
   if (!city) fieldErrors.city = t("form.error.cityRequired");
   if (brandIds.length === 0) fieldErrors.brand_ids = t("form.error.brandRequired");
   if (!consent) {
@@ -116,6 +124,7 @@ export async function submitTester(
     email: email.slice(0, 254),
     phone: phone ? phone.slice(0, 40) : null,
     country: country.slice(0, 120),
+    region: rawRegion || null,
     city: city.slice(0, 120),
     brand_ids: brandIds,
     event_id: validEventId,

@@ -21,14 +21,29 @@ export default function ScheduleSection({
 }: {
   events: EventWithBrands[];
 }) {
-  const { locale, languages, t } = useI18n();
+  const { locale, languages, regions, t } = useI18n();
   const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [region, setRegion] = useState("all");
   const [country, setCountry] = useState("all");
   const [month, setMonth] = useState("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
 
+  const regionOrder = useMemo(
+    () => new Map(regions.map((item) => [item.code, item.sort_order])),
+    [regions],
+  );
+  const availableRegions = useMemo(
+    () =>
+      Array.from(new Set(events.map((event) => event.region).filter(Boolean))).sort(
+        (a, b) => (regionOrder.get(a) ?? 99) - (regionOrder.get(b) ?? 99),
+      ),
+    [events, regionOrder],
+  );
+  const showRegion =
+    availableRegions.length > 0 &&
+    !(events.length === 1 && availableRegions.length === 1 && availableRegions[0] === "europe");
   const countries = useMemo(
     () =>
       Array.from(new Set(events.map((event) => event.country)))
@@ -51,11 +66,12 @@ export default function ScheduleSection({
         category === "all" ||
         (category === "tournaments" && event.category !== "CLUB_DEMO") ||
         (category === "club" && event.category === "CLUB_DEMO");
+      const regionMatch = region === "all" || event.region === region;
       const countryMatch = country === "all" || event.country === country;
       const monthMatch = month === "all" || event.start_date.startsWith(month);
-      return categoryMatch && countryMatch && monthMatch;
+      return categoryMatch && regionMatch && countryMatch && monthMatch;
     });
-  }, [events, category, country, month]);
+  }, [events, category, region, country, month]);
 
   const upcomingAll = events.filter((event) => event.status === "upcoming");
   const upcoming = filtered
@@ -72,9 +88,11 @@ export default function ScheduleSection({
     (event) => event.status === "completed",
   ).length;
 
-  const hasFilters = category !== "all" || country !== "all" || month !== "all";
+  const hasFilters =
+    category !== "all" || region !== "all" || country !== "all" || month !== "all";
   const resetFilters = () => {
     setCategory("all");
+    setRegion("all");
     setCountry("all");
     setMonth("all");
   };
@@ -162,6 +180,35 @@ export default function ScheduleSection({
                   />
                 </div>
               </div>
+              {showRegion && (
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="region-filter"
+                    className="font-display text-sm font-700 uppercase tracking-[0.1em] text-muted"
+                  >
+                    {t("region.label")}
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="region-filter"
+                      value={region}
+                      onChange={(event) => setRegion(event.target.value)}
+                      className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
+                    >
+                      <option value="all">{t("region.all")}</option>
+                      {availableRegions.map((item) => (
+                        <option key={item} value={item}>
+                          {t(`region.${item}`)}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={16}
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                    />
+                  </div>
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <label
                   htmlFor="country-filter"
