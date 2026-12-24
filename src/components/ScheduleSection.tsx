@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  CalendarDays,
   ChevronDown,
   Clock3,
   Minus,
@@ -10,6 +9,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import BentoEventCard from "@/components/BentoEventCard";
+import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import type { EventWithBrands } from "@/lib/types";
 import { formatMonthKey } from "@/lib/format";
 import { useI18n } from "@/components/I18nProvider";
@@ -258,17 +258,11 @@ export default function ScheduleSection({
           ))}
         </div>
       ) : upcomingAll.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-12 text-center sm:py-14">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
-            <CalendarDays size={28} />
-          </span>
-          <h3 className="mx-auto mt-5 max-w-2xl font-display text-3xl font-800 uppercase leading-tight text-navy">
-            {t("schedule.emptyTitle")}
-          </h3>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-            {t("schedule.emptyText")}
-          </p>
-        </div>
+        <LaunchAnnouncement
+          badge={t("home.launch.badge")}
+          text={t("home.schedule.empty")}
+          className="mt-8"
+        />
       ) : (
         <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10 text-center">
           <p className="font-display text-2xl font-700 uppercase text-navy">

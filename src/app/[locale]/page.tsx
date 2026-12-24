@@ -15,6 +15,7 @@ import StepsSlider from "@/components/StepsSlider";
 import HeroPaddleSpinner from "@/components/HeroPaddleSpinner";
 import TypingHeroTitle from "@/components/TypingHeroTitle";
 import ScheduleSection from "@/components/ScheduleSection";
+import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
@@ -87,19 +88,12 @@ export default async function HomePage({
     t("common.whatsAppGreeting"),
   );
 
-  const brandsWithLogos = brands.filter((brand) => Boolean(brand.logo_url));
-  const missingBrandLogo = brands.some((brand) => !brand.logo_url);
-  const brandItems = [
-    ...brandsWithLogos.map((brand) => ({
-      key: brand.id,
-      brandId: brand.id,
-      name: brand.name,
-      logo: brand.logo_url as string,
-    })),
-    ...(missingBrandLogo || brandsWithLogos.length === 0
-      ? [{ key: "coming-soon", brandId: null, name: t("common.comingSoon"), logo: null }]
-      : []),
-  ];
+  const brandItems = brands.map((brand) => ({
+    key: brand.id,
+    brandId: brand.id,
+    name: brand.name,
+    logo: brand.logo_url,
+  }));
 
   const renderBrandCard = (item: (typeof brandItems)[number]) => {
     const card = (
@@ -113,8 +107,8 @@ export default async function HomePage({
             className="h-10 w-auto max-w-[130px] object-contain"
           />
         ) : (
-          <span className="font-display text-sm font-700 uppercase tracking-[0.14em] text-muted">
-            Coming soon
+          <span className="font-display text-base font-800 uppercase tracking-[0.08em] text-navy">
+            {item.name}
           </span>
         )}
       </div>
@@ -255,27 +249,35 @@ export default async function HomePage({
               </h2>
             </div>
 
-            <div className="mt-9">
-              {brandItems.length > 4 ? (
-                <div className="marquee-wrap overflow-hidden py-1">
-                  <div className="animate-marquee flex w-max">
-                    {[0, 1].map((copy) => (
-                      <div
-                        key={copy}
-                        className="flex gap-3 pr-3"
-                        aria-hidden={copy === 1 ? "true" : undefined}
-                      >
-                        {brandItems.map((item) => renderBrandCard(item))}
-                      </div>
-                    ))}
+            {brands.length === 0 ? (
+              <LaunchAnnouncement
+                badge={t("home.launch.badge")}
+                text={t("home.brands.empty")}
+                className="mt-9"
+              />
+            ) : (
+              <div className="mt-9">
+                {brandItems.length > 4 ? (
+                  <div className="marquee-wrap overflow-hidden py-1">
+                    <div className="animate-marquee flex w-max">
+                      {[0, 1].map((copy) => (
+                        <div
+                          key={copy}
+                          className="flex gap-3 pr-3"
+                          aria-hidden={copy === 1 ? "true" : undefined}
+                        >
+                          {brandItems.map((item) => renderBrandCard(item))}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap justify-center gap-3">
-                  {brandItems.map((item) => renderBrandCard(item))}
-                </div>
-              )}
-            </div>
+                ) : (
+                  <div className="flex flex-wrap justify-center gap-3">
+                    {brandItems.map((item) => renderBrandCard(item))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <Link
