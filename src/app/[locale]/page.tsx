@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Trophy } from "lucide-react";
+import { ArrowRight, Trophy } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
@@ -226,9 +226,7 @@ export default async function HomePage({
                 </div>
 
                 <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
-                    <Check size={12} strokeWidth={3.5} />
-                  </span>
+                  <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
                   {t("common.freeForPlayers")}
                 </p>
               </div>
@@ -275,9 +273,7 @@ export default async function HomePage({
                     key={benefit}
                     className="flex items-center gap-2.5 text-sm font-600 text-navy"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-navy">
-                      <Check size={12} strokeWidth={3} />
-                    </span>
+                    <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
                     {benefit}
                   </li>
                 ))}
@@ -456,9 +452,7 @@ export default async function HomePage({
                         key={service}
                         className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-navy">
-                          <Check size={12} strokeWidth={3} />
-                        </span>
+                        <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
                         {service}
                       </li>
                     ))}
@@ -502,9 +496,7 @@ export default async function HomePage({
                     key={item}
                     className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ball text-navy">
-                      <Check size={12} strokeWidth={3} />
-                    </span>
+                    <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
                     {item}
                   </li>
                 ))}
