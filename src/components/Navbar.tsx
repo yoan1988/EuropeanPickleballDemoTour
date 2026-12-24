@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Mail, Menu, MessageCircle, X } from "lucide-react";
 import Logo from "./Logo";
@@ -24,6 +24,8 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const { locale, t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollY = useRef(0);
   const homePath = `/${locale}`;
   const isHome = pathname === homePath || pathname === `${homePath}/`;
   const hrefFor = (hash: string) => (isHome ? hash : `${homePath}/${hash}`);
@@ -31,6 +33,20 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
     settings.whatsappNumber,
     t("common.whatsAppGreeting"),
   );
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const last = lastScrollY.current;
+      if (Math.abs(y - last) < 6) return;
+      if (y <= 80) setNavHidden(false);
+      else if (y > last) setNavHidden(true);
+      else setNavHidden(false);
+      lastScrollY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +90,14 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
         </div>
       </div>
 
-      <div className="hidden border-t border-line/70 lg:block">
+      <div
+        className={`hidden overflow-hidden border-t transition-all duration-300 ease-out lg:block ${
+          navHidden
+            ? "max-h-0 -translate-y-1 border-transparent opacity-0"
+            : "max-h-12 translate-y-0 border-line/70 opacity-100"
+        }`}
+        aria-hidden={navHidden || undefined}
+      >
         <nav
           className="container-page flex h-11 items-center justify-between gap-1"
           aria-label={t("common.mainNav")}

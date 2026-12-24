@@ -64,6 +64,7 @@ async function sendMail({
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        "User-Agent": "PickleballDemoTour/1.0",
       },
       body: JSON.stringify({
         from: EMAIL_FROM,

@@ -51,7 +51,7 @@ export default async function HomePage({
       "/images/pickleball-demo-tour-exchange.webp",
       "/images/pickleball-demo-tour-find-us.webp",
       "/images/find-your-pickleball-paddle.webp",
-      "/images/pickleball-demo-tour-coupon-code.webp",
+      "/images/pickleball-demo-tour-discount-code-smartphone.webp",
     ][index - 1],
     alt: t(`home.step.${index}.alt`),
   }));
