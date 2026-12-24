@@ -163,7 +163,8 @@ export default function HeroPaddleSpinner() {
           width={1254}
           height={1254}
           priority
-          sizes="(min-width: 1024px) 300px, 0px"
+          sizes="(min-width: 640px) 300px, 72vw"
+          unoptimized
           className="h-auto w-[82%] object-contain"
         />
       </div>
