@@ -63,29 +63,36 @@ export default async function HomePage({
   const brandServices = [1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`));
   const destinations = [
     {
-      abbr: "PPA",
       title: t("home.destination.ppa"),
-      logo: "/images/tour-ppa.webp",
-      logoWidth: 512,
-      logoHeight: 512,
-      logoClass: "h-12 w-auto max-w-[140px] object-contain sm:h-14",
+      logo: "/images/ppa-tour-logo.webp",
     },
     {
-      abbr: "APP",
       title: t("home.destination.app"),
-      logo: "/images/tour-app.png",
-      logoWidth: 1678,
-      logoHeight: 323,
-      logoClass: "h-8 w-auto max-w-[150px] object-contain sm:h-9",
+      logo: "/images/app-tour-logo.webp",
     },
-    { abbr: "OPEN", title: t("home.destination.open") },
     {
-      abbr: "EU",
-      title: t("home.destination.eu"),
-      logo: "/images/europe.svg",
-      logoWidth: 900,
-      logoHeight: 600,
-      logoClass: "h-12 w-auto max-w-[160px] object-contain sm:h-14",
+      title: t("home.destination.epf"),
+      logo: "/images/european-pickleball-federation-logo.webp",
+    },
+    {
+      title: t("home.destination.mlp"),
+      logo: "/images/major-league-pickleball-logo.webp",
+    },
+    {
+      title: t("home.destination.england"),
+      logo: "/images/pickleball-england-logo.webp",
+    },
+    {
+      title: t("home.destination.usa"),
+      logo: "/images/usa-pickleball-logo.webp",
+    },
+    {
+      title: t("home.destination.cnpl"),
+      logo: "/images/cnpl-logo.webp",
+    },
+    {
+      title: t("home.destination.npl"),
+      logo: "/images/npl-australia-logo.webp",
     },
   ];
 
@@ -381,27 +388,18 @@ export default async function HomePage({
                       {destinations.map((item) => (
                         <div
                           key={item.title}
-                          className="flex w-[150px] shrink-0 flex-col gap-3 sm:w-[180px]"
+                          className="flex w-[150px] shrink-0 flex-col items-center gap-3 sm:w-[180px]"
                         >
-                          <div className="flex h-14 items-center">
-                            {item.logo ? (
-                              <Image
-                                src={item.logo}
-                                alt={t("common.brandLogoAlt", { name: item.title })}
-                                width={item.logoWidth}
-                                height={item.logoHeight}
-                                className={item.logoClass}
-                              />
-                            ) : (
-                              <Trophy
-                                size={34}
-                                strokeWidth={1.7}
-                                className="text-brand"
-                                aria-label={t("home.destination.openAria")}
-                              />
-                            )}
+                          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-soft sm:h-24 sm:w-24">
+                            <Image
+                              src={item.logo}
+                              alt={t("common.brandLogoAlt", { name: item.title })}
+                              width={512}
+                              height={512}
+                              className="h-full w-full rounded-full object-cover"
+                            />
                           </div>
-                          <span className="font-display text-base font-700 uppercase leading-tight tracking-[0.04em] text-navy">
+                          <span className="text-center font-display text-sm font-700 uppercase leading-tight tracking-[0.04em] text-navy sm:text-base">
                             {item.title}
                           </span>
                         </div>
