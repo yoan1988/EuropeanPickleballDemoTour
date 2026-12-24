@@ -17,6 +17,7 @@ import TypingHeroTitle from "@/components/TypingHeroTitle";
 import ScheduleSection from "@/components/ScheduleSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import StructuredData from "@/components/StructuredData";
+import FaqSection from "@/components/FaqSection";
 import { SITE_URL } from "@/lib/site";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
@@ -65,34 +66,42 @@ export default async function HomePage({
     {
       title: t("home.destination.ppa"),
       logo: "/images/ppa-tour-logo.webp",
+      sizeClass: "h-[84px] w-[84px] sm:h-[101px] sm:w-[101px]",
     },
     {
       title: t("home.destination.app"),
       logo: "/images/app-tour-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
     {
       title: t("home.destination.epf"),
       logo: "/images/european-pickleball-federation-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
     {
       title: t("home.destination.mlp"),
       logo: "/images/major-league-pickleball-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
     {
       title: t("home.destination.england"),
       logo: "/images/pickleball-england-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
     {
       title: t("home.destination.usa"),
       logo: "/images/usa-pickleball-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
     {
       title: t("home.destination.cnpl"),
       logo: "/images/cnpl-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
     {
       title: t("home.destination.npl"),
       logo: "/images/npl-australia-logo.webp",
+      sizeClass: "h-[88px] w-[88px] sm:h-[106px] sm:w-[106px]",
     },
   ];
 
@@ -390,7 +399,9 @@ export default async function HomePage({
                           key={item.title}
                           className="flex w-[150px] shrink-0 flex-col items-center gap-3 sm:w-[180px]"
                         >
-                          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-soft sm:h-24 sm:w-24">
+                          <div
+                            className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-soft ${item.sizeClass}`}
+                          >
                             <Image
                               src={item.logo}
                               alt={t("common.brandLogoAlt", { name: item.title })}
@@ -527,26 +538,13 @@ export default async function HomePage({
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="section bg-white">
-          <div className="container-page">
-            <div className="max-w-2xl">
-              <span className="eyebrow">{t("faq.eyebrow")}</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                {t("faq.title")}
-              </h2>
-            </div>
-            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {faqs.map((item) => (
-                <article key={item.question} className="rounded-2xl border border-line bg-ice/60 p-5 sm:p-6">
-                  <h3 className="font-display text-xl font-800 uppercase leading-tight text-navy">
-                    {item.question}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">{item.answer}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <FaqSection
+          eyebrow={t("faq.eyebrow")}
+          title={t("faq.title")}
+          items={faqs}
+          showLabel={t("faq.showAnswer")}
+          hideLabel={t("faq.hideAnswer")}
+        />
 
         {/* CONTACT */}
         <section id="contact" className="section bg-white">
