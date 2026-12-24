@@ -59,7 +59,7 @@ export default function TypingHeroTitle({
   }, [regions, hasPlaceholder]);
 
   if (!hasPlaceholder) {
-    return <h1 className={className}>{template}</h1>;
+    return <h1 className={`${className} min-w-0 [overflow-wrap:anywhere]`}>{template}</h1>;
   }
 
   const cursor = (
@@ -67,18 +67,18 @@ export default function TypingHeroTitle({
   );
 
   return (
-    <h1 className={className}>
+    <h1 className={`${className} min-w-0 [overflow-wrap:anywhere]`}>
       <span className="sr-only">{template.replace("{region}", regions[0] ?? "")}</span>
-      <span aria-hidden="true" className="grid">
+      <span aria-hidden="true" className="grid w-full min-w-0">
         {regions.map((region, index) => (
-          <span key={`${region}-${index}`} className="invisible col-start-1 row-start-1 whitespace-pre-wrap">
+          <span key={`${region}-${index}`} className="invisible col-start-1 row-start-1 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
             {before}
             {region}
             {cursor}
             {after}
           </span>
         ))}
-        <span className="col-start-1 row-start-1 whitespace-pre-wrap">
+        <span className="col-start-1 row-start-1 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
           {before}
           <span className="text-ball">{text}</span>
           {cursor}
