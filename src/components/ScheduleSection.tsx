@@ -258,11 +258,7 @@ export default function ScheduleSection({
           ))}
         </div>
       ) : upcomingAll.length === 0 ? (
-        <LaunchAnnouncement
-          badge={t("home.launch.badge")}
-          text={t("home.schedule.empty")}
-          className="mt-8"
-        />
+        <LaunchAnnouncement text={t("home.schedule.empty")} className="mt-8" />
       ) : (
         <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10 text-center">
           <p className="font-display text-2xl font-700 uppercase text-navy">

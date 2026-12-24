@@ -250,11 +250,7 @@ export default async function HomePage({
             </div>
 
             {brands.length === 0 ? (
-              <LaunchAnnouncement
-                badge={t("home.launch.badge")}
-                text={t("home.brands.empty")}
-                className="mt-9"
-              />
+              <LaunchAnnouncement text={t("home.brands.empty")} className="mt-9" />
             ) : (
               <div className="mt-9">
                 {brandItems.length > 4 ? (

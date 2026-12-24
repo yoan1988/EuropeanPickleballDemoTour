@@ -1,41 +1,81 @@
+import type { CSSProperties } from "react";
+
+const HOLE_RINGS = [
+  { radius: 33, count: 16, offset: 0 },
+  { radius: 24, count: 13, offset: 0.35 },
+  { radius: 15, count: 10, offset: 0.8 },
+  { radius: 6.5, count: 7, offset: 0.2 },
+];
+
+const HOLES = [
+  ...HOLE_RINGS.flatMap(({ radius, count, offset }) =>
+    Array.from({ length: count }, (_, index) => {
+      const angle = (index / count) * Math.PI * 2 + offset;
+      return {
+        cx: 48 + Math.cos(angle) * radius,
+        cy: 48 + Math.sin(angle) * radius,
+      };
+    }),
+  ),
+  { cx: 46.2, cy: 48 },
+  { cx: 49.8, cy: 48 },
+];
+
 export default function LaunchAnnouncement({
   text,
-  badge,
   className = "",
 }: {
   text: string;
-  badge: string;
   className?: string;
 }) {
   return (
     <div
-      className={`launch-panel relative isolate overflow-hidden rounded-3xl border border-white/10 px-6 py-14 text-center text-white shadow-card sm:px-12 sm:py-16 ${className}`}
+      className={`flex flex-col items-center justify-center rounded-2xl border border-line bg-ice px-6 py-12 text-center sm:py-14 ${className}`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <span className="launch-orb launch-orb-a" />
-        <span className="launch-orb launch-orb-b" />
-        <span className="launch-grid" />
-        <span className="launch-sweep" />
-        <span className="launch-ball launch-ball-1" />
-        <span className="launch-ball launch-ball-2" />
-        <span className="launch-ball launch-ball-3" />
-        <span className="launch-ring launch-ring-1" />
-        <span className="launch-ring launch-ring-2" />
-      </div>
-
-      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
-        <span className="launch-badge inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-display text-[0.7rem] font-700 uppercase tracking-[0.16em] text-white backdrop-blur-sm sm:text-xs">
-          <span className="launch-ping relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ball opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-ball" />
-          </span>
-          {badge}
-        </span>
-        <p className="mt-6 font-display text-2xl font-800 uppercase leading-[1.08] tracking-[0.01em] text-white sm:text-3xl md:text-4xl">
-          {text}
-        </p>
-        <span aria-hidden="true" className="launch-underline mt-7 block h-1 w-36 rounded-full sm:w-48" />
-      </div>
+      <span className="launch-pickleball" aria-hidden="true">
+        <svg viewBox="0 0 96 96" className="h-14 w-14 sm:h-16 sm:w-16">
+          <defs>
+            <radialGradient id="pickleball-base" cx="34%" cy="28%" r="78%">
+              <stop offset="0%" stopColor="#fff27a" />
+              <stop offset="55%" stopColor="#e7dc3f" />
+              <stop offset="100%" stopColor="#c9bb24" />
+            </radialGradient>
+          </defs>
+          <circle
+            cx="48"
+            cy="48"
+            r="42"
+            fill="url(#pickleball-base)"
+            stroke="#b7a91d"
+            strokeWidth="2"
+          />
+          <circle
+            cx="48"
+            cy="48"
+            r="36.5"
+            fill="none"
+            stroke="rgba(255,255,255,0.45)"
+            strokeWidth="1.2"
+          />
+          {HOLES.map((hole, index) => (
+            <circle
+              key={index}
+              cx={hole.cx}
+              cy={hole.cy}
+              r="2.35"
+              fill="#e8edf2"
+              stroke="rgba(20,32,56,0.16)"
+              strokeWidth="0.75"
+            />
+          ))}
+        </svg>
+      </span>
+      <p
+        className="launch-text-pulse mt-6 max-w-2xl font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl"
+        style={{ "--launch-delay": "0s" } as CSSProperties}
+      >
+        {text}
+      </p>
     </div>
   );
 }
