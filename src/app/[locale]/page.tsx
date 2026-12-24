@@ -54,42 +54,42 @@ export default async function HomePage({
     {
       title: t("home.destination.ppa"),
       logo: "/images/ppa-tour-logo.webp",
-      zoomClass: "scale-[1.05]",
+      zoomClass: "scale-[1.1025]",
     },
     {
       title: t("home.destination.app"),
       logo: "/images/app-tour-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
     {
       title: t("home.destination.epf"),
       logo: "/images/european-pickleball-federation-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
     {
       title: t("home.destination.mlp"),
       logo: "/images/major-league-pickleball-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
     {
       title: t("home.destination.england"),
       logo: "/images/pickleball-england-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
     {
       title: t("home.destination.usa"),
       logo: "/images/usa-pickleball-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
     {
       title: t("home.destination.cnpl"),
       logo: "/images/cnpl-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
     {
       title: t("home.destination.npl"),
       logo: "/images/npl-australia-logo.webp",
-      zoomClass: "scale-[1.10]",
+      zoomClass: "scale-[1.155]",
     },
   ];
 
