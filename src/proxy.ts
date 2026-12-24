@@ -100,6 +100,8 @@ export async function proxy(request: NextRequest) {
     pathname === "/icon.png" ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/favicon.ico" ||
     pathname.startsWith("/api/")
   ) {
     return NextResponse.next();
