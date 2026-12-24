@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -151,6 +152,7 @@ export async function saveBrand(
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath(`/admin/brands/${brandId}`);
+  await notifyIndexNowPaths(["/", "/brands"]);
 
   if ("error" in portal) {
     return {
@@ -206,6 +208,7 @@ export async function deleteBrand(formData: FormData): Promise<void> {
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath("/admin/approvals");
+  await notifyIndexNowPaths(["/", "/brands"]);
 }
 
 export async function toggleBrandVisibility(formData: FormData): Promise<void> {
@@ -234,6 +237,7 @@ export async function toggleBrandVisibility(formData: FormData): Promise<void> {
   revalidatePath("/");
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
+  await notifyIndexNowPaths(["/", "/brands"]);
 }
 
 export async function moveBrand(formData: FormData): Promise<void> {
@@ -266,6 +270,7 @@ export async function moveBrand(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/brands");
+  await notifyIndexNowPaths(["/", "/brands"]);
 }
 
 export async function addDemoPaddle(formData: FormData): Promise<void> {
@@ -282,6 +287,7 @@ export async function addDemoPaddle(formData: FormData): Promise<void> {
   if (error) console.error("Failed to add demo paddle:", error.message);
 
   revalidatePath(`/admin/brands/${brandId}`);
+  await notifyIndexNowPaths(["/", "/brands"]);
 }
 
 export async function deleteDemoPaddle(formData: FormData): Promise<void> {
@@ -318,6 +324,7 @@ export async function deleteDemoPaddle(formData: FormData): Promise<void> {
   if (error) console.error("Failed to delete demo paddle:", error.message);
 
   revalidatePath(`/admin/brands/${brandId}`);
+  await notifyIndexNowPaths(["/", "/brands"]);
 }
 
 export async function resetBrandPortalPassword(
@@ -370,6 +377,7 @@ export async function resetBrandPortalPassword(
         .eq("id", existing.id);
     }
     revalidatePath(`/admin/brands/${brandId}`);
+  await notifyIndexNowPaths(["/", "/brands"]);
     try {
       await sendBrandPasswordResetEmail({
         to: email,
@@ -390,6 +398,7 @@ export async function resetBrandPortalPassword(
   });
   if ("error" in result) return { error: result.error };
   revalidatePath(`/admin/brands/${brandId}`);
+  await notifyIndexNowPaths(["/", "/brands"]);
   try {
     await sendBrandPasswordResetEmail({
       to: result.email,

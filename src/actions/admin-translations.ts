@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -23,6 +24,7 @@ export async function saveUiTranslation(formData: FormData): Promise<void> {
   if (error) console.error("Failed to update UI translation:", error.message);
   revalidatePath("/admin/translations");
   revalidatePath(`/${locale}`, "layout");
+  void notifyIndexNowPaths(["/", "/brands", "/privacy", "/cookies"]);
 }
 
 export async function saveContentTranslation(formData: FormData): Promise<void> {
@@ -50,4 +52,5 @@ export async function saveContentTranslation(formData: FormData): Promise<void> 
   if (error) console.error("Failed to update content translation:", error.message);
   revalidatePath("/admin/translations");
   revalidatePath(`/${locale}`, "layout");
+  void notifyIndexNowPaths(["/", "/brands", "/privacy", "/cookies"]);
 }

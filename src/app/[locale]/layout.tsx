@@ -68,6 +68,20 @@ export default async function LocaleLayout({
       url: `${SITE_URL}/images/logo-pickleball-demo-tour.webp`,
     },
     email: CONTACT_EMAIL,
+    description: t("meta.home.description"),
+    areaServed: "Worldwide",
+    knowsAbout: [
+      "Pickleball",
+      "Pickleball paddles",
+      "Paddle demo events",
+      "Sports equipment testing",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: CONTACT_EMAIL,
+      availableLanguage: languages.map((language) => language.name),
+    },
     sameAs: [settings.instagramTourUrl].filter(Boolean),
   };
   const website = {
@@ -75,7 +89,8 @@ export default async function LocaleLayout({
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: t("site.name"),
-    inLanguage: locale,
+    description: t("meta.home.description"),
+    inLanguage: languages.map((language) => language.locale),
     publisher: { "@id": `${SITE_URL}/#organization` },
   };
   return (

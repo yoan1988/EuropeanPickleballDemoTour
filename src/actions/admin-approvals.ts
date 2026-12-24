@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -40,6 +41,7 @@ function revalidateAll() {
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal/products");
   revalidatePath("/brand-portal/offers");
+  void notifyIndexNowPaths(["/", "/brands"]);
 }
 
 export async function reviewSubmission(formData: FormData): Promise<void> {

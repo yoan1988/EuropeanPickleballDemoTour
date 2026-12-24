@@ -55,6 +55,10 @@ export default async function HomePage({
     ][index - 1],
     alt: t(`home.step.${index}.alt`),
   }));
+  const faqs = [1, 2, 3, 4, 5, 6].map((index) => ({
+    question: t(`faq.q${index}`),
+    answer: t(`faq.a${index}`),
+  }));
   const playerBenefits = [1, 2, 3, 4].map((index) => t(`home.players.benefit${index}`));
   const brandServices = [1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`));
   const destinations = [
@@ -168,6 +172,33 @@ export default async function HomePage({
           }}
         />
       )}
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "FAQPage",
+              mainEntity: faqs.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: { "@type": "Answer", text: item.answer },
+              })),
+            },
+            {
+              "@type": "HowTo",
+              name: t("home.concept.title"),
+              description: t("home.players.text"),
+              step: steps.map((step) => ({
+                "@type": "HowToStep",
+                position: Number(step.number),
+                name: step.title,
+                text: step.text,
+                image: `${SITE_URL}${step.image}`,
+              })),
+            },
+          ],
+        }}
+      />
       <Navbar settings={settings} />
 
       <main>
@@ -491,6 +522,28 @@ export default async function HomePage({
                   <ArrowRight size={18} />
                 </a>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="section bg-white">
+          <div className="container-page">
+            <div className="max-w-2xl">
+              <span className="eyebrow">{t("faq.eyebrow")}</span>
+              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+                {t("faq.title")}
+              </h2>
+            </div>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {faqs.map((item) => (
+                <article key={item.question} className="rounded-2xl border border-line bg-ice/60 p-5 sm:p-6">
+                  <h3 className="font-display text-xl font-800 uppercase leading-tight text-navy">
+                    {item.question}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{item.answer}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>

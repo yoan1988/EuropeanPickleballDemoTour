@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -230,6 +231,7 @@ export async function saveEvent(
 
   revalidatePath("/");
   revalidatePath("/admin/events");
+  await notifyIndexNowPaths(["/"]);
   redirect("/admin/events?saved=1");
 }
 
@@ -244,6 +246,7 @@ export async function deleteEvent(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/events");
+  await notifyIndexNowPaths(["/"]);
   redirect("/admin/events?deleted=1");
 }
 
@@ -278,4 +281,5 @@ export async function moveEvent(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/events");
+  await notifyIndexNowPaths(["/"]);
 }
