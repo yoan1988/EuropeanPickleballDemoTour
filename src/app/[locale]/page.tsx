@@ -434,7 +434,15 @@ export default async function HomePage({
         </section>
 
         {/* FOR CLUBS */}
-        <section id="for-clubs" className="section bg-brand text-white">
+        <section id="for-clubs" className="section relative isolate overflow-hidden bg-brand text-white">
+          <Image
+            src="/images/pickleball-club-court.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="-z-20 object-cover object-center"
+          />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy/70" />
           <div className="container-page">
             <div className="max-w-2xl">
               <span className="eyebrow text-white/80">{t("home.clubs.eyebrow")}</span>
