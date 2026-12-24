@@ -16,6 +16,8 @@ import HeroPaddleSpinner from "@/components/HeroPaddleSpinner";
 import TypingHeroTitle from "@/components/TypingHeroTitle";
 import ScheduleSection from "@/components/ScheduleSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
+import StructuredData from "@/components/StructuredData";
+import { SITE_URL } from "@/lib/site";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
@@ -91,6 +93,7 @@ export default async function HomePage({
   const brandItems = brands.map((brand) => ({
     key: brand.id,
     brandId: brand.id,
+    slug: brand.slug ?? null,
     name: brand.name,
     logo: brand.logo_url,
   }));
@@ -116,7 +119,11 @@ export default async function HomePage({
     return item.brandId ? (
       <a
         key={item.key}
-        href={`${localePath(locale, "/brands")}?brand=${item.brandId}`}
+        href={
+          item.slug
+            ? localePath(locale, `/brands/${item.slug}`)
+            : `${localePath(locale, "/brands")}?brand=${item.brandId}`
+        }
         aria-label={t("common.discoverBrand", { name: item.name })}
       >
         {card}
@@ -134,6 +141,33 @@ export default async function HomePage({
       >
         {t("common.skipToContent")}
       </a>
+      {events.length > 0 && (
+        <StructuredData
+          data={{
+            "@context": "https://schema.org",
+            "@graph": events.map((event) => ({
+              "@type": "Event",
+              name: event.title,
+              startDate: event.start_date,
+              endDate: event.end_date || event.start_date,
+              eventStatus: "https://schema.org/EventScheduled",
+              eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+              image: event.image_url ? [event.image_url] : undefined,
+              description: event.description || undefined,
+              url: `${SITE_URL}/${locale}#schedule`,
+              location: {
+                "@type": "Place",
+                name: event.venue || event.city,
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: event.city,
+                  addressCountry: event.country,
+                },
+              },
+            })),
+          }}
+        />
+      )}
       <Navbar settings={settings} />
 
       <main>

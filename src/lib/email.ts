@@ -1,5 +1,9 @@
-import type { Enquiry } from "./types";
-import { ENQUIRY_TYPE_LABELS } from "./data";
+import { cache } from "react";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { resolveLocale } from "@/lib/i18n";
+import { makeTranslator, type Messages, type Translator } from "@/lib/i18n-shared";
+import type { Enquiry } from "@/lib/types";
+import { CONTACT_EMAIL, EMAIL_FROM, SITE_URL } from "@/lib/site";
 
 function escapeHtml(value: string): string {
   return value
@@ -10,63 +14,50 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#039;");
 }
 
-export async function sendEnquiryNotification(
-  enquiry: Enquiry,
-  recipient: string,
-): Promise<{ sent: boolean; error?: string }> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+const getEmailMessages = cache(async (locale: string): Promise<Messages> => {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("ui_translations")
+    .select("key, locale, value")
+    .like("key", "email.%")
+    .in("locale", Array.from(new Set(["en", locale])));
+  if (error) {
+    console.error("Failed to load email translations:", error.message);
+    return {};
+  }
+  const messages: Messages = {};
+  for (const row of data ?? []) if (row.locale === "en") messages[row.key] = row.value;
+  for (const row of data ?? []) if (row.locale === locale) messages[row.key] = row.value;
+  return messages;
+});
 
+async function emailT(locale: string): Promise<Translator> {
+  const validLocale = await resolveLocale(locale);
+  return makeTranslator(await getEmailMessages(validLocale));
+}
+
+interface MailResult {
+  sent: boolean;
+  error?: string;
+}
+
+async function sendMail({
+  to,
+  subject,
+  html,
+  replyTo,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+}): Promise<MailResult> {
+  const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.info(
-      "[email] RESEND_API_KEY not configured-notification skipped for enquiry",
-      enquiry.id,
-    );
+    console.info("[email] RESEND_API_KEY not configured - email skipped:", subject);
     return { sent: false, error: "RESEND_API_KEY not configured" };
   }
-  if (!recipient) {
-    console.info("[email] No notification email configured-skipped");
-    return { sent: false, error: "No notification email configured" };
-  }
-
-  const label = ENQUIRY_TYPE_LABELS[enquiry.type] ?? enquiry.type;
-  const rows: [string, string | null][] = [
-    ["Type", label],
-    ["Name", enquiry.contact_name],
-    ["Email", enquiry.email],
-    ["Organization", enquiry.organization],
-    ["Country", enquiry.country],
-    ["City", enquiry.city],
-    ["Website", enquiry.website],
-    ["Instagram", enquiry.instagram],
-    ["Preferred dates", enquiry.preferred_dates],
-    ["Submitted", enquiry.created_at],
-  ];
-
-  const html = `
-    <div style="font-family:Arial,Helvetica,sans-serif;color:#0A1F3C;max-width:620px;margin:0 auto">
-      <div style="background:#0A1F3C;padding:20px 24px;border-radius:12px 12px 0 0">
-        <p style="margin:0;color:#8FC0FF;font-size:12px;letter-spacing:2px;text-transform:uppercase">Pickleball Demo Tour</p>
-        <h1 style="margin:6px 0 0;color:#ffffff;font-size:22px">New ${escapeHtml(label)}</h1>
-      </div>
-      <div style="border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;padding:24px">
-        <table style="width:100%;border-collapse:collapse;font-size:14px">
-          ${rows
-            .filter(([, value]) => value && value.trim().length > 0)
-            .map(
-              ([key, value]) =>
-                `<tr><td style="padding:8px 12px 8px 0;color:#5B6B80;white-space:nowrap;vertical-align:top">${escapeHtml(key)}</td><td style="padding:8px 0;font-weight:600">${escapeHtml(value ?? "")}</td></tr>`,
-            )
-            .join("")}
-        </table>
-        <div style="margin-top:20px;padding:16px;background:#F4F8FF;border-radius:10px">
-          <p style="margin:0 0 8px;color:#5B6B80;font-size:12px;text-transform:uppercase;letter-spacing:1px">Message</p>
-          <p style="margin:0;white-space:pre-wrap;line-height:1.6">${escapeHtml(enquiry.message)}</p>
-        </div>
-      </div>
-    </div>
-  `;
-
+  if (!to) return { sent: false, error: "No recipient" };
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -75,15 +66,13 @@ export async function sendEnquiryNotification(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from,
-        to: [recipient],
-        subject: `New ${label}-${enquiry.contact_name}${
-          enquiry.organization ? ` (${enquiry.organization})` : ""
-        }`,
+        from: EMAIL_FROM,
+        to: [to],
+        reply_to: replyTo || CONTACT_EMAIL,
+        subject,
         html,
       }),
     });
-
     if (!response.ok) {
       const text = await response.text();
       console.error("[email] Resend error:", response.status, text.slice(0, 300));
@@ -91,9 +80,271 @@ export async function sendEnquiryNotification(
     }
     return { sent: true };
   } catch (error) {
-    console.error("[email] Failed to send notification:", error);
+    console.error("[email] Failed to send:", error);
     return { sent: false, error: "Network error" };
   }
+}
+
+function layout({
+  title,
+  preheader,
+  content,
+}: {
+  title: string;
+  preheader?: string;
+  content: string;
+}) {
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#f4f5f6">
+<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preheader ?? title)}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038">
+<tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #e2e5ea;border-radius:16px;overflow:hidden">
+<tr><td style="background:#142038;padding:22px 26px">
+<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="Pickleball Demo Tour" height="34" style="display:block;height:34px;width:auto;background:#ffffff;border-radius:8px;padding:7px 10px">
+</td></tr>
+<tr><td style="padding:28px 26px">
+<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#142038">${escapeHtml(title)}</h1>
+${content}
+</td></tr>
+<tr><td style="padding:18px 26px;background:#f4f5f6;border-top:1px solid #e2e5ea;color:#5b6675;font-size:12px;line-height:1.6">
+<p style="margin:0">${escapeHtml(title)} — Pickleball Demo Tour</p>
+<p style="margin:6px 0 0"><a href="${SITE_URL}/en/privacy" style="color:#285fbf">Privacy Policy</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${CONTACT_EMAIL}</a></p>
+</td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
+function localizedLayout({
+  t,
+  locale,
+  title,
+  content,
+}: {
+  t: Translator;
+  locale: string;
+  title: string;
+  content: string;
+}) {
+  const privateUrl = `${SITE_URL}/${locale}/privacy`;
+  return `<!doctype html><html lang="${escapeHtml(locale)}"><body style="margin:0;padding:0;background:#f4f5f6">
+<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(title)}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038">
+<tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #e2e5ea;border-radius:16px;overflow:hidden">
+<tr><td style="background:#142038;padding:22px 26px">
+<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="${escapeHtml(t("email.brand"))}" height="34" style="display:block;height:34px;width:auto;background:#ffffff;border-radius:8px;padding:7px 10px">
+</td></tr>
+<tr><td style="padding:28px 26px">
+<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#142038">${escapeHtml(title)}</h1>
+${content}
+</td></tr>
+<tr><td style="padding:18px 26px;background:#f4f5f6;border-top:1px solid #e2e5ea;color:#5b6675;font-size:12px;line-height:1.6">
+<p style="margin:0">${escapeHtml(t("email.footer"))}</p>
+<p style="margin:6px 0 0">${escapeHtml(t("email.automated"))}</p>
+<p style="margin:6px 0 0"><a href="${privateUrl}" style="color:#285fbf">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${escapeHtml(t("email.contact"))}</a></p>
+</td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
+function p(text: string) {
+  return `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155">${escapeHtml(text)}</p>`;
+}
+
+function button(label: string, href: string) {
+  return `<p style="margin:22px 0 8px"><a href="${escapeHtml(href)}" style="display:inline-block;background:#285fbf;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 20px;border-radius:10px">${escapeHtml(label)}</a></p>`;
+}
+
+function rows(items: [string, string | null | undefined][]) {
+  const filtered = items.filter(([, value]) => value && String(value).trim().length > 0);
+  if (filtered.length === 0) return "";
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;border:1px solid #e2e5ea;border-radius:12px;border-collapse:separate;overflow:hidden;font-size:14px">${filtered
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:10px 14px;background:#f4f5f6;color:#5b6675;width:36%;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 14px;color:#142038;font-weight:600">${escapeHtml(String(value))}</td></tr>`,
+    )
+    .join("")}</table>`;
+}
+
+export async function getBrandEmailContext(brandId: string) {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("brands")
+    .select("name, contact_email, locale")
+    .eq("id", brandId)
+    .maybeSingle();
+  const row = data as { name: string; contact_email: string | null; locale: string | null } | null;
+  return {
+    name: row?.name ?? "Brand",
+    email: row?.contact_email ?? "",
+    locale: row?.locale ?? "en",
+  };
+}
+
+// ---------- Admin notifications (English) ----------
+
+export async function sendEnquiryNotification(
+  enquiry: Enquiry,
+  recipient: string,
+): Promise<MailResult> {
+  const labels: Record<string, string> = {
+    brand: "Brand enquiry",
+    club: "Club & organizer enquiry",
+    player: "Player enquiry",
+  };
+  const label = labels[enquiry.type] ?? enquiry.type;
+  const content = `${rows([
+    ["Type", label],
+    ["Name", enquiry.contact_name],
+    ["Email", enquiry.email],
+    ["Organization", enquiry.organization],
+    ["Region", enquiry.region],
+    ["Country", enquiry.country],
+    ["City", enquiry.city],
+    ["Website", enquiry.website],
+    ["Instagram", enquiry.instagram],
+    ["Preferred dates", enquiry.preferred_dates],
+    ["Message", enquiry.message],
+    ["Submitted", enquiry.created_at],
+  ])}${button("Open admin enquiries", `${SITE_URL}/admin/enquiries`)}`;
+  return sendMail({
+    to: recipient,
+    replyTo: enquiry.email,
+    subject: `New ${label} — ${enquiry.contact_name}${enquiry.organization ? ` (${enquiry.organization})` : ""}`,
+    html: layout({ title: `New ${label}`, content }),
+  });
+}
+
+export async function sendAdminNewTester(
+  tester: { full_name: string; email: string; country: string; region?: string | null; city: string; brands: string[]; eventTitle?: string | null },
+  recipient: string,
+): Promise<MailResult> {
+  const content = `${rows([
+    ["Name", tester.full_name],
+    ["Email", tester.email],
+    ["Region", tester.region],
+    ["Country", tester.country],
+    ["City", tester.city],
+    ["Brands", tester.brands.join(", ")],
+    ["Event", tester.eventTitle || "Not specified"],
+  ])}${button("Open admin testers", `${SITE_URL}/admin/testers`)}`;
+  return sendMail({
+    to: recipient,
+    replyTo: tester.email,
+    subject: `New tester — ${tester.full_name}`,
+    html: layout({ title: "New tester registration", content }),
+  });
+}
+
+export async function sendAdminNewSubmission({
+  brandName,
+  type,
+  recipient,
+}: {
+  brandName: string;
+  type: string;
+  recipient: string;
+}) {
+  const content = `${rows([
+    ["Brand", brandName],
+    ["Type", type.replaceAll("_", " ")],
+  ])}${button("Review approvals", `${SITE_URL}/admin/approvals`)}`;
+  return sendMail({
+    to: recipient,
+    subject: `New submission pending — ${brandName}`,
+    html: layout({ title: "New submission awaiting review", content }),
+  });
+}
+
+export async function sendAdminInvoiceRequest({
+  brandName,
+  titles,
+  recipient,
+}: {
+  brandName: string;
+  titles: string[];
+  recipient: string;
+}) {
+  const content = `${rows([
+    ["Brand", brandName],
+    ["Invoices", titles.join(", ")],
+  ])}${button("Open admin invoices", `${SITE_URL}/admin/invoices`)}`;
+  return sendMail({
+    to: recipient,
+    subject: `New invoice request — ${brandName}`,
+    html: layout({ title: "New invoice request", content }),
+  });
+}
+
+export async function sendAdminBrandPortalCreated({
+  brandName,
+  email,
+  recipient,
+}: {
+  brandName: string;
+  email: string;
+  recipient: string;
+}) {
+  const content = `${rows([
+    ["Brand", brandName],
+    ["Portal email", email],
+  ])}${button("Open admin brands", `${SITE_URL}/admin/brands`)}`;
+  return sendMail({
+    to: recipient,
+    subject: `Brand portal access created — ${brandName}`,
+    html: layout({ title: "Brand portal access created", content }),
+  });
+}
+
+// ---------- Player / tester emails (localized) ----------
+
+export async function sendEnquiryConfirmation({
+  to,
+  name,
+  locale,
+}: {
+  to: string;
+  name: string;
+  locale: string;
+}): Promise<MailResult> {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const content = `${p(t("email.greeting", { name }))}${p(t("email.enquiry.intro"))}${button(t("email.contact"), `mailto:${CONTACT_EMAIL}`)}${p(t("email.team"))}`;
+  return sendMail({
+    to,
+    subject: t("email.enquiry.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.enquiry.title"), content }),
+  });
+}
+
+export async function sendTesterConfirmation({
+  to,
+  name,
+  locale,
+  brands,
+  eventTitle,
+}: {
+  to: string;
+  name: string;
+  locale: string;
+  brands: string[];
+  eventTitle?: string | null;
+}): Promise<MailResult> {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const content = `${p(t("email.greeting", { name }))}${p(t("email.tester.intro"))}${rows([
+    [t("email.label.brands"), brands.join(", ")],
+    [t("email.label.event"), eventTitle || "—"],
+  ])}${p(t("email.team"))}`;
+  return sendMail({
+    to,
+    subject: t("email.tester.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.tester.title"), content }),
+  });
+}
+
+// ---------- Brand emails (localized) ----------
+
+function portalLink(locale: string, path = "/brand-portal") {
+  return `${SITE_URL}${path}`;
 }
 
 export async function sendBrandPortalInvite({
@@ -101,56 +352,179 @@ export async function sendBrandPortalInvite({
   brandName,
   email,
   password,
-  loginUrl,
+  locale,
 }: {
   to: string;
   brandName: string;
   email: string;
   password: string;
-  loginUrl: string;
-}): Promise<{ sent: boolean; error?: string }> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
-  if (!apiKey) {
-    console.info("[email] RESEND_API_KEY not configured - brand invite email skipped");
-    return { sent: false, error: "RESEND_API_KEY not configured" };
+  loginUrl?: string;
+  locale?: string;
+}): Promise<MailResult> {
+  const [t, valid] = await Promise.all([emailT(locale ?? "en"), resolveLocale(locale ?? "en")]);
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.brandInvite.intro"))}${rows([
+    [t("email.label.email"), email],
+    [t("email.label.password"), password],
+  ])}${button(t("email.brandInvite.cta"), portalLink(valid))}${p(t("email.brandInvite.security"))}`;
+  return sendMail({
+    to,
+    subject: t("email.brandInvite.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.brandInvite.title"), content }),
+  });
+}
+
+export async function sendBrandPasswordResetEmail({
+  to,
+  brandName,
+  password,
+  locale,
+}: {
+  to: string;
+  brandName: string;
+  password: string;
+  locale?: string;
+}): Promise<MailResult> {
+  const [t, valid] = await Promise.all([emailT(locale ?? "en"), resolveLocale(locale ?? "en")]);
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.brandReset.intro"))}${rows([
+    [t("email.label.email"), to],
+    [t("email.label.password"), password],
+  ])}${button(t("email.brandInvite.cta"), portalLink(valid))}${p(t("email.brandInvite.security"))}`;
+  return sendMail({
+    to,
+    subject: t("email.brandReset.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.brandReset.title"), content }),
+  });
+}
+
+export async function sendSubmissionReceived({
+  to,
+  brandName,
+  locale,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+}) {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.submission.intro"))}${button(t("email.viewPortal"), portalLink(valid))}`;
+  return sendMail({
+    to,
+    subject: t("email.submission.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.submission.title"), content }),
+  });
+}
+
+export async function sendSubmissionDecision({
+  to,
+  brandName,
+  locale,
+  approved,
+  note,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+  approved: boolean;
+  note?: string | null;
+}) {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const key = approved ? "submissionApproved" : "submissionRejected";
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t(`email.${key}.intro`))}${rows([
+    [t("email.submissionNote"), note],
+  ])}${button(t("email.viewPortal"), portalLink(valid))}`;
+  return sendMail({
+    to,
+    subject: t(`email.${key}.subject`),
+    html: localizedLayout({ t, locale: valid, title: t(`email.${key}.title`), content }),
+  });
+}
+
+export async function sendEventRequestConfirmation({
+  to,
+  brandName,
+  locale,
+  events,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+  events: { title: string; regionLabel?: string }[];
+}) {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.eventRequest.intro"))}${rows(events.map((event) => [t("email.label.event"), event.regionLabel ? `${event.title} — ${event.regionLabel}` : event.title]))}${p(t("email.regionNote"))}${button(t("email.viewPortal"), portalLink(valid, "/brand-portal/schedule"))}`;
+  return sendMail({
+    to,
+    subject: t("email.eventRequest.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.eventRequest.title"), content }),
+  });
+}
+
+export async function sendInvoiceRequestReceived({
+  to,
+  brandName,
+  locale,
+  invoiceTitles,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+  invoiceTitles: string[];
+}) {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.invoiceRequest.intro"))}${rows(invoiceTitles.map((title) => [t("email.label.invoice"), title]))}${button(t("email.viewPortal"), portalLink(valid, "/brand-portal/schedule"))}`;
+  return sendMail({
+    to,
+    subject: t("email.invoiceRequest.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.invoiceRequest.title"), content }),
+  });
+}
+
+export async function sendInvoiceAvailable({
+  to,
+  brandName,
+  locale,
+  invoiceTitle,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+  invoiceTitle: string;
+}) {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.invoiceAvailable.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}${button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/schedule"))}`;
+  return sendMail({
+    to,
+    subject: t("email.invoiceAvailable.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.invoiceAvailable.title"), content }),
+  });
+}
+
+export async function sendPaymentConfirmed({
+  to,
+  brandName,
+  locale,
+  invoiceTitle,
+  coverageStart,
+  coverageEnd,
+  allEvents,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+  invoiceTitle: string;
+  coverageStart?: string | null;
+  coverageEnd?: string | null;
+  allEvents?: boolean;
+}) {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  let content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.paymentConfirmed.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}`;
+  if (allEvents && coverageStart && coverageEnd) {
+    content += `${rows([[t("email.label.period"), t("email.coverage", { start: coverageStart, end: coverageEnd })]])}${p(t("email.allEventsNote"))}`;
   }
-  const html = `
-    <div style="font-family:Arial,Helvetica,sans-serif;color:#0A1F3C;max-width:620px;margin:0 auto">
-      <div style="background:#0A1F3C;padding:20px 24px;border-radius:12px 12px 0 0">
-        <p style="margin:0;color:#8FC0FF;font-size:12px;letter-spacing:2px;text-transform:uppercase">Pickleball Demo Tour</p>
-        <h1 style="margin:6px 0 0;color:#ffffff;font-size:22px">Brand portal access</h1>
-      </div>
-      <div style="border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;padding:24px;line-height:1.6">
-        <p>Hello ${escapeHtml(brandName)},</p>
-        <p>Your private brand portal is ready. Use the details below to manage your brand page, paddles and promotional offers. Your changes will be reviewed by the tour team before they appear publicly.</p>
-        <p style="margin:18px 0 6px"><strong>Secure access link:</strong><br><a href="${escapeHtml(loginUrl)}">${escapeHtml(loginUrl)}</a></p>
-        <p style="margin:6px 0"><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Temporary password:</strong> ${escapeHtml(password)}</p>
-        <p style="margin-top:20px;font-size:13px;color:#5B6B80">For security, keep these credentials private. This temporary password was generated automatically.</p>
-      </div>
-    </div>
-  `;
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `Your ${brandName} brand portal access`,
-        html,
-      }),
-    });
-    if (!response.ok) {
-      console.error("[email] Brand invite failed:", response.status);
-      return { sent: false, error: `Resend HTTP ${response.status}` };
-    }
-    return { sent: true };
-  } catch (error) {
-    console.error("[email] Brand invite error:", error);
-    return { sent: false, error: "Network error" };
-  }
+  content += button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/schedule"));
+  return sendMail({
+    to,
+    subject: t("email.paymentConfirmed.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.paymentConfirmed.title"), content }),
+  });
 }

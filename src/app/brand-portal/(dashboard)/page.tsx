@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import BrandProfileForm from "@/components/brand/BrandProfileForm";
 import { requireBrand } from "@/lib/brand-auth";
 import { getPendingSubmissions } from "@/lib/brand-portal";
+import { updateBrandLocale } from "@/actions/brand-portal";
+import { getI18n } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -11,7 +13,10 @@ export const metadata: Metadata = {
 
 export default async function BrandPortalProfilePage() {
   const { brand } = await requireBrand();
-  const pending = await getPendingSubmissions(brand.id);
+  const [{ t, languages }, pending] = await Promise.all([
+    getI18n("en"),
+    getPendingSubmissions(brand.id),
+  ]);
   const pendingProfile = pending.find((item) => item.type === "profile") ?? null;
 
   return (
@@ -29,6 +34,36 @@ export default async function BrandPortalProfilePage() {
         </p>
       </div>
       <BrandProfileForm brand={brand} pendingProfile={pendingProfile} />
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          {t("brandPortal.emailLanguage")}
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          {t("brandPortal.emailLanguageHelp")}
+        </p>
+        <form action={updateBrandLocale} className="mt-4 flex flex-wrap items-end gap-3">
+          <div>
+            <label className="admin-label" htmlFor="brand-email-language">
+              {t("brandPortal.emailLanguage")}
+            </label>
+            <select
+              id="brand-email-language"
+              name="locale"
+              defaultValue={brand.locale ?? "en"}
+              className="admin-input min-w-[12rem]"
+            >
+              {languages.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.native_name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="btn btn-primary btn-sm">
+            {t("brandPortal.saveLanguage")}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

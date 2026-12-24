@@ -8,6 +8,7 @@ import {
   getPublicCatalogProducts,
 } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +19,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const { t } = await getI18n(locale);
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "/brands",
     title: t("meta.brands.title"),
     description: t("meta.brands.description"),
-    alternates: { canonical: `/${locale}/brands` },
-  };
+    siteName: t("site.name"),
+  });
 }
 
 export default async function BrandsPage({

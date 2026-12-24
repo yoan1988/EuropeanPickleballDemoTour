@@ -7,7 +7,9 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail } from "@/lib/validation";
 import type { TesterFormState } from "@/lib/types";
-import { getTranslator } from "@/lib/i18n";
+import { getTranslator, resolveLocale } from "@/lib/i18n";
+import { sendAdminNewTester, sendTesterConfirmation } from "@/lib/email";
+import { getSettings } from "@/lib/data";
 import { getRegions, isValidRegion } from "@/lib/regions";
 
 function value(formData: FormData, key: string): string {
@@ -119,6 +121,7 @@ export async function submitTester(
     };
   }
 
+  const locale = await resolveLocale(value(formData, "_locale"));
   const { error } = await admin.from("testers").insert({
     full_name: fullName.slice(0, 200),
     email: email.slice(0, 254),
@@ -126,6 +129,7 @@ export async function submitTester(
     country: country.slice(0, 120),
     region: rawRegion || null,
     city: city.slice(0, 120),
+    locale,
     brand_ids: brandIds,
     event_id: validEventId,
     consent_marketing: true,
@@ -143,6 +147,45 @@ export async function submitTester(
   }
 
   revalidatePath("/admin/testers");
+  try {
+    const [settings, brandsRes, eventRes] = await Promise.all([
+      getSettings(),
+      admin.from("brands").select("id, name").in("id", brandIds),
+      validEventId
+        ? admin.from("events").select("title").eq("id", validEventId).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+    const brandNames = ((brandsRes.data ?? []) as { id: string; name: string }[])
+      .map((item) => item.name);
+    const eventTitle =
+      (eventRes.data as { title?: string } | null)?.title ?? null;
+    const recipient = settings.notificationEmail || settings.contactEmail;
+    await Promise.allSettled([
+      sendTesterConfirmation({
+        to: email,
+        name: fullName,
+        locale,
+        brands: brandNames,
+        eventTitle,
+      }),
+      recipient
+        ? sendAdminNewTester(
+            {
+              full_name: fullName,
+              email,
+              country,
+              region: rawRegion || null,
+              city,
+              brands: brandNames,
+              eventTitle,
+            },
+            recipient,
+          )
+        : Promise.resolve({ sent: false }),
+    ]);
+  } catch (emailError) {
+    console.error("Tester email error:", emailError);
+  }
   return {
     status: "success",
     message: t("tester.success"),

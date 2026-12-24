@@ -20,7 +20,7 @@ import type {
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://european-pickleball-demo-tour.vercel.app";
+  "https://www.pickleballdemotour.com";
 
 export function generateTempPassword(): string {
   return `Brd!${randomBytes(12).toString("base64url")}`;
@@ -500,4 +500,31 @@ export async function getAllInvoices(): Promise<BrandInvoice[]> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as BrandInvoice[];
+}
+
+export async function getPublicBrandBySlug(slug: string, locale = "en") {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("brands")
+    .select(
+      "id, slug, name, description, website_url, logo_url, visible, sort_order, updated_at",
+    )
+    .eq("visible", true)
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !data) return null;
+  let brand = data as Brand;
+  if (locale !== "en") {
+    const lookup = await getContentTranslations(locale);
+    brand = localizeRecords(lookup, "brand", [brand], ["description"])[0];
+  }
+  const [products, offers] = await Promise.all([
+    getPublicCatalogProducts(locale),
+    getPublicCatalogOffers(locale),
+  ]);
+  return {
+    brand,
+    products: products.filter((product) => product.brand_id === brand.id),
+    offers: offers.filter((offer) => offer.brand_id === brand.id),
+  };
 }

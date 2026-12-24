@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { I18nProvider } from "@/components/I18nProvider";
-import { getI18n, getDefaultLocale } from "@/lib/i18n";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://european-pickleball-demo-tour.vercel.app";
+import StructuredData from "@/components/StructuredData";
+import { getI18n } from "@/lib/i18n";
+import { buildPageMetadata, buildAlternates } from "@/lib/seo";
+import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
+import { getSettings } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -17,40 +17,29 @@ export async function generateMetadata({
   const { locale } = await params;
   const { t, languages } = await getI18n(locale);
   if (!languages.some((language) => language.code === locale)) return {};
-  const defaultLocale = await getDefaultLocale();
-  const languagesAlternates: Record<string, string> = {};
-  for (const language of languages) {
-    languagesAlternates[language.code] = `/${language.code}`;
-  }
-  languagesAlternates["x-default"] = `/${defaultLocale}`;
+  const alternates = await buildAlternates(locale, "/");
+  const meta = await buildPageMetadata({
+    locale,
+    path: "/",
+    title: t("meta.home.title"),
+    description: t("meta.home.description"),
+    siteName: t("site.name"),
+    ogTitle: t("meta.home.title"),
+    ogDescription: t("meta.home.ogDescription"),
+  });
   return {
+    ...meta,
     title: {
       default: t("meta.home.title"),
       template: `%s | ${t("site.name")}`,
     },
-    description: t("meta.home.description"),
     keywords: t("meta.keywords")
       .split(",")
       .map((keyword) => keyword.trim())
       .filter(Boolean),
     alternates: {
-      canonical: `/${locale}`,
-      languages: languagesAlternates,
-    },
-    openGraph: {
-      type: "website",
-      locale: languages.find((language) => language.code === locale)?.locale,
-      url: `${siteUrl}/${locale}`,
-      siteName: t("site.name"),
-      title: t("meta.home.title"),
-      description: t("meta.home.ogDescription"),
-      images: [{ url: "/images/hero-home.webp", width: 2400, height: 1466 }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: t("meta.home.title"),
-      description: t("meta.home.ogDescription"),
-      images: ["/images/hero-home.webp"],
+      canonical: alternates.canonical,
+      languages: alternates.languages,
     },
   };
 }
@@ -63,10 +52,35 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const { languages, regions, messages } = await getI18n(locale);
+  const [{ languages, regions, messages }, settings] = await Promise.all([
+    getI18n(locale),
+    getSettings(locale),
+  ]);
   if (!languages.some((language) => language.code === locale)) notFound();
+  const { t } = await getI18n(locale);
+  const organization = {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: t("site.name"),
+    url: SITE_URL,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/images/logo-pickleball-demo-tour.webp`,
+    },
+    email: CONTACT_EMAIL,
+    sameAs: [settings.instagramTourUrl].filter(Boolean),
+  };
+  const website = {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: t("site.name"),
+    inLanguage: locale,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
   return (
     <I18nProvider locale={locale} languages={languages} regions={regions} messages={messages}>
+      <StructuredData data={{ "@context": "https://schema.org", "@graph": [organization, website] }} />
       {children}
     </I18nProvider>
   );

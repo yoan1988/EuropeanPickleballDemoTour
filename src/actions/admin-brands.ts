@@ -9,7 +9,14 @@ import {
   getBrandPortalAccount,
 } from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
+import { getSettings } from "@/lib/data";
+import {
+  sendAdminBrandPortalCreated,
+  sendBrandPasswordResetEmail,
+  sendBrandPortalInvite,
+} from "@/lib/email";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
+import { slugify } from "@/lib/slug";
 import type { BrandFormState, BrandPasswordState } from "@/lib/types";
 
 function value(formData: FormData, key: string): string {
@@ -52,16 +59,16 @@ export async function saveBrand(
   }
 
   const supabase = createAdminClient();
-  let existing: { logo_url: string | null } | null = null;
+  let existing: { logo_url: string | null; locale?: string | null } | null = null;
 
   if (id) {
     const { data, error } = await supabase
       .from("brands")
-      .select("logo_url")
+      .select("logo_url, locale")
       .eq("id", id)
       .maybeSingle();
     if (error || !data) return { error: "Brand not found." };
-    existing = data as { logo_url: string | null };
+    existing = data as { logo_url: string | null; locale?: string | null };
   }
 
   let logoUrl: string | null = removeLogo ? null : (existing?.logo_url ?? null);
@@ -80,8 +87,25 @@ export async function saveBrand(
   }
 
   let brandId = id;
+  let slug: string | undefined;
+  if (!id) {
+    const base = slugify(name);
+    let candidate = base;
+    let suffix = 2;
+    for (;;) {
+      const { data: clash } = await supabase
+        .from("brands")
+        .select("id")
+        .eq("slug", candidate)
+        .maybeSingle();
+      if (!clash) break;
+      candidate = `${base}-${suffix++}`;
+    }
+    slug = candidate;
+  }
   const payload = {
     name,
+    ...(slug ? { slug } : {}),
     description: description || null,
     contact_email: contactEmail,
     website_url: websiteUrl,
@@ -136,10 +160,36 @@ export async function saveBrand(
     };
   }
 
+  let portalWithEmail = portal;
+  try {
+    const locale = existing?.locale || "en";
+    if (portal.password) {
+      const sent = await sendBrandPortalInvite({
+        to: portal.email,
+        brandName: name,
+        email: portal.email,
+        password: portal.password,
+        locale,
+      });
+      portalWithEmail = { ...portal, emailSent: sent.sent };
+    }
+    const settings = await getSettings();
+    const recipient = settings.notificationEmail || settings.contactEmail;
+    if (portal.created && recipient) {
+      await sendAdminBrandPortalCreated({
+        brandName: name,
+        email: portal.email,
+        recipient,
+      });
+    }
+  } catch (emailError) {
+    console.error("Brand portal email error:", emailError);
+  }
+
   return {
     success: true,
     brandId,
-    portal,
+    portal: portalWithEmail,
   };
 }
 
@@ -281,7 +331,7 @@ export async function resetBrandPortalPassword(
   const supabase = createAdminClient();
   const { data: brand } = await supabase
     .from("brands")
-    .select("id, name, contact_email")
+    .select("id, name, contact_email, locale")
     .eq("id", brandId)
     .maybeSingle();
   if (!brand) return { error: "Brand not found." };
@@ -289,6 +339,7 @@ export async function resetBrandPortalPassword(
     id: string;
     name: string;
     contact_email: string | null;
+    locale: string | null;
   };
   if (!brandRow.contact_email) {
     return {
@@ -319,6 +370,16 @@ export async function resetBrandPortalPassword(
         .eq("id", existing.id);
     }
     revalidatePath(`/admin/brands/${brandId}`);
+    try {
+      await sendBrandPasswordResetEmail({
+        to: email,
+        brandName: brandRow.name,
+        password,
+        locale: brandRow.locale || "en",
+      });
+    } catch (emailError) {
+      console.error("Password reset email error:", emailError);
+    }
     return { success: true, email, password };
   }
 
@@ -329,6 +390,16 @@ export async function resetBrandPortalPassword(
   });
   if ("error" in result) return { error: result.error };
   revalidatePath(`/admin/brands/${brandId}`);
+  try {
+    await sendBrandPasswordResetEmail({
+      to: result.email,
+      brandName: brandRow.name,
+      password: result.password ?? password,
+      locale: brandRow.locale || "en",
+    });
+  } catch (emailError) {
+    console.error("Password reset email error:", emailError);
+  }
   return {
     success: true,
     email: result.email,

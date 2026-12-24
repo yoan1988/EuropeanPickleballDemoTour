@@ -113,6 +113,7 @@ export default async function Footer({
             <li className="!mt-4 border-t border-line pt-4">
               <Link
                 href="/brand-portal/login"
+                rel="nofollow"
                 className="text-sm font-600 text-navy transition-colors hover:text-brand"
               >
                 {t("footer.brandLogin")}

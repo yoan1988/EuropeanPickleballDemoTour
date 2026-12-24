@@ -56,7 +56,7 @@ export default async function AdminSettingsPage() {
                   RESEND_FROM_EMAIL
                 </code>{" "}
                 once your sending domain is verified. Otherwise notifications
-                are sent from onboarding@resend.dev.
+                are sent from hello@pickleballdemotour.com.
               </p>
             </div>
           </div>

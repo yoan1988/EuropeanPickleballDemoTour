@@ -84,7 +84,7 @@ export async function getBrands(options?: {
   let query = supabase
     .from("brands")
     .select(
-      "id, name, description, website_url, logo_url, visible, sort_order, created_at, updated_at",
+      "id, slug, name, description, website_url, logo_url, visible, sort_order, created_at, updated_at",
     )
     .order("sort_order", { ascending: true });
   if (!options?.includeHidden) {

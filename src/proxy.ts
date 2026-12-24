@@ -54,6 +54,13 @@ function matchLocale(
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const host = request.headers.get("host")?.split(":")[0];
+  if (host === "european-pickleball-demo-tour.vercel.app") {
+    return NextResponse.redirect(
+      new URL(`https://www.pickleballdemotour.com${pathname}${search}`),
+      308,
+    );
+  }
   const isAdminOrPortal =
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||
@@ -82,6 +89,7 @@ export async function proxy(request: NextRequest) {
       },
     });
     await supabase.auth.getUser();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     return response;
   }
 

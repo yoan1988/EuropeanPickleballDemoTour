@@ -6,7 +6,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
 import { getRegions, isValidRegion } from "@/lib/regions";
-import { sendEnquiryNotification } from "@/lib/email";
+import { sendEnquiryConfirmation, sendEnquiryNotification } from "@/lib/email";
+import { resolveLocale } from "@/lib/i18n";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { Enquiry, EnquiryFormState, EnquiryType } from "@/lib/types";
 
@@ -144,6 +145,7 @@ async function handleEnquiry(
     };
   }
 
+  const locale = await resolveLocale(value(formData, "_locale"));
   const payload = {
     type,
     contact_name: contactName.slice(0, 200),
@@ -157,6 +159,7 @@ async function handleEnquiry(
     preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
     message: message.slice(0, 5000),
     status: "new",
+    locale,
     consent: true,
     consent_at: new Date().toISOString(),
     ip_hash: ipHash,
@@ -180,9 +183,19 @@ async function handleEnquiry(
   try {
     const settings = await getSettings();
     const recipient = settings.notificationEmail || settings.contactEmail;
-    if (recipient) {
-      await sendEnquiryNotification(inserted as Enquiry, recipient);
-    }
+    const row = inserted as Enquiry;
+    await Promise.allSettled([
+      recipient
+        ? sendEnquiryNotification(row, recipient)
+        : Promise.resolve({ sent: false }),
+      row.email
+        ? sendEnquiryConfirmation({
+            to: row.email,
+            name: row.contact_name,
+            locale,
+          })
+        : Promise.resolve({ sent: false }),
+    ]);
   } catch (emailError) {
     console.error("Notification error:", emailError);
   }

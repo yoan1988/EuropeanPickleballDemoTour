@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 import { normalizeSpecs } from "@/lib/specs";
+import { getBrandEmailContext, sendSubmissionDecision } from "@/lib/email";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -72,6 +73,20 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       })
       .eq("id", submission.id);
     revalidateAll();
+    try {
+      const ctx = await getBrandEmailContext(submission.brand_id);
+      if (ctx.email) {
+        await sendSubmissionDecision({
+          to: ctx.email,
+          brandName: ctx.name,
+          locale: ctx.locale,
+          approved: false,
+          note: adminNote || null,
+        });
+      }
+    } catch (emailError) {
+      console.error("Submission reject email error:", emailError);
+    }
     redirect("/admin/approvals?done=rejected");
   }
 
@@ -260,5 +275,19 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
   if (statusError) fail(`Could not mark submission approved: ${statusError.message}`);
 
   revalidateAll();
+  try {
+    const ctx = await getBrandEmailContext(submission.brand_id);
+    if (ctx.email) {
+      await sendSubmissionDecision({
+        to: ctx.email,
+        brandName: ctx.name,
+        locale: ctx.locale,
+        approved: true,
+        note: adminNote || null,
+      });
+    }
+  } catch (emailError) {
+    console.error("Submission approval email error:", emailError);
+  }
   redirect(`/admin/approvals?done=approved&brand=${encodeURIComponent(brandName)}`);
 }

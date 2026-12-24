@@ -5,11 +5,13 @@ export type EnquiryStatus = "new" | "read" | "contacted";
 
 export interface Brand {
   id: string;
+  slug?: string | null;
   name: string;
   description?: string | null;
   contact_email?: string | null;
   website_url: string | null;
   logo_url: string | null;
+  locale?: string;
   visible: boolean;
   sort_order: number;
   created_at?: string;
@@ -119,6 +121,7 @@ export interface Enquiry {
   preferred_dates: string | null;
   message: string;
   status: EnquiryStatus;
+  locale?: string;
   consent: boolean;
   consent_at: string | null;
   created_at: string;

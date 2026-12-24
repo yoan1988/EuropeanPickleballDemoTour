@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import { getUiMessages } from "@/lib/i18n";
 import { makeTranslator } from "@/lib/i18n-shared";
 
@@ -20,17 +21,25 @@ const inter = Inter({
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://european-pickleball-demo-tour.vercel.app";
+  "https://www.pickleballdemotour.com";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = makeTranslator(await getUiMessages("en"));
   return {
     metadataBase: new URL(siteUrl),
+    applicationName: t("site.name"),
     title: {
       default: t("meta.home.title"),
       template: `%s | ${t("site.name")}`,
     },
     description: t("meta.home.description"),
+    manifest: "/manifest.webmanifest",
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+        ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+        : undefined,
+    },
     icons: {
       icon: "/icon.png",
       shortcut: "/icon.png",
@@ -52,7 +61,10 @@ export default async function RootLayout({
   const lang = requestHeaders.get("x-locale") || "en";
   return (
     <html lang={lang} className={`${barlow.variable} ${inter.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        <SiteAnalytics />
+      </body>
     </html>
   );
 }

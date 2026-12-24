@@ -6,6 +6,13 @@ import { requireBrand } from "@/lib/brand-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminDemoPaddles, getPendingSubmissions } from "@/lib/brand-portal";
 import { uploadImage } from "@/lib/uploads";
+import { getSettings } from "@/lib/data";
+import { getLanguages } from "@/lib/i18n";
+import {
+  sendAdminNewSubmission,
+  sendEventRequestConfirmation,
+  sendSubmissionReceived,
+} from "@/lib/email";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import { SPEC_FIELDS } from "@/lib/specs";
 import {
@@ -49,6 +56,36 @@ async function upsertPending(
       payload,
     });
     if (error) throw new Error(error.message);
+  }
+}
+
+
+async function notifySubmission(
+  brand: { name: string; contact_email?: string | null; locale?: string | null },
+  type: string,
+) {
+  try {
+    const settings = await getSettings();
+    const recipient = settings.notificationEmail || settings.contactEmail;
+    const locale = brand.locale || "en";
+    await Promise.allSettled([
+      brand.contact_email
+        ? sendSubmissionReceived({
+            to: brand.contact_email,
+            brandName: brand.name,
+            locale,
+          })
+        : Promise.resolve({ sent: false }),
+      recipient
+        ? sendAdminNewSubmission({
+            brandName: brand.name,
+            type,
+            recipient,
+          })
+        : Promise.resolve({ sent: false }),
+    ]);
+  } catch (error) {
+    console.error("Submission email error:", error);
   }
 }
 
@@ -108,6 +145,7 @@ export async function submitBrandProfile(
     return { error: "Could not submit your changes. Please try again." };
   }
 
+  await notifySubmission(brand, "profile");
   revalidatePath("/brand-portal");
   return {
     success: true,
@@ -274,6 +312,10 @@ export async function submitBrandProduct(
     return { error: "Could not submit this paddle. Please try again." };
   }
 
+  await notifySubmission(
+    brand,
+    existingProduct ? "product_update" : "product_create",
+  );
   revalidatePath("/brand-portal/products");
   redirect("/brand-portal/products?submitted=1");
 }
@@ -314,6 +356,7 @@ export async function deleteBrandProduct(formData: FormData): Promise<void> {
       demo_paddle_id: productRow.demo_paddle_id,
     },
   });
+  await notifySubmission(brand, "product_delete");
   revalidatePath("/brand-portal/products");
   redirect("/brand-portal/products?submitted=1");
 }
@@ -397,6 +440,10 @@ export async function submitBrandOffer(
     return { error: "Could not submit this offer. Please try again." };
   }
 
+  await notifySubmission(
+    brand,
+    existingOffer ? "offer_update" : "offer_create",
+  );
   revalidatePath("/brand-portal/offers");
   redirect("/brand-portal/offers?submitted=1");
 }
@@ -432,6 +479,7 @@ export async function deleteBrandOffer(formData: FormData): Promise<void> {
     target_id: offerRow.id,
     payload: { title: offerRow.title, code: offerRow.code },
   });
+  await notifySubmission(brand, "offer_delete");
   revalidatePath("/brand-portal/offers");
   redirect("/brand-portal/offers?submitted=1");
 }
@@ -477,6 +525,7 @@ export async function revokeBrandDemoPaddle(formData: FormData): Promise<void> {
       product_name: productRow?.name ?? null,
     },
   });
+  await notifySubmission(brand, "product_delete");
   revalidatePath("/brand-portal/products");
   redirect("/brand-portal/products?submitted=1");
 }
@@ -490,7 +539,7 @@ export async function requestEventParticipation(
   const admin = createAdminClient();
   const { data: event } = await admin
     .from("events")
-    .select("id, status")
+    .select("id, status, title, region")
     .eq("id", eventId)
     .maybeSingle();
   if (!event || (event as { status: string }).status !== "upcoming") {
@@ -508,7 +557,39 @@ export async function requestEventParticipation(
     console.error("Failed to request event participation:", error.message);
     redirect("/brand-portal/schedule?error=request");
   }
+  try {
+    const eventRow = event as { title?: string; region?: string };
+    if (brand.contact_email) {
+      await sendEventRequestConfirmation({
+        to: brand.contact_email,
+        brandName: brand.name,
+        locale: brand.locale || "en",
+        events: [
+          {
+            title: eventRow.title ?? "Event",
+          },
+        ],
+      });
+    }
+  } catch (emailError) {
+    console.error("Event request email error:", emailError);
+  }
   revalidatePath("/brand-portal/schedule");
   revalidatePath("/admin/event-requests");
   redirect("/brand-portal/schedule?requested=1");
+}
+
+
+export async function updateBrandLocale(formData: FormData): Promise<void> {
+  const { brand } = await requireBrand();
+  const locale = value(formData, "locale");
+  const languages = await getLanguages();
+  if (!languages.some((language) => language.code === locale)) return;
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("brands")
+    .update({ locale, updated_at: new Date().toISOString() })
+    .eq("id", brand.id);
+  if (error) console.error("Failed to update brand language:", error.message);
+  revalidatePath("/brand-portal");
 }

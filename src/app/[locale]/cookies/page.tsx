@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo";
 import { localePath } from "@/lib/i18n-shared";
 import { isConfigured } from "@/lib/settings";
 
@@ -16,11 +17,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const { t } = await getI18n(locale);
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "/cookies",
     title: t("meta.cookies.title"),
     description: t("meta.cookies.description"),
-    alternates: { canonical: `/${locale}/cookies` },
-  };
+    siteName: t("site.name"),
+  });
 }
 
 export default async function CookiePolicyPage({

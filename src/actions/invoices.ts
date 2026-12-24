@@ -6,6 +6,14 @@ import { requireBrand } from "@/lib/brand-auth";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { uploadInvoicePdf as storeInvoicePdf } from "@/lib/invoices";
+import { getSettings } from "@/lib/data";
+import {
+  getBrandEmailContext,
+  sendAdminInvoiceRequest,
+  sendInvoiceAvailable,
+  sendInvoiceRequestReceived,
+  sendPaymentConfirmed,
+} from "@/lib/email";
 import {
   ALL_EVENTS_PRICE_CENTS,
   EVENT_PRICE_CENTS,
@@ -78,6 +86,29 @@ async function syncAllEventsInvoiced(
     .eq("status", "requested");
 }
 
+
+async function notifyInvoiceRequest(brandId: string, titles: string[]) {
+  try {
+    const [ctx, settings] = await Promise.all([getBrandEmailContext(brandId), getSettings()]);
+    const adminRecipient = settings.notificationEmail || settings.contactEmail;
+    await Promise.allSettled([
+      ctx.email
+        ? sendInvoiceRequestReceived({
+            to: ctx.email,
+            brandName: ctx.name,
+            locale: ctx.locale,
+            invoiceTitles: titles,
+          })
+        : Promise.resolve({ sent: false }),
+      adminRecipient
+        ? sendAdminInvoiceRequest({ brandName: ctx.name, titles, recipient: adminRecipient })
+        : Promise.resolve({ sent: false }),
+    ]);
+  } catch (error) {
+    console.error("Invoice request email error:", error);
+  }
+}
+
 export async function requestEventInvoices(): Promise<void> {
   const { brand } = await requireBrand();
   const admin = createAdminClient();
@@ -139,6 +170,7 @@ export async function requestEventInvoices(): Promise<void> {
     console.error("Failed to request invoices:", error.message);
     redirect("/brand-portal/schedule?billing=error");
   }
+  await notifyInvoiceRequest(brand.id, rows.map((row) => row.title));
   revalidateBilling();
   redirect("/brand-portal/schedule?billing=requested");
 }
@@ -186,6 +218,7 @@ export async function requestAllEventsInvoice(): Promise<void> {
     console.error("Failed to request All-Events invoice:", error.message);
     redirect("/brand-portal/schedule?billing=error");
   }
+  await notifyInvoiceRequest(brand.id, ["All-Events Pass - 3 months (renewable)"]);
   revalidateBilling();
   redirect("/brand-portal/schedule?billing=package");
 }
@@ -249,6 +282,21 @@ export async function uploadInvoicePdf(formData: FormData): Promise<void> {
     }
   }
 
+  if (nextStatus === "sent") {
+    try {
+      const ctx = await getBrandEmailContext(invoiceRow.brand_id);
+      if (ctx.email) {
+        await sendInvoiceAvailable({
+          to: ctx.email,
+          brandName: ctx.name,
+          locale: ctx.locale,
+          invoiceTitle: invoiceRow.title,
+        });
+      }
+    } catch (emailError) {
+      console.error("Invoice available email error:", emailError);
+    }
+  }
   revalidateBilling();
   redirect("/admin/invoices?uploaded=1");
 }
@@ -296,6 +344,22 @@ export async function markInvoicePaid(formData: FormData): Promise<void> {
       .eq("event_id", invoiceRow.event_id);
   } else if (invoiceRow.invoice_type === "all_events") {
     await syncAllEventsPaid(admin, invoiceRow.brand_id);
+  }
+  try {
+    const ctx = await getBrandEmailContext(invoiceRow.brand_id);
+    if (ctx.email) {
+      await sendPaymentConfirmed({
+        to: ctx.email,
+        brandName: ctx.name,
+        locale: ctx.locale,
+        invoiceTitle: invoiceRow.title,
+        coverageStart: updatePayload.coverage_start as string | undefined,
+        coverageEnd: updatePayload.coverage_end as string | undefined,
+        allEvents: invoiceRow.invoice_type === "all_events",
+      });
+    }
+  } catch (emailError) {
+    console.error("Payment confirmed email error:", emailError);
   }
   revalidateBilling();
   redirect("/admin/invoices?paid=1");
