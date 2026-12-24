@@ -99,6 +99,8 @@ export default function ScheduleSection({
 
   return (
     <div>
+      {events.length > 0 && (
+        <>
       <div className="flex justify-end">
         <button
           type="button"
@@ -249,6 +251,8 @@ export default function ScheduleSection({
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
 
       {upcoming.length > 0 ? (

@@ -82,7 +82,7 @@ export default async function LocaleLayout({
       email: CONTACT_EMAIL,
       availableLanguage: languages.map((language) => language.name),
     },
-    sameAs: [settings.instagramTourUrl].filter(Boolean),
+    sameAs: [settings.instagramTourUrl, settings.tiktokUrl].filter(Boolean),
   };
   const website = {
     "@type": "WebSite",

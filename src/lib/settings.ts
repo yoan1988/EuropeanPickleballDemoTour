@@ -4,6 +4,7 @@ export const DEFAULT_SETTINGS = {
   notificationEmail: "",
   instagramPersonalUrl: "",
   instagramTourUrl: "",
+  tiktokUrl: "",
   heroTitle: "",
   heroSubtitle: "",
   footerDescription: "",
@@ -37,7 +38,8 @@ export function instagramHandle(url: string): string {
       .split("/")
       .filter(Boolean)
       .pop();
-    return segment ? `@${segment}` : "@instagram";
+    const cleaned = segment ? segment.replace(/^@+/, "") : "";
+    return cleaned ? `@${cleaned}` : "@instagram";
   } catch {
     return "@instagram";
   }

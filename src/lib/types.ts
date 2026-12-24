@@ -133,6 +133,7 @@ export interface SiteSettings {
   notificationEmail: string;
   instagramPersonalUrl: string;
   instagramTourUrl: string;
+  tiktokUrl: string;
   heroTitle: string;
   heroSubtitle: string;
   footerDescription: string;

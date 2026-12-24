@@ -125,7 +125,7 @@ export default function SettingsForm({
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Tour Instagram
+          Tour social profiles
         </h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
@@ -140,6 +140,19 @@ export default function SettingsForm({
               className="admin-input"
             />
             <FieldError errors={state.fieldErrors} name="instagramTourUrl" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="settings-tiktok">
+              TikTok URL
+            </label>
+            <input
+              id="settings-tiktok"
+              name="tiktokUrl"
+              type="url"
+              defaultValue={settings.tiktokUrl}
+              className="admin-input"
+            />
+            <FieldError errors={state.fieldErrors} name="tiktokUrl" />
           </div>
         </div>
       </section>

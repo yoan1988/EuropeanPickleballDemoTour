@@ -23,6 +23,7 @@ export async function saveSettings(
   const notificationEmail = value(formData, "notificationEmail").toLowerCase();
   const instagramPersonalUrl = "";
   const rawInstagramTour = value(formData, "instagramTourUrl");
+  const rawTiktok = value(formData, "tiktokUrl");
   const heroTitle = value(formData, "heroTitle");
   const heroSubtitle = value(formData, "heroSubtitle");
   const footerDescription = value(formData, "footerDescription");
@@ -48,6 +49,14 @@ export async function saveSettings(
     }
   }
 
+  let tiktokUrl = "";
+  if (rawTiktok) {
+    tiktokUrl = normalizeUrl(rawTiktok);
+    if (!isValidHttpUrl(tiktokUrl)) {
+      fieldErrors.tiktokUrl = "Enter a valid URL.";
+    }
+  }
+
   if (!heroTitle) fieldErrors.heroTitle = "Hero headline is required.";
   if (!heroSubtitle) fieldErrors.heroSubtitle = "Hero supporting text is required.";
   if (heroTitle.length > 120) fieldErrors.heroTitle = "Maximum 120 characters.";
@@ -69,6 +78,7 @@ export async function saveSettings(
     notificationEmail,
     instagramPersonalUrl,
     instagramTourUrl,
+    tiktokUrl,
     heroTitle,
     heroSubtitle,
     footerDescription,

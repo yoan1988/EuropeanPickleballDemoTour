@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import Logo from "./Logo";
 import { InstagramIcon } from "./InstagramIcon";
+import { TikTokIcon } from "./TikTokIcon";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 import type { SiteSettings } from "@/lib/types";
 import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
 import { getI18n } from "@/lib/i18n";
@@ -48,10 +50,25 @@ export default async function Footer({
                 href={settings.instagramTourUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-soft transition-transform hover:scale-105"
+                style={{
+                  background:
+                    "linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)",
+                }}
                 aria-label={`${t("common.tourInstagram")} ${instagramHandle(settings.instagramTourUrl)}`}
               >
-                <InstagramIcon size={18} />
+                <InstagramIcon size={19} />
+              </a>
+            )}
+            {isConfigured(settings.tiktokUrl) && (
+              <a
+                href={settings.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-black text-white shadow-soft transition-transform hover:scale-105"
+                aria-label={`${t("common.tiktok")} ${instagramHandle(settings.tiktokUrl)}`}
+              >
+                <TikTokIcon size={19} />
               </a>
             )}
             {whatsappUrl && (
@@ -59,19 +76,19 @@ export default async function Footer({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-soft transition-transform hover:scale-105"
                 aria-label={t("common.chatWhatsApp")}
               >
-                <MessageCircle size={18} />
+                <WhatsAppIcon size={19} />
               </a>
             )}
             {isConfigured(settings.contactEmail) && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-soft transition-transform hover:scale-105"
                 aria-label={`${t("common.email")} ${settings.contactEmail}`}
               >
-                <Mail size={18} />
+                <Mail size={19} />
               </a>
             )}
           </div>
