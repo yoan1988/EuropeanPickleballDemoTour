@@ -36,7 +36,7 @@ export default async function AdminEmailsPage({
     : "all";
   const allowedContacts =
     context.role === "admin"
-      ? ["enquiry", "tester", "brand", "unassigned"]
+      ? ["enquiry", "tester", "brand", "no_contact"]
       : ["enquiry", "tester"];
   const contact = allowedContacts.includes(pick("contact"))
     ? (pick("contact") as EmailInboxFilters["contact"])
@@ -123,7 +123,7 @@ export default async function AdminEmailsPage({
         ...(context.role === "admin"
           ? [
               { value: "brand", label: "Brand contacts" },
-              { value: "unassigned", label: "Unassigned" },
+              { value: "no_contact", label: "No contact linked" },
             ]
           : []),
       ],
@@ -254,9 +254,9 @@ export default async function AdminEmailsPage({
                         {contactDetails.label}: {contactDetails.name}
                       </Link>
                     ) : contactKey ? (
-                      <span className="text-xs text-muted">Attached contact unavailable</span>
+                      <span className="text-xs text-muted">Linked contact unavailable</span>
                     ) : (
-                      <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-600 text-muted">Unassigned</span>
+                      <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-600 text-muted" title="This email is not linked to any contact yet.">No contact linked</span>
                     )}
                   </div>
                 </div>

@@ -125,7 +125,7 @@ export default async function AdminEmailDetailPage({
       </div>
 
       {query.sent && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Reply sent from hello@pickleballdemotour.com and attached to the contact.</p>}
-      {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email assignment saved.</p>}
+      {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email visibility saved.</p>}
       {query.attached && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email attached to the contact.</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -194,7 +194,7 @@ export default async function AdminEmailDetailPage({
               <h2 className="font-display text-xl font-800 uppercase text-navy">Reply</h2>
               <p className="mt-1 text-xs text-muted">
                 Sent from <strong className="text-navy">hello@pickleballdemotour.com</strong> to {replyTo}.
-                {contact ? " Attached to this contact." : " No contact is attached; the sent reply will be logged as unassigned."}
+                {contact ? " Attached to this contact." : " No contact is linked; the sent reply will be saved without a contact."}
               </p>
               <form action={replyToEmail} className="mt-4 space-y-4">
                 <input type="hidden" name="id" value={message.id} />
@@ -227,7 +227,7 @@ export default async function AdminEmailDetailPage({
                 <div>
                   <label className="admin-label" htmlFor="assign-staff">Visible to admin +</label>
                   <select id="assign-staff" name="staff_id" defaultValue={message.assigned_staff_id ?? ""} className="admin-input">
-                    <option value="">Admin only (no staff member)</option>
+                    <option value="">Admin only</option>
                     {staffOptions.map((member) => (
                       <option key={member.id} value={member.id}>
                         {member.email}{member.active ? "" : " (inactive)"}
@@ -263,7 +263,7 @@ export default async function AdminEmailDetailPage({
                 <p className="text-sm text-muted">
                   {message.contact_id
                     ? "The attached contact record is not available."
-                    : "No contact matched this email address. Attach it to an existing contact or create a new one."}
+                    : "No contact is linked to this email yet. Attach it to an existing contact or create a new one."}
                 </p>
                 {!message.contact_id && (
                   <>

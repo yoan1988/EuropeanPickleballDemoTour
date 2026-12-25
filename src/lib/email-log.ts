@@ -158,7 +158,7 @@ export async function logInboundEmail({
 
 export interface EmailInboxFilters {
   direction?: "all" | "inbound" | "outbound";
-  contact?: "all" | "enquiry" | "tester" | "brand" | "unassigned";
+  contact?: "all" | "enquiry" | "tester" | "brand" | "no_contact";
   q?: string;
   from?: string;
   to?: string;
@@ -217,7 +217,7 @@ async function getStaffEmailInbox(
   const allowedIds = await staffAllowedContactIds(context);
   const rows: EmailMessage[] = [];
 
-  if (direction !== "inbound" && contactFilter !== "brand" && contactFilter !== "unassigned") {
+  if (direction !== "inbound" && contactFilter !== "brand" && contactFilter !== "no_contact") {
     const sentById = new Map<string, EmailMessage>();
     if (allowedIds.length > 0) {
       let query = admin
@@ -255,7 +255,7 @@ async function getStaffEmailInbox(
       .select("*")
       .eq("direction", "inbound")
       .eq("assigned_staff_id", staff.id);
-    if (contactFilter !== "all" && contactFilter !== "unassigned") {
+    if (contactFilter !== "all" && contactFilter !== "no_contact") {
       query = query.eq("contact_source", contactFilter);
     }
     query = applyInboxFilters(query, filters);
@@ -292,7 +292,7 @@ export async function getEmailInbox(
     query = query.eq("direction", filters.direction);
   }
   if (filters.contact && filters.contact !== "all") {
-    if (filters.contact === "unassigned") {
+    if (filters.contact === "no_contact") {
       query = query.is("contact_id", null);
     } else {
       query = query.eq("contact_source", filters.contact);

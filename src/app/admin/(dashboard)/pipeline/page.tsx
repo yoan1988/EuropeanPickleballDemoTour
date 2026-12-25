@@ -80,7 +80,7 @@ export default async function AdminPipelinePage({
   const rawStaff = pick("staff");
   const staffFilter =
     context.role === "admin" &&
-    (rawStaff === "unassigned" || staffList.some((member) => member.id === rawStaff))
+    (rawStaff === "admin_only" || staffList.some((member) => member.id === rawStaff))
       ? rawStaff
       : "all";
   const filters: PipelineFilters = {
@@ -140,7 +140,7 @@ export default async function AdminPipelinePage({
           value: staffFilter,
           options: [
             { value: "all", label: "All pipelines" },
-            { value: "unassigned", label: "Admin only (unassigned)" },
+            { value: "admin_only", label: "Admin only" },
             ...staffList.map((member) => ({
               value: member.id,
               label: `${member.email}${member.active ? "" : " (inactive)"}`,

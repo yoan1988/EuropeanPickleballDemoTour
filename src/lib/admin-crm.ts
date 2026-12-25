@@ -71,7 +71,7 @@ export async function getPipelineEnquiries(
     .order("created_at", { ascending: false });
   query = applyEnquiryScope(query, context);
   if (context.role === "admin" && filters.staff && filters.staff !== "all") {
-    if (filters.staff === "unassigned") query = query.is("assigned_staff_id", null);
+    if (filters.staff === "admin_only") query = query.is("assigned_staff_id", null);
     else query = query.eq("assigned_staff_id", filters.staff);
   }
   if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);

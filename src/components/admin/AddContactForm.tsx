@@ -107,7 +107,7 @@ export default function AddContactForm({
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="c-assign">Visible to admin + (optional)</label>
             <select id="c-assign" name="assigned_staff_id" defaultValue="" className="admin-input">
-              <option value="">Admin only (no staff member)</option>
+              <option value="">Admin only</option>
               {staffList.filter((member) => member.active).map((member) => (
                 <option key={member.id} value={member.id}>{member.email}</option>
               ))}

@@ -23,7 +23,7 @@ export default function EnquiryAssignForm({
       <label className="admin-label" htmlFor={inputId}>Visible to admin +</label>
       <div className="mt-1 flex items-center gap-1.5">
         <select id={inputId} name="staff_id" defaultValue={assignedStaffId ?? ""} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-xs text-navy">
-          <option value="">Admin only (no staff member)</option>
+          <option value="">Admin only</option>
           {options.map((member) => (
             <option key={member.id} value={member.id}>
               {member.email}{member.active ? "" : " (inactive)"}
