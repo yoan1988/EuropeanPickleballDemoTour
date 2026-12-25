@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
@@ -39,6 +39,7 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
     actions[type],
     initialState,
   );
+  const [participants, setParticipants] = useState(10);
   const startedRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -239,6 +240,32 @@ export default function EnquiryForm({ type }: { type: EnquiryType }) {
               <FieldError errors={errors} name="country" />
             </div>
             <RegionSelect id="club-region" label={t("enquiry.regionOptional")} />
+            <div className="sm:col-span-2">
+              <label className="field-label" htmlFor="club-participants">
+                {t("enquiry.participantsLabel")}
+              </label>
+              <div className="flex items-center gap-4">
+                <input
+                  id="club-participants"
+                  name="estimated_participants"
+                  type="range"
+                  min={10}
+                  max={100}
+                  step={10}
+                  value={participants}
+                  onChange={(event) => setParticipants(Number(event.target.value))}
+                  className="h-2 w-full cursor-pointer accent-[#285fbf]"
+                  required
+                />
+                <span className="flex h-10 min-w-[4rem] shrink-0 items-center justify-center rounded-lg bg-brand px-3 font-display text-lg font-800 text-white">
+                  {participants >= 100 ? t("enquiry.participants100Plus") : participants}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                {t("enquiry.participantsHint")}
+              </p>
+              <FieldError errors={errors} name="estimated_participants" />
+            </div>
             <div>
               <label className="field-label" htmlFor="club-website">
                 {t("enquiry.websiteOptional")}

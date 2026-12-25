@@ -1,38 +1,180 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { EnquiryStatus } from "@/lib/types";
+import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
+import { isEmail } from "@/lib/validation";
+import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
-const STATUSES: EnquiryStatus[] = ["new", "read", "contacted"];
+const TYPES: EnquiryType[] = ["brand", "club", "player"];
+const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
+
+function value(formData: FormData, key: string): string {
+  return String(formData.get(key) ?? "").trim();
+}
+
+function normalizeTags(raw: string, category: string): string[] {
+  const tags = new Set<string>([category]);
+  for (const item of raw.split(",")) {
+    const tag = item.trim().toLowerCase().replace(/^#+/, "").slice(0, 32);
+    if (tag) tags.add(tag);
+    if (tags.size >= 20) break;
+  }
+  return Array.from(tags);
+}
+
+function revalidateContactPaths(source: "enquiry" | "tester", id: string) {
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/pipeline");
+  revalidatePath("/admin/contacts");
+  revalidatePath("/admin/testers");
+  revalidatePath(`/admin/enquiries/${id}`);
+  revalidatePath(`/admin/testers/${id}`);
+  revalidatePath(source === "enquiry" ? "/admin" : "/admin/testers");
+}
+
+export async function updateEnquiry(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const id = value(formData, "id");
+  const existing = await getScopedEnquiry(context, id);
+  if (!existing) redirect("/admin/enquiries");
+
+  const type = value(formData, "type") as EnquiryType;
+  const contactName = value(formData, "contact_name");
+  const email = value(formData, "email").toLowerCase();
+  const organization = value(formData, "organization");
+  const region = value(formData, "region");
+  const country = value(formData, "country");
+  const city = value(formData, "city");
+  const website = value(formData, "website");
+  const instagram = value(formData, "instagram");
+  const preferredDates = value(formData, "preferred_dates");
+  const message = value(formData, "message");
+  const status = value(formData, "status") as EnquiryStatus;
+  const rawParticipants = value(formData, "estimated_participants");
+
+  if (
+    !TYPES.includes(type) ||
+    contactName.length < 2 ||
+    !isEmail(email) ||
+    !STATUSES.includes(status)
+  ) {
+    redirect(`/admin/enquiries/${id}?error=invalid`);
+  }
+
+  let participants: number | null = null;
+  if (type === "club") {
+    const parsed = Number(rawParticipants);
+    if (!Number.isInteger(parsed) || parsed < 10 || parsed > 100) {
+      redirect(`/admin/enquiries/${id}?error=participants`);
+    }
+    participants = parsed;
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("enquiries")
+    .update({
+      type,
+      contact_name: contactName.slice(0, 200),
+      email: email.slice(0, 254),
+      organization: organization ? organization.slice(0, 200) : null,
+      region: region || null,
+      country: country ? country.slice(0, 120) : null,
+      city: city ? city.slice(0, 120) : null,
+      website: website ? website.slice(0, 300) : null,
+      instagram: instagram ? instagram.slice(0, 200) : null,
+      preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
+      message: message.slice(0, 5000),
+      estimated_participants: participants,
+      status,
+      tags: normalizeTags(
+        (existing.tags ?? []).filter((tag) => tag !== existing.type).join(","),
+        type,
+      ),
+    })
+    .eq("id", id);
+  if (error) {
+    console.error("Failed to update enquiry:", error.message);
+    redirect(`/admin/enquiries/${id}?error=save`);
+  }
+  revalidateContactPaths("enquiry", id);
+  redirect(`/admin/enquiries/${id}?saved=1`);
+}
 
 export async function updateEnquiryStatus(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const context = await requireStaffContext();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "") as EnquiryStatus;
   if (!id || !STATUSES.includes(status)) return;
-
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("enquiries")
-    .update({ status })
-    .eq("id", id);
+  const existing = await getScopedEnquiry(context, id);
+  if (!existing) return;
+  const admin = createAdminClient();
+  const { error } = await admin.from("enquiries").update({ status }).eq("id", id);
   if (error) console.error("Failed to update enquiry status:", error.message);
+  revalidateContactPaths("enquiry", id);
+}
 
-  revalidatePath("/admin/enquiries");
-  revalidatePath("/admin");
+export async function quickUpdateEnquiryStatus(formData: FormData): Promise<void> {
+  await updateEnquiryStatus(formData);
+}
+
+export async function updateContactTags(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const source = value(formData, "source") === "tester" ? "tester" : "enquiry";
+  const id = value(formData, "id");
+  const rawTags = value(formData, "tags");
+  const record =
+    source === "tester"
+      ? await getScopedTester(context, id)
+      : await getScopedEnquiry(context, id);
+  if (!record) return;
+  const category = source === "tester" ? "tester" : (record as { type: string }).type;
+  const tags = normalizeTags(rawTags, category);
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from(source === "tester" ? "testers" : "enquiries")
+    .update({ tags })
+    .eq("id", id);
+  if (error) console.error("Failed to update tags:", error.message);
+  revalidateContactPaths(source, id);
+}
+
+export async function addContactNote(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const source = value(formData, "source") === "tester" ? "tester" : "enquiry";
+  const id = value(formData, "id");
+  const body = value(formData, "body");
+  if (!body || body.length > 2000) return;
+  const record =
+    source === "tester"
+      ? await getScopedTester(context, id)
+      : await getScopedEnquiry(context, id);
+  if (!record) return;
+  const admin = createAdminClient();
+  const { error } = await admin.from("contact_notes").insert({
+    source,
+    record_id: id,
+    author_id: context.user.id,
+    author_email: context.user.email ?? null,
+    body,
+  });
+  if (error) console.error("Failed to add note:", error.message);
+  revalidateContactPaths(source, id);
 }
 
 export async function deleteEnquiry(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-
   const supabase = createAdminClient();
   const { error } = await supabase.from("enquiries").delete().eq("id", id);
   if (error) console.error("Failed to delete enquiry:", error.message);
-
   revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/pipeline");
+  revalidatePath("/admin/contacts");
   revalidatePath("/admin");
+  redirect("/admin/enquiries?deleted=1");
 }

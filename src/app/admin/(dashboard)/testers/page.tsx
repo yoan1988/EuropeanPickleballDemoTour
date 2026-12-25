@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { deleteTester } from "@/actions/testers";
+import { requireStaffContext } from "@/lib/auth";
+import { filterScopedRows } from "@/lib/admin-scope";
 import { getAdminBrands } from "@/lib/data";
 import { getAdminTesters, getEventOptions } from "@/lib/brand-portal";
 import { getRegions } from "@/lib/regions";
@@ -33,14 +35,16 @@ export default async function AdminTestersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const context = await requireStaffContext();
   const params = await searchParams;
   const filters = parseTesterFilters(params);
-  const [allTesters, brands, events, regions] = await Promise.all([
+  const [rawTesters, brands, events, regions] = await Promise.all([
     getAdminTesters(),
     getAdminBrands(),
     getEventOptions(),
     getRegions(),
   ]);
+  const allTesters = filterScopedRows(context, rawTesters);
   const filtered = filterTesters(allTesters, brands, filters);
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
   const countries = Array.from(
@@ -223,14 +227,16 @@ export default async function AdminTestersPage({
               Reset
             </Link>
           )}
-          <Link
-            href={`/admin/testers/export${exportQuery ? `?${exportQuery}` : ""}`}
-            className="btn btn-navy btn-sm"
-            download
-          >
-            <Download size={15} />
-            Export CSV ({filtered.length})
-          </Link>
+          {context.role === "admin" && (
+            <Link
+              href={`/admin/testers/export${exportQuery ? `?${exportQuery}` : ""}`}
+              className="btn btn-navy btn-sm"
+              download
+            >
+              <Download size={15} />
+              Export CSV ({filtered.length})
+            </Link>
+          )}
           <span className="ml-auto text-sm text-muted">
             Showing {filtered.length} of {allTesters.length} testers
           </span>
@@ -279,16 +285,21 @@ export default async function AdminTestersPage({
                     Submitted {formatDateTime(tester.created_at)}
                   </p>
                 </div>
-                <form action={deleteTester}>
-                  <input type="hidden" name="id" value={tester.id} />
-                  <ConfirmSubmitButton
-                    message={`Delete tester ${tester.full_name}? This cannot be undone.`}
-                    ariaLabel={`Delete tester ${tester.full_name}`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition-colors hover:bg-red-50"
-                  >
-                    <Trash2 size={16} />
-                  </ConfirmSubmitButton>
-                </form>
+                <div className="flex items-center gap-2">
+                  <Link href={`/admin/testers/${tester.id}`} className="btn btn-secondary btn-sm">Open / Edit</Link>
+                  {context.role === "admin" && (
+                    <form action={deleteTester}>
+                      <input type="hidden" name="id" value={tester.id} />
+                      <ConfirmSubmitButton
+                        message={`Delete tester ${tester.full_name}? This cannot be undone.`}
+                        ariaLabel={`Delete tester ${tester.full_name}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition-colors hover:bg-red-50"
+                      >
+                        <Trash2 size={16} />
+                      </ConfirmSubmitButton>
+                    </form>
+                  )}
+                </div>
               </div>
               <div className="mt-4 grid gap-2 rounded-xl bg-ice p-4 text-sm text-navy sm:grid-cols-2">
                 <p>
@@ -318,6 +329,12 @@ export default async function AdminTestersPage({
                   {tester.brand_ids
                     .map((id) => brandNames.get(id) ?? "Brand")
                     .join(", ")}
+                </p>
+                <p className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
+                  <span className="font-700 text-muted">Tags:</span>
+                  {(tester.tags ?? []).map((tag) => (
+                    <span key={tag} className="rounded-full bg-white px-2 py-0.5 text-[0.65rem] font-600 text-navy">{tag}</span>
+                  ))}
                 </p>
               </div>
             </article>

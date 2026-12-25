@@ -1,0 +1,200 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { requireStaffContext } from "@/lib/auth";
+import {
+  getScopedEnquiry,
+  getContactNotes,
+  getKnownTags,
+} from "@/lib/admin-crm";
+import { getRegions } from "@/lib/regions";
+import {
+  addContactNote,
+  updateContactTags,
+  updateEnquiry,
+} from "@/actions/admin-enquiries";
+import { deleteEnquiry } from "@/actions/admin-enquiries";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { formatDateTime } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Admin - Enquiry", robots: { index: false, follow: false } };
+
+const STATUS_OPTIONS = [
+  ["new", "Not done"],
+  ["in_progress", "In progress"],
+  ["done", "Done"],
+] as const;
+
+export default async function AdminEnquiryDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const context = await requireStaffContext();
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const enquiry = await getScopedEnquiry(context, id);
+  if (!enquiry) notFound();
+  const [notes, regions, knownTags] = await Promise.all([
+    getContactNotes("enquiry", id),
+    getRegions(),
+    getKnownTags(context),
+  ]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link href="/admin/enquiries" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+          <ArrowLeft size={16} /> Back to enquiries
+        </Link>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Enquiry record</p>
+            <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">{enquiry.contact_name}</h1>
+            <p className="mt-2 text-xs text-muted">
+              {enquiry.type} · received {formatDateTime(enquiry.created_at)}
+              {enquiry.locale ? ` · ${enquiry.locale}` : ""}
+            </p>
+          </div>
+          {context.role === "admin" && (
+            <form action={deleteEnquiry}>
+              <input type="hidden" name="id" value={enquiry.id} />
+              <ConfirmSubmitButton message={`Delete enquiry from ${enquiry.contact_name}? This cannot be undone.`} ariaLabel="Delete enquiry" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50">
+                <Trash2 size={15} /> Delete
+              </ConfirmSubmitButton>
+            </form>
+          )}
+        </div>
+      </div>
+
+      {query.saved && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry saved.</p>}
+      {query.error && (
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {query.error === "participants" ? "Participant estimate must be between 10 and 100 (100 displays as 100+)." : "Could not save. Please check the fields and try again."}
+        </p>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-12">
+        <div className="space-y-6 xl:col-span-8">
+          <form action={updateEnquiry} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+            <input type="hidden" name="id" value={enquiry.id} />
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Edit data</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="admin-label" htmlFor="e-type">Type *</label>
+                <select id="e-type" name="type" defaultValue={enquiry.type} className="admin-input">
+                  <option value="brand">Brand</option>
+                  <option value="club">Club & organizer</option>
+                  <option value="player">Player</option>
+                </select>
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-status">Pipeline status *</label>
+                <select id="e-status" name="status" defaultValue={enquiry.status} className="admin-input">
+                  {STATUS_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-name">Contact name *</label>
+                <input id="e-name" name="contact_name" defaultValue={enquiry.contact_name} required className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-email">Email *</label>
+                <input id="e-email" name="email" type="email" defaultValue={enquiry.email} required className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-org">Organization</label>
+                <input id="e-org" name="organization" defaultValue={enquiry.organization ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-region">Region</label>
+                <select id="e-region" name="region" defaultValue={enquiry.region ?? ""} className="admin-input">
+                  <option value="">—</option>
+                  {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-country">Country</label>
+                <input id="e-country" name="country" defaultValue={enquiry.country ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-city">City</label>
+                <input id="e-city" name="city" defaultValue={enquiry.city ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-website">Website</label>
+                <input id="e-website" name="website" defaultValue={enquiry.website ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-instagram">Instagram</label>
+                <input id="e-instagram" name="instagram" defaultValue={enquiry.instagram ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-dates">Preferred dates</label>
+                <input id="e-dates" name="preferred_dates" defaultValue={enquiry.preferred_dates ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-participants">Estimated participants (club)</label>
+                <input id="e-participants" name="estimated_participants" type="number" min={10} max={100} step={10} defaultValue={enquiry.estimated_participants ?? ""} className="admin-input" placeholder="10–100 (100 = 100+)" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="admin-label" htmlFor="e-message">Message</label>
+                <textarea id="e-message" name="message" rows={5} defaultValue={enquiry.message} className="admin-input" />
+              </div>
+            </div>
+            <button type="submit" className="btn btn-primary btn-sm mt-5">Save enquiry</button>
+          </form>
+
+          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Internal notes</h2>
+            <form action={addContactNote} className="mt-4">
+              <input type="hidden" name="source" value="enquiry" />
+              <input type="hidden" name="id" value={enquiry.id} />
+              <textarea name="body" rows={3} required maxLength={2000} placeholder="Add a note about this contact..." className="admin-input" />
+              <button type="submit" className="btn btn-primary btn-sm mt-3">Add note</button>
+            </form>
+            <div className="mt-5 space-y-3">
+              {notes.length === 0 ? (
+                <p className="text-sm text-muted">No notes yet.</p>
+              ) : notes.map((note) => (
+                <article key={note.id} className="rounded-xl bg-ice p-4 text-sm">
+                  <p className="whitespace-pre-wrap leading-relaxed text-navy">{note.body}</p>
+                  <p className="mt-2 text-xs text-muted">
+                    {note.author_email ?? "Staff"} · {formatDateTime(note.created_at)}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="space-y-6 xl:col-span-4">
+          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Tags</h2>
+            <form action={updateContactTags} className="mt-4">
+              <input type="hidden" name="source" value="enquiry" />
+              <input type="hidden" name="id" value={enquiry.id} />
+              <label className="admin-label" htmlFor="e-tags">Comma-separated tags</label>
+              <input id="e-tags" name="tags" list="contact-tag-options" defaultValue={(enquiry.tags ?? []).join(", ")} className="admin-input" />
+              <datalist id="contact-tag-options">{knownTags.map((tag) => <option key={tag} value={tag} />)}</datalist>
+              <p className="mt-2 text-xs text-muted">Base tag is kept automatically. Max 20 tags.</p>
+              <button type="submit" className="btn btn-secondary btn-sm mt-3">Save tags</button>
+            </form>
+          </section>
+          <section className="rounded-2xl border border-line bg-white p-5 text-sm shadow-soft">
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Record info</h2>
+            <dl className="mt-3 space-y-2 text-xs">
+              <div><dt className="font-700 text-muted">Enquiry ID</dt><dd className="break-all font-mono text-navy">{enquiry.id}</dd></div>
+              <div><dt className="font-700 text-muted">Created</dt><dd className="text-navy">{formatDateTime(enquiry.created_at)}</dd></div>
+              <div><dt className="font-700 text-muted">Locale</dt><dd className="text-navy">{enquiry.locale ?? "en"}</dd></div>
+              <div><dt className="font-700 text-muted">Participant estimate</dt><dd className="text-navy">{enquiry.estimated_participants ? (enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants) : "—"}</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

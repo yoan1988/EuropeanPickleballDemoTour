@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createSupabaseAuthClient } from "@/lib/supabase/auth";
-import { isAdminEmail } from "@/lib/auth";
+import { getCurrentAdminContext } from "@/lib/auth";
 
 export type LoginState = { error?: string };
 
@@ -18,7 +18,7 @@ export async function signInAction(
   }
 
   const supabase = await createSupabaseAuthClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
@@ -27,7 +27,8 @@ export async function signInAction(
     return { error: "Invalid email or password." };
   }
 
-  if (!isAdminEmail(data.user?.email)) {
+  const context = await getCurrentAdminContext();
+  if (!context) {
     await supabase.auth.signOut();
     return { error: "This account is not authorized for admin access." };
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -42,6 +43,7 @@ export default async function AdminInvoicesPage({
 }: {
   searchParams: Promise<{ uploaded?: string; paid?: string; error?: string }>;
 }) {
+  await requireAdmin();
   const params = await searchParams;
   const invoices = await getAllInvoices();
   const sorted = [...invoices].sort((a, b) => {

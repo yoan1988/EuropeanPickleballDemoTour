@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminOverviewPage() {
+  await requireAdmin();
   const [events, brands, enquiries, settings] = await Promise.all([
     getAdminEvents(),
     getAdminBrands(),
@@ -186,7 +188,7 @@ export default async function AdminOverviewPage() {
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.68rem] font-700 uppercase tracking-wide ${
                       enquiry.status === "new"
                         ? "bg-brand/10 text-brand"
-                        : enquiry.status === "contacted"
+                        : enquiry.status === "done"
                           ? "bg-emerald-100 text-emerald-700"
                           : "bg-slate-100 text-slate-600"
                     }`}

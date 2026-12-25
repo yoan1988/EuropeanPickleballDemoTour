@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -28,6 +29,7 @@ export default async function AdminEventsPage({
 }: {
   searchParams: Promise<{ saved?: string; deleted?: string; month?: string }>;
 }) {
+  await requireAdmin();
   const params = await searchParams;
   const [allEvents, regions] = await Promise.all([getAdminEvents(), getRegions()]);
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));

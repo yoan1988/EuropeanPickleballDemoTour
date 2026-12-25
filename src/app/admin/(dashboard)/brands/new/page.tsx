@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import BrandForm from "@/components/admin/BrandForm";
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function NewBrandPage() {
+export default async function NewBrandPage() {
+  await requireAdmin();
   return (
     <div className="space-y-6">
       <div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import EventForm from "@/components/admin/EventForm";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function NewEventPage() {
+  await requireAdmin();
   const [brands, products, regions] = await Promise.all([
     getAdminBrands(),
     getAdminApprovedProducts(),

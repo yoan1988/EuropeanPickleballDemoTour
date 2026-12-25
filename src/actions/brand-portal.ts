@@ -593,3 +593,31 @@ export async function updateBrandLocale(formData: FormData): Promise<void> {
   if (error) console.error("Failed to update brand language:", error.message);
   revalidatePath("/brand-portal");
 }
+
+
+export async function saveBrandScheduleFilters(filters: {
+  category: string;
+  region: string;
+  country: string;
+}): Promise<{ ok: boolean }> {
+  const { brand } = await requireBrand();
+  const category = ["all", "tournaments", "club"].includes(filters.category)
+    ? filters.category
+    : "all";
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("brands")
+    .update({
+      schedule_category: category,
+      schedule_region: (filters.region || "all").slice(0, 80),
+      schedule_country: (filters.country || "all").slice(0, 120),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", brand.id);
+  if (error) {
+    console.error("Failed to save schedule filters:", error.message);
+    return { ok: false };
+  }
+  revalidatePath("/brand-portal/schedule");
+  return { ok: true };
+}

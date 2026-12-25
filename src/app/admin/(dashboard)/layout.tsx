@@ -1,5 +1,5 @@
 import AdminShell from "@/components/admin/AdminShell";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaffContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,8 +8,21 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await requireAdmin();
+  const context = await requireStaffContext();
+  const staff = context.staff;
+  const scopeLabel =
+    context.role === "staff" && staff
+      ? `Regions: ${(staff.regions ?? []).join(", ") || "—"} · Countries: ${
+          (staff.countries ?? []).length ? staff.countries.join(", ") : "all in region"
+        }`
+      : undefined;
   return (
-    <AdminShell email={user.email ?? "Admin"}>{children}</AdminShell>
+    <AdminShell
+      email={context.user.email ?? "Admin"}
+      role={context.role}
+      scopeLabel={scopeLabel}
+    >
+      {children}
+    </AdminShell>
   );
 }

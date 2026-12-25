@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
@@ -24,6 +25,7 @@ export default async function EditBrandPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const [brand, demoPaddles, account] = await Promise.all([
     getAdminBrand(id),

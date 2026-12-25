@@ -129,6 +129,7 @@ export async function submitTester(
     country: country.slice(0, 120),
     region: rawRegion || null,
     city: city.slice(0, 120),
+    tags: ["tester"],
     locale,
     brand_ids: brandIds,
     event_id: validEventId,

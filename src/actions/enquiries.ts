@@ -65,6 +65,7 @@ async function handleEnquiry(
   const instagram = value(formData, "instagram");
   const preferredDates = value(formData, "preferred_dates");
   const message = value(formData, "message");
+  const rawParticipants = value(formData, "estimated_participants");
   const consent = formData.get("consent") === "yes";
 
   if (contactName.length < 2) {
@@ -106,6 +107,10 @@ async function handleEnquiry(
       }
     }
   } else if (type === "club") {
+    const participants = Number(rawParticipants);
+    if (!rawParticipants || !Number.isInteger(participants) || participants < 10 || participants > 100) {
+      fieldErrors.estimated_participants = t("form.error.participantsRequired");
+    }
     if (organization.length < 2) {
       fieldErrors.organization = t("form.error.clubOrgRequired");
     }
@@ -158,6 +163,8 @@ async function handleEnquiry(
     instagram: instagram ? instagram.slice(0, 200) : null,
     preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
     message: message.slice(0, 5000),
+    estimated_participants: type === "club" ? Number(rawParticipants) : null,
+    tags: [type],
     status: "new",
     locale,
     consent: true,

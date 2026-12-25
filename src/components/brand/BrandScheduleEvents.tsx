@@ -7,9 +7,10 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  X,
 } from "lucide-react";
 import BentoEventCard from "@/components/BentoEventCard";
-import { requestEventParticipation } from "@/actions/brand-portal";
+import { requestEventParticipation, saveBrandScheduleFilters } from "@/actions/brand-portal";
 import { useI18n } from "@/components/I18nProvider";
 import { formatMonthKey } from "@/lib/format";
 import type { BrandEventRequest, EventWithBrands } from "@/lib/types";
@@ -25,16 +26,30 @@ type CategoryFilter = "all" | "tournaments" | "club";
 export default function BrandScheduleEvents({
   events,
   requests,
+  savedFilters,
 }: {
   events: EventWithBrands[];
   requests: BrandEventRequest[];
+  savedFilters?: { category: string; region: string; country: string };
 }) {
   const { regions, t } = useI18n();
+  const savedCategory = ["all", "tournaments", "club"].includes(savedFilters?.category ?? "")
+    ? (savedFilters?.category as CategoryFilter)
+    : "all";
+  const savedRegion =
+    savedFilters?.region && events.some((event) => event.region === savedFilters.region)
+      ? savedFilters.region
+      : "all";
+  const savedCountry =
+    savedFilters?.country && events.some((event) => event.country === savedFilters.country)
+      ? savedFilters.country
+      : "all";
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [category, setCategory] = useState<CategoryFilter>(savedCategory);
   const [month, setMonth] = useState("all");
-  const [region, setRegion] = useState("all");
-  const [country, setCountry] = useState("all");
+  const [region, setRegion] = useState(savedRegion);
+  const [country, setCountry] = useState(savedCountry);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   const requestByEvent = new Map(
     requests.map((request) => [request.event_id, request]),
@@ -86,16 +101,65 @@ export default function BrandScheduleEvents({
 
   const hasFilters =
     category !== "all" || month !== "all" || region !== "all" || country !== "all";
+  const hasSavedFilters = category !== "all" || region !== "all" || country !== "all";
+
+  const persistFilters = (
+    nextCategory: CategoryFilter,
+    nextRegion: string,
+    nextCountry: string,
+  ) => {
+    void saveBrandScheduleFilters({
+      category: nextCategory,
+      region: nextRegion,
+      country: nextCountry,
+    })
+      .then((result) => {
+        if (result?.ok) {
+          setSavedNotice(true);
+          window.setTimeout(() => setSavedNotice(false), 1800);
+        }
+      })
+      .catch(() => undefined);
+  };
+
+  const applyCategory = (value: CategoryFilter) => {
+    setCategory(value);
+    persistFilters(value, region, country);
+  };
+
+  const applyRegion = (value: string) => {
+    let nextCountry = country;
+    if (
+      value !== "all" &&
+      nextCountry !== "all" &&
+      !events.some((event) => event.region === value && event.country === nextCountry)
+    ) {
+      nextCountry = "all";
+    }
+    setRegion(value);
+    setCountry(nextCountry);
+    persistFilters(category, value, nextCountry);
+  };
+
+  const applyCountry = (value: string) => {
+    setCountry(value);
+    persistFilters(category, region, value);
+  };
+
   const resetFilters = () => {
     setCategory("all");
     setMonth("all");
     setRegion("all");
     setCountry("all");
+    persistFilters("all", "all", "all");
   };
 
   return (
     <div>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-3">
+        {savedNotice && (
+          <span className="text-xs font-600 text-brand">{t("brandPortal.filtersSaved")}</span>
+        )}
         <button
           type="button"
           onClick={() => setFiltersOpen((value) => !value)}
@@ -135,7 +199,7 @@ export default function BrandScheduleEvents({
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setCategory(value)}
+                  onClick={() => applyCategory(value)}
                   aria-pressed={category === value}
                   className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
                     category === value
@@ -188,7 +252,7 @@ export default function BrandScheduleEvents({
                     <select
                       id="brand-region-filter"
                       value={region}
-                      onChange={(event) => setRegion(event.target.value)}
+                      onChange={(event) => applyRegion(event.target.value)}
                       className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
                     >
                       <option value="all">{t("region.all")}</option>
@@ -216,7 +280,7 @@ export default function BrandScheduleEvents({
                   <select
                     id="brand-country-filter"
                     value={country}
-                    onChange={(event) => setCountry(event.target.value)}
+                    onChange={(event) => applyCountry(event.target.value)}
                     className="h-10 appearance-none rounded-lg border border-line bg-white pl-3 pr-10 text-sm font-500 text-navy"
                   >
                     <option value="all">All countries</option>
@@ -244,6 +308,29 @@ export default function BrandScheduleEvents({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {hasSavedFilters && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
+            {t("brandPortal.savedFilters")}:
+          </span>
+          {category !== "all" && (
+            <button type="button" onClick={() => applyCategory("all")} className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-600 text-white">
+              {category === "tournaments" ? "Tournaments" : "Club demos"} <X size={13} />
+            </button>
+          )}
+          {region !== "all" && (
+            <button type="button" onClick={() => applyRegion("all")} className="inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-xs font-600 text-white">
+              {t(`region.${region}`)} <X size={13} />
+            </button>
+          )}
+          {country !== "all" && (
+            <button type="button" onClick={() => applyCountry("all")} className="inline-flex items-center gap-1.5 rounded-full bg-ice px-3 py-1 text-xs font-600 text-navy">
+              {country} <X size={13} />
+            </button>
+          )}
         </div>
       )}
 

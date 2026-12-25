@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Image from "next/image";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { reviewSubmission } from "@/actions/admin-approvals";
@@ -192,6 +193,7 @@ export default async function AdminApprovalsPage({
 }: {
   searchParams: Promise<{ done?: string; error?: string; brand?: string }>;
 }) {
+  await requireAdmin();
   const params = await searchParams;
   const submissions = await getAllPendingSubmissions();
 

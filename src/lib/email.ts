@@ -529,3 +529,32 @@ export async function sendPaymentConfirmed({
     html: localizedLayout({ t, locale: valid, title: t("email.paymentConfirmed.title"), content }),
   });
 }
+
+export async function sendStaffInvite({
+  to,
+  password,
+  reset = false,
+}: {
+  to: string;
+  password: string;
+  reset?: boolean;
+}): Promise<MailResult> {
+  const content = `${p(`Hello,`)}${p(
+    reset
+      ? "Your Pickleball Demo Tour staff password has been reset. Use the credentials below to sign in to the admin dashboard."
+      : "A staff account has been created for you on Pickleball Demo Tour. Use the credentials below to sign in to the admin dashboard.",
+  )}${rows([
+    ["Email", to],
+    ["Temporary password", password],
+  ])}${button("Open staff dashboard", `${SITE_URL}/admin/login`)}${p(
+    "Keep these credentials private. Your access is limited to the regions and countries assigned by the administrator.",
+  )}`;
+  return sendMail({
+    to,
+    subject: reset ? "Your staff password has been reset" : "Your Pickleball Demo Tour staff access",
+    html: layout({
+      title: reset ? "Staff password reset" : "Staff access",
+      content,
+    }),
+  });
+}

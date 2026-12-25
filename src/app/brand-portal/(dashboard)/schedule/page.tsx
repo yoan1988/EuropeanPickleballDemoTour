@@ -159,7 +159,15 @@ export default async function BrandPortalSchedulePage({
           </p>
         </div>
       ) : (
-        <BrandScheduleEvents events={events} requests={requests} />
+        <BrandScheduleEvents
+          events={events}
+          requests={requests}
+          savedFilters={{
+            category: brand.schedule_category ?? "all",
+            region: brand.schedule_region ?? "all",
+            country: brand.schedule_country ?? "all",
+          }}
+        />
       )}
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">

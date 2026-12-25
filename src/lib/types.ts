@@ -1,7 +1,7 @@
 export type EventCategory = "PPA" | "APP" | "OPEN" | "CLUB_DEMO";
 export type EventStatus = "upcoming" | "completed";
 export type EnquiryType = "brand" | "club" | "player";
-export type EnquiryStatus = "new" | "read" | "contacted";
+export type EnquiryStatus = "new" | "in_progress" | "done";
 
 export interface Brand {
   id: string;
@@ -12,6 +12,9 @@ export interface Brand {
   website_url: string | null;
   logo_url: string | null;
   locale?: string;
+  schedule_category?: string;
+  schedule_region?: string;
+  schedule_country?: string;
   visible: boolean;
   sort_order: number;
   created_at?: string;
@@ -116,6 +119,8 @@ export interface Enquiry {
   country: string | null;
   city: string | null;
   region?: string | null;
+  estimated_participants?: number | null;
+  tags?: string[];
   website: string | null;
   instagram: string | null;
   preferred_dates: string | null;
@@ -204,8 +209,10 @@ export interface Tester {
   country: string;
   region?: string | null;
   city: string;
+  tags?: string[];
   brand_ids: string[];
   event_id: string | null;
+  locale?: string;
   consent_marketing: boolean;
   created_at: string;
   events?: TesterEventOption | null;

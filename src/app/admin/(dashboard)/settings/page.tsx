@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import { Mail } from "lucide-react";
 import SettingsForm from "@/components/admin/SettingsForm";
 import { getSettings } from "@/lib/data";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSettingsPage() {
+  await requireAdmin();
   const settings = await getSettings();
   const emailConfigured = Boolean(process.env.RESEND_API_KEY);
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { CalendarCheck, Receipt } from "lucide-react";
 import { getAdminEventRequests } from "@/lib/brand-portal";
@@ -18,6 +19,7 @@ const STATUS_STYLES = {
 } as const;
 
 export default async function AdminEventRequestsPage() {
+  await requireAdmin();
   const requests = await getAdminEventRequests();
 
   return (

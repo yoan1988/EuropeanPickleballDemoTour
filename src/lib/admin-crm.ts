@@ -1,0 +1,236 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { AdminContext, StaffAccount } from "@/lib/auth";
+import { applyScope } from "@/lib/admin-scope";
+import type { Enquiry, EnquiryStatus, EnquiryType, Tester } from "@/lib/types";
+
+export interface PipelineFilters {
+  type?: EnquiryType | "all";
+  status?: EnquiryStatus | "all";
+  region?: string;
+  country?: string;
+  tag?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface ContactFilters {
+  q?: string;
+  source?: "all" | "enquiry" | "tester";
+  type?: string;
+  status?: string;
+  region?: string;
+  country?: string;
+  tag?: string;
+  from?: string;
+  to?: string;
+  brand?: string;
+  event?: string;
+  minParticipants?: string;
+  maxParticipants?: string;
+  page?: number;
+}
+
+export interface ContactDirectoryRow {
+  source: "enquiry" | "tester";
+  id: string;
+  type: string;
+  contact_name: string;
+  email: string;
+  organization: string | null;
+  region: string | null;
+  country: string | null;
+  city: string | null;
+  website: string | null;
+  status: string | null;
+  tags: string[] | null;
+  estimated_participants: number | null;
+  created_at: string;
+  locale: string | null;
+  brand_ids: string[] | null;
+  event_id: string | null;
+  event_title: string | null;
+}
+
+export const DIRECTORY_PAGE_SIZE = 50;
+
+function dateBoundary(value: string | undefined, end = false) {
+  if (!value) return undefined;
+  const date = new Date(`${value}T${end ? "23:59:59.999" : "00:00:00.000"}Z`);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+export async function getPipelineEnquiries(
+  context: AdminContext,
+  filters: PipelineFilters,
+): Promise<Enquiry[]> {
+  const admin = createAdminClient();
+  let query = admin
+    .from("enquiries")
+    .select("*")
+    .order("created_at", { ascending: false });
+  query = applyScope(query, context);
+  if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
+  if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
+  if (filters.region) query = query.eq("region", filters.region);
+  if (filters.country) query = query.eq("country", filters.country);
+  if (filters.tag) query = query.contains("tags", [filters.tag]);
+  const from = dateBoundary(filters.from);
+  const to = dateBoundary(filters.to, true);
+  if (from) query = query.gte("created_at", from);
+  if (to) query = query.lte("created_at", to);
+  const { data, error } = await query;
+  if (error) {
+    console.error("Failed to load pipeline:", error.message);
+    return [];
+  }
+  return (data ?? []) as Enquiry[];
+}
+
+export async function getContactDirectory(
+  context: AdminContext,
+  filters: ContactFilters,
+): Promise<{ rows: ContactDirectoryRow[]; total: number; page: number; pages: number }> {
+  const admin = createAdminClient();
+  const page = Math.max(1, Number(filters.page ?? 1) || 1);
+  let query = admin
+    .from("admin_contacts")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false });
+  query = applyScope(query, context);
+  if (filters.source && filters.source !== "all") query = query.eq("source", filters.source);
+  if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
+  if (filters.status && filters.status !== "all") {
+    query = query.eq("status", filters.status);
+  } else if (filters.source !== "tester" && filters.status === undefined) {
+    // no default status filter
+  }
+  if (filters.region) query = query.eq("region", filters.region);
+  if (filters.country) query = query.eq("country", filters.country);
+  if (filters.tag) query = query.contains("tags", [filters.tag]);
+  const from = dateBoundary(filters.from);
+  const to = dateBoundary(filters.to, true);
+  if (from) query = query.gte("created_at", from);
+  if (to) query = query.lte("created_at", to);
+  if (filters.brand) query = query.contains("brand_ids", [filters.brand]);
+  if (filters.event) query = query.eq("event_id", filters.event);
+  if (filters.minParticipants) {
+    const min = Number(filters.minParticipants);
+    if (Number.isFinite(min)) query = query.gte("estimated_participants", min);
+  }
+  if (filters.maxParticipants) {
+    const max = Number(filters.maxParticipants);
+    if (Number.isFinite(max)) query = query.lte("estimated_participants", max);
+  }
+  if (filters.q) {
+    const term = filters.q.replace(/[,()%]/g, " ").trim().slice(0, 80);
+    if (term) {
+      query = query.or(
+        `contact_name.ilike.%${term}%,email.ilike.%${term}%,organization.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%,event_title.ilike.%${term}%`,
+      );
+    }
+  }
+  const start = (page - 1) * DIRECTORY_PAGE_SIZE;
+  const { data, error, count } = await query.range(start, start + DIRECTORY_PAGE_SIZE - 1);
+  if (error) {
+    console.error("Failed to load contacts:", error.message);
+    return { rows: [], total: 0, page: 1, pages: 1 };
+  }
+  const total = count ?? 0;
+  return {
+    rows: (data ?? []) as ContactDirectoryRow[],
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE)),
+  };
+}
+
+export async function getScopedEnquiry(
+  context: AdminContext,
+  id: string,
+): Promise<Enquiry | null> {
+  const admin = createAdminClient();
+  let query = admin.from("enquiries").select("*").eq("id", id);
+  query = applyScope(query, context);
+  const { data, error } = await query.maybeSingle();
+  if (error) {
+    console.error("Failed to load enquiry:", error.message);
+    return null;
+  }
+  return (data as Enquiry | null) ?? null;
+}
+
+export async function getScopedTester(
+  context: AdminContext,
+  id: string,
+): Promise<Tester | null> {
+  const admin = createAdminClient();
+  let query = admin.from("testers").select("*").eq("id", id);
+  query = applyScope(query, context);
+  const { data, error } = await query.maybeSingle();
+  if (error) {
+    console.error("Failed to load tester:", error.message);
+    return null;
+  }
+  return (data as Tester | null) ?? null;
+}
+
+export async function getContactNotes(source: "enquiry" | "tester", id: string) {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("contact_notes")
+    .select("id, source, record_id, author_email, body, created_at")
+    .eq("source", source)
+    .eq("record_id", id)
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Failed to load notes:", error.message);
+    return [];
+  }
+  return (data ?? []) as {
+    id: string;
+    source: string;
+    record_id: string;
+    author_email: string | null;
+    body: string;
+    created_at: string;
+  }[];
+}
+
+export async function getKnownTags(context: AdminContext): Promise<string[]> {
+  const admin = createAdminClient();
+  let query = admin.from("admin_contacts").select("tags").limit(1000);
+  query = applyScope(query, context);
+  const { data } = await query;
+  const tags = new Set<string>();
+  for (const row of (data ?? []) as { tags: string[] | null }[]) {
+    for (const tag of row.tags ?? []) tags.add(tag);
+  }
+  return Array.from(tags).sort();
+}
+
+export async function getStaffList(): Promise<StaffAccount[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("staff_users")
+    .select("id, user_id, email, regions, countries, active, created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Failed to load staff:", error.message);
+    return [];
+  }
+  return (data ?? []) as StaffAccount[];
+}
+
+export async function getStaffCountryOptions(): Promise<string[]> {
+  const admin = createAdminClient();
+  const [{ data: markets }, { data: contacts }] = await Promise.all([
+    admin.from("market_countries").select("name").order("name"),
+    admin.from("admin_contacts").select("country").not("country", "is", null),
+  ]);
+  const set = new Set<string>();
+  for (const row of (markets ?? []) as { name: string }[]) set.add(row.name);
+  for (const row of (contacts ?? []) as { country: string | null }[]) {
+    if (row.country) set.add(row.country);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
