@@ -9,6 +9,7 @@ import { resolveSignatureForContext } from "@/lib/email-signatures";
 import { EMAIL_ATTACHMENT_BUCKET } from "@/lib/email-attachments";
 import type { AdminContext } from "@/lib/auth";
 import type { Brand, EventRow } from "@/lib/types";
+import { INVOICE_LOGO_PNG_BASE64 } from "@/lib/invoice-logo";
 
 const NAVY = "#142038";
 const BRAND = "#285fbf";
@@ -27,6 +28,7 @@ interface SellerSnapshot {
   registrationNumber: string;
   email: string;
   phone: string;
+  whatsapp: string;
   website: string;
 }
 
@@ -110,7 +112,7 @@ function money(cents: number, currency = EURO): string {
   return `${currency} ${(cents / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function sellerFromSettings(settings: InvoiceSettings): SellerSnapshot {
+function sellerFromSettings(settings: InvoiceSettings, whatsapp: string): SellerSnapshot {
   return {
     legalName: settings.legalName,
     tradingName: settings.tradingName,
@@ -121,8 +123,19 @@ function sellerFromSettings(settings: InvoiceSettings): SellerSnapshot {
     registrationNumber: settings.registrationNumber,
     email: settings.contactEmail,
     phone: settings.contactPhone,
+    whatsapp,
     website: settings.website,
   };
+}
+
+async function getAdminWhatsAppNumber(): Promise<string> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("site_settings")
+    .select("value")
+    .eq("key", "whatsappNumber")
+    .maybeSingle();
+  return typeof data?.value === "string" ? data.value.trim() : "";
 }
 
 function bankFromSettings(settings: InvoiceSettings): BankSnapshot {
@@ -243,29 +256,29 @@ function renderPdf({
     const total = lineItems.reduce((sum, item) => sum + item.totalCents, 0);
 
     const header = () => {
-      doc.rect(0, 0, pageWidth, 118).fill(NAVY);
-      doc.rect(0, 118, pageWidth, 4).fill(BRAND);
-      doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(18).text("PICKLEBALL DEMO TOUR", 46, 38, { lineBreak: false });
-      doc.font("Helvetica").fontSize(9).fillColor("#c8d7ee").text("Event participation · demo tour", 46, 62, { lineBreak: false });
-      doc.font("Helvetica-Bold").fontSize(documentType === "invoice" ? 28 : 30).fillColor("#ffffff").text(documentType === "invoice" ? "INVOICE" : "QUOTE", pageWidth - 250, 30, { width: 204, align: "right" });
-      doc.font("Helvetica").fontSize(10).fillColor("#c8d7ee").text(documentNumber, pageWidth - 250, 68, { width: 204, align: "right" });
+      doc.rect(0, 0, pageWidth, 3).fill(BRAND);
+      doc.image(Buffer.from(INVOICE_LOGO_PNG_BASE64, "base64"), 46, 32, { height: 48 });
+      doc.font("Helvetica-Bold").fontSize(documentType === "invoice" ? 26 : 28).fillColor(NAVY).text(documentType === "invoice" ? "INVOICE" : "QUOTE", pageWidth - 250, 32, { width: 204, align: "right" });
+      doc.font("Helvetica").fontSize(10).fillColor(MUTED).text(documentNumber, pageWidth - 250, 68, { width: 204, align: "right" });
+      doc.moveTo(46, 104).lineTo(pageWidth - 46, 104).strokeColor(LINE).lineWidth(0.8).stroke();
       doc.fillColor(NAVY);
     };
 
     const footer = () => {
       const range = doc.bufferedPageRange();
+      if (range.count <= 1) return;
       for (let index = 0; index < range.count; index += 1) {
         doc.switchToPage(index);
-        const bottom = doc.page.height - 34;
-        doc.moveTo(46, bottom - 8).lineTo(pageWidth - 46, bottom - 8).strokeColor(LINE).lineWidth(0.6).stroke();
-        const line = [seller.legalName, seller.email, seller.website].filter(Boolean).join(" · ");
-        doc.fillColor(MUTED).font("Helvetica").fontSize(7.5).text(line, 46, bottom, { width: contentWidth - 80, lineBreak: false });
-        doc.text(`Page ${index + 1} of ${range.count}`, pageWidth - 130, bottom, { width: 84, align: "right", lineBreak: false });
+        const oldBottomMargin = doc.page.margins.bottom;
+        doc.page.margins.bottom = 0;
+        const bottom = doc.page.height - 30;
+        doc.fillColor(MUTED).font("Helvetica").fontSize(7.5).text(`Page ${index + 1} of ${range.count}`, pageWidth - 130, bottom, { width: 84, align: "right", lineBreak: false });
+        doc.page.margins.bottom = oldBottomMargin;
       }
     };
 
     header();
-    let y = 146;
+    let y = 132;
 
     // Meta bar
     doc.roundedRect(46, y, contentWidth, 50, 8).fill(ICE);
@@ -294,6 +307,7 @@ function renderPdf({
       seller.registrationNumber ? `Reg. no.: ${seller.registrationNumber}` : "",
       seller.email,
       seller.phone,
+      seller.whatsapp ? `WhatsApp: ${seller.whatsapp}` : "",
     ].filter(Boolean);
     const buyerLines = [
       buyer.name,
@@ -436,7 +450,10 @@ export async function generateInvoicePdfForRecord(
   const brand = one(invoice.brands);
   const event = one(invoice.events);
   const documentType: "quote" | "invoice" = invoice.status === "paid" ? "invoice" : "quote";
-  const settings = await getInvoiceSettings();
+  const [settings, whatsappNumber] = await Promise.all([
+    getInvoiceSettings(),
+    getAdminWhatsAppNumber(),
+  ]);
   const missingSeller = missingInvoiceSettings(settings);
   const missingBuyerFields = missingBuyer(brand);
 
@@ -473,7 +490,9 @@ export async function generateInvoicePdfForRecord(
     return { error: message };
   }
 
-  const seller = documentType === "invoice" && invoice.seller_snapshot ? invoice.seller_snapshot : sellerFromSettings(settings);
+  const seller = documentType === "invoice" && invoice.seller_snapshot
+    ? { ...invoice.seller_snapshot, whatsapp: invoice.seller_snapshot.whatsapp || whatsappNumber }
+    : sellerFromSettings(settings, whatsappNumber);
   const buyer = documentType === "invoice" && invoice.buyer_snapshot ? invoice.buyer_snapshot : buyerFromBrand(brand);
   const bank = documentType === "invoice" && invoice.bank_snapshot ? invoice.bank_snapshot : bankFromSettings(settings);
   const lineItems = buildLineItems(invoice, event);

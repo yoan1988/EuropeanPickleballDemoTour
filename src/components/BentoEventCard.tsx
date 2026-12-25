@@ -247,7 +247,7 @@ export default function BentoEventCard({
               )}
               {action && <div className="mt-3 border-t border-line pt-3">{action}</div>}
               <p className="mt-3 border-t border-line pt-3 text-muted">
-                Note: You can send the paddles you want without restriction on number. Do not send any product other than the paddles you want players to try.
+                Note: You can send additional paddles to the address above at any time, with no limit on quantity. Paddles received before the event date will be included in this event. Any paddles received afterwards will be kept for future events in the same country or region. Please send only the paddles you want players to test. Do not include any other products or promotional materials.
               </p>
             </div>
           )}
