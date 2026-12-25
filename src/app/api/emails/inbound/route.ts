@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { logInboundEmail } from "@/lib/email-log";
+import { getIntegrationSecret } from "@/lib/integration-secrets";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,10 @@ function verifySvix(payload: string, headers: Headers, secret: string): boolean 
 }
 
 async function fetchReceivedEmail(emailId: string): Promise<{ data?: ReceivedPayload; error?: string }> {
-  const apiKey = process.env.RESEND_FULL_API_KEY?.trim() || process.env.RESEND_API_KEY?.trim();
+  const apiKey =
+    process.env.RESEND_FULL_API_KEY?.trim() ||
+    (await getIntegrationSecret("resend_full_api_key")) ||
+    process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return { error: "Resend API key is not configured" };
   try {
     const response = await fetch(
@@ -95,7 +99,9 @@ async function fetchReceivedEmail(emailId: string): Promise<{ data?: ReceivedPay
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.RESEND_WEBHOOK_SECRET?.trim();
+  const secret =
+    process.env.RESEND_WEBHOOK_SECRET?.trim() ||
+    (await getIntegrationSecret("resend_webhook_secret"));
   if (!secret) {
     console.error("[email-inbound] RESEND_WEBHOOK_SECRET is not configured");
     return NextResponse.json({ error: "Webhook secret not configured" }, { status: 503 });
