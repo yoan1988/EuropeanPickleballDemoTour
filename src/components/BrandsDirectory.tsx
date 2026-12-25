@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ExternalLink, Plus, X } from "lucide-react";
 import TesterForm from "@/components/TesterForm";
+import BentoEventCard from "@/components/BentoEventCard";
 import { formatShortDate } from "@/lib/format";
 import { SPEC_FIELDS } from "@/lib/specs";
 import { useI18n } from "@/components/I18nProvider";
@@ -13,6 +14,7 @@ import type {
   Brand,
   CatalogOffer,
   CatalogProduct,
+  EventWithBrands,
   TesterEventOption,
 } from "@/lib/types";
 
@@ -21,12 +23,14 @@ export default function BrandsDirectory({
   products,
   offers,
   events = [],
+  eventsByBrand = {},
   initialBrandId,
 }: {
   brands: Brand[];
   products: CatalogProduct[];
   offers: CatalogOffer[];
   events?: TesterEventOption[];
+  eventsByBrand?: Record<string, EventWithBrands[]>;
   initialBrandId?: string | null;
 }) {
   const { locale, languages, t } = useI18n();
@@ -46,6 +50,9 @@ export default function BrandsDirectory({
     : products;
   const brandOffers = selectedBrand
     ? offers.filter((offer) => offer.brand_id === selectedBrand.id)
+    : [];
+  const brandEvents = selectedBrand
+    ? eventsByBrand[selectedBrand.id] ?? []
     : [];
 
   const chooseBrand = (brandId: string | null) => {
@@ -241,6 +248,24 @@ export default function BrandsDirectory({
             </button>
           ))}
         </div>
+      )}
+
+      {selectedBrand && brandEvents.length > 0 && (
+        <section className="mt-14">
+          <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
+          <h2 className="display-section mt-2 text-3xl text-navy sm:text-4xl">
+            {t("brands.upcomingEvents")}
+          </h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {brandEvents.map((event) => (
+              <BentoEventCard
+                key={event.id}
+                event={event}
+                showConfirmedBrands={false}
+              />
+            ))}
+          </div>
+        </section>
       )}
 
       <section className="mt-14">

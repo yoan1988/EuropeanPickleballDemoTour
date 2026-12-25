@@ -607,3 +607,70 @@ export async function getPublicBrandBySlug(slug: string, locale = "en") {
     events,
   };
 }
+
+export async function getPublicUpcomingEventsByBrand(
+  locale = "en",
+): Promise<Record<string, EventWithBrands[]>> {
+  const admin = createAdminClient();
+  const [requestsRes, invoicesRes, eventsRes] = await Promise.all([
+    admin
+      .from("brand_event_requests")
+      .select("brand_id, event_id")
+      .eq("status", "paid"),
+    admin
+      .from("brand_invoices")
+      .select("brand_id, event_id")
+      .eq("status", "paid")
+      .not("event_id", "is", null),
+    admin
+      .from("events")
+      .select("*")
+      .eq("status", "upcoming")
+      .order("start_date", { ascending: true })
+      .order("sort_order", { ascending: true }),
+  ]);
+  if (requestsRes.error) {
+    console.error("Failed to load paid brand event requests:", requestsRes.error.message);
+  }
+  if (invoicesRes.error) {
+    console.error("Failed to load paid brand event invoices:", invoicesRes.error.message);
+  }
+  if (eventsRes.error) {
+    console.error("Failed to load upcoming public events:", eventsRes.error.message);
+    return {};
+  }
+  const brandIdsByEvent = new Map<string, Set<string>>();
+  const addLink = (brandId: string | null, eventId: string | null) => {
+    if (!brandId || !eventId) return;
+    if (!brandIdsByEvent.has(eventId)) brandIdsByEvent.set(eventId, new Set());
+    brandIdsByEvent.get(eventId)!.add(brandId);
+  };
+  for (const row of (requestsRes.data ?? []) as { brand_id: string; event_id: string | null }[]) {
+    addLink(row.brand_id, row.event_id);
+  }
+  for (const row of (invoicesRes.data ?? []) as { brand_id: string; event_id: string | null }[]) {
+    addLink(row.brand_id, row.event_id);
+  }
+  if (brandIdsByEvent.size === 0) return {};
+
+  let eventRows = (eventsRes.data ?? []) as EventRow[];
+  if (locale !== "en" && eventRows.length > 0) {
+    const lookup = await getContentTranslations(locale);
+    eventRows = localizeRecords(lookup, "event", eventRows, [
+      "title",
+      "venue",
+      "description",
+      "country",
+    ]) as EventRow[];
+  }
+  const byBrand: Record<string, EventWithBrands[]> = {};
+  for (const event of eventRows) {
+    const brandIds = brandIdsByEvent.get(event.id);
+    if (!brandIds) continue;
+    const card: EventWithBrands = { ...event, brands: [], demoProducts: [] };
+    for (const brandId of brandIds) {
+      (byBrand[brandId] ??= []).push(card);
+    }
+  }
+  return byBrand;
+}

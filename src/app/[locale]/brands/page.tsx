@@ -6,6 +6,7 @@ import { getBrands, getEvents, getSettings } from "@/lib/data";
 import {
   getPublicCatalogOffers,
   getPublicCatalogProducts,
+  getPublicUpcomingEventsByBrand,
 } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
@@ -36,12 +37,13 @@ export default async function BrandsPage({
   searchParams: Promise<{ brand?: string }>;
 }) {
   const [{ locale }, search] = await Promise.all([params, searchParams]);
-  const [settings, brands, products, offers, allEvents] = await Promise.all([
+  const [settings, brands, products, offers, allEvents, eventsByBrand] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
     getPublicCatalogProducts(locale),
     getPublicCatalogOffers(locale),
     getEvents(locale),
+    getPublicUpcomingEventsByBrand(locale),
   ]);
   const events = allEvents.map((event) => ({
     id: event.id,
@@ -62,6 +64,7 @@ export default async function BrandsPage({
             products={products}
             offers={offers}
             events={events}
+            eventsByBrand={eventsByBrand}
             initialBrandId={search.brand ?? null}
           />
         </div>
