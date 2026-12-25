@@ -34,6 +34,7 @@ export default function EventForm({
   countries,
   regions,
   pricingMap,
+  staffList = [],
 }: {
   brands: Brand[];
   products?: ProductFormOption[];
@@ -41,6 +42,7 @@ export default function EventForm({
   countries: MarketCountry[];
   regions: { regionCode: string; regionName: string }[];
   pricingMap: Record<string, number>;
+  staffList?: { id: string; email: string; active: boolean }[];
 }) {
   const [state, formAction, pending] = useActionState(
     saveEvent,
@@ -197,6 +199,18 @@ export default function EventForm({
             </select>
             <p className="mt-1 text-xs text-muted">Set automatically when the country is in the market list.</p>
             <FieldError errors={state.fieldErrors} name="region" />
+          </div>
+
+          <div>
+            <label className="admin-label" htmlFor="event-manager">Event manager (admin staff)</label>
+            <select id="event-manager" name="manager_staff_id" defaultValue={event?.manager_staff_id ?? ""} className="admin-input">
+              <option value="">Unassigned (admin only)</option>
+              {staffList.filter((member) => member.active || member.id === event?.manager_staff_id).map((member) => (
+                <option key={member.id} value={member.id}>{member.email}</option>
+              ))}
+            </select>
+            <FieldError errors={state.fieldErrors} name="manager_staff_id" />
+            <p className="mt-1 text-xs text-muted">This staff member can add and manage event expenses and receipts in Accounting.</p>
           </div>
 
           <div className="rounded-xl border border-brand/25 bg-brand/5 p-4 sm:col-span-2">

@@ -36,6 +36,7 @@ export async function saveEvent(
   const status = value(formData, "status") as EventStatus;
   const description = value(formData, "description");
   const rawExternalUrl = value(formData, "external_url");
+  const managerStaffId = value(formData, "manager_staff_id");
   const brandIds = Array.from(
     new Set(formData.getAll("brand_ids").map((item) => String(item)).filter(Boolean)),
   );
@@ -79,6 +80,17 @@ export async function saveEvent(
   }
 
   const supabase = createAdminClient();
+  let validManagerStaffId: string | null = null;
+  if (managerStaffId) {
+    const { data: manager } = await supabase
+      .from("staff_users")
+      .select("id")
+      .eq("id", managerStaffId)
+      .eq("active", true)
+      .maybeSingle();
+    if (!manager) fieldErrors.manager_staff_id = "Select an active staff member.";
+    else validManagerStaffId = managerStaffId;
+  }
 
   if (demoProductIds.length > 0) {
     const { data: productRows, error: productError } = await supabase
@@ -160,6 +172,7 @@ export async function saveEvent(
     price_cents: eventPricing.amountCents,
     pricing_track: eventPricing.track,
     currency: eventPricing.currency,
+    manager_staff_id: validManagerStaffId,
     updated_at: new Date().toISOString(),
   };
 

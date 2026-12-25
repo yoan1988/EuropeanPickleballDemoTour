@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { createContact, type CreateContactState } from "@/actions/admin-enquiries";
 import type { RegionRow } from "@/lib/regions";
+import ContactFields from "@/components/admin/ContactFields";
+import { AdminFieldError } from "@/components/admin/AdminAlert";
 
 const initial: CreateContactState = {};
 
@@ -30,74 +32,16 @@ export default function AddContactForm({
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="admin-label" htmlFor="c-type">Type *</label>
-          <select id="c-type" name="type" value={type} onChange={(event) => setType(event.target.value)} className="admin-input">
-            <option value="brand">Brand</option>
-            <option value="club">Club & organizer</option>
-            <option value="player">Player</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-name">Contact name *</label>
-          <input id="c-name" name="contact_name" required className="admin-input" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-email">Email *</label>
-          <input id="c-email" name="email" type="email" required className="admin-input" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-org">Organization</label>
-          <input id="c-org" name="organization" className="admin-input" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-role">Role / position</label>
-          <input id="c-role" name="role_title" maxLength={160} className="admin-input" placeholder="e.g. Marketing manager, Club president" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-region">Region *</label>
-          <select id="c-region" name="region" required className="admin-input">
-            <option value="">Select region</option>
-            {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-country">Country *</label>
-          <input id="c-country" name="country" required list="c-country-options" className="admin-input" />
-          <datalist id="c-country-options">
-            {(staffCountries.length > 0 ? staffCountries : countryOptions).map((country) => <option key={country} value={country} />)}
-          </datalist>
-          {staffCountries.length > 0 && (
-            <p className="mt-1 text-xs text-muted">Allowed countries: {staffCountries.join(", ")}</p>
-          )}
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-city">City</label>
-          <input id="c-city" name="city" className="admin-input" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-website">Website</label>
-          <input id="c-website" name="website" className="admin-input" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-instagram">Instagram</label>
-          <input id="c-instagram" name="instagram" className="admin-input" />
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="c-dates">Preferred dates</label>
-          <input id="c-dates" name="preferred_dates" className="admin-input" />
-        </div>
-        {type === "club" && (
-          <div>
-            <label className="admin-label" htmlFor="c-participants">Estimated participants *</label>
-            <input id="c-participants" name="estimated_participants" type="number" min={10} max={100} step={10} defaultValue={10} required className="admin-input" />
-            <p className="mt-1 text-xs text-muted">10 to 100; 100 = 100+.</p>
-          </div>
-        )}
+        <ContactFields
+          variant="add"
+          idPrefix="c"
+          regions={regions}
+          countryOptions={countryOptions}
+          typeValue={type}
+          onTypeChange={setType}
+        />
         <div className="sm:col-span-2">
-          <label className="admin-label" htmlFor="c-message">Message / context</label>
-          <textarea id="c-message" name="message" rows={4} className="admin-input" />
+          <AdminFieldError errors={state.fieldErrors} name="contact_name" />
         </div>
         {autoAssignStaff ? (
           <div className="sm:col-span-2 rounded-xl bg-ice px-4 py-3 text-xs leading-relaxed text-navy">
@@ -112,10 +56,13 @@ export default function AddContactForm({
                 <option key={member.id} value={member.id}>{member.email}</option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-muted">Admin sees every contact. Assign to one staff member to let only admin and that staff member see it. You can change this later.</p>
+            <p className="mt-1 text-xs text-muted">Admin sees every contact. Assign to one staff member so only admin and that staff member see it. You can change this later.</p>
           </div>
         )}
       </div>
+      {staffCountries.length > 0 && (
+        <p className="mt-3 text-xs text-muted">Allowed countries: {staffCountries.join(", ")}</p>
+      )}
       <button type="submit" className="btn btn-primary btn-sm mt-5" disabled={pending}>
         {pending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
         {pending ? "Adding…" : "Add contact to pipeline"}

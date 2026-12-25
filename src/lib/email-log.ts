@@ -6,6 +6,7 @@ import type {
   EmailMessage,
 } from "@/lib/types";
 import { CONTACT_EMAIL } from "@/lib/site";
+import type { EmailAttachment } from "@/lib/types";
 
 export interface EmailContact {
   source: EmailContactSource;
@@ -47,6 +48,7 @@ export async function logOutboundEmail({
   contact,
   createdByEmail,
   assignedStaffId,
+  attachments,
 }: {
   to: string;
   subject: string;
@@ -57,29 +59,48 @@ export async function logOutboundEmail({
   contact?: EmailContact | null;
   createdByEmail?: string | null;
   assignedStaffId?: string | null;
+  attachments?: { filename: string; contentType: string; size: number; storagePath: string }[];
 }) {
   try {
     const resolvedContact = contact ?? (await findEmailContact(to));
     const admin = createAdminClient();
-    const { error: insertError } = await admin.from("email_messages").insert({
-      direction: "outbound",
-      status,
-      resend_email_id: resendId ?? null,
-      from_email: CONTACT_EMAIL,
-      from_name: "Pickleball Demo Tour",
-      to_emails: [to],
-      subject,
-      body_html: html,
-      error: error ?? null,
-      contact_source: resolvedContact?.source ?? null,
-      contact_id: resolvedContact?.id ?? null,
-      assigned_staff_id: assignedStaffId ?? null,
-      assigned_at: assignedStaffId ? new Date().toISOString() : null,
-      created_by_email: createdByEmail ?? null,
-      created_at: new Date().toISOString(),
-    });
+    const { data: inserted, error: insertError } = await admin
+      .from("email_messages")
+      .insert({
+        direction: "outbound",
+        status,
+        resend_email_id: resendId ?? null,
+        from_email: CONTACT_EMAIL,
+        from_name: "Pickleball Demo Tour",
+        to_emails: [to],
+        subject,
+        body_html: html,
+        error: error ?? null,
+        contact_source: resolvedContact?.source ?? null,
+        contact_id: resolvedContact?.id ?? null,
+        assigned_staff_id: assignedStaffId ?? null,
+        assigned_at: assignedStaffId ? new Date().toISOString() : null,
+        created_by_email: createdByEmail ?? null,
+        created_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
     if (insertError) {
       console.error("Failed to log outbound email:", insertError.message);
+    } else if (inserted && attachments?.length) {
+      const messageId = (inserted as { id: string }).id;
+      const { error: attachmentError } = await admin.from("email_attachments").insert(
+        attachments.map((item) => ({
+          email_message_id: messageId,
+          direction: "outbound",
+          filename: item.filename,
+          content_type: item.contentType,
+          size_bytes: item.size,
+          storage_path: item.storagePath,
+          fetch_error: null,
+        })),
+      );
+      if (attachmentError) console.error("Failed to log outbound attachments:", attachmentError.message);
     }
   } catch (logError) {
     console.error("Outbound email logging error:", logError);
@@ -110,7 +131,7 @@ export async function logInboundEmail({
   error?: string | null;
   contact?: EmailContact | null;
   createdAt?: string | null;
-}): Promise<boolean> {
+}): Promise<string | null> {
   try {
     const admin = createAdminClient();
     const { data: existing } = await admin
@@ -126,33 +147,37 @@ export async function logInboundEmail({
           .update({ body_text: bodyText ?? null, body_html: bodyHtml ?? null, error: error ?? null })
           .eq("id", row.id);
       }
-      return true;
+      return row.id;
     }
     const resolvedContact = contact ?? (await findEmailContact(fromEmail));
-    const { error: insertError } = await admin.from("email_messages").insert({
-      direction: "inbound",
-      status: "received",
-      resend_email_id: resendEmailId,
-      message_id: messageId ?? null,
-      from_email: fromEmail,
-      from_name: fromName ?? null,
-      to_emails: toEmails,
-      subject,
-      body_text: bodyText ?? null,
-      body_html: bodyHtml ?? null,
-      error: error ?? null,
-      contact_source: resolvedContact?.source ?? null,
-      contact_id: resolvedContact?.id ?? null,
-      created_at: createdAt || new Date().toISOString(),
-    });
-    if (insertError) {
-      console.error("Failed to log inbound email:", insertError.message);
-      return false;
+    const { data: inserted, error: insertError } = await admin
+      .from("email_messages")
+      .insert({
+        direction: "inbound",
+        status: "received",
+        resend_email_id: resendEmailId,
+        message_id: messageId ?? null,
+        from_email: fromEmail,
+        from_name: fromName ?? null,
+        to_emails: toEmails,
+        subject,
+        body_text: bodyText ?? null,
+        body_html: bodyHtml ?? null,
+        error: error ?? null,
+        contact_source: resolvedContact?.source ?? null,
+        contact_id: resolvedContact?.id ?? null,
+        created_at: createdAt || new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (insertError || !inserted) {
+      console.error("Failed to log inbound email:", insertError?.message);
+      return null;
     }
-    return true;
+    return (inserted as { id: string }).id;
   } catch (logError) {
     console.error("Inbound email logging error:", logError);
-    return false;
+    return null;
   }
 }
 
@@ -567,4 +592,33 @@ export async function getComposeContacts(context: AdminContext): Promise<Compose
     });
   }
   return options.sort((a, b) => a.label.localeCompare(b.label));
+}
+
+
+export async function getEmailAttachments(messageId: string): Promise<EmailAttachment[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("email_attachments")
+    .select("*")
+    .eq("email_message_id", messageId)
+    .order("created_at", { ascending: true });
+  if (error) {
+    console.error("Failed to load email attachments:", error.message);
+    return [];
+  }
+  return (data ?? []) as EmailAttachment[];
+}
+
+export async function getEmailAttachment(id: string): Promise<EmailAttachment | null> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("email_attachments")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("Failed to load email attachment:", error.message);
+    return null;
+  }
+  return (data as EmailAttachment | null) ?? null;
 }

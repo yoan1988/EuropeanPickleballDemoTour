@@ -6,6 +6,7 @@ import EventForm from "@/components/admin/EventForm";
 import { getAdminBrands } from "@/lib/data";
 import { getAdminApprovedProducts } from "@/lib/brand-portal";
 import { getMarketCountries, getEventPricingData } from "@/lib/event-pricing";
+import { getStaffList } from "@/lib/admin-crm";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +17,12 @@ export const metadata: Metadata = {
 
 export default async function NewEventPage() {
   await requireAdmin();
-  const [brands, products, countries, pricing] = await Promise.all([
+  const [brands, products, countries, pricing, staffList] = await Promise.all([
     getAdminBrands(),
     getAdminApprovedProducts(),
     getMarketCountries(),
     getEventPricingData(),
+    getStaffList(),
   ]);
   return (
     <div className="space-y-6">
@@ -45,6 +47,7 @@ export default async function NewEventPage() {
         countries={countries}
         regions={pricing.rows}
         pricingMap={pricing.map}
+        staffList={staffList}
       />
     </div>
   );

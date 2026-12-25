@@ -6,11 +6,12 @@ import {
   Download,
   FileText,
   Receipt,
-  Upload,
 } from "lucide-react";
 import InvoicePaidCheckbox from "@/components/admin/InvoicePaidCheckbox";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
-import { uploadInvoicePdf } from "@/actions/invoices";
+import { generateInvoiceDocument, sendInvoiceDocument } from "@/actions/admin-invoicing";
+import { getInvoiceSettings, missingInvoiceSettings } from "@/lib/invoice-settings";
+import AdminAlert from "@/components/admin/AdminAlert";
 import { getAllInvoices, getAdminEventRequests } from "@/lib/brand-portal";
 import { getInvoiceSignedUrl } from "@/lib/invoices";
 import { formatDateTime, formatEventDate } from "@/lib/format";
@@ -28,11 +29,11 @@ const PAGE_SIZE = 30;
 
 const STATUS_META = {
   requested: {
-    label: "Invoice requested",
+    label: "Quote requested",
     className: "bg-amber-100 text-amber-800",
   },
-  sent: { label: "PDF uploaded", className: "bg-blue-100 text-blue-800" },
-  paid: { label: "Paid", className: "bg-emerald-100 text-emerald-700" },
+  sent: { label: "Quote sent", className: "bg-blue-100 text-blue-800" },
+  paid: { label: "Invoice paid", className: "bg-emerald-100 text-emerald-700" },
 } as const;
 
 const REQUEST_STATUS_META = {
@@ -65,6 +66,8 @@ export default async function AdminInvoicesPage({
     uploaded?: string;
     paid?: string;
     error?: string;
+    generated?: string;
+    sent_doc?: string;
     tab?: string;
     status?: string;
     q?: string;
@@ -73,6 +76,8 @@ export default async function AdminInvoicesPage({
 }) {
   await requireAdmin();
   const params = await searchParams;
+  const invoiceSettings = await getInvoiceSettings();
+  const missingSetup = missingInvoiceSettings(invoiceSettings);
   const tab = params.tab === "selections" ? "selections" : "invoices";
   const q = (params.q ?? "").trim().toLowerCase();
   const page = Math.max(1, Number(params.page ?? "1") || 1);
@@ -109,8 +114,11 @@ export default async function AdminInvoicesPage({
   const invoicePages = Math.max(1, Math.ceil(filteredInvoices.length / PAGE_SIZE));
   const closedPage = Math.min(page, invoicePages);
   const pageInvoices = filteredInvoices.slice((closedPage - 1) * PAGE_SIZE, closedPage * PAGE_SIZE);
-  const signedUrls = await Promise.all(
-    pageInvoices.map((invoice) => getInvoiceSignedUrl(invoice.invoice_pdf_path)),
+  const pdfLinks = await Promise.all(
+    pageInvoices.map(async (invoice) => ({
+      quote: await getInvoiceSignedUrl(invoice.quote_pdf_path),
+      invoice: await getInvoiceSignedUrl(invoice.invoice_pdf_path),
+    })),
   );
 
   const filteredRequests = allRequests.filter((request) => {
@@ -197,6 +205,18 @@ export default async function AdminInvoicesPage({
         </Link>
       </div>
 
+      {missingSetup.length > 0 && (
+        <AdminAlert tone="warning">
+          PDF generation needs invoicing details: <strong>{missingSetup.join(", ")}</strong>.{" "}
+          <Link href="/admin/settings?tab=invoicing" className="font-700 underline">Open Invoicing settings</Link>
+        </AdminAlert>
+      )}
+      {params.generated && (
+        <AdminAlert tone="success">Document PDF generated and stored. It is available for admin and brand download.</AdminAlert>
+      )}
+      {params.sent_doc && (
+        <AdminAlert tone="success">Document emailed to the brand with the PDF attached.</AdminAlert>
+      )}
       {params.uploaded && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
@@ -252,14 +272,13 @@ export default async function AdminInvoicesPage({
               const brand = getBrand(invoice);
               const event = getEvent(invoice);
               const meta = STATUS_META[invoice.status];
-              const pdfUrl = signedUrls[index];
               return (
                 <article key={invoice.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">
-                          {event?.title ?? "Single event"}
+                          {invoice.status === "paid" ? "Invoice" : "Quote"} · {invoice.status === "paid" ? invoice.invoice_number ?? "Pending number" : invoice.quote_number ?? "Pending number"}
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${meta.className}`}>
                           {meta.label}
@@ -293,47 +312,53 @@ export default async function AdminInvoicesPage({
 
                   <div className="mt-5 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
                     <div>
-                      {pdfUrl ? (
-                        <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                          <Download size={15} />
-                          View / download PDF invoice
-                        </a>
-                      ) : (
-                        <p className="flex items-center gap-2 text-sm text-muted">
-                          <FileText size={16} />
-                          No PDF invoice uploaded yet.
-                        </p>
+                      <div className="flex flex-wrap gap-2">
+                        {pdfLinks[index]?.quote && (
+                          <a href={pdfLinks[index].quote as string} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                            <Download size={15} /> Download quote PDF
+                          </a>
+                        )}
+                        {pdfLinks[index]?.invoice && (
+                          <a href={pdfLinks[index].invoice as string} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                            <Download size={15} /> Download invoice PDF
+                          </a>
+                        )}
+                        {!pdfLinks[index]?.quote && !pdfLinks[index]?.invoice && (
+                          <p className="flex items-center gap-2 text-sm text-muted">
+                            <FileText size={16} /> No PDF generated yet.
+                          </p>
+                        )}
+                      </div>
+                      {invoice.document_error && (
+                        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{invoice.document_error}</p>
                       )}
-                      <form action={uploadInvoicePdf} className="mt-3 flex flex-wrap items-center gap-2">
-                        <input type="hidden" name="invoice_id" value={invoice.id} />
-                        <input
-                          type="file"
-                          name="invoice_pdf"
-                          accept="application/pdf"
-                          required
-                          className="block max-w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700"
-                        />
-                        <button type="submit" className="btn btn-primary btn-sm">
-                          <Upload size={15} />
-                          {pdfUrl ? "Replace PDF" : "Upload PDF"}
-                        </button>
-                      </form>
-                      <p className="mt-1 text-xs text-muted">
-                        PDF only - max 10 MB. The brand can download it from the Schedule billing section.
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <form action={generateInvoiceDocument}>
+                          <input type="hidden" name="invoice_id" value={invoice.id} />
+                          <button type="submit" className="btn btn-secondary btn-sm">
+                            {invoice.status === "paid" ? "Generate / regenerate invoice PDF" : "Generate / regenerate quote PDF"}
+                          </button>
+                        </form>
+                        <form action={sendInvoiceDocument}>
+                          <input type="hidden" name="invoice_id" value={invoice.id} />
+                          <button type="submit" className="btn btn-primary btn-sm">
+                            {invoice.status === "paid" ? "Send invoice to brand" : "Send quote to brand"}
+                          </button>
+                        </form>
+                      </div>
+                      <p className="mt-2 text-xs text-muted">
+                        PDFs use Settings → Invoicing legal/bank details and the brand billing details. Quotes and invoices are stored in the private invoices bucket.
                       </p>
                     </div>
                     <div className="flex flex-col items-start justify-center gap-2 rounded-xl bg-ice p-4 lg:items-end">
                       <InvoicePaidCheckbox
                         invoiceId={invoice.id}
                         paid={invoice.status === "paid"}
-                        disabled={!invoice.invoice_pdf_path}
                       />
                       <p className="text-xs text-muted">
                         {invoice.status === "paid"
-                          ? "Payment confirmed. Participation is validated."
-                          : !invoice.invoice_pdf_path
-                            ? "Upload the invoice PDF before confirming payment."
-                            : "Tick the checkbox once the brand has paid."}
+                          ? "Payment confirmed. The document is now a final invoice."
+                          : "Tick once payment is confirmed. This converts the quote into an invoice and generates the final invoice PDF."}
                       </p>
                     </div>
                   </div>

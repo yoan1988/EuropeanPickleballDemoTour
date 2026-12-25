@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 async function countRows(
   table: string,
   column: string,
-  value: string | string[],
+  value: string | string[] | boolean,
 ): Promise<number> {
   const admin = createAdminClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -37,23 +37,35 @@ export default async function AdminDashboardLayout({
 
   const badges: Record<string, number> = {};
   if (context.role === "admin") {
-    const [pendingApprovals, newEnquiries, requestedInvoices, requestedSelections] = await Promise.all([
+    const [pendingApprovals, newEnquiries, requestedInvoices, requestedSelections, pendingExpenses, unreadNotes] = await Promise.all([
       countRows("brand_submissions", "status", "pending"),
       countRows("enquiries", "status", "new"),
       countRows("brand_invoices", "status", "requested"),
       countRows("brand_event_requests", "status", "requested"),
+      countRows("expenses", "status", ["recorded", "submitted"]),
+      countRows("pipeline_note_threads", "admin_unread", true),
     ]);
     badges["/admin/approvals"] = pendingApprovals;
     badges["/admin/enquiries"] = newEnquiries;
     badges["/admin/invoices"] = requestedInvoices + requestedSelections;
+    badges["/admin/accounting"] = pendingExpenses;
+    badges["/admin/pipeline"] = unreadNotes;
   } else if (context.role === "staff" && staff) {
     const admin = createAdminClient();
-    const { count } = await admin
-      .from("enquiries")
-      .select("id", { count: "exact", head: true })
-      .eq("assigned_staff_id", staff.id)
-      .eq("status", "new");
+    const [{ count }, { count: noteCount }] = await Promise.all([
+      admin
+        .from("enquiries")
+        .select("id", { count: "exact", head: true })
+        .eq("assigned_staff_id", staff.id)
+        .eq("status", "new"),
+      admin
+        .from("pipeline_note_threads")
+        .select("id", { count: "exact", head: true })
+        .eq("to_staff_id", staff.id)
+        .eq("staff_unread", true),
+    ]);
     badges["/admin/enquiries"] = count ?? 0;
+    badges["/admin/pipeline"] = noteCount ?? 0;
   }
 
   return (

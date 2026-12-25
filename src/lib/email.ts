@@ -5,6 +5,8 @@ import { makeTranslator, type Messages, type Translator } from "@/lib/i18n-share
 import type { Enquiry } from "@/lib/types";
 import { CONTACT_EMAIL, EMAIL_FROM, SITE_URL } from "@/lib/site";
 import { logOutboundEmail, type EmailContact } from "@/lib/email-log";
+import type { StagedEmailAttachment } from "@/lib/email-attachments";
+import type { EmailSignature } from "@/lib/email-signatures";
 
 function escapeHtml(value: string): string {
   return value
@@ -51,6 +53,7 @@ async function sendMail({
   contact,
   createdByEmail,
   assignedStaffId,
+  attachments,
 }: {
   to: string;
   subject: string;
@@ -59,6 +62,7 @@ async function sendMail({
   contact?: EmailContact | null;
   createdByEmail?: string | null;
   assignedStaffId?: string | null;
+  attachments?: StagedEmailAttachment[];
 }): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -80,13 +84,24 @@ async function sendMail({
         reply_to: replyTo || CONTACT_EMAIL,
         subject,
         html,
+        ...(attachments && attachments.length > 0
+          ? {
+              attachments: attachments.map((item) => ({
+                filename: item.filename,
+                content: item.contentBase64,
+              })),
+            }
+          : {}),
       }),
     });
     if (!response.ok) {
       const text = await response.text();
       console.error("[email] Resend error:", response.status, text.slice(0, 300));
       const error = `Resend HTTP ${response.status}`;
-      await logOutboundEmail({ to, subject, html, status: "failed", error, contact, createdByEmail, assignedStaffId });
+      await logOutboundEmail({
+        to, subject, html, status: "failed", error, contact, createdByEmail, assignedStaffId,
+        attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
+      });
       return { sent: false, error };
     }
     let resendId: string | null = null;
@@ -105,12 +120,16 @@ async function sendMail({
       contact,
       createdByEmail,
       assignedStaffId,
+      attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
     });
     return { sent: true, resendId };
   } catch (error) {
     console.error("[email] Failed to send:", error);
     const message = "Network error";
-    await logOutboundEmail({ to, subject, html, status: "failed", error: message, contact, createdByEmail, assignedStaffId });
+    await logOutboundEmail({
+      to, subject, html, status: "failed", error: message, contact, createdByEmail, assignedStaffId,
+      attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
+    });
     return { sent: false, error: message };
   }
 }
@@ -606,6 +625,8 @@ export async function sendAdminReplyEmail({
   contact,
   createdByEmail,
   assignedStaffId,
+  attachments,
+  signature,
 }: {
   to: string;
   subject: string;
@@ -613,6 +634,8 @@ export async function sendAdminReplyEmail({
   contact?: EmailContact | null;
   createdByEmail?: string | null;
   assignedStaffId?: string | null;
+  attachments?: StagedEmailAttachment[];
+  signature?: EmailSignature | null;
 }): Promise<MailResult> {
   const paragraphs = body
     .split(/\n{2,}/)
@@ -620,9 +643,13 @@ export async function sendAdminReplyEmail({
     .filter(Boolean)
     .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155">${escapeHtml(item).replaceAll("\n", "<br>")}</p>`)
     .join("");
+  const signatureHtml =
+    signature && signature.enabled && signature.displayName
+      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#334155"><tr><td><p style="margin:0 0 4px">Kind regards,</p><p style="margin:0;font-size:15px;font-weight:700;color:#142038">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}<p style="margin:0;color:#5b6675">${escapeHtml(signature.email)}${signature.phone ? ` · ${escapeHtml(signature.phone)}` : ""}</p></td></tr></table>`
+      : "";
   const html = layout({
     title: subject,
-    content: `${paragraphs}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">Pickleball Demo Tour · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${CONTACT_EMAIL}</a></p>`,
+    content: `${paragraphs}${signatureHtml}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">Pickleball Demo Tour · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${CONTACT_EMAIL}</a></p>`,
   });
   return sendMail({
     to,
@@ -632,5 +659,6 @@ export async function sendAdminReplyEmail({
     contact,
     createdByEmail,
     assignedStaffId,
+    attachments,
   });
 }

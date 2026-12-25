@@ -112,7 +112,20 @@ export default async function AdminTranslationsPage({
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-1.5">
+      <form method="get" action="/admin/translations" className="mt-5 flex flex-wrap items-end gap-2 lg:hidden">
+        <input type="hidden" name="tab" value={tab} />
+        {query && <input type="hidden" name="q" value={query} />}
+        <div className="min-w-0 flex-1">
+          <label className="admin-label" htmlFor="translations-language">Language</label>
+          <select id="translations-language" name="locale" defaultValue={locale} className="field-input w-full min-w-0">
+            {languages.map((language) => (
+              <option key={language.code} value={language.code}>{language.native_name} ({language.code})</option>
+            ))}
+          </select>
+        </div>
+        <button type="submit" className="btn btn-secondary btn-sm">Apply</button>
+      </form>
+      <div className="mt-5 hidden flex-wrap gap-1.5 lg:flex">
         {languages.map((language) => (
           <Link
             key={language.code}
@@ -129,7 +142,7 @@ export default async function AdminTranslationsPage({
       <form className="mt-5 flex flex-wrap items-center gap-2" action="/admin/translations" method="get">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="tab" value={tab} />
-        <input name="q" defaultValue={query} placeholder="Search keys or translations" className="field-input h-10 max-w-sm" />
+        <input name="q" defaultValue={query} placeholder="Search keys or translations" className="field-input h-10 min-w-0 w-full sm:max-w-sm" />
         <button type="submit" className="btn btn-secondary btn-sm">Search</button>
         <span className="text-xs text-muted">{total} entries</span>
       </form>
@@ -144,7 +157,7 @@ export default async function AdminTranslationsPage({
                 <p className="break-all font-mono text-xs font-600 text-navy">{row.key}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">{english[row.key]}</p>
               </div>
-              <textarea name="value" defaultValue={row.value} rows={2} className="field-input lg:col-span-8" />
+              <textarea name="value" defaultValue={row.value} rows={2} className="field-input min-w-0 w-full lg:col-span-8" />
               <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
             </form>
           ))}
@@ -154,21 +167,21 @@ export default async function AdminTranslationsPage({
         <div className="mt-5 space-y-2">
           <form action={saveContentTranslation} className="grid gap-2 rounded-xl border border-dashed border-line bg-ice/50 p-4 lg:grid-cols-12">
             <input type="hidden" name="locale" value={locale} />
-            <select name="entity_type" defaultValue="" aria-label="Entity type" className="field-input lg:col-span-2" required>
+            <select name="entity_type" defaultValue="" aria-label="Entity type" className="field-input min-w-0 w-full lg:col-span-2" required>
               <option value="">Entity type...</option>
               {["event","brand","product","offer","tester","setting"].map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </select>
-            <input name="entity_id" list="content-entity-options" placeholder="Select entity or type ID/key" aria-label="Entity ID" className="field-input lg:col-span-3" required />
+            <input name="entity_id" list="content-entity-options" placeholder="Select entity or type ID/key" aria-label="Entity ID" className="field-input min-w-0 w-full lg:col-span-3" required />
             <datalist id="content-entity-options">
               {entityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </datalist>
-            <input name="field" list="content-field-options" placeholder="Field (title, description, ...)" aria-label="Translation field" className="field-input lg:col-span-2" required />
+            <input name="field" list="content-field-options" placeholder="Field (title, description, ...)" aria-label="Translation field" className="field-input min-w-0 w-full lg:col-span-2" required />
             <datalist id="content-field-options">
               {["title","description","venue","name","summary","content","address","value"].map((field) => <option key={field} value={field} />)}
             </datalist>
-            <textarea name="value" placeholder="Translated value" rows={2} className="field-input lg:col-span-4" required />
+            <textarea name="value" placeholder="Translated value" rows={2} className="field-input min-w-0 w-full lg:col-span-4" required />
             <button type="submit" className="btn btn-secondary btn-sm self-start lg:col-span-1">Add</button>
           </form>
           {contentRows.map((row) => (
@@ -185,7 +198,7 @@ export default async function AdminTranslationsPage({
                 <p className="font-mono text-xs font-600 text-navy">{row.entity_type} / {row.field}</p>
                 <p className="mt-1 break-all font-mono text-[0.68rem] text-muted">{row.entity_id}</p>
               </div>
-              <textarea name="value" defaultValue={row.value} rows={3} className="field-input lg:col-span-8" />
+              <textarea name="value" defaultValue={row.value} rows={3} className="field-input min-w-0 w-full lg:col-span-8" />
               <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
             </form>
           ))}

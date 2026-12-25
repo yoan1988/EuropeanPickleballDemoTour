@@ -4,19 +4,32 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import {
+  getEmailAttachment,
   getEmailContactDetails,
   getScopedEmailMessage,
   type EmailContact,
 } from "@/lib/email-log";
+import {
+  retryInboundEmailAttachment,
+  stageOutboundEmailAttachments,
+} from "@/lib/email-attachments";
 import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
 import { sendAdminReplyEmail } from "@/lib/email";
+import { resolveSignatureForContext } from "@/lib/email-signatures";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRegions } from "@/lib/regions";
-import { scopeAllowed } from "@/lib/admin-scope";
 import { isEmail } from "@/lib/validation";
+import { readContactFormValues, validateContactCore } from "@/lib/contact-fields";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
+}
+
+async function attachmentsFromForm(formData: FormData) {
+  const files = formData
+    .getAll("attachments")
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+  return stageOutboundEmailAttachments(files);
 }
 
 async function staffCanUseContact(
@@ -78,6 +91,9 @@ export async function replyToEmail(formData: FormData): Promise<void> {
     redirect(`/admin/emails/${id}?error=invalid`);
   }
   const subject = /^re:/i.test(rawSubject) ? rawSubject : `Re: ${rawSubject}`;
+  const staged = await attachmentsFromForm(formData);
+  if (staged.error) redirect(`/admin/emails/${id}?error=attachment`);
+  const signature = await resolveSignatureForContext(context);
 
   const result = await sendAdminReplyEmail({
     to,
@@ -86,6 +102,8 @@ export async function replyToEmail(formData: FormData): Promise<void> {
     contact,
     createdByEmail: context.user.email ?? null,
     assignedStaffId: message.assigned_staff_id ?? null,
+    attachments: staged.attachments,
+    signature,
   });
   if (!result.sent) {
     redirect(`/admin/emails/${id}?error=send`);
@@ -125,12 +143,18 @@ export async function sendNewContactEmail(formData: FormData): Promise<void> {
     redirect(`${back}&error=invalid`);
   }
 
+  const staged = await attachmentsFromForm(formData);
+  if (staged.error) redirect(`${back}&error=attachment`);
+  const signature = await resolveSignatureForContext(context);
+
   const result = await sendAdminReplyEmail({
     to,
     subject,
     body,
     contact,
     createdByEmail: context.user.email ?? null,
+    attachments: staged.attachments,
+    signature,
   });
   if (!result.sent) {
     redirect(`${back}&error=send`);
@@ -179,6 +203,20 @@ export async function assignIncomingEmail(formData: FormData): Promise<void> {
   redirect(`/admin/emails/${id}?assigned=1`);
 }
 
+export async function retryEmailAttachment(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const attachmentId = value(formData, "attachment_id");
+  const emailId = value(formData, "email_id");
+  const attachment = await getEmailAttachment(attachmentId);
+  const message = await getScopedEmailMessage(context, emailId);
+  if (!attachment || !message || attachment.email_message_id !== message.id) {
+    redirect("/admin/emails");
+  }
+  await retryInboundEmailAttachment(attachmentId);
+  revalidatePath(`/admin/emails/${emailId}`);
+  redirect(`/admin/emails/${emailId}?attachment_retry=1`);
+}
+
 export async function deleteEmailMessage(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = value(formData, "id");
@@ -191,7 +229,6 @@ export async function deleteEmailMessage(formData: FormData): Promise<void> {
 }
 
 
-const CONTACT_TYPES = ["brand", "club", "player", "other"] as const;
 
 export async function attachEmailToContact(formData: FormData): Promise<void> {
   const context = await requireStaffContext();
@@ -239,30 +276,21 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
   if (!message) redirect("/admin/emails");
   if (message.contact_id) redirect(`/admin/emails/${emailId}?error=has_contact`);
 
-  const type = value(formData, "type");
-  const contactName = value(formData, "contact_name");
-  const email = value(formData, "email").toLowerCase();
-  const organization = value(formData, "organization");
-  const roleTitle = value(formData, "role_title");
-  const region = value(formData, "region");
-  const country = value(formData, "country");
-  const city = value(formData, "city");
-
-  if (
-    !(CONTACT_TYPES as readonly string[]).includes(type) ||
-    contactName.length < 2 ||
-    !isEmail(email) ||
-    !region ||
-    !country
-  ) {
-    redirect(`/admin/emails/${emailId}?error=contact_invalid`);
-  }
+  const values = readContactFormValues(formData);
   const regions = await getRegions();
-  if (!regions.some((item) => item.code === region)) {
+  if (Object.keys(validateContactCore(values, regions)).length > 0) {
     redirect(`/admin/emails/${emailId}?error=contact_invalid`);
   }
-  if (!scopeAllowed(context, { region, country })) {
-    redirect(`/admin/emails/${emailId}?error=contact_scope`);
+  if (context.role === "staff") {
+    const staff = context.staff;
+    if (
+      (values.region && !(staff?.regions ?? []).includes(values.region)) ||
+      (values.country &&
+        (staff?.countries ?? []).length > 0 &&
+        !(staff?.countries ?? []).includes(values.country))
+    ) {
+      redirect(`/admin/emails/${emailId}?error=contact_scope`);
+    }
   }
 
   const admin = createAdminClient();
@@ -284,14 +312,14 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
   const { data: inserted, error } = await admin
     .from("enquiries")
     .insert({
-      type,
-      contact_name: contactName.slice(0, 200),
-      email: email.slice(0, 254),
-      organization: organization ? organization.slice(0, 200) : null,
-      role_title: roleTitle ? roleTitle.slice(0, 160) : null,
-      region,
-      country: country.slice(0, 120),
-      city: city ? city.slice(0, 120) : null,
+      type: values.type,
+      contact_name: values.contact_name.slice(0, 200),
+      email: values.email.slice(0, 254),
+      organization: values.organization ? values.organization.slice(0, 200) : null,
+      role_title: values.role_title ? values.role_title.slice(0, 160) : null,
+      region: values.region || null,
+      country: values.country ? values.country.slice(0, 120) : null,
+      city: values.city ? values.city.slice(0, 120) : null,
       message: `Email from ${message.from_email}${message.subject ? ` — ${message.subject}` : ""}`.slice(0, 5000),
       estimated_participants: null,
       next_action_date: null,

@@ -7,6 +7,7 @@ import {
   getScopedEnquiry,
   getContactNotes,
   getStaffList,
+  getStaffCountryOptions,
 } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import {
@@ -17,6 +18,7 @@ import { deleteEnquiry } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactEmails from "@/components/admin/ContactEmails";
 import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
+import ContactFields from "@/components/admin/ContactFields";
 import { getContactEmails } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
 import { NEXT_ACTION_TIME_OPTIONS } from "@/lib/next-action";
@@ -54,9 +56,10 @@ export default async function AdminEnquiryDetailPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const enquiry = await getScopedEnquiry(context, id);
   if (!enquiry) notFound();
-  const [notes, regions, emails, staffList] = await Promise.all([
+  const [notes, regions, countryOptions, emails, staffList] = await Promise.all([
     getContactNotes("enquiry", id),
     getRegions(),
+    getStaffCountryOptions(),
     getContactEmails("enquiry", id, 20, context),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
@@ -138,113 +141,72 @@ export default async function AdminEnquiryDetailPage({
             {isWebsiteSubmission && (
               <p className="mt-1 text-xs text-muted">These fields are managed by the tour team. Submitted contact details and the message remain unchanged.</p>
             )}
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {!isWebsiteSubmission && (
-                <>
-                  <div>
-                    <label className="admin-label" htmlFor="e-type">Type *</label>
-                    <select id="e-type" name="type" defaultValue={enquiry.type} className="admin-input">
-                      <option value="brand">Brand</option>
-                      <option value="club">Club & organizer</option>
-                      <option value="player">Player</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-                </>
-              )}
-              <div>
-                <label className="admin-label" htmlFor="e-status">Pipeline status *</label>
-                <select id="e-status" name="status" defaultValue={enquiry.status} className="admin-input">
-                  {STATUS_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </div>
-              {!isWebsiteSubmission && (
-                <>
-                  <div>
-                    <label className="admin-label" htmlFor="e-name">Contact name *</label>
-                    <input id="e-name" name="contact_name" defaultValue={enquiry.contact_name} required className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-email">Email *</label>
-                    <input id="e-email" name="email" type="email" defaultValue={enquiry.email} required className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-org">Organization</label>
-                    <input id="e-org" name="organization" defaultValue={enquiry.organization ?? ""} className="admin-input" />
-                  </div>
-                </>
-              )}
-              <div>
-                <label className="admin-label" htmlFor="e-role">Role / position</label>
-                <input id="e-role" name="role_title" maxLength={160} defaultValue={enquiry.role_title ?? ""} className="admin-input" />
-              </div>
-              {!isWebsiteSubmission && (
-                <>
-                  <div>
-                    <label className="admin-label" htmlFor="e-region">Region</label>
-                    <select id="e-region" name="region" defaultValue={enquiry.region ?? ""} className="admin-input">
-                      <option value="">—</option>
-                      {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-country">Country</label>
-                    <input id="e-country" name="country" defaultValue={enquiry.country ?? ""} className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-city">City</label>
-                    <input id="e-city" name="city" defaultValue={enquiry.city ?? ""} className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-website">Website</label>
-                    <input id="e-website" name="website" defaultValue={enquiry.website ?? ""} className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-instagram">Instagram</label>
-                    <input id="e-instagram" name="instagram" defaultValue={enquiry.instagram ?? ""} className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-dates">Preferred dates</label>
-                    <input id="e-dates" name="preferred_dates" defaultValue={enquiry.preferred_dates ?? ""} className="admin-input" />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="e-participants">Estimated participants (club)</label>
-                    <input id="e-participants" name="estimated_participants" type="number" min={10} max={100} step={10} defaultValue={enquiry.estimated_participants ?? ""} className="admin-input" placeholder="10–100 (100 = 100+)" />
-                  </div>
-                </>
-              )}
-              <div className="sm:col-span-2">
-                <label className="admin-label" htmlFor="e-next-action">Next action due (date &amp; time)</label>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    id="e-next-action"
-                    name="next_action_date"
-                    type="date"
-                    aria-label="Next action date"
-                    defaultValue={enquiry.next_action_date ?? ""}
-                    className="admin-input"
-                  />
-                  <select
-                    id="e-next-action-time"
-                    name="next_action_time"
-                    aria-label="Next action time"
-                    defaultValue={enquiry.next_action_time ?? ""}
-                    className="admin-input"
-                  >
-                    <option value="">No time</option>
-                    {NEXT_ACTION_TIME_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
+            {isWebsiteSubmission ? (
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="admin-label" htmlFor="e-status">Pipeline status *</label>
+                  <select id="e-status" name="status" defaultValue={enquiry.status} className="admin-input">
+                    {STATUS_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </div>
-              </div>
-              {!isWebsiteSubmission && (
-                <div className="sm:col-span-2">
-                  <label className="admin-label" htmlFor="e-message">Message</label>
-                  <textarea id="e-message" name="message" rows={5} defaultValue={enquiry.message} className="admin-input" />
+                <div>
+                  <label className="admin-label" htmlFor="e-role">Role / position</label>
+                  <input id="e-role" name="role_title" maxLength={160} defaultValue={enquiry.role_title ?? ""} className="admin-input" />
                 </div>
-              )}
-            </div>
+                <div className="sm:col-span-2">
+                  <label className="admin-label" htmlFor="e-next-action">Next action due (date &amp; time)</label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <input id="e-next-action" name="next_action_date" type="date" aria-label="Next action date" defaultValue={enquiry.next_action_date ?? ""} className="admin-input" />
+                    <select id="e-next-action-time" name="next_action_time" aria-label="Next action time" defaultValue={enquiry.next_action_time ?? ""} className="admin-input">
+                      <option value="">No time</option>
+                      {NEXT_ACTION_TIME_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <ContactFields
+                  variant="edit"
+                  idPrefix="e"
+                  regions={regions}
+                  countryOptions={countryOptions}
+                  values={{
+                    type: enquiry.type,
+                    contact_name: enquiry.contact_name,
+                    email: enquiry.email,
+                    organization: enquiry.organization,
+                    role_title: enquiry.role_title,
+                    region: enquiry.region,
+                    country: enquiry.country,
+                    city: enquiry.city,
+                    website: enquiry.website,
+                    instagram: enquiry.instagram,
+                    preferred_dates: enquiry.preferred_dates,
+                    estimated_participants: enquiry.estimated_participants,
+                    message: enquiry.message,
+                  }}
+                  includeStatusSlot={
+                    <div>
+                      <label className="admin-label" htmlFor="e-status">Pipeline status *</label>
+                      <select id="e-status" name="status" defaultValue={enquiry.status} className="admin-input">
+                        {STATUS_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                    </div>
+                  }
+                />
+                <div className="sm:col-span-2">
+                  <label className="admin-label" htmlFor="e-next-action">Next action due (date &amp; time)</label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <input id="e-next-action" name="next_action_date" type="date" aria-label="Next action date" defaultValue={enquiry.next_action_date ?? ""} className="admin-input" />
+                    <select id="e-next-action-time" name="next_action_time" aria-label="Next action time" defaultValue={enquiry.next_action_time ?? ""} className="admin-input">
+                      <option value="">No time</option>
+                      {NEXT_ACTION_TIME_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
             <button type="submit" className="btn btn-primary btn-sm mt-5">Save enquiry</button>
           </form>
 

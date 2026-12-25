@@ -2,9 +2,19 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { logInboundEmail } from "@/lib/email-log";
 import { getIntegrationSecret } from "@/lib/integration-secrets";
+import { storeInboundEmailAttachments } from "@/lib/email-attachments";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+interface ReceivedAttachment {
+  id: string;
+  filename: string;
+  content_type?: string | null;
+  content_disposition?: string | null;
+  content_id?: string | null;
+  size?: number | null;
+}
 
 interface ReceivedPayload {
   from?: string;
@@ -16,6 +26,7 @@ interface ReceivedPayload {
   message_id?: string | null;
   created_at?: string | null;
   headers?: Record<string, string> | null;
+  attachments?: ReceivedAttachment[];
 }
 
 function bareEmail(value: string | null | undefined): string {
@@ -121,6 +132,7 @@ export async function POST(request: Request) {
       subject?: string;
       message_id?: string;
       created_at?: string;
+      attachments?: ReceivedAttachment[];
     };
   };
   try {
@@ -160,7 +172,7 @@ export async function POST(request: Request) {
     ? `${content.error}. Received message is recorded, but its body could not be loaded.`
     : null;
 
-  const saved = await logInboundEmail({
+  const storedMessageId = await logInboundEmail({
     resendEmailId: emailId,
     messageId: email?.message_id ?? event.data?.message_id ?? null,
     fromEmail: fromEmail || eventFrom.toLowerCase(),
@@ -172,8 +184,16 @@ export async function POST(request: Request) {
     error,
     createdAt: email?.created_at ?? event.data?.created_at ?? null,
   });
-  if (!saved) {
+  if (!storedMessageId) {
     return NextResponse.json({ error: "Could not store received email" }, { status: 500 });
+  }
+  const attachments = email?.attachments ?? event.data?.attachments ?? [];
+  if (attachments.length > 0) {
+    await storeInboundEmailAttachments({
+      messageId: storedMessageId,
+      emailId,
+      attachments,
+    });
   }
   return NextResponse.json({ received: true });
 }

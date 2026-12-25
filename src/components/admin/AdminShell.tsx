@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Calculator,
   CalendarDays,
   ClipboardCheck,
   Contact,
@@ -53,6 +54,7 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: "/admin/events", label: "Events", icon: CalendarDays },
       { href: "/admin/invoices", label: "Billing & invoices", icon: Receipt },
+      { href: "/admin/accounting", label: "Accounting", icon: Calculator },
     ],
   },
   {
@@ -82,6 +84,10 @@ const staffGroups: NavGroup[] = [
       { href: "/admin/contacts", label: "Contact directory", icon: Contact },
       { href: "/admin/testers", label: "Testers", icon: Users },
     ],
+  },
+  {
+    label: "Operations",
+    items: [{ href: "/admin/accounting", label: "Accounting", icon: Calculator }],
   },
 ];
 

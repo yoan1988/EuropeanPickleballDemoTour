@@ -13,6 +13,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   contact: "Select an accessible contact with a valid email address.",
   invalid: "Add a subject and message (max 5000 characters).",
   send: "The email could not be sent. Please check Resend configuration and try again.",
+  attachment: "An attachment is invalid, too large, or exceeds the 15 MB total limit.",
 };
 
 export default async function AdminComposeEmailPage({
@@ -50,7 +51,7 @@ export default async function AdminComposeEmailPage({
           <p className="mt-2 text-sm text-muted">Add a contact with an email address first, or check your assigned staff scope.</p>
         </div>
       ) : (
-        <form action={sendNewContactEmail} className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <form action={sendNewContactEmail} encType="multipart/form-data" className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div>
             <label className="admin-label" htmlFor="compose-contact-search">To contact *</label>
             <ContactPicker
@@ -72,6 +73,11 @@ export default async function AdminComposeEmailPage({
           <div>
             <label className="admin-label" htmlFor="compose-body">Message *</label>
             <textarea id="compose-body" name="body" rows={9} required maxLength={5000} className="admin-input" placeholder="Write your email..." />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="compose-attachments">Attachments (optional)</label>
+            <input id="compose-attachments" name="attachments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+            <p className="mt-1 text-xs text-muted">Up to 5 files, max 15 MB total. PDF, images, Office files, CSV, TXT or ZIP.</p>
           </div>
           <button type="submit" className="btn btn-primary btn-sm">Send email</button>
         </form>

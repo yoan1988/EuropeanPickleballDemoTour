@@ -5,13 +5,12 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
-import { isEmail, isValidDateString } from "@/lib/validation";
+import { isValidDateString } from "@/lib/validation";
+import { readContactFormValues, validateContactCore, validateParticipants } from "@/lib/contact-fields";
 import { isValidNextActionTime } from "@/lib/next-action";
 import { getRegions } from "@/lib/regions";
-import { scopeAllowed } from "@/lib/admin-scope";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
-const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
 
 function value(formData: FormData, key: string): string {
@@ -75,37 +74,28 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
     redirect(`/admin/enquiries/${id}?saved=1`);
   }
 
-  const type = value(formData, "type") as EnquiryType;
-  const contactName = value(formData, "contact_name");
-  const email = value(formData, "email").toLowerCase();
-  const organization = value(formData, "organization");
-  const region = value(formData, "region");
-  const country = value(formData, "country");
-  const city = value(formData, "city");
-  const website = value(formData, "website");
-  const instagram = value(formData, "instagram");
-  const preferredDates = value(formData, "preferred_dates");
-  const message = value(formData, "message");
-  const rawParticipants = value(formData, "estimated_participants");
-
-  if (
-    !TYPES.includes(type) ||
-    contactName.length < 2 ||
-    !isEmail(email) ||
-    !STATUSES.includes(status) ||
-    (rawNextAction && !isValidDateString(rawNextAction))
-  ) {
+  const values = readContactFormValues(formData);
+  const regions = await getRegions();
+  const coreErrors = validateContactCore(values, regions);
+  const participantResult = validateParticipants(values.type, values.rawParticipants);
+  if (Object.keys(coreErrors).length > 0) {
     redirect(`/admin/enquiries/${id}?error=invalid`);
   }
-
-  let participants: number | null = null;
-  if (type === "club") {
-    const parsed = Number(rawParticipants);
-    if (!Number.isInteger(parsed) || parsed < 10 || parsed > 100) {
-      redirect(`/admin/enquiries/${id}?error=participants`);
-    }
-    participants = parsed;
+  if (participantResult.error) {
+    redirect(`/admin/enquiries/${id}?error=participants`);
   }
+  const type = values.type as EnquiryType;
+  const contactName = values.contact_name;
+  const email = values.email;
+  const organization = values.organization;
+  const region = values.region;
+  const country = values.country;
+  const city = values.city;
+  const website = values.website;
+  const instagram = values.instagram;
+  const preferredDates = values.preferred_dates;
+  const message = values.message;
+  const participants = participantResult.value;
 
   const { error } = await admin
     .from("enquiries")
@@ -252,6 +242,7 @@ export async function updateEnquiryNextAction(formData: FormData): Promise<void>
 
 export interface CreateContactState {
   error?: string;
+  fieldErrors?: Record<string, string>;
 }
 
 export async function createContact(
@@ -259,45 +250,34 @@ export async function createContact(
   formData: FormData,
 ): Promise<CreateContactState> {
   const context = await requireStaffContext();
-  const type = value(formData, "type") as EnquiryType;
-  const contactName = value(formData, "contact_name");
-  const email = value(formData, "email").toLowerCase();
-  const organization = value(formData, "organization");
-  const roleTitle = value(formData, "role_title");
-  const region = value(formData, "region");
-  const country = value(formData, "country");
-  const city = value(formData, "city");
-  const website = value(formData, "website");
-  const instagram = value(formData, "instagram");
-  const preferredDates = value(formData, "preferred_dates");
-  const message = value(formData, "message");
-  const rawParticipants = value(formData, "estimated_participants");
+  const values = readContactFormValues(formData);
   const requestedStaffId = value(formData, "assigned_staff_id");
-
-  if (!TYPES.includes(type)) return { error: "Select a contact type." };
-  if (contactName.length < 2) return { error: "Contact name is required." };
-  if (!isEmail(email)) return { error: "Enter a valid email address." };
-  if (!region) return { error: "Select a region." };
-  if (!country) return { error: "Country is required." };
   const regions = await getRegions();
-  if (!regions.some((item) => item.code === region)) {
-    return { error: "Select a valid region." };
+  const coreErrors = validateContactCore(values, regions);
+  if (Object.keys(coreErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors: coreErrors };
   }
-  if (!scopeAllowed(context, { region, country })) {
-    return { error: "This region/country is outside your assigned scope." };
+  const participantResult = validateParticipants(values.type, values.rawParticipants);
+  if (participantResult.error) {
+    return { error: participantResult.error, fieldErrors: { estimated_participants: participantResult.error } };
   }
-  let participants: number | null = null;
-  if (type === "club") {
-    const parsed = Number(rawParticipants);
-    if (!Number.isInteger(parsed) || parsed < 10 || parsed > 100) {
-      return { error: "Participant estimate must be between 10 and 100." };
+  if (context.role === "staff") {
+    const staff = context.staff;
+    if (!staff) return { error: "Staff account could not be resolved." };
+    if (values.region && !(staff.regions ?? []).includes(values.region)) {
+      return { error: "This region is outside your assigned scope.", fieldErrors: { region: "Outside your assigned scope." } };
     }
-    participants = parsed;
+    if (
+      values.country &&
+      (staff.countries ?? []).length > 0 &&
+      !(staff.countries ?? []).includes(values.country)
+    ) {
+      return { error: "This country is outside your assigned scope.", fieldErrors: { country: "Outside your assigned scope." } };
+    }
   }
   const admin = createAdminClient();
   let assignedStaffId: string | null = null;
   if (context.role === "staff") {
-    // Staff-created contacts are automatically assigned to their creator + admin.
     if (!context.staff?.id) return { error: "Staff account could not be resolved." };
     assignedStaffId = context.staff.id;
   } else if (requestedStaffId) {
@@ -313,19 +293,19 @@ export async function createContact(
   const { data: inserted, error } = await admin
     .from("enquiries")
     .insert({
-      type,
-      contact_name: contactName.slice(0, 200),
-      email: email.slice(0, 254),
-      organization: organization ? organization.slice(0, 200) : null,
-      role_title: roleTitle ? roleTitle.slice(0, 160) : null,
-      region,
-      country: country.slice(0, 120),
-      city: city ? city.slice(0, 120) : null,
-      website: website ? website.slice(0, 300) : null,
-      instagram: instagram ? instagram.slice(0, 200) : null,
-      preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
-      message: message.slice(0, 5000),
-      estimated_participants: participants,
+      type: values.type,
+      contact_name: values.contact_name.slice(0, 200),
+      email: values.email.slice(0, 254),
+      organization: values.organization ? values.organization.slice(0, 200) : null,
+      role_title: values.role_title ? values.role_title.slice(0, 160) : null,
+      region: values.region || null,
+      country: values.country ? values.country.slice(0, 120) : null,
+      city: values.city ? values.city.slice(0, 120) : null,
+      website: values.website ? values.website.slice(0, 300) : null,
+      instagram: values.instagram ? values.instagram.slice(0, 200) : null,
+      preferred_dates: values.preferred_dates ? values.preferred_dates.slice(0, 200) : null,
+      message: values.message.slice(0, 5000),
+      estimated_participants: participantResult.value,
       next_action_date: null,
       status: "new",
       locale: "en",

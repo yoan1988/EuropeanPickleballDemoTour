@@ -9,6 +9,8 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactEmails from "@/components/admin/ContactEmails";
 import { getContactEmails } from "@/lib/email-log";
 import { addDemoPaddle, deleteDemoPaddle } from "@/actions/admin-brands";
+import { saveBrandBilling } from "@/actions/admin-invoicing";
+import AdminAlert from "@/components/admin/AdminAlert";
 import { getAdminBrand } from "@/lib/data";
 import {
   getAdminDemoPaddles,
@@ -24,11 +26,13 @@ export const metadata: Metadata = {
 
 export default async function EditBrandPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ billing_saved?: string; error?: string }>;
 }) {
   await requireAdmin();
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const [brand, demoPaddles, account, emails] = await Promise.all([
     getAdminBrand(id),
     getAdminDemoPaddles(id),
@@ -52,6 +56,13 @@ export default async function EditBrandPage({
         </h1>
         <p className="mt-2 text-sm text-muted">{brand.name}</p>
       </div>
+
+      {query.billing_saved && <AdminAlert tone="success">Brand billing details saved.</AdminAlert>}
+      {query.error && (
+        <AdminAlert tone="error">
+          {query.error === "billing_email" ? "Enter a valid billing email." : "Could not save brand billing details. Please try again."}
+        </AdminAlert>
+      )}
 
       <BrandForm brand={brand} />
 
@@ -138,6 +149,56 @@ export default async function EditBrandPage({
           )}
         </section>
       </div>
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">Invoice billing details</h2>
+        <p className="mt-1 text-sm text-muted">Used as “Bill To” on quotes and invoices. Legal name defaults to the brand name if left blank.</p>
+        {!brand.billing_address || !brand.billing_city || !brand.billing_country ? (
+          <AdminAlert tone="warning" className="mt-3">Billing address, city and country are required before a quote or invoice PDF can be generated for this brand.</AdminAlert>
+        ) : null}
+        <form action={saveBrandBilling} className="mt-4 grid gap-4 sm:grid-cols-2">
+          <input type="hidden" name="brand_id" value={brand.id} />
+          <div>
+            <label className="admin-label" htmlFor="brand-legal-name">Legal name</label>
+            <input id="brand-legal-name" name="legal_name" defaultValue={brand.legal_name ?? ""} maxLength={200} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-vat">VAT / tax number</label>
+            <input id="brand-vat" name="vat_number" defaultValue={brand.vat_number ?? ""} maxLength={80} className="admin-input" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="brand-billing-address">Billing address *</label>
+            <input id="brand-billing-address" name="billing_address" defaultValue={brand.billing_address ?? ""} maxLength={300} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-city">City *</label>
+            <input id="brand-billing-city" name="billing_city" defaultValue={brand.billing_city ?? ""} maxLength={120} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-postal">Postal code</label>
+            <input id="brand-billing-postal" name="billing_postal_code" defaultValue={brand.billing_postal_code ?? ""} maxLength={40} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-country">Country *</label>
+            <input id="brand-billing-country" name="billing_country" defaultValue={brand.billing_country ?? ""} maxLength={120} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-registration">Registration number</label>
+            <input id="brand-registration" name="registration_number" defaultValue={brand.registration_number ?? ""} maxLength={80} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-contact">Billing contact name</label>
+            <input id="brand-billing-contact" name="billing_contact_name" defaultValue={brand.billing_contact_name ?? ""} maxLength={160} className="admin-input" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-email">Billing email</label>
+            <input id="brand-billing-email" name="billing_email" type="email" defaultValue={brand.billing_email ?? ""} className="admin-input" />
+          </div>
+          <div className="sm:col-span-2">
+            <button type="submit" className="btn btn-primary btn-sm">Save billing details</button>
+          </div>
+        </form>
+      </section>
 
       <ContactEmails messages={emails} composeHref={`/admin/emails/new?contact=brand:${brand.id}`} />
     </div>

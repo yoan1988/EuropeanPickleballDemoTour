@@ -10,6 +10,15 @@ export interface Brand {
   name: string;
   description?: string | null;
   contact_email?: string | null;
+  legal_name?: string | null;
+  billing_address?: string | null;
+  billing_city?: string | null;
+  billing_postal_code?: string | null;
+  billing_country?: string | null;
+  vat_number?: string | null;
+  registration_number?: string | null;
+  billing_contact_name?: string | null;
+  billing_email?: string | null;
   website_url: string | null;
   logo_url: string | null;
   locale?: string;
@@ -100,6 +109,7 @@ export interface EventRow {
   price_cents?: number | null;
   pricing_track?: "tournament_demo" | "club_demo" | null;
   currency?: string | null;
+  manager_staff_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -289,10 +299,20 @@ export interface BrandInvoice {
   amount_cents: number;
   status: "requested" | "sent" | "paid";
   invoice_pdf_path: string | null;
+  quote_pdf_path?: string | null;
+  document_type?: "quote" | "invoice";
+  quote_number?: string | null;
+  invoice_number?: string | null;
+  issue_date?: string | null;
+  due_date?: string | null;
+  valid_until?: string | null;
+  sent_at?: string | null;
+  generated_at?: string | null;
+  document_error?: string | null;
   created_at: string;
   updated_at: string;
   paid_at: string | null;
-  brands?: { name: string; contact_email: string | null } | null;
+  brands?: { name: string; contact_email: string | null; billing_email?: string | null; billing_address?: string | null; billing_city?: string | null; billing_country?: string | null; legal_name?: string | null } | null;
   events?: {
     title: string;
     city: string;
@@ -323,5 +343,18 @@ export interface EmailMessage {
   assigned_staff_id: string | null;
   assigned_at: string | null;
   created_by_email: string | null;
+  created_at: string;
+}
+
+export interface EmailAttachment {
+  id: string;
+  email_message_id: string;
+  direction: "inbound" | "outbound";
+  resend_attachment_id: string | null;
+  filename: string;
+  content_type: string | null;
+  size_bytes: number | null;
+  storage_path: string | null;
+  fetch_error: string | null;
   created_at: string;
 }

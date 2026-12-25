@@ -5,16 +5,14 @@ import { redirect } from "next/navigation";
 import { requireBrand } from "@/lib/brand-auth";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { uploadInvoicePdf as storeInvoicePdf } from "@/lib/invoices";
 import { getSettings } from "@/lib/data";
 import {
   getBrandEmailContext,
   sendAdminInvoiceRequest,
-  sendInvoiceAvailable,
   sendInvoiceRequestReceived,
-  sendPaymentConfirmed,
 } from "@/lib/email";
 import type { BrandInvoice } from "@/lib/types";
+import { generateInvoicePdfForRecord } from "@/lib/invoice-pdf";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -116,80 +114,24 @@ export async function requestEventInvoices(): Promise<void> {
   if (rows.length === 0) {
     redirect("/brand-portal/schedule?billing=error");
   }
-  const { error } = await admin.from("brand_invoices").insert(rows);
-  if (error) {
-    console.error("Failed to request invoices:", error.message);
+  const { data: insertedInvoices, error } = await admin
+    .from("brand_invoices")
+    .insert(rows)
+    .select("id");
+  if (error || !insertedInvoices) {
+    console.error("Failed to request invoices:", error?.message);
     redirect("/brand-portal/schedule?billing=error");
+  }
+  for (const inserted of insertedInvoices as { id: string }[]) {
+    await generateInvoicePdfForRecord(inserted.id, "system");
   }
   await notifyInvoiceRequest(brand.id, rows.map((row) => row.title));
   revalidateBilling();
   redirect("/brand-portal/schedule?billing=requested");
 }
 
-export async function uploadInvoicePdf(formData: FormData): Promise<void> {
-  await requireAdmin();
-  const invoiceId = value(formData, "invoice_id");
-  const file = formData.get("invoice_pdf");
-  if (!invoiceId || !(file instanceof File)) {
-    redirect("/admin/invoices?error=Please%20select%20an%20invoice%20PDF.");
-  }
-  const admin = createAdminClient();
-  const { data: invoice } = await admin
-    .from("brand_invoices")
-    .select("*")
-    .eq("id", invoiceId)
-    .maybeSingle();
-  if (!invoice) redirect("/admin/invoices?error=Invoice%20not%20found.");
-  const invoiceRow = invoice as BrandInvoice;
-
-  const upload = await storeInvoicePdf(file, invoiceRow.brand_id, invoiceRow.id);
-  if (upload.error || !upload.path) {
-    redirect(`/admin/invoices?error=${encodeURIComponent(upload.error ?? "Upload failed.")}`);
-  }
-  const now = new Date().toISOString();
-  const nextStatus = invoiceRow.status === "paid" ? "paid" : "sent";
-  const { error } = await admin
-    .from("brand_invoices")
-    .update({
-      invoice_pdf_path: upload.path,
-      status: nextStatus,
-      updated_at: now,
-    })
-    .eq("id", invoiceRow.id);
-  if (error) {
-    redirect(`/admin/invoices?error=${encodeURIComponent(error.message)}`);
-  }
-
-  if (invoiceRow.event_id) {
-    await admin
-      .from("brand_event_requests")
-      .update({ status: invoiceRow.status === "paid" ? "paid" : "invoiced", updated_at: now })
-      .eq("brand_id", invoiceRow.brand_id)
-      .eq("event_id", invoiceRow.event_id)
-      .in("status", invoiceRow.status === "paid" ? ["requested", "invoiced"] : ["requested"]);
-  }
-
-  if (nextStatus === "sent") {
-    try {
-      const ctx = await getBrandEmailContext(invoiceRow.brand_id);
-      if (ctx.email) {
-        await sendInvoiceAvailable({
-          to: ctx.email,
-          brandName: ctx.name,
-          locale: ctx.locale,
-          invoiceTitle: invoiceRow.title,
-        });
-      }
-    } catch (emailError) {
-      console.error("Invoice available email error:", emailError);
-    }
-  }
-  revalidateBilling();
-  redirect("/admin/invoices?uploaded=1");
-}
-
 export async function markInvoicePaid(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const invoiceId = value(formData, "invoice_id");
   if (!invoiceId) return;
   const admin = createAdminClient();
@@ -200,13 +142,15 @@ export async function markInvoicePaid(formData: FormData): Promise<void> {
     .maybeSingle();
   if (!invoice) redirect("/admin/invoices?error=Invoice%20not%20found.");
   const invoiceRow = invoice as BrandInvoice;
-  if (!invoiceRow.invoice_pdf_path) {
-    redirect("/admin/invoices?error=Upload%20the%20invoice%20PDF%20before%20marking%20it%20paid.");
-  }
   const now = new Date().toISOString();
   const { error } = await admin
     .from("brand_invoices")
-    .update({ status: "paid", paid_at: now, updated_at: now })
+    .update({
+      status: "paid",
+      document_type: "invoice",
+      paid_at: invoiceRow.paid_at ?? now,
+      updated_at: now,
+    })
     .eq("id", invoiceRow.id);
   if (error) {
     redirect(`/admin/invoices?error=${encodeURIComponent(error.message)}`);
@@ -218,19 +162,7 @@ export async function markInvoicePaid(formData: FormData): Promise<void> {
       .eq("brand_id", invoiceRow.brand_id)
       .eq("event_id", invoiceRow.event_id);
   }
-  try {
-    const ctx = await getBrandEmailContext(invoiceRow.brand_id);
-    if (ctx.email) {
-      await sendPaymentConfirmed({
-        to: ctx.email,
-        brandName: ctx.name,
-        locale: ctx.locale,
-        invoiceTitle: invoiceRow.title,
-      });
-    }
-  } catch (emailError) {
-    console.error("Payment confirmed email error:", emailError);
-  }
+  await generateInvoicePdfForRecord(invoiceRow.id, user.email ?? null);
   revalidateBilling();
   redirect("/admin/invoices?paid=1");
 }

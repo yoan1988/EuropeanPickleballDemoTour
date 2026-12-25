@@ -25,15 +25,15 @@ export const metadata: Metadata = {
 
 const INVOICE_STATUS = {
   requested: {
-    label: "Invoice requested",
+    label: "Quote requested",
     className: "bg-amber-100 text-amber-800",
   },
   sent: {
-    label: "Invoice available",
+    label: "Quote sent",
     className: "bg-blue-100 text-blue-800",
   },
   paid: {
-    label: "Paid",
+    label: "Invoice paid",
     className: "bg-emerald-100 text-emerald-700",
   },
 } as const;
@@ -55,7 +55,9 @@ export default async function BrandPortalSchedulePage({
     getBrandInvoices(brand.id),
   ]);
   const signedUrls = await Promise.all(
-    invoices.map((invoice) => getInvoiceSignedUrl(invoice.invoice_pdf_path)),
+    invoices.map((invoice) =>
+      getInvoiceSignedUrl(invoice.status === "paid" ? invoice.invoice_pdf_path ?? invoice.quote_pdf_path : invoice.quote_pdf_path ?? invoice.invoice_pdf_path),
+    ),
   );
 
   const invoicedEventIds = new Set(
@@ -206,6 +208,9 @@ export default async function BrandPortalSchedulePage({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-600 text-navy">{invoice.title}</p>
+                        <span className="text-xs font-600 text-muted">
+                          {invoice.status === "paid" ? invoice.invoice_number : invoice.quote_number}
+                        </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${meta.className}`}
                         >
@@ -228,7 +233,7 @@ export default async function BrandPortalSchedulePage({
                         className="btn btn-secondary btn-sm"
                       >
                         <Download size={15} />
-                        Download PDF invoice
+                        Download PDF
                       </a>
                     )}
                   </article>

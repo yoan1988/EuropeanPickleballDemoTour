@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowLeft, ArrowUpRight, ExternalLink, Trash2 } from "lu
 import { requireStaffContext } from "@/lib/auth";
 import {
   getComposeContacts,
+  getEmailAttachments,
   getEmailContactDetails,
   getScopedEmailMessage,
 } from "@/lib/email-log";
@@ -21,9 +22,11 @@ import {
   createContactFromEmail,
   deleteEmailMessage,
   replyToEmail,
+  retryEmailAttachment,
 } from "@/actions/emails";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactPicker from "@/components/admin/ContactPicker";
+import ContactFields from "@/components/admin/ContactFields";
 import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -36,9 +39,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   assign: "Could not update the email assignment. Please try again.",
   has_contact: "This email already has an attached contact.",
   attach: "Could not attach the contact to this email. Please try again.",
-  contact_invalid: "Check the contact fields: type, name, valid email, region and country are required.",
+  contact_invalid: "Check the contact fields: type, name and a valid email are required.",
   contact_scope: "This region/country is outside your assigned staff scope.",
   contact_save: "Could not create the contact. Please try again.",
+  attachment: "An attachment is invalid, too large, or exceeds the 15 MB total limit.",
 };
 
 export default async function AdminEmailDetailPage({
@@ -46,7 +50,7 @@ export default async function AdminEmailDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ sent?: string; assigned?: string; attached?: string; error?: string }>;
+  searchParams: Promise<{ sent?: string; assigned?: string; attached?: string; attachment_retry?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -58,6 +62,7 @@ export default async function AdminEmailDetailPage({
       : Promise.resolve(null),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
+  const attachments = await getEmailAttachments(message.id);
   const attachableContacts = contact ? [] : await getComposeContacts(context);
   const allRegions = contact ? [] : await getRegions();
   const countryOptions = contact ? [] : await getStaffCountryOptions();
@@ -128,6 +133,7 @@ export default async function AdminEmailDetailPage({
       {query.sent && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Reply sent from hello@pickleballdemotour.com and attached to the contact.</p>}
       {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email visibility saved.</p>}
       {query.attached && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email attached to the contact.</p>}
+      {query.attachment_retry && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Attachment download retried.</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {ERROR_MESSAGES[query.error] ?? "Something went wrong. Please try again."}
@@ -190,6 +196,37 @@ export default async function AdminEmailDetailPage({
             )}
           </section>
 
+          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Attachments</h2>
+            {attachments.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">No attachments on this email.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
+                {attachments.map((attachment) => (
+                  <li key={attachment.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="break-all font-600 text-navy">{attachment.filename}</p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {attachment.content_type || "File"}
+                        {attachment.size_bytes ? ` · ${(attachment.size_bytes / 1024 / 1024).toFixed(attachment.size_bytes >= 1024 * 1024 ? 1 : 2)} MB` : ""}
+                      </p>
+                      {attachment.fetch_error && <p className="mt-1 text-xs text-amber-700">{attachment.fetch_error}</p>}
+                    </div>
+                    {attachment.storage_path ? (
+                      <a href={`/api/email-attachments/${attachment.id}`} className="btn btn-secondary btn-sm">Download</a>
+                    ) : attachment.direction === "inbound" && attachment.resend_attachment_id ? (
+                      <form action={retryEmailAttachment}>
+                        <input type="hidden" name="email_id" value={message.id} />
+                        <input type="hidden" name="attachment_id" value={attachment.id} />
+                        <button type="submit" className="btn btn-secondary btn-sm">Retry download</button>
+                      </form>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           {canReply && (
             <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
               <h2 className="font-display text-xl font-800 uppercase text-navy">Reply</h2>
@@ -197,7 +234,7 @@ export default async function AdminEmailDetailPage({
                 Sent from <strong className="text-navy">hello@pickleballdemotour.com</strong> to {replyTo}.
                 {contact ? " Attached to this contact." : " No contact is linked; the sent reply will be saved without a contact."}
               </p>
-              <form action={replyToEmail} className="mt-4 space-y-4">
+              <form action={replyToEmail} encType="multipart/form-data" className="mt-4 space-y-4">
                 <input type="hidden" name="id" value={message.id} />
                 <div>
                   <label className="admin-label" htmlFor="reply-subject">Subject</label>
@@ -206,6 +243,11 @@ export default async function AdminEmailDetailPage({
                 <div>
                   <label className="admin-label" htmlFor="reply-body">Message</label>
                   <textarea id="reply-body" name="body" rows={6} required maxLength={5000} className="admin-input" placeholder="Write your reply..." />
+                </div>
+                <div>
+                  <label className="admin-label" htmlFor="reply-attachments">Attachments (optional)</label>
+                  <input id="reply-attachments" name="attachments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+                  <p className="mt-1 text-xs text-muted">Up to 5 files, max 15 MB total. PDF, images, Office files, CSV, TXT or ZIP.</p>
                 </div>
                 <button type="submit" className="btn btn-primary btn-sm">Send reply</button>
               </form>
@@ -293,54 +335,17 @@ export default async function AdminEmailDetailPage({
                       <summary className="cursor-pointer text-sm font-700 text-navy">Create new contact</summary>
                       <form action={createContactFromEmail} className="mt-3 space-y-3">
                         <input type="hidden" name="email_id" value={message.id} />
-                        <div>
-                          <label className="admin-label" htmlFor="ec-type">Type *</label>
-                          <select id="ec-type" name="type" defaultValue="other" className="admin-input">
-                            <option value="brand">Brand</option>
-                            <option value="club">Club & organizer</option>
-                            <option value="player">Player</option>
-                            <option value="other">Other</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-name">Contact name *</label>
-                          <input id="ec-name" name="contact_name" required defaultValue={suggestedContactName} className="admin-input" />
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-email">Email *</label>
-                          <input id="ec-email" name="email" type="email" required defaultValue={message.from_email} className="admin-input" />
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-org">Organization</label>
-                          <input id="ec-org" name="organization" className="admin-input" />
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-role">Role / position (optional)</label>
-                          <input id="ec-role" name="role_title" maxLength={160} className="admin-input" placeholder="e.g. Marketing manager, Club president" />
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-region">Region *</label>
-                          <select id="ec-region" name="region" required defaultValue="" className="admin-input">
-                            <option value="">Select region</option>
-                            {allowedRegions.map((region) => (
-                              <option key={region.code} value={region.code}>{region.name}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-country">Country *</label>
-                          <input id="ec-country" name="country" required list="ec-countries" className="admin-input" />
-                          <datalist id="ec-countries">
-                            {datalistCountries.map((country) => <option key={country} value={country} />)}
-                          </datalist>
-                          {context.role === "staff" && (context.staff?.countries?.length ?? 0) > 0 && (
-                            <p className="mt-1 text-xs text-muted">Allowed countries: {(context.staff?.countries ?? []).join(", ")}</p>
-                          )}
-                        </div>
-                        <div>
-                          <label className="admin-label" htmlFor="ec-city">City</label>
-                          <input id="ec-city" name="city" className="admin-input" />
-                        </div>
+                        <ContactFields
+                          variant="email"
+                          idPrefix="ec"
+                          values={{
+                            type: "other",
+                            contact_name: suggestedContactName,
+                            email: message.from_email,
+                          }}
+                          regions={allowedRegions}
+                          countryOptions={datalistCountries}
+                        />
                         <p className="text-xs leading-relaxed text-muted">
                           {context.role === "staff"
                             ? "This contact will be assigned to you and admin automatically."

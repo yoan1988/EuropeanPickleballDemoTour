@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getStaffList, getStaffCountryOptions } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import StaffManager from "@/components/admin/StaffManager";
+import { getStaffSignature } from "@/lib/email-signatures";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Staff", robots: { index: false, follow: false } };
@@ -19,6 +20,9 @@ export default async function AdminStaffPage({
     getRegions(),
     getStaffCountryOptions(),
   ]);
+  const signatures = Object.fromEntries(
+    await Promise.all(staff.map(async (member) => [member.id, await getStaffSignature(member.id, member.email)] as const)),
+  );
   return (
     <div className="space-y-6">
       <div>
@@ -36,7 +40,7 @@ export default async function AdminStaffPage({
           {params.error === "regions" ? "Select at least one region." : "Could not save staff scope. Please try again."}
         </p>
       )}
-      <StaffManager staff={staff} regions={regions} countryOptions={countryOptions} />
+      <StaffManager staff={staff} regions={regions} countryOptions={countryOptions} signatures={signatures} />
     </div>
   );
 }

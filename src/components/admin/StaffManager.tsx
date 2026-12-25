@@ -10,6 +10,7 @@ import {
   type StaffActionState,
 } from "@/actions/admin-staff";
 import type { StaffAccount } from "@/lib/auth";
+import type { EmailSignature } from "@/lib/email-signatures";
 import type { RegionRow } from "@/lib/regions";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
@@ -19,10 +20,12 @@ export default function StaffManager({
   staff,
   regions,
   countryOptions,
+  signatures = {},
 }: {
   staff: StaffAccount[];
   regions: RegionRow[];
   countryOptions: string[];
+  signatures?: Record<string, EmailSignature>;
 }) {
   const [createState, createAction, creating] = useActionState(createStaff, initial);
   const [resetState, resetAction, resetting] = useActionState(resetStaffPassword, initial);
@@ -71,6 +74,18 @@ export default function StaffManager({
               {countryOptions.map((country) => <option key={country} value={country} />)}
             </datalist>
             <p className="mt-1 text-xs text-muted">Leave blank to allow every country inside the selected regions.</p>
+          </div>
+          <div className="lg:col-span-4">
+            <label className="admin-label" htmlFor="staff-signature-name">Signature name</label>
+            <input id="staff-signature-name" name="signature_display_name" className="admin-input" placeholder="Auto from email if blank" />
+          </div>
+          <div className="lg:col-span-4">
+            <label className="admin-label" htmlFor="staff-signature-role">Signature role / title</label>
+            <input id="staff-signature-role" name="signature_role_title" className="admin-input" placeholder="e.g. Tour Operations" />
+          </div>
+          <div className="lg:col-span-4">
+            <label className="admin-label" htmlFor="staff-signature-phone">Signature phone</label>
+            <input id="staff-signature-phone" name="signature_phone" className="admin-input" />
           </div>
           <div className="lg:col-span-12">
             <button type="submit" className="btn btn-primary btn-sm" disabled={creating}>
@@ -130,13 +145,55 @@ export default function StaffManager({
                 <label className="admin-label" htmlFor={`staff-countries-${member.id}`}>Countries (optional)</label>
                 <input id={`staff-countries-${member.id}`} name="countries" list="staff-country-options" className="admin-input" defaultValue={(member.countries ?? []).join(", ")} />
               </div>
-              <div className="flex items-end gap-3 lg:col-span-3">
+              <div className="lg:col-span-4">
+                <label className="admin-label" htmlFor={`staff-sig-name-${member.id}`}>Signature name</label>
+                <input
+                  id={`staff-sig-name-${member.id}`}
+                  name="signature_display_name"
+                  defaultValue={signatures[member.id]?.displayName ?? ""}
+                  className="admin-input"
+                  placeholder="Auto from email if blank"
+                />
+              </div>
+              <div className="lg:col-span-3">
+                <label className="admin-label" htmlFor={`staff-sig-role-${member.id}`}>Role / title</label>
+                <input
+                  id={`staff-sig-role-${member.id}`}
+                  name="signature_role_title"
+                  defaultValue={signatures[member.id]?.roleTitle ?? ""}
+                  className="admin-input"
+                />
+              </div>
+              <div className="lg:col-span-3">
+                <label className="admin-label" htmlFor={`staff-sig-phone-${member.id}`}>Phone</label>
+                <input
+                  id={`staff-sig-phone-${member.id}`}
+                  name="signature_phone"
+                  defaultValue={signatures[member.id]?.phone ?? ""}
+                  className="admin-input"
+                />
+              </div>
+              <div className="lg:col-span-2">
+                <label className="admin-label" htmlFor={`staff-sig-email-${member.id}`}>Email shown</label>
+                <input
+                  id={`staff-sig-email-${member.id}`}
+                  name="signature_email"
+                  type="email"
+                  defaultValue={signatures[member.id]?.email ?? "hello@pickleballdemotour.com"}
+                  className="admin-input"
+                />
+              </div>
+              <div className="flex flex-wrap items-end gap-3 lg:col-span-12">
+                <label className="flex h-10 items-center gap-2 text-sm font-600 text-navy">
+                  <input type="checkbox" name="signature_enabled" defaultChecked={signatures[member.id]?.enabled !== false} className="h-4 w-4 accent-[#285fbf]" />
+                  Signature enabled
+                </label>
                 <label className="flex h-10 items-center gap-2 text-sm font-600 text-navy">
                   <input type="checkbox" name="active" defaultChecked={member.active} className="h-4 w-4 accent-[#285fbf]" />
                   Active
                 </label>
                 <button type="submit" className="btn btn-primary btn-sm">
-                  <Save size={15} /> Save scope
+                  <Save size={15} /> Save scope &amp; signature
                 </button>
               </div>
             </form>

@@ -8,6 +8,7 @@ import { generateTempPassword } from "@/lib/brand-portal";
 import { isEmail } from "@/lib/validation";
 import { getRegions } from "@/lib/regions";
 import { sendStaffInvite } from "@/lib/email";
+import { getStaffSignature, upsertSignature } from "@/lib/email-signatures";
 
 export interface StaffActionState {
   error?: string;
@@ -39,6 +40,16 @@ async function parseScope(formData: FormData) {
   return { regions: filteredRegions, countries };
 }
 
+function signatureFields(formData: FormData) {
+  return {
+    displayName: value(formData, "signature_display_name"),
+    roleTitle: value(formData, "signature_role_title"),
+    email: value(formData, "signature_email").toLowerCase(),
+    phone: value(formData, "signature_phone"),
+    enabled: formData.get("signature_enabled") !== "off",
+  };
+}
+
 export async function createStaff(
   _prevState: StaffActionState,
   formData: FormData,
@@ -67,17 +78,33 @@ export async function createStaff(
   if (error || !created.user) {
     return { error: `Could not create the staff account: ${error?.message ?? "unknown error"}` };
   }
-  const { error: insertError } = await admin.from("staff_users").insert({
-    user_id: created.user.id,
-    email,
-    regions,
-    countries,
-    active: true,
-  });
-  if (insertError) {
+  const { data: staffRow, error: insertError } = await admin
+    .from("staff_users")
+    .insert({
+      user_id: created.user.id,
+      email,
+      regions,
+      countries,
+      active: true,
+    })
+    .select("id")
+    .single();
+  if (insertError || !staffRow) {
     await admin.auth.admin.deleteUser(created.user.id).catch(() => undefined);
     return { error: "Could not save the staff account. Please try again." };
   }
+  const staffId = (staffRow as { id: string }).id;
+  const sigInput = signatureFields(formData);
+  const defaultSignature = await getStaffSignature(staffId, email);
+  await upsertSignature({
+    ownerType: "staff",
+    ownerId: staffId,
+    displayName: sigInput.displayName || defaultSignature.displayName,
+    roleTitle: sigInput.roleTitle || defaultSignature.roleTitle,
+    email: sigInput.email || defaultSignature.email,
+    phone: sigInput.phone || defaultSignature.phone,
+    enabled: true,
+  });
   let emailSent = false;
   try {
     const result = await sendStaffInvite({ to: email, password });
@@ -150,6 +177,21 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
     console.error("Failed to update staff scope:", error.message);
     redirect("/admin/staff?error=save");
   }
+  const { data: staffRow } = await admin.from("staff_users").select("id, email").eq("id", id).maybeSingle();
+  if (staffRow) {
+    const row = staffRow as { id: string; email: string };
+    const sigInput = signatureFields(formData);
+    const current = await getStaffSignature(row.id, row.email);
+    await upsertSignature({
+      ownerType: "staff",
+      ownerId: row.id,
+      displayName: sigInput.displayName || current.displayName,
+      roleTitle: sigInput.roleTitle || current.roleTitle,
+      email: sigInput.email || current.email,
+      phone: sigInput.phone || current.phone,
+      enabled: formData.has("signature_enabled") ? formData.get("signature_enabled") === "on" : current.enabled,
+    });
+  }
   revalidatePath("/admin/staff");
   redirect("/admin/staff?updated=1");
 }
@@ -166,6 +208,7 @@ export async function deleteStaff(formData: FormData): Promise<void> {
     .maybeSingle();
   const { error } = await admin.from("staff_users").delete().eq("id", id);
   if (error) console.error("Failed to delete staff:", error.message);
+  await admin.from("email_signatures").delete().eq("owner_type", "staff").eq("owner_id", id);
   const userId = (staff as { user_id?: string } | null)?.user_id;
   if (userId) {
     await admin.auth.admin.deleteUser(userId).catch(() => undefined);

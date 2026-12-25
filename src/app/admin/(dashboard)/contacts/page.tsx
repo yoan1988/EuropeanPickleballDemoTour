@@ -204,7 +204,52 @@ export default async function AdminContactsPage({
         </div>
       </details>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+      {directory.rows.length > 0 && (
+        <div className="space-y-3 md:hidden">
+          {directory.rows.map((row) => (
+            <article key={`mobile-${row.source}-${row.id}`} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-600 text-navy">{row.contact_name}</p>
+                  {row.organization && <p className="text-xs text-muted">{row.organization}</p>}
+                  {row.role_title && <p className="text-xs text-muted">{row.role_title}</p>}
+                  <p className="mt-1 break-all text-xs text-navy">{row.email}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-700 uppercase text-brand">{row.source}</span>
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Type</dt><dd className="mt-0.5 text-navy">{row.type}</dd></div>
+                <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Status</dt><dd className="mt-0.5 text-navy">{row.status ? STATUS_LABELS[row.status] ?? row.status : "—"}</dd></div>
+                <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Location</dt><dd className="mt-0.5 text-navy">{[row.city, row.country].filter(Boolean).join(", ") || "Not specified"}</dd></div>
+                <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Created</dt><dd className="mt-0.5 text-navy">{formatDateTime(row.created_at)}</dd></div>
+                <div className="col-span-2">
+                  <dt className="font-700 uppercase tracking-[0.06em] text-muted">Assignment</dt>
+                  <dd className="mt-1">
+                    {row.source === "enquiry" ? (
+                      <span className={`inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${row.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                        {row.assigned_staff_id
+                          ? context.role === "admin"
+                            ? `Admin + ${staffEmails.get(row.assigned_staff_id) ?? "Staff"}`
+                            : "Assigned to you"
+                          : "Admin only"}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-600 text-muted">Region scoped</span>
+                    )}
+                  </dd>
+                </div>
+                {row.event_title && <div className="col-span-2"><dt className="font-700 uppercase tracking-[0.06em] text-muted">Event</dt><dd className="mt-0.5 text-navy">{row.event_title}</dd></div>}
+                {row.estimated_participants ? <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Participants</dt><dd className="mt-0.5 text-navy">{row.estimated_participants >= 100 ? "100+" : row.estimated_participants}</dd></div> : null}
+              </dl>
+              <Link href={row.source === "enquiry" ? `/admin/enquiries/${row.id}` : `/admin/testers/${row.id}`} className="btn btn-secondary btn-sm mt-3 inline-flex">
+                Open contact <ExternalLink size={13} />
+              </Link>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-soft md:block">
         {directory.rows.length === 0 ? (
           <p className="px-6 py-12 text-center text-sm text-muted">No contacts match these filters.</p>
         ) : (

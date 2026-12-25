@@ -4,6 +4,10 @@ import { CheckCircle2, CircleAlert, Mail } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import SettingsForm from "@/components/admin/SettingsForm";
 import PricingForm from "@/components/admin/PricingForm";
+import AdminSignatureForm from "@/components/admin/AdminSignatureForm";
+import InvoiceSettingsForm from "@/components/admin/InvoiceSettingsForm";
+import { getInvoiceSettings, missingInvoiceSettings } from "@/lib/invoice-settings";
+import { getAdminSignature } from "@/lib/email-signatures";
 import { getSettings } from "@/lib/data";
 import { getEventPricingData } from "@/lib/event-pricing";
 import { getIntegrationSecret } from "@/lib/integration-secrets";
@@ -18,6 +22,8 @@ export const metadata: Metadata = {
 const TABS = [
   ["general", "General"],
   ["pricing", "Event pricing"],
+  ["invoicing", "Invoicing"],
+  ["signatures", "Signatures"],
   ["email", "Email status"],
 ] as const;
 
@@ -26,7 +32,7 @@ export default async function AdminSettingsPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  await requireAdmin();
+  const adminUser = await requireAdmin();
   const params = await searchParams;
   const tab = TABS.some(([value]) => value === params.tab) ? (params.tab as (typeof TABS)[number][0]) : "general";
   const pricing = tab === "pricing" ? await getEventPricingData() : null;
@@ -41,6 +47,8 @@ export default async function AdminSettingsPage({
       ? Boolean(process.env.RESEND_FULL_API_KEY?.trim() || (await getIntegrationSecret("resend_full_api_key")))
       : false;
   const recipient = settings ? settings.notificationEmail || settings.contactEmail : "";
+  const adminSignature = tab === "signatures" ? await getAdminSignature(adminUser.email ?? "") : null;
+  const invoiceSettings = tab === "invoicing" ? await getInvoiceSettings() : null;
 
   return (
     <div className="space-y-6">
@@ -71,6 +79,12 @@ export default async function AdminSettingsPage({
       )}
 
       {tab === "pricing" && pricing && <PricingForm rows={pricing.rows} />}
+      {tab === "invoicing" && invoiceSettings && (
+        <InvoiceSettingsForm settings={invoiceSettings} missing={missingInvoiceSettings(invoiceSettings)} />
+      )}
+      {tab === "signatures" && adminSignature && (
+        <AdminSignatureForm signature={adminSignature} accountEmail={adminUser.email ?? ""} />
+      )}
 
       {tab === "email" && (
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
