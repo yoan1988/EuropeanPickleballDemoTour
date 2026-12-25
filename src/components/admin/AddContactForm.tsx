@@ -53,7 +53,7 @@ export default function AddContactForm({
         </div>
         <div>
           <label className="admin-label" htmlFor="c-role">Role / position</label>
-          <input id="c-role" name="role_title" className="admin-input" placeholder="e.g. Marketing manager, Club president" />
+          <input id="c-role" name="role_title" maxLength={160} className="admin-input" placeholder="e.g. Marketing manager, Club president" />
         </div>
         <div>
           <label className="admin-label" htmlFor="c-region">Region *</label>

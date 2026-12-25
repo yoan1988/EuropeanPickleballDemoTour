@@ -243,6 +243,7 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
   const contactName = value(formData, "contact_name");
   const email = value(formData, "email").toLowerCase();
   const organization = value(formData, "organization");
+  const roleTitle = value(formData, "role_title");
   const region = value(formData, "region");
   const country = value(formData, "country");
   const city = value(formData, "city");
@@ -287,6 +288,7 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
       contact_name: contactName.slice(0, 200),
       email: email.slice(0, 254),
       organization: organization ? organization.slice(0, 200) : null,
+      role_title: roleTitle ? roleTitle.slice(0, 160) : null,
       region,
       country: country.slice(0, 120),
       city: city ? city.slice(0, 120) : null,

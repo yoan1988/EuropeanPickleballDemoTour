@@ -176,7 +176,7 @@ export default async function AdminEnquiryDetailPage({
               )}
               <div>
                 <label className="admin-label" htmlFor="e-role">Role / position</label>
-                <input id="e-role" name="role_title" defaultValue={enquiry.role_title ?? ""} className="admin-input" />
+                <input id="e-role" name="role_title" maxLength={160} defaultValue={enquiry.role_title ?? ""} className="admin-input" />
               </div>
               {!isWebsiteSubmission && (
                 <>

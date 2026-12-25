@@ -315,6 +315,10 @@ export default async function AdminEmailDetailPage({
                           <input id="ec-org" name="organization" className="admin-input" />
                         </div>
                         <div>
+                          <label className="admin-label" htmlFor="ec-role">Role / position (optional)</label>
+                          <input id="ec-role" name="role_title" maxLength={160} className="admin-input" placeholder="e.g. Marketing manager, Club president" />
+                        </div>
+                        <div>
                           <label className="admin-label" htmlFor="ec-region">Region *</label>
                           <select id="ec-region" name="region" required defaultValue="" className="admin-input">
                             <option value="">Select region</option>
