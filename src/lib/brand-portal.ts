@@ -541,9 +541,69 @@ export async function getPublicBrandBySlug(slug: string, locale = "en") {
     getPublicCatalogProducts(locale),
     getPublicCatalogOffers(locale),
   ]);
+  const admin = createAdminClient();
+  const [requestsRes, invoicesRes] = await Promise.all([
+    admin
+      .from("brand_event_requests")
+      .select("event_id")
+      .eq("brand_id", brand.id)
+      .eq("status", "paid"),
+    admin
+      .from("brand_invoices")
+      .select("event_id")
+      .eq("brand_id", brand.id)
+      .eq("status", "paid")
+      .not("event_id", "is", null),
+  ]);
+  if (requestsRes.error) {
+    console.error("Failed to load paid brand events:", requestsRes.error.message);
+  }
+  if (invoicesRes.error) {
+    console.error("Failed to load paid brand invoices:", invoicesRes.error.message);
+  }
+  const paidEventIds = Array.from(
+    new Set([
+      ...((requestsRes.data ?? []) as { event_id: string | null }[])
+        .map((row) => row.event_id)
+        .filter((id): id is string => Boolean(id)),
+      ...((invoicesRes.data ?? []) as { event_id: string | null }[])
+        .map((row) => row.event_id)
+        .filter((id): id is string => Boolean(id)),
+    ]),
+  );
+  let upcomingEvents: EventRow[] = [];
+  if (paidEventIds.length > 0) {
+    const { data: eventRows, error: eventsError } = await admin
+      .from("events")
+      .select("*")
+      .in("id", paidEventIds)
+      .eq("status", "upcoming")
+      .order("start_date", { ascending: true })
+      .order("sort_order", { ascending: true });
+    if (eventsError) {
+      console.error("Failed to load upcoming brand events:", eventsError.message);
+    } else {
+      upcomingEvents = (eventRows ?? []) as EventRow[];
+    }
+  }
+  if (locale !== "en" && upcomingEvents.length > 0) {
+    const lookup = await getContentTranslations(locale);
+    upcomingEvents = localizeRecords(lookup, "event", upcomingEvents, [
+      "title",
+      "venue",
+      "description",
+      "country",
+    ]) as EventRow[];
+  }
+  const events: EventWithBrands[] = upcomingEvents.map((event) => ({
+    ...event,
+    brands: [],
+    demoProducts: [],
+  }));
   return {
     brand,
     products: products.filter((product) => product.brand_id === brand.id),
     offers: offers.filter((offer) => offer.brand_id === brand.id),
+    events,
   };
 }

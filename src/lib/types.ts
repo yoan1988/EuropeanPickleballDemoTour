@@ -153,6 +153,10 @@ export interface Enquiry {
   type: EnquiryType;
   contact_name: string;
   email: string;
+  phone?: string | null;
+  whatsapp?: string | null;
+  wechat?: string | null;
+  zalo?: string | null;
   organization: string | null;
   role_title?: string | null;
   country: string | null;

@@ -110,14 +110,14 @@ export default function AdminShell({
   const homeHref = role === "staff" ? "/admin/enquiries" : "/admin";
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
-  const logo = <Logo variant="light" alt="Pickleball Demo Tour" />;
+  const logo = <Logo alt="Pickleball Demo Tour" />;
 
   const renderNav = (onNavigate?: () => void) => (
     <div className="space-y-5">
       {groups.map((group, groupIndex) => (
         <div key={group.label ?? `group-${groupIndex}`}>
           {group.label && (
-            <p className="mb-1.5 px-3 font-display text-[0.62rem] font-700 uppercase tracking-[0.16em] text-white/40">
+            <p className="mb-1.5 px-3 font-display text-[0.62rem] font-700 uppercase tracking-[0.16em] text-muted">
               {group.label}
             </p>
           )}
@@ -134,8 +134,8 @@ export default function AdminShell({
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-600 transition-colors ${
                     active
-                      ? "bg-white/12 text-white"
-                      : "text-white/65 hover:bg-white/8 hover:text-white"
+                      ? "bg-brand/10 text-brand"
+                      : "text-muted hover:bg-ice hover:text-navy"
                   }`}
                 >
                   <Icon size={18} className="shrink-0" />
@@ -155,18 +155,18 @@ export default function AdminShell({
   );
 
   const footer = (
-    <div className="shrink-0 space-y-3 border-t border-white/10 pt-4">
+    <div className="shrink-0 space-y-3 border-t border-line pt-4">
       <Link
         href="/"
         target="_blank"
-        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/65 transition-colors hover:bg-white/8 hover:text-white"
+        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-ice hover:text-navy"
       >
         <ExternalLink size={16} />
         View public website
       </Link>
-      <p className="truncate px-3 text-xs text-white/45" title={email}>{email}</p>
+      <p className="truncate px-3 text-xs text-muted" title={email}>{email}</p>
       <form action={signOutAction}>
-        <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-600 text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+        <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-600 text-muted transition-colors hover:bg-ice hover:text-navy">
           <LogOut size={17} />
           Sign out
         </button>
@@ -175,21 +175,21 @@ export default function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f8fc]">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-navy px-4 py-6 text-white lg:flex">
+    <div className="min-h-screen bg-white">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-white px-4 py-6 text-navy lg:flex">
         <div className="shrink-0">
           <Link href={homeHref} className="block rounded-lg px-2">
             {logo}
           </Link>
-          <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-sky">
+          <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-brand">
             {role === "staff" ? "Staff dashboard" : "Admin dashboard"}
           </p>
           {scopeLabel && (
-            <p className="mt-2 px-2 text-xs leading-relaxed text-white/50">{scopeLabel}</p>
+            <p className="mt-2 px-2 text-xs leading-relaxed text-muted">{scopeLabel}</p>
           )}
         </div>
         <nav
-          className="mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(255,255,255,0.35)_transparent] [scrollbar-width:thin]"
+          className="mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(20,32,56,0.25)_transparent] [scrollbar-width:thin]"
           aria-label="Admin navigation"
         >
           {renderNav()}
@@ -231,23 +231,23 @@ export default function AdminShell({
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 h-full w-full bg-navy/50"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-sm flex-col bg-navy px-4 py-5 text-white shadow-2xl">
+          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-sm flex-col border-r border-line bg-white px-4 py-5 text-navy shadow-2xl">
             <div className="flex shrink-0 items-start justify-between gap-3">
               <div>
                 <Link href={homeHref} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2">
                   {logo}
                 </Link>
-                <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-sky">
+                <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-brand">
                   {role === "staff" ? "Staff dashboard" : "Admin dashboard"}
                 </p>
                 {scopeLabel && (
-                  <p className="mt-2 px-2 text-xs leading-relaxed text-white/50">{scopeLabel}</p>
+                  <p className="mt-2 px-2 text-xs leading-relaxed text-muted">{scopeLabel}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-navy"
                 aria-label="Close navigation"
               >
                 <X size={19} />

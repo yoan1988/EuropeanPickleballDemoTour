@@ -57,6 +57,10 @@ async function handleEnquiry(
   const fieldErrors: Record<string, string> = {};
   const contactName = value(formData, "contact_name");
   const email = value(formData, "email").toLowerCase();
+  const phone = value(formData, "phone");
+  const whatsapp = value(formData, "whatsapp");
+  const wechat = value(formData, "wechat");
+  const zalo = value(formData, "zalo");
   const organization = value(formData, "organization");
   const country = value(formData, "country");
   const rawRegion = value(formData, "region");
@@ -155,6 +159,10 @@ async function handleEnquiry(
     type,
     contact_name: contactName.slice(0, 200),
     email: email.slice(0, 254),
+    phone: phone ? phone.slice(0, 50) : null,
+    whatsapp: whatsapp ? whatsapp.slice(0, 50) : null,
+    wechat: wechat ? wechat.slice(0, 100) : null,
+    zalo: zalo ? zalo.slice(0, 100) : null,
     organization: organization ? organization.slice(0, 200) : null,
     country: country ? country.slice(0, 120) : null,
     region: rawRegion || null,

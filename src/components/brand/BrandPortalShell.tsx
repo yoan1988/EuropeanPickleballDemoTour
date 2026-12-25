@@ -12,6 +12,7 @@ import {
   Mail,
   MessageCircle,
   Package,
+  Receipt,
   Store,
 } from "lucide-react";
 import Logo from "@/components/Logo";
@@ -23,6 +24,7 @@ const navItems = [
   { href: "/brand-portal/products", label: "Paddles", icon: Package },
   { href: "/brand-portal/offers", label: "Offers", icon: BadgePercent },
   { href: "/brand-portal/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/brand-portal/billing", label: "Billing", icon: Receipt },
   { href: "/brand-portal/how-it-works", label: "How it works", icon: BookOpen },
 ];
 
@@ -69,7 +71,7 @@ export default function BrandPortalShell({
   }, [contactOpen]);
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa]">
+    <div className="min-h-screen bg-white">
       <header className="border-b border-line bg-white">
         <div className="container-page flex min-h-16 items-center justify-between gap-3 py-3">
           <div className="flex min-w-0 items-center gap-3">

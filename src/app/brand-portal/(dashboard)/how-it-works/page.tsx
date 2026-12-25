@@ -105,7 +105,7 @@ export default async function BrandHowItWorksPage() {
               {[
                 "Your registered demo paddles join the event collection.",
                 "Tour team handles setup, demonstrations and exposure.",
-                "Invoice requested from your Schedule billing section.",
+                "Invoice requested from your Billing section.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-navy">
@@ -159,12 +159,12 @@ export default async function BrandHowItWorksPage() {
         <ol className="mt-4 grid gap-3 text-sm leading-relaxed text-muted sm:grid-cols-2 lg:grid-cols-4">
           <li className="rounded-xl bg-ice p-4">
             <strong className="block font-600 text-navy">1. Request</strong>
-            Select events, then request the invoice in the Schedule billing section.
+            Select events in Schedule, then request the invoice in Billing.
           </li>
           <li className="rounded-xl bg-ice p-4">
             <strong className="block font-600 text-navy">2. Admin uploads PDF</strong>
             The tour admin adds your PDF invoice. It becomes downloadable from
-            your Schedule tab.
+            your Billing tab.
           </li>
           <li className="rounded-xl bg-ice p-4">
             <strong className="block font-600 text-navy">3. Payment</strong>

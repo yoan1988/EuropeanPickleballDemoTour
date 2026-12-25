@@ -21,6 +21,7 @@ function value(formData: FormData, key: string): string {
 
 function revalidateBilling() {
   revalidatePath("/brand-portal/schedule");
+  revalidatePath("/brand-portal/billing");
   revalidatePath("/brand-portal/how-it-works");
   revalidatePath("/admin/invoices");
   revalidatePath("/admin/events");
@@ -66,7 +67,7 @@ export async function requestEventInvoices(): Promise<void> {
       .not("event_id", "is", null),
   ]);
   if (requestsRes.error) {
-    redirect("/brand-portal/schedule?billing=error");
+    redirect("/brand-portal/billing?billing=error");
   }
   const existingEventIds = new Set(
     ((invoicesRes.data ?? []) as { event_id: string | null }[])
@@ -81,7 +82,7 @@ export async function requestEventInvoices(): Promise<void> {
     ),
   );
   if (eventIds.length === 0) {
-    redirect("/brand-portal/schedule?billing=none");
+    redirect("/brand-portal/billing?billing=none");
   }
   const { data: events } = await admin
     .from("events")
@@ -104,7 +105,7 @@ export async function requestEventInvoices(): Promise<void> {
     return Boolean(location && receivedLocationIds.has(location.id));
   });
   if (eventRows.length !== eventIds.length || !hasStockForAll) {
-    redirect("/brand-portal/schedule?billing=stock");
+    redirect("/brand-portal/billing?billing=stock");
   }
   const eventById = new Map(eventRows.map((row) => [row.id, row]));
   const rows = eventIds
@@ -120,7 +121,7 @@ export async function requestEventInvoices(): Promise<void> {
       status: "requested",
     }));
   if (rows.length === 0) {
-    redirect("/brand-portal/schedule?billing=error");
+    redirect("/brand-portal/billing?billing=error");
   }
   const { data: insertedInvoices, error } = await admin
     .from("brand_invoices")
@@ -128,14 +129,14 @@ export async function requestEventInvoices(): Promise<void> {
     .select("id");
   if (error || !insertedInvoices) {
     console.error("Failed to request invoices:", error?.message);
-    redirect("/brand-portal/schedule?billing=error");
+    redirect("/brand-portal/billing?billing=error");
   }
   for (const inserted of insertedInvoices as { id: string }[]) {
     await generateInvoicePdfForRecord(inserted.id, "system");
   }
   await notifyInvoiceRequest(brand.id, rows.map((row) => row.title));
   revalidateBilling();
-  redirect("/brand-portal/schedule?billing=requested");
+  redirect("/brand-portal/billing?billing=requested");
 }
 
 export async function markInvoicePaid(formData: FormData): Promise<void> {

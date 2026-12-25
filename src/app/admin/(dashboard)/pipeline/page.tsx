@@ -359,6 +359,11 @@ export default async function AdminPipelinePage({
                     <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">{enquiry.contact_name}</Link>
                     {enquiry.organization && <p className="text-xs text-muted">{enquiry.organization}</p>}
                     <p className="mt-1 text-xs text-muted">{enquiry.email}</p>
+                    {(enquiry.phone || enquiry.whatsapp || enquiry.wechat || enquiry.zalo) && (
+                      <p className="mt-1 break-all text-xs text-muted">
+                        {[enquiry.phone, enquiry.whatsapp, enquiry.wechat, enquiry.zalo].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-muted">Created {formatDateTime(enquiry.created_at)} · Archived</p>
                   </div>
                   <form action={restoreEnquiry}>
@@ -417,6 +422,10 @@ export default async function AdminPipelinePage({
                           <div className="mt-1 space-y-0.5 text-muted">
                             {enquiry.role_title && <p>Role: {enquiry.role_title}</p>}
                             <p className="truncate">{enquiry.email}</p>
+                            {enquiry.phone && <p>Phone: {enquiry.phone}</p>}
+                            {enquiry.whatsapp && <p>WhatsApp: {enquiry.whatsapp}</p>}
+                            {enquiry.wechat && <p>WeChat: {enquiry.wechat}</p>}
+                            {enquiry.zalo && <p>Zalo: {enquiry.zalo}</p>}
                             <p>
                               {[enquiry.city, enquiry.country].filter(Boolean).join(", ") || "Not specified"}
                               {enquiry.region ? ` · ${enquiry.region}` : ""}

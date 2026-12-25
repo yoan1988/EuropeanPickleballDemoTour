@@ -137,6 +137,10 @@ export default async function AdminEnquiryDetailPage({
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Type</dt><dd className="mt-1 font-600 text-navy">{TYPE_LABELS[enquiry.type] ?? enquiry.type}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Contact name</dt><dd className="mt-1 text-navy">{enquiry.contact_name}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Email</dt><dd className="mt-1 break-all text-navy">{enquiry.email}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Phone</dt><dd className="mt-1 break-all text-navy">{enquiry.phone || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">WhatsApp</dt><dd className="mt-1 break-all text-navy">{enquiry.whatsapp || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">WeChat</dt><dd className="mt-1 break-all text-navy">{enquiry.wechat || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Zalo</dt><dd className="mt-1 break-all text-navy">{enquiry.zalo || "—"}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Organization</dt><dd className="mt-1 text-navy">{enquiry.organization || "—"}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Location</dt><dd className="mt-1 text-navy">{location}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Region</dt><dd className="mt-1 text-navy">{enquiry.region || "—"}</dd></div>
@@ -174,6 +178,22 @@ export default async function AdminEnquiryDetailPage({
                   <input id="e-role" name="role_title" maxLength={160} defaultValue={enquiry.role_title ?? ""} className="admin-input" />
                 </div>
                 <div>
+                  <label className="admin-label" htmlFor="e-phone">Phone {enquiry.phone ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-phone" name="phone" type="tel" maxLength={50} defaultValue={enquiry.phone ?? ""} readOnly={Boolean(enquiry.phone)} className="admin-input read-only:bg-ice" />
+                </div>
+                <div>
+                  <label className="admin-label" htmlFor="e-whatsapp">WhatsApp {enquiry.whatsapp ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-whatsapp" name="whatsapp" type="tel" maxLength={50} defaultValue={enquiry.whatsapp ?? ""} readOnly={Boolean(enquiry.whatsapp)} className="admin-input read-only:bg-ice" placeholder="+33 6 12 34 56 78" />
+                </div>
+                <div>
+                  <label className="admin-label" htmlFor="e-wechat">WeChat {enquiry.wechat ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-wechat" name="wechat" maxLength={100} defaultValue={enquiry.wechat ?? ""} readOnly={Boolean(enquiry.wechat)} className="admin-input read-only:bg-ice" />
+                </div>
+                <div>
+                  <label className="admin-label" htmlFor="e-zalo">Zalo {enquiry.zalo ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-zalo" name="zalo" maxLength={100} defaultValue={enquiry.zalo ?? ""} readOnly={Boolean(enquiry.zalo)} className="admin-input read-only:bg-ice" />
+                </div>
+                <div>
                   <label className="admin-label" htmlFor="e-website">Website {enquiry.website ? "(submitted — locked)" : "(add manually)"}</label>
                   <input id="e-website" name="website" maxLength={300} defaultValue={enquiry.website ?? ""} readOnly={Boolean(enquiry.website)} className="admin-input read-only:bg-ice" />
                 </div>
@@ -207,6 +227,10 @@ export default async function AdminEnquiryDetailPage({
                     type: enquiry.type,
                     contact_name: enquiry.contact_name,
                     email: enquiry.email,
+                    phone: enquiry.phone,
+                    whatsapp: enquiry.whatsapp,
+                    wechat: enquiry.wechat,
+                    zalo: enquiry.zalo,
                     organization: enquiry.organization,
                     role_title: enquiry.role_title,
                     region: enquiry.region,

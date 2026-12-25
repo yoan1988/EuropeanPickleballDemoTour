@@ -47,6 +47,12 @@ export interface ContactDirectoryRow {
   type: string;
   contact_name: string;
   email: string;
+  phone?: string | null;
+  whatsapp?: string | null;
+  wechat?: string | null;
+  zalo?: string | null;
+  instagram?: string | null;
+  tiktok?: string | null;
   organization: string | null;
   role_title?: string | null;
   region: string | null;
@@ -159,7 +165,7 @@ export async function getEnquiriesInbox(
   const term = (filters.q ?? "").replace(/[,()%]/g, " ").trim().slice(0, 80);
   if (term) {
     query = query.or(
-      `contact_name.ilike.%${term}%,email.ilike.%${term}%,organization.ilike.%${term}%,role_title.ilike.%${term}%,message.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%`,
+      `contact_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,whatsapp.ilike.%${term}%,wechat.ilike.%${term}%,zalo.ilike.%${term}%,organization.ilike.%${term}%,role_title.ilike.%${term}%,message.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%`,
     );
   }
   const start = (page - 1) * pageSize;
@@ -230,7 +236,7 @@ export async function getContactDirectory(
     const term = filters.q.replace(/[,()%]/g, " ").trim().slice(0, 80);
     if (term) {
       query = query.or(
-        `contact_name.ilike.%${term}%,email.ilike.%${term}%,organization.ilike.%${term}%,role_title.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%,event_title.ilike.%${term}%`,
+        `contact_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,whatsapp.ilike.%${term}%,wechat.ilike.%${term}%,zalo.ilike.%${term}%,organization.ilike.%${term}%,role_title.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%,event_title.ilike.%${term}%`,
       );
     }
   }

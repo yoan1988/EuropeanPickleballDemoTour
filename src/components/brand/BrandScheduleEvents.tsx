@@ -399,6 +399,7 @@ export default function BrandScheduleEvents({
                 action={action}
                 badge={badge}
                 showEstimatedPlayers
+                showParticipationFee
               />
             );
           })}

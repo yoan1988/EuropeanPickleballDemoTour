@@ -127,7 +127,7 @@ export default async function AdminEnquiriesPage({
     { value: "other", label: "Other", count: counts.other },
   ];
   const filterFields: AdminFilterField[] = [
-    { name: "q", label: "Search", type: "search", value: q, placeholder: "Name, email, organisation, role, message...", wide: true },
+    { name: "q", label: "Search", type: "search", value: q, placeholder: "Name, email, phone, WhatsApp, WeChat, Zalo, organisation, role, message...", wide: true },
     { name: "status", label: "Status", type: "select", value: status, options: [
       { value: "all", label: "All statuses" },
       ...STATUSES.map((item) => ({ value: item, label: STATUS_LABELS[item] })),
@@ -224,6 +224,16 @@ export default async function AdminEnquiriesPage({
                     {enquiry.role_title ? ` · ${enquiry.role_title}` : ""}
                     {enquiry.next_action_date ? ` · Due ${formatNextAction(enquiry.next_action_date, enquiry.next_action_time)}` : ""}
                   </p>
+                  {(enquiry.phone || enquiry.whatsapp || enquiry.wechat || enquiry.zalo) && (
+                    <p className="mt-0.5 break-all text-xs text-muted">
+                      {[
+                        enquiry.phone ? `Phone: ${enquiry.phone}` : "",
+                        enquiry.whatsapp ? `WhatsApp: ${enquiry.whatsapp}` : "",
+                        enquiry.wechat ? `WeChat: ${enquiry.wechat}` : "",
+                        enquiry.zalo ? `Zalo: ${enquiry.zalo}` : "",
+                      ].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/admin/enquiries/${enquiry.id}`} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Open enquiry</Link>

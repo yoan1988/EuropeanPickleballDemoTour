@@ -6,6 +6,7 @@ import { ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StructuredData from "@/components/StructuredData";
+import BentoEventCard from "@/components/BentoEventCard";
 import { getPublicBrandBySlug } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { getSettings } from "@/lib/data";
@@ -51,7 +52,7 @@ export default async function BrandDetailPage({
     getSettings(locale),
   ]);
   if (!data) notFound();
-  const { brand, products, offers } = data;
+  const { brand, products, offers, events } = data;
   const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
   const canonical = `${SITE_URL}/${locale}/brands/${slug}`;
   const brandData = {
@@ -181,6 +182,24 @@ export default async function BrandDetailPage({
               </div>
             )}
           </section>
+
+          {events.length > 0 && (
+            <section className="mt-12">
+              <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
+              <h2 className="display-section mt-2 text-3xl text-navy sm:text-4xl">
+                {t("brands.upcomingEvents")}
+              </h2>
+              <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {events.map((event) => (
+                  <BentoEventCard
+                    key={event.id}
+                    event={event}
+                    showConfirmedBrands={false}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="mt-12">
             <span className="eyebrow">{t("brands.paddlesEyebrow")}</span>

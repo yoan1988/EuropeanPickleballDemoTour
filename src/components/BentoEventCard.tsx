@@ -24,19 +24,19 @@ const categoryStyles: Record<EventCategory, string> = {
 function BrandBadge({ brand }: { brand: Brand }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ice px-2.5 py-1"
+      className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5"
       title={brand.name}
     >
       {brand.logo_url ? (
         <Image
           src={brand.logo_url}
           alt={brand.name}
-          width={64}
-          height={22}
-          className="h-4 w-auto max-w-[64px] object-contain"
+          width={128}
+          height={44}
+          className="h-8 w-auto max-w-[128px] object-contain"
         />
       ) : (
-        <span className="font-display text-xs font-700 uppercase tracking-[0.08em] text-navy">
+        <span className="font-display text-sm font-700 uppercase tracking-[0.08em] text-navy">
           {brand.name}
         </span>
       )}
@@ -49,11 +49,15 @@ export default function BentoEventCard({
   action,
   badge,
   showEstimatedPlayers = false,
+  showParticipationFee = false,
+  showConfirmedBrands = true,
 }: {
   event: EventWithBrands;
   action?: ReactNode;
   badge?: ReactNode;
   showEstimatedPlayers?: boolean;
+  showParticipationFee?: boolean;
+  showConfirmedBrands?: boolean;
 }) {
   const { locale, languages, t } = useI18n();
   const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
@@ -104,7 +108,7 @@ export default function BentoEventCard({
                 {event.city}, {event.country}
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
-              {typeof event.price_cents === "number" && event.price_cents > 0 && (
+              {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
                 <span className="mt-1 block text-xs font-600 text-brand">
                   Participation: {formatEuros(event.price_cents, event.currency ?? "EUR")}
                   {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
@@ -193,7 +197,7 @@ export default function BentoEventCard({
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
             </p>
-            {typeof event.price_cents === "number" && event.price_cents > 0 && (
+            {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
               <p className="font-600 text-navy">
                 Participation fee: {formatEuros(event.price_cents, event.currency ?? "EUR")}
                 {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
@@ -254,7 +258,7 @@ export default function BentoEventCard({
 
           {action && !event.shipping_location && <div className="mt-4">{action}</div>}
 
-          {event.brands.length > 0 && (
+          {showConfirmedBrands && event.brands.length > 0 && (
             <div className="mt-5">
               <p className="mb-2 text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">
                 {t("event.confirmedBrands")}

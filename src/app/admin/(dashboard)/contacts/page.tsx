@@ -108,7 +108,7 @@ export default async function AdminContactsPage({
     Boolean(filters.minParticipants),
   ].filter(Boolean).length;
   const filterFields: AdminFilterField[] = [
-    { name: "q", label: "Search", type: "search", value: filters.q, placeholder: "Name, email, organisation, role, city, country, event...", wide: true },
+    { name: "q", label: "Search", type: "search", value: filters.q, placeholder: "Name, email, phone, WhatsApp, WeChat, Zalo, organisation, city, country...", wide: true },
     { name: "ctype", label: "Contact type", type: "select", value: ctype, options: [
       { value: "all", label: "All contact types" },
       { value: "brand", label: "Brand" },
@@ -216,6 +216,16 @@ export default async function AdminContactsPage({
                   {row.organization && <p className="text-xs text-muted">{row.organization}</p>}
                   {row.role_title && <p className="text-xs text-muted">{row.role_title}</p>}
                   <p className="mt-1 break-all text-xs text-navy">{row.email}</p>
+                  {(row.phone || row.whatsapp || row.wechat || row.zalo) && (
+                    <p className="mt-0.5 break-all text-xs text-muted">
+                      {[
+                        row.phone ? `Phone: ${row.phone}` : "",
+                        row.whatsapp ? `WhatsApp: ${row.whatsapp}` : "",
+                        row.wechat ? `WeChat: ${row.wechat}` : "",
+                        row.zalo ? `Zalo: ${row.zalo}` : "",
+                      ].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
                 </div>
                 <span className="shrink-0 rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-700 uppercase text-brand">{row.source}</span>
               </div>
@@ -277,6 +287,16 @@ export default async function AdminContactsPage({
                       {row.organization && <p className="text-xs text-muted">{row.organization}</p>}
                       {row.role_title && <p className="text-xs text-muted">{row.role_title}</p>}
                       <p className="mt-0.5 text-xs text-muted">{row.email}</p>
+                      {(row.phone || row.whatsapp || row.wechat || row.zalo) && (
+                        <p className="mt-0.5 break-all text-xs text-muted">
+                          {[
+                            row.phone ? `Phone: ${row.phone}` : "",
+                            row.whatsapp ? `WhatsApp: ${row.whatsapp}` : "",
+                            row.wechat ? `WeChat: ${row.wechat}` : "",
+                            row.zalo ? `Zalo: ${row.zalo}` : "",
+                          ].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <span className="rounded-full bg-ice px-2 py-0.5 font-700 uppercase text-brand">{row.source}</span>

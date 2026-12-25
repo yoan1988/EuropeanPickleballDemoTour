@@ -60,6 +60,10 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
     const website = value(formData, "website");
     const instagram = value(formData, "instagram");
     const tiktok = value(formData, "tiktok");
+    const phone = value(formData, "phone");
+    const whatsapp = value(formData, "whatsapp");
+    const wechat = value(formData, "wechat");
+    const zalo = value(formData, "zalo");
     const update: Record<string, unknown> = {
       role_title: roleTitle ? roleTitle.slice(0, 160) : null,
       status,
@@ -70,6 +74,10 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
     if (!existing.website && website) update.website = website.slice(0, 300);
     if (!existing.instagram && instagram) update.instagram = instagram.slice(0, 200);
     if (!existing.tiktok && tiktok) update.tiktok = tiktok.slice(0, 200);
+    if (!existing.phone && phone) update.phone = phone.slice(0, 50);
+    if (!existing.whatsapp && whatsapp) update.whatsapp = whatsapp.slice(0, 50);
+    if (!existing.wechat && wechat) update.wechat = wechat.slice(0, 100);
+    if (!existing.zalo && zalo) update.zalo = zalo.slice(0, 100);
     const { error } = await admin
       .from("enquiries")
       .update(update)
@@ -95,6 +103,10 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const type = values.type as EnquiryType;
   const contactName = values.contact_name;
   const email = values.email;
+  const phone = values.phone;
+  const whatsapp = values.whatsapp;
+  const wechat = values.wechat;
+  const zalo = values.zalo;
   const organization = values.organization;
   const region = values.region;
   const country = values.country;
@@ -111,6 +123,10 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       type,
       contact_name: contactName.slice(0, 200),
       email: email.slice(0, 254),
+      phone: phone ? phone.slice(0, 50) : null,
+      whatsapp: whatsapp ? whatsapp.slice(0, 50) : null,
+      wechat: wechat ? wechat.slice(0, 100) : null,
+      zalo: zalo ? zalo.slice(0, 100) : null,
       organization: organization ? organization.slice(0, 200) : null,
       role_title: roleTitle ? roleTitle.slice(0, 160) : null,
       region: region || null,
@@ -343,6 +359,10 @@ export async function createContact(
       type: values.type,
       contact_name: values.contact_name.slice(0, 200),
       email: values.email.slice(0, 254),
+      phone: values.phone ? values.phone.slice(0, 50) : null,
+      whatsapp: values.whatsapp ? values.whatsapp.slice(0, 50) : null,
+      wechat: values.wechat ? values.wechat.slice(0, 100) : null,
+      zalo: values.zalo ? values.zalo.slice(0, 100) : null,
       organization: values.organization ? values.organization.slice(0, 200) : null,
       role_title: values.role_title ? values.role_title.slice(0, 160) : null,
       region: values.region || null,

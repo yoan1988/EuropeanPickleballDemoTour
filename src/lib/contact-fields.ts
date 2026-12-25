@@ -6,6 +6,10 @@ export interface ContactFormValues {
   type: string;
   contact_name: string;
   email: string;
+  phone: string;
+  whatsapp: string;
+  wechat: string;
+  zalo: string;
   organization: string;
   role_title: string;
   region: string;
@@ -25,6 +29,10 @@ export function readContactFormValues(formData: FormData): ContactFormValues {
     type: value("type"),
     contact_name: value("contact_name"),
     email: value("email").toLowerCase(),
+    phone: value("phone"),
+    whatsapp: value("whatsapp"),
+    wechat: value("wechat"),
+    zalo: value("zalo"),
     organization: value("organization"),
     role_title: value("role_title"),
     region: value("region"),

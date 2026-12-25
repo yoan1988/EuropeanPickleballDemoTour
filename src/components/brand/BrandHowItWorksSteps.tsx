@@ -52,7 +52,7 @@ const steps = [
   {
     icon: FileText,
     title: "6. Confirm payment & attend",
-    text: "Download your invoice PDF from the Schedule billing section. Once payment is confirmed, your participation is validated and your paddles join the event demo collection.",
+    text: "Download your invoice PDF from the Billing section. Once payment is confirmed, your participation is validated and your paddles join the event demo collection.",
     image: "/images/brand-how-it-works-attend-event.webp",
     alt: "Players sharing pickleball paddles at a demo event",
   },

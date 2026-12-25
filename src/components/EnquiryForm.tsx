@@ -156,6 +156,62 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
           <FieldError errors={errors} name="email" />
         </div>
 
+        <div>
+          <label className="field-label" htmlFor={`${type}-phone`}>
+            {t("enquiry.phone")}
+          </label>
+          <input
+            id={`${type}-phone`}
+            name="phone"
+            type="tel"
+            maxLength={50}
+            className="field-input"
+            placeholder={t("enquiry.phonePlaceholder")}
+          />
+        </div>
+
+        <div>
+          <label className="field-label" htmlFor={`${type}-whatsapp`}>
+            {t("enquiry.whatsapp")}
+          </label>
+          <input
+            id={`${type}-whatsapp`}
+            name="whatsapp"
+            type="tel"
+            maxLength={50}
+            className="field-input"
+            placeholder={t("enquiry.whatsappPlaceholder")}
+          />
+        </div>
+
+        <div>
+          <label className="field-label" htmlFor={`${type}-wechat`}>
+            {t("enquiry.wechat")}
+          </label>
+          <input
+            id={`${type}-wechat`}
+            name="wechat"
+            type="text"
+            maxLength={100}
+            className="field-input"
+            placeholder={t("enquiry.wechatPlaceholder")}
+          />
+        </div>
+
+        <div>
+          <label className="field-label" htmlFor={`${type}-zalo`}>
+            {t("enquiry.zalo")}
+          </label>
+          <input
+            id={`${type}-zalo`}
+            name="zalo"
+            type="text"
+            maxLength={100}
+            className="field-input"
+            placeholder={t("enquiry.zaloPlaceholder")}
+          />
+        </div>
+
         {isBrand && (
           <div>
             <label className="field-label" htmlFor="brand-website">

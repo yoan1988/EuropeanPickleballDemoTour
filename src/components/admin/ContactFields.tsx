@@ -4,6 +4,10 @@ export interface ContactFieldValues {
   type?: string;
   contact_name?: string | null;
   email?: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  wechat?: string | null;
+  zalo?: string | null;
   organization?: string | null;
   role_title?: string | null;
   region?: string | null;
@@ -66,6 +70,22 @@ export default function ContactFields({
       <div>
         <label className="admin-label" htmlFor={`${prefix}-email`}>Email *</label>
         <input id={`${prefix}-email`} name="email" type="email" required defaultValue={values.email ?? ""} className="admin-input" />
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-phone`}>Phone</label>
+        <input id={`${prefix}-phone`} name="phone" type="tel" maxLength={50} defaultValue={values.phone ?? ""} className="admin-input" placeholder="+33 6 12 34 56 78" />
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-whatsapp`}>WhatsApp</label>
+        <input id={`${prefix}-whatsapp`} name="whatsapp" type="tel" maxLength={50} defaultValue={values.whatsapp ?? ""} className="admin-input" placeholder="+33 6 12 34 56 78 (with country code)" />
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-wechat`}>WeChat</label>
+        <input id={`${prefix}-wechat`} name="wechat" maxLength={100} defaultValue={values.wechat ?? ""} className="admin-input" placeholder="WeChat ID" />
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-zalo`}>Zalo</label>
+        <input id={`${prefix}-zalo`} name="zalo" maxLength={100} defaultValue={values.zalo ?? ""} className="admin-input" placeholder="Zalo phone or ID" />
       </div>
       <div>
         <label className="admin-label" htmlFor={`${prefix}-org`}>Organization</label>
