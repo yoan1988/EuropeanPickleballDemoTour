@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
-import { isEmail } from "@/lib/validation";
+import { isEmail, isValidDateString } from "@/lib/validation";
+import { getRegions } from "@/lib/regions";
+import { scopeAllowed } from "@/lib/admin-scope";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
 const TYPES: EnquiryType[] = ["brand", "club", "player"];
@@ -54,12 +56,16 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const message = value(formData, "message");
   const status = value(formData, "status") as EnquiryStatus;
   const rawParticipants = value(formData, "estimated_participants");
+  const rawNextAction = value(formData, "next_action_date");
+  const nextActionDate =
+    rawNextAction && isValidDateString(rawNextAction) ? rawNextAction : null;
 
   if (
     !TYPES.includes(type) ||
     contactName.length < 2 ||
     !isEmail(email) ||
-    !STATUSES.includes(status)
+    !STATUSES.includes(status) ||
+    (rawNextAction && !isValidDateString(rawNextAction))
   ) {
     redirect(`/admin/enquiries/${id}?error=invalid`);
   }
@@ -89,6 +95,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
       message: message.slice(0, 5000),
       estimated_participants: participants,
+      next_action_date: nextActionDate,
       status,
       tags: normalizeTags(
         (existing.tags ?? []).filter((tag) => tag !== existing.type).join(","),
@@ -177,4 +184,99 @@ export async function deleteEnquiry(formData: FormData): Promise<void> {
   revalidatePath("/admin/contacts");
   revalidatePath("/admin");
   redirect("/admin/enquiries?deleted=1");
+}
+
+
+export async function updateEnquiryNextAction(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const id = value(formData, "id");
+  const rawDate = value(formData, "next_action_date");
+  const existing = await getScopedEnquiry(context, id);
+  if (!existing) return;
+  const nextDate = rawDate && isValidDateString(rawDate) ? rawDate : null;
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("enquiries")
+    .update({ next_action_date: nextDate })
+    .eq("id", id);
+  if (error) console.error("Failed to update next action date:", error.message);
+  revalidateContactPaths("enquiry", id);
+}
+
+export interface CreateContactState {
+  error?: string;
+}
+
+export async function createContact(
+  _prevState: CreateContactState,
+  formData: FormData,
+): Promise<CreateContactState> {
+  const context = await requireStaffContext();
+  const type = value(formData, "type") as EnquiryType;
+  const contactName = value(formData, "contact_name");
+  const email = value(formData, "email").toLowerCase();
+  const organization = value(formData, "organization");
+  const region = value(formData, "region");
+  const country = value(formData, "country");
+  const city = value(formData, "city");
+  const website = value(formData, "website");
+  const instagram = value(formData, "instagram");
+  const preferredDates = value(formData, "preferred_dates");
+  const message = value(formData, "message");
+  const rawParticipants = value(formData, "estimated_participants");
+  const rawTags = value(formData, "tags");
+
+  if (!TYPES.includes(type)) return { error: "Select a contact type." };
+  if (contactName.length < 2) return { error: "Contact name is required." };
+  if (!isEmail(email)) return { error: "Enter a valid email address." };
+  if (!region) return { error: "Select a region." };
+  if (!country) return { error: "Country is required." };
+  const regions = await getRegions();
+  if (!regions.some((item) => item.code === region)) {
+    return { error: "Select a valid region." };
+  }
+  if (!scopeAllowed(context, { region, country })) {
+    return { error: "This region/country is outside your assigned scope." };
+  }
+  let participants: number | null = null;
+  if (type === "club") {
+    const parsed = Number(rawParticipants);
+    if (!Number.isInteger(parsed) || parsed < 10 || parsed > 100) {
+      return { error: "Participant estimate must be between 10 and 100." };
+    }
+    participants = parsed;
+  }
+  const admin = createAdminClient();
+  const { data: inserted, error } = await admin
+    .from("enquiries")
+    .insert({
+      type,
+      contact_name: contactName.slice(0, 200),
+      email: email.slice(0, 254),
+      organization: organization ? organization.slice(0, 200) : null,
+      region,
+      country: country.slice(0, 120),
+      city: city ? city.slice(0, 120) : null,
+      website: website ? website.slice(0, 300) : null,
+      instagram: instagram ? instagram.slice(0, 200) : null,
+      preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
+      message: message.slice(0, 5000),
+      estimated_participants: participants,
+      next_action_date: null,
+      tags: normalizeTags(rawTags, type),
+      status: "new",
+      locale: "en",
+      consent: false,
+      consent_at: null,
+      ip_hash: "manual-entry",
+      user_agent: "admin-contact",
+    })
+    .select("id")
+    .single();
+  if (error || !inserted) {
+    console.error("Failed to create contact:", error?.message);
+    return { error: "Could not create the contact. Please try again." };
+  }
+  revalidateContactPaths("enquiry", (inserted as { id: string }).id);
+  redirect("/admin/pipeline?created=1");
 }

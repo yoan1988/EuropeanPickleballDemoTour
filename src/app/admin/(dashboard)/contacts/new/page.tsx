@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { requireStaffContext } from "@/lib/auth";
+import { getRegions } from "@/lib/regions";
+import { getStaffCountryOptions } from "@/lib/admin-crm";
+import AddContactForm from "@/components/admin/AddContactForm";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Admin - Add contact", robots: { index: false, follow: false } };
+
+export default async function AdminNewContactPage() {
+  const context = await requireStaffContext();
+  const [allRegions, countryOptions] = await Promise.all([
+    getRegions(),
+    getStaffCountryOptions(),
+  ]);
+  const regions =
+    context.role === "staff"
+      ? allRegions.filter((region) => (context.staff?.regions ?? []).includes(region.code))
+      : allRegions;
+  const staffCountries =
+    context.role === "staff" ? context.staff?.countries ?? [] : [];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link href="/admin/pipeline" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+          <ArrowLeft size={16} /> Back to pipeline
+        </Link>
+        <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">Add contact</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          New contacts are created as Not done and appear immediately in the pipeline and contacts directory.
+        </p>
+        {context.role === "staff" && (
+          <p className="mt-2 max-w-2xl text-xs text-muted">
+            You can only add contacts inside your assigned regions and countries.
+          </p>
+        )}
+      </div>
+      <AddContactForm regions={regions} countryOptions={countryOptions} staffCountries={staffCountries} />
+    </div>
+  );
+}

@@ -120,6 +120,7 @@ export interface Enquiry {
   city: string | null;
   region?: string | null;
   estimated_participants?: number | null;
+  next_action_date?: string | null;
   tags?: string[];
   website: string | null;
   instagram: string | null;

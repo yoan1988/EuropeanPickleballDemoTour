@@ -80,12 +80,15 @@ export default async function AdminContactsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Central database</p>
-        <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Contacts</h1>
-        <p className="mt-2 text-sm text-muted">
-          All enquiries and testers in one searchable directory. Open a record to edit details, notes and tags.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Central database</p>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Contacts</h1>
+          <p className="mt-2 text-sm text-muted">
+            All enquiries and testers in one searchable directory. Open a record to edit details, notes and tags.
+          </p>
+        </div>
+        <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
       </div>
 
       <form method="get" action="/admin/contacts" className="rounded-2xl border border-line bg-white p-5 shadow-soft">

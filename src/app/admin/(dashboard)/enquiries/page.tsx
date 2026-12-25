@@ -96,7 +96,10 @@ export default async function AdminEnquiriesPage({
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Enquiries</h1>
           <p className="mt-2 text-sm text-muted">Every brand, club and player form submission arrives here with status Not done.</p>
         </div>
-        <Link href="/admin/pipeline" className="btn btn-primary btn-sm">Open pipeline</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
+          <Link href="/admin/pipeline" className="btn btn-secondary btn-sm">Open pipeline</Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

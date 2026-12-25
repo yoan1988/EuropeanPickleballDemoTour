@@ -140,6 +140,10 @@ export default async function AdminEnquiryDetailPage({
                 <label className="admin-label" htmlFor="e-participants">Estimated participants (club)</label>
                 <input id="e-participants" name="estimated_participants" type="number" min={10} max={100} step={10} defaultValue={enquiry.estimated_participants ?? ""} className="admin-input" placeholder="10–100 (100 = 100+)" />
               </div>
+              <div>
+                <label className="admin-label" htmlFor="e-next-action">Next action due</label>
+                <input id="e-next-action" name="next_action_date" type="date" defaultValue={enquiry.next_action_date ?? ""} className="admin-input" />
+              </div>
               <div className="sm:col-span-2">
                 <label className="admin-label" htmlFor="e-message">Message</label>
                 <textarea id="e-message" name="message" rows={5} defaultValue={enquiry.message} className="admin-input" />

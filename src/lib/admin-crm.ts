@@ -11,6 +11,7 @@ export interface PipelineFilters {
   tag?: string;
   from?: string;
   to?: string;
+  nextAction?: "overdue" | "today" | "upcoming" | "none";
 }
 
 export interface ContactFilters {
@@ -74,6 +75,16 @@ export async function getPipelineEnquiries(
   if (filters.region) query = query.eq("region", filters.region);
   if (filters.country) query = query.eq("country", filters.country);
   if (filters.tag) query = query.contains("tags", [filters.tag]);
+  const today = new Date().toISOString().slice(0, 10);
+  if (filters.nextAction === "overdue") {
+    query = query.lt("next_action_date", today).neq("status", "done");
+  } else if (filters.nextAction === "today") {
+    query = query.eq("next_action_date", today);
+  } else if (filters.nextAction === "upcoming") {
+    query = query.gt("next_action_date", today);
+  } else if (filters.nextAction === "none") {
+    query = query.is("next_action_date", null);
+  }
   const from = dateBoundary(filters.from);
   const to = dateBoundary(filters.to, true);
   if (from) query = query.gte("created_at", from);
