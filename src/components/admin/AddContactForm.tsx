@@ -12,11 +12,15 @@ export default function AddContactForm({
   countryOptions,
   tagOptions,
   staffCountries = [],
+  staffList = [],
+  autoAssignStaff = false,
 }: {
   regions: RegionRow[];
   countryOptions: string[];
   tagOptions: string[];
   staffCountries?: string[];
+  staffList?: { id: string; email: string; active: boolean }[];
+  autoAssignStaff?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(createContact, initial);
   const [type, setType] = useState("brand");
@@ -109,6 +113,22 @@ export default function AddContactForm({
           <label className="admin-label" htmlFor="c-message">Message / context</label>
           <textarea id="c-message" name="message" rows={4} className="admin-input" />
         </div>
+        {autoAssignStaff ? (
+          <div className="sm:col-span-2 rounded-xl bg-ice px-4 py-3 text-xs leading-relaxed text-navy">
+            This contact will automatically be assigned to you and admin only. Other staff will not see it.
+          </div>
+        ) : (
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="c-assign">Visible to admin + (optional)</label>
+            <select id="c-assign" name="assigned_staff_id" defaultValue="" className="admin-input">
+              <option value="">Admin only (no staff member)</option>
+              {staffList.filter((member) => member.active).map((member) => (
+                <option key={member.id} value={member.id}>{member.email}</option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted">Admin sees every contact. Assign to one staff member to let only admin and that staff member see it. You can change this later.</p>
+          </div>
+        )}
       </div>
       <button type="submit" className="btn btn-primary btn-sm mt-5" disabled={pending}>
         {pending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}

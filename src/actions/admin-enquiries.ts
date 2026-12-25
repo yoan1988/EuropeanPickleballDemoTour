@@ -149,6 +149,47 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   redirect(`/admin/enquiries/${id}?saved=1`);
 }
 
+export async function assignEnquiry(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = value(formData, "id");
+  const staffId = value(formData, "staff_id");
+  const returnTo = value(formData, "return");
+  if (!id) redirect("/admin/enquiries");
+  const admin = createAdminClient();
+  const { data: existing } = await admin.from("enquiries").select("id").eq("id", id).maybeSingle();
+  if (!existing) redirect("/admin/enquiries");
+
+  if (staffId) {
+    const { data: staff } = await admin
+      .from("staff_users")
+      .select("id")
+      .eq("id", staffId)
+      .eq("active", true)
+      .maybeSingle();
+    if (!staff) redirect(`/admin/enquiries/${id}?error=assign`);
+  }
+  const { error } = await admin
+    .from("enquiries")
+    .update({
+      assigned_staff_id: staffId || null,
+      assigned_at: staffId ? new Date().toISOString() : null,
+    })
+    .eq("id", id);
+  if (error) {
+    console.error("Failed to assign enquiry:", error.message);
+    redirect(`/admin/enquiries/${id}?error=assign`);
+  }
+  revalidateContactPaths("enquiry", id);
+  revalidatePath("/admin/emails");
+  const targets: Record<string, string> = {
+    enquiries: "/admin/enquiries",
+    pipeline: "/admin/pipeline",
+    contacts: "/admin/contacts",
+  };
+  const target = targets[returnTo] ?? `/admin/enquiries/${id}`;
+  redirect(`${target}?assigned=1`);
+}
+
 export async function updateEnquiryStatus(formData: FormData): Promise<void> {
   const context = await requireStaffContext();
   const id = String(formData.get("id") ?? "");
@@ -264,6 +305,7 @@ export async function createContact(
   const message = value(formData, "message");
   const rawParticipants = value(formData, "estimated_participants");
   const selectedTags = formData.getAll("tags").map((item) => String(item));
+  const requestedStaffId = value(formData, "assigned_staff_id");
 
   if (!TYPES.includes(type)) return { error: "Select a contact type." };
   if (contactName.length < 2) return { error: "Contact name is required." };
@@ -286,6 +328,21 @@ export async function createContact(
     participants = parsed;
   }
   const admin = createAdminClient();
+  let assignedStaffId: string | null = null;
+  if (context.role === "staff") {
+    // Staff-created contacts are automatically assigned to their creator + admin.
+    if (!context.staff?.id) return { error: "Staff account could not be resolved." };
+    assignedStaffId = context.staff.id;
+  } else if (requestedStaffId) {
+    const { data: staff } = await admin
+      .from("staff_users")
+      .select("id")
+      .eq("id", requestedStaffId)
+      .eq("active", true)
+      .maybeSingle();
+    if (!staff) return { error: "Select an active staff member." };
+    assignedStaffId = requestedStaffId;
+  }
   const { data: inserted, error } = await admin
     .from("enquiries")
     .insert({
@@ -312,6 +369,8 @@ export async function createContact(
       user_agent: "admin-contact",
       entry_source: context.role === "admin" ? "admin" : "staff",
       created_by_email: context.user.email ?? null,
+      assigned_staff_id: assignedStaffId,
+      assigned_at: assignedStaffId ? new Date().toISOString() : null,
     })
     .select("id")
     .single();

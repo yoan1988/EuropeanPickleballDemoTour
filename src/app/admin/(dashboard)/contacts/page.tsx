@@ -5,6 +5,7 @@ import { requireStaffContext } from "@/lib/auth";
 import {
   getContactDirectory,
   getKnownTags,
+  getStaffList,
   type ContactFilters,
 } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
@@ -12,6 +13,7 @@ import { getAdminBrands } from "@/lib/data";
 import { getEventOptions } from "@/lib/brand-portal";
 import { formatDateTime } from "@/lib/format";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
+import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { getStaffCountryOptions } from "@/lib/admin-crm";
 
 export const dynamic = "force-dynamic";
@@ -66,13 +68,14 @@ export default async function AdminContactsPage({
     minParticipants: pick("min"),
     page: Number(pick("page")) || 1,
   };
-  const [directory, regions, tags, brands, events, countryOptions] = await Promise.all([
+  const [directory, regions, tags, brands, events, countryOptions, staffList] = await Promise.all([
     getContactDirectory(context, filters),
     getRegions(),
     getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
     getStaffCountryOptions(),
+    context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
   const buildHref = (page: number) => {
     const search = new URLSearchParams();
@@ -167,6 +170,12 @@ export default async function AdminContactsPage({
         <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
       </div>
 
+      {pick("assigned") && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Assignment saved.
+        </p>
+      )}
+
       <details open={activeFilterCount > 0} className="group rounded-2xl border border-line bg-white shadow-soft">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
@@ -185,7 +194,7 @@ export default async function AdminContactsPage({
           <p className="px-6 py-12 text-center text-sm text-muted">No contacts match these filters.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1100px] text-left text-sm">
+            <table className="w-full min-w-[1300px] text-left text-sm">
               <thead className="bg-ice font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-3">Contact</th>
@@ -195,6 +204,7 @@ export default async function AdminContactsPage({
                   <th className="px-4 py-3">Tags</th>
                   <th className="px-4 py-3">Details</th>
                   <th className="px-4 py-3">Created</th>
+                  <th className="px-4 py-3">Assignment</th>
                   <th className="px-4 py-3">Open</th>
                 </tr>
               </thead>
@@ -232,6 +242,22 @@ export default async function AdminContactsPage({
                       ) : null}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{formatDateTime(row.created_at)}</td>
+                    <td className="min-w-[200px] px-4 py-3">
+                      {row.source === "enquiry" ? (
+                        context.role === "admin" ? (
+                          <EnquiryAssignForm
+                            enquiryId={row.id}
+                            assignedStaffId={row.assigned_staff_id}
+                            staffList={staffList}
+                            returnTo="contacts"
+                          />
+                        ) : (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-amber-800">Assigned to you</span>
+                        )
+                      ) : (
+                        <span className="text-xs text-muted">Region scoped</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <Link href={row.source === "enquiry" ? `/admin/enquiries/${row.id}` : `/admin/testers/${row.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
                         Open <ExternalLink size={13} />

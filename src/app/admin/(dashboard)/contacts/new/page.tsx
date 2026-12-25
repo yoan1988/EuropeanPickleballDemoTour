@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import { getRegions } from "@/lib/regions";
-import { getKnownTags, getStaffCountryOptions } from "@/lib/admin-crm";
+import { getKnownTags, getStaffCountryOptions, getStaffList } from "@/lib/admin-crm";
 import AddContactForm from "@/components/admin/AddContactForm";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +11,11 @@ export const metadata: Metadata = { title: "Admin - Add contact", robots: { inde
 
 export default async function AdminNewContactPage() {
   const context = await requireStaffContext();
-  const [allRegions, countryOptions, tagOptions] = await Promise.all([
+  const [allRegions, countryOptions, tagOptions, staffList] = await Promise.all([
     getRegions(),
     getStaffCountryOptions(),
     getKnownTags(),
+    context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
   const regions =
     context.role === "staff"
@@ -39,7 +40,14 @@ export default async function AdminNewContactPage() {
           </p>
         )}
       </div>
-      <AddContactForm regions={regions} countryOptions={countryOptions} tagOptions={tagOptions} staffCountries={staffCountries} />
+      <AddContactForm
+        regions={regions}
+        countryOptions={countryOptions}
+        tagOptions={tagOptions}
+        staffCountries={staffCountries}
+        staffList={staffList}
+        autoAssignStaff={context.role === "staff"}
+      />
     </div>
   );
 }

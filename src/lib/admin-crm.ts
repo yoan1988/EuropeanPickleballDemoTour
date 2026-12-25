@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminContext, StaffAccount } from "@/lib/auth";
-import { applyScope } from "@/lib/admin-scope";
+import { applyEnquiryScope, applyScope } from "@/lib/admin-scope";
 import type { Enquiry, EnquiryStatus, EnquiryType, Tester } from "@/lib/types";
 
 export interface PipelineFilters {
@@ -48,6 +48,7 @@ export interface ContactDirectoryRow {
   estimated_participants: number | null;
   created_at: string;
   locale: string | null;
+  assigned_staff_id?: string | null;
   brand_ids: string[] | null;
   event_id: string | null;
   event_title: string | null;
@@ -70,7 +71,7 @@ export async function getPipelineEnquiries(
     .from("enquiries")
     .select("*")
     .order("created_at", { ascending: false });
-  query = applyScope(query, context);
+  query = applyEnquiryScope(query, context);
   if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
   if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
   if (filters.region) query = query.eq("region", filters.region);
@@ -108,7 +109,22 @@ export async function getContactDirectory(
     .from("admin_contacts")
     .select("*", { count: "exact" })
     .order("created_at", { ascending: false });
-  query = applyScope(query, context);
+  if (context.role === "staff") {
+    const staffId = context.staff?.id;
+    if (!staffId) {
+      return { rows: [], total: 0, page: 1, pages: 1 };
+    }
+    let testerQuery = admin.from("testers").select("id");
+    testerQuery = applyScope(testerQuery, context);
+    const { data: testerRows, error: testerError } = await testerQuery;
+    if (testerError) console.error("Failed to resolve staff tester scope:", testerError.message);
+    const testerIds = ((testerRows ?? []) as { id: string }[]).map((row) => row.id);
+    if (testerIds.length > 0) {
+      query = query.or(`assigned_staff_id.eq.${staffId},id.in.(${testerIds.join(",")})`);
+    } else {
+      query = query.eq("assigned_staff_id", staffId);
+    }
+  }
   if (filters.source && filters.source !== "all") query = query.eq("source", filters.source);
   if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
   if (filters.status && filters.status !== "all") {
@@ -162,7 +178,7 @@ export async function getScopedEnquiry(
 ): Promise<Enquiry | null> {
   const admin = createAdminClient();
   let query = admin.from("enquiries").select("*").eq("id", id);
-  query = applyScope(query, context);
+  query = applyEnquiryScope(query, context);
   const { data, error } = await query.maybeSingle();
   if (error) {
     console.error("Failed to load enquiry:", error.message);

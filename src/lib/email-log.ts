@@ -168,18 +168,25 @@ export interface EmailInboxFilters {
 export const EMAIL_PAGE_SIZE = 30;
 
 async function staffAllowedContactIds(context: AdminContext): Promise<string[]> {
+  const staffId = context.staff?.id;
+  if (!staffId) return [];
   const admin = createAdminClient();
-  let query = admin
-    .from("admin_contacts")
-    .select("id")
-    .in("source", ["enquiry", "tester"]);
-  query = applyScope(query, context);
-  const { data, error } = await query;
-  if (error) {
-    console.error("Failed to resolve staff email scope:", error.message);
-    return [];
+  let testerQuery = admin.from("testers").select("id");
+  testerQuery = applyScope(testerQuery, context);
+  const [enquiryResult, testerResult] = await Promise.all([
+    admin.from("enquiries").select("id").eq("assigned_staff_id", staffId),
+    testerQuery,
+  ]);
+  if (enquiryResult.error) {
+    console.error("Failed to resolve staff enquiry email scope:", enquiryResult.error.message);
   }
-  return ((data ?? []) as { id: string }[]).map((row) => row.id);
+  if (testerResult.error) {
+    console.error("Failed to resolve staff tester email scope:", testerResult.error.message);
+  }
+  return [
+    ...((enquiryResult.data ?? []) as { id: string }[]),
+    ...((testerResult.data ?? []) as { id: string }[]),
+  ].map((row) => row.id);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -327,22 +334,29 @@ export async function getScopedEmailMessage(
     return message.assigned_staff_id === staff.id ? message : null;
   }
   if (message.direction === "inbound") return null;
-  if (
-    !message.contact_id ||
-    (message.contact_source !== "enquiry" && message.contact_source !== "tester")
-  ) {
-    return null;
+  if (!message.contact_id) return null;
+  if (message.contact_source === "enquiry") {
+    const { data: enquiry } = await admin
+      .from("enquiries")
+      .select("id")
+      .eq("id", message.contact_id)
+      .eq("assigned_staff_id", staff.id)
+      .maybeSingle();
+    return enquiry ? message : null;
   }
-  const { data: contact } = await admin
-    .from("admin_contacts")
-    .select("region, country")
-    .eq("id", message.contact_id)
-    .eq("source", message.contact_source)
-    .maybeSingle();
-  if (!contact || !scopeAllowed(context, contact as { region?: string | null; country?: string | null })) {
-    return null;
+  if (message.contact_source === "tester") {
+    const { data: contact } = await admin
+      .from("admin_contacts")
+      .select("region, country")
+      .eq("id", message.contact_id)
+      .eq("source", "tester")
+      .maybeSingle();
+    if (!contact || !scopeAllowed(context, contact as { region?: string | null; country?: string | null })) {
+      return null;
+    }
+    return message;
   }
-  return message;
+  return null;
 }
 
 export interface EmailContactDetails extends EmailContact {
@@ -448,13 +462,65 @@ export interface ComposeContactOption {
 
 export async function getComposeContacts(context: AdminContext): Promise<ComposeContactOption[]> {
   const admin = createAdminClient();
+
+  if (context.role === "staff") {
+    const staffId = context.staff?.id;
+    if (!staffId) return [];
+    let testerQuery = admin
+      .from("testers")
+      .select("id, full_name, email")
+      .not("email", "is", null)
+      .order("full_name", { ascending: true })
+      .limit(1000);
+    testerQuery = applyScope(testerQuery, context);
+    const [enquiryResult, testerResult] = await Promise.all([
+      admin
+        .from("enquiries")
+        .select("id, contact_name, email, organization")
+        .eq("assigned_staff_id", staffId)
+        .not("email", "is", null)
+        .order("contact_name", { ascending: true })
+        .limit(1000),
+      testerQuery,
+    ]);
+    if (enquiryResult.error) console.error("Failed to load staff compose enquiries:", enquiryResult.error.message);
+    if (testerResult.error) console.error("Failed to load staff compose testers:", testerResult.error.message);
+    const options: ComposeContactOption[] = ((enquiryResult.data ?? []) as {
+      id: string;
+      contact_name: string;
+      email: string | null;
+      organization: string | null;
+    }[])
+      .filter((row) => row.email)
+      .map((row) => ({
+        value: `enquiry:${row.id}`,
+        label: `${row.contact_name}${row.organization ? ` (${row.organization})` : ""} — ${row.email} · Enquiry`,
+        source: "enquiry" as const,
+        id: row.id,
+        name: row.contact_name,
+        email: row.email ?? "",
+      }));
+    for (const row of (testerResult.data ?? []) as { id: string; full_name: string; email: string | null }[]) {
+      if (!row.email) continue;
+      options.push({
+        value: `tester:${row.id}`,
+        label: `${row.full_name} — ${row.email} · Tester`,
+        source: "tester",
+        id: row.id,
+        name: row.full_name,
+        email: row.email,
+      });
+    }
+    return options.sort((a, b) => a.label.localeCompare(b.label));
+  }
+
   let query = admin
     .from("admin_contacts")
     .select("source, id, contact_name, email, organization")
     .not("email", "is", null)
     .order("contact_name", { ascending: true })
     .limit(1000);
-  if (context.role === "staff") query = applyScope(query, context);
+  query = applyScope(query, context);
   const { data, error } = await query;
   if (error) console.error("Failed to load compose contacts:", error.message);
   const options: ComposeContactOption[] = ((data ?? []) as {
@@ -474,25 +540,23 @@ export async function getComposeContacts(context: AdminContext): Promise<Compose
       email: row.email ?? "",
     }));
 
-  if (context.role === "admin") {
-    const { data: brands, error: brandError } = await admin
-      .from("brands")
-      .select("id, name, contact_email")
-      .not("contact_email", "is", null)
-      .order("name", { ascending: true })
-      .limit(1000);
-    if (brandError) console.error("Failed to load brand compose contacts:", brandError.message);
-    for (const brand of (brands ?? []) as { id: string; name: string; contact_email: string | null }[]) {
-      if (!brand.contact_email) continue;
-      options.push({
-        value: `brand:${brand.id}`,
-        label: `${brand.name} — ${brand.contact_email} · Brand`,
-        source: "brand",
-        id: brand.id,
-        name: brand.name,
-        email: brand.contact_email,
-      });
-    }
+  const { data: brands, error: brandError } = await admin
+    .from("brands")
+    .select("id, name, contact_email")
+    .not("contact_email", "is", null)
+    .order("name", { ascending: true })
+    .limit(1000);
+  if (brandError) console.error("Failed to load brand compose contacts:", brandError.message);
+  for (const brand of (brands ?? []) as { id: string; name: string; contact_email: string | null }[]) {
+    if (!brand.contact_email) continue;
+    options.push({
+      value: `brand:${brand.id}`,
+      label: `${brand.name} — ${brand.contact_email} · Brand`,
+      source: "brand",
+      id: brand.id,
+      name: brand.name,
+      email: brand.contact_email,
+    });
   }
   return options.sort((a, b) => a.label.localeCompare(b.label));
 }

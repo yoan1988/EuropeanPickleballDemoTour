@@ -6,6 +6,7 @@ import {
   getPipelineEnquiries,
   getKnownTags,
   getStaffCountryOptions,
+  getStaffList,
   type PipelineFilters,
 } from "@/lib/admin-crm";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
@@ -14,6 +15,7 @@ import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { deleteEnquiry, quickUpdateEnquiryStatus } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -73,13 +75,15 @@ export default async function AdminEnquiriesPage({
     to,
   };
   const q = pick("q").toLowerCase();
-  const [all, response, regions, knownTags, countryOptions] = await Promise.all([
+  const [all, response, regions, knownTags, countryOptions, staffList] = await Promise.all([
     getPipelineEnquiries(context, {}),
     getPipelineEnquiries(context, filters),
     getRegions(),
     getKnownTags(),
     getStaffCountryOptions(),
+    context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
+  const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
   const filtered = q
     ? response.filter((item) =>
         [item.contact_name, item.email, item.organization ?? "", item.role_title ?? "", item.city ?? "", item.country ?? "", item.message, ...(item.tags ?? [])]
@@ -156,6 +160,12 @@ export default async function AdminEnquiriesPage({
         </div>
       </div>
 
+      {pick("assigned") && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Assignment saved.
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <Link key={tab.value} href={tabHref(tab.value)} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${activeType === tab.value ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"}`}>
@@ -193,6 +203,13 @@ export default async function AdminEnquiriesPage({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
                     <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${STATUS_STYLES[enquiry.status]}`}>{STATUS_LABELS[enquiry.status]}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${enquiry.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                      {enquiry.assigned_staff_id
+                        ? context.role === "admin"
+                          ? `Admin + ${staffEmails.get(enquiry.assigned_staff_id) ?? "Staff"}`
+                          : "Assigned to you"
+                        : "Admin only"}
+                    </span>
                     <span className="text-xs text-muted">{formatDateTime(enquiry.created_at)}</span>
                   </div>
                   <h2 className="mt-2 font-display text-2xl font-800 uppercase leading-tight text-navy">
@@ -238,6 +255,16 @@ export default async function AdminEnquiriesPage({
                 </select>
                 <button type="submit" className="btn btn-secondary btn-sm">Update</button>
               </form>
+              {context.role === "admin" && (
+                <div className="mt-3 rounded-lg border border-line bg-ice/60 p-2.5">
+                  <EnquiryAssignForm
+                    enquiryId={enquiry.id}
+                    assignedStaffId={enquiry.assigned_staff_id}
+                    staffList={staffList}
+                    returnTo="enquiries"
+                  />
+                </div>
+              )}
             </article>
           ))}
         </div>

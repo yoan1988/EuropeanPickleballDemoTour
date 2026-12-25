@@ -7,6 +7,7 @@ import {
   getScopedEnquiry,
   getContactNotes,
   getKnownTags,
+  getStaffList,
 } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import {
@@ -17,6 +18,7 @@ import {
 import { deleteEnquiry } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactEmails from "@/components/admin/ContactEmails";
+import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { getContactEmails } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
 
@@ -47,18 +49,22 @@ export default async function AdminEnquiryDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; assigned?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const enquiry = await getScopedEnquiry(context, id);
   if (!enquiry) notFound();
-  const [notes, regions, knownTags, emails] = await Promise.all([
+  const [notes, regions, knownTags, emails, staffList] = await Promise.all([
     getContactNotes("enquiry", id),
     getRegions(),
     getKnownTags(),
     getContactEmails("enquiry", id, 20, context),
+    context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
+  const assignedStaffEmail = enquiry.assigned_staff_id
+    ? staffList.find((member) => member.id === enquiry.assigned_staff_id)?.email ?? "Staff"
+    : null;
   const isWebsiteSubmission = (enquiry.entry_source ?? "website") === "website";
   const location = [enquiry.city, enquiry.country].filter(Boolean).join(", ") || "—";
 
@@ -89,6 +95,7 @@ export default async function AdminEnquiryDetailPage({
       </div>
 
       {query.saved && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry saved.</p>}
+      {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Assignment saved.</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {query.error === "participants" ? "Participant estimate must be between 10 and 100 (100 displays as 100+)." : "Could not save. Please check the fields and try again."}
@@ -248,6 +255,34 @@ export default async function AdminEnquiryDetailPage({
         </div>
 
         <div className="space-y-6 xl:col-span-4">
+          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Assignment</h2>
+            {context.role === "admin" ? (
+              <>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  All enquiries and contacts start visible to admin only. Assign to one staff member so only admin and that staff member can see and work on this record.
+                </p>
+                <p className="mt-3 text-sm font-600 text-navy">
+                  Current: {assignedStaffEmail ? `Admin + ${assignedStaffEmail}` : "Admin only"}
+                </p>
+                <div className="mt-3">
+                  <EnquiryAssignForm
+                    enquiryId={enquiry.id}
+                    assignedStaffId={enquiry.assigned_staff_id}
+                    staffList={staffList}
+                    returnTo="detail"
+                  />
+                </div>
+                {staffList.filter((member) => member.active).length === 0 && (
+                  <p className="mt-2 text-xs text-muted">No active staff accounts yet. Create one under Staff first.</p>
+                )}
+              </>
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed text-navy">
+                This record is assigned to you. Only admin and you can see it.
+              </p>
+            )}
+          </section>
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Tags</h2>
             <form action={updateContactTags} className="mt-4">

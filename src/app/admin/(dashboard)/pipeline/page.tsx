@@ -5,11 +5,13 @@ import { requireStaffContext } from "@/lib/auth";
 import {
   getPipelineEnquiries,
   getKnownTags,
+  getStaffList,
   type PipelineFilters,
 } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import { getStaffCountryOptions } from "@/lib/admin-crm";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
+import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime, formatShortDate } from "@/lib/format";
 import {
@@ -84,12 +86,14 @@ export default async function AdminPipelinePage({
     to,
     nextAction,
   };
-  const [enquiries, regions, tags, countryOptions] = await Promise.all([
+  const [enquiries, regions, tags, countryOptions, staffList] = await Promise.all([
     getPipelineEnquiries(context, filters),
     getRegions(),
     getKnownTags(),
     getStaffCountryOptions(),
+    context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
+  const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
   const today = now.toISOString().slice(0, 10);
   const activeFilterCount = [
     type !== "all",
@@ -191,6 +195,11 @@ export default async function AdminPipelinePage({
           Contact created and added to the pipeline as Not done.
         </p>
       )}
+      {pick("assigned") && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Assignment saved.
+        </p>
+      )}
 
       <details open={detailsOpen} className="group rounded-2xl border border-line bg-white shadow-soft">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
@@ -247,6 +256,13 @@ export default async function AdminPipelinePage({
                           </span>
                           <span className="text-[0.65rem] text-muted">{formatDateTime(enquiry.created_at)}</span>
                         </div>
+                        <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[0.62rem] font-700 uppercase tracking-[0.06em] ${enquiry.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                          {enquiry.assigned_staff_id
+                            ? context.role === "admin"
+                              ? `Admin + ${staffEmails.get(enquiry.assigned_staff_id) ?? "Staff"}`
+                              : "Assigned to you"
+                            : "Admin only"}
+                        </span>
                         <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">
                           {enquiry.contact_name}
                         </Link>
@@ -292,6 +308,17 @@ export default async function AdminPipelinePage({
                             </p>
                           )}
                         </form>
+
+                        {context.role === "admin" && (
+                          <div className="mt-3 rounded-lg border border-line bg-ice/60 p-2">
+                            <EnquiryAssignForm
+                              enquiryId={enquiry.id}
+                              assignedStaffId={enquiry.assigned_staff_id}
+                              staffList={staffList}
+                              returnTo="pipeline"
+                            />
+                          </div>
+                        )}
 
                         <div className="mt-3 flex flex-col gap-2">
                           <Link href={`/admin/enquiries/${enquiry.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
