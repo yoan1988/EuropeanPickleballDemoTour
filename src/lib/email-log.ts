@@ -223,7 +223,11 @@ async function getStaffEmailInbox(
       query = applyInboxFilters(query, filters);
       const { data, error } = await query;
       if (error) console.error("Failed to load staff sent emails:", error.message);
-      for (const row of (data ?? []) as EmailMessage[]) sentById.set(row.id, row);
+      for (const row of (data ?? []) as EmailMessage[]) {
+        if (!row.assigned_staff_id || row.assigned_staff_id === staff.id) {
+          sentById.set(row.id, row);
+        }
+      }
     }
     let assignedQuery = admin
       .from("email_messages")
@@ -319,7 +323,9 @@ export async function getScopedEmailMessage(
   if (context.role === "admin") return message;
   const staff = context.staff;
   if (!staff) return null;
-  if (message.assigned_staff_id === staff.id) return message;
+  if (message.assigned_staff_id) {
+    return message.assigned_staff_id === staff.id ? message : null;
+  }
   if (message.direction === "inbound") return null;
   if (
     !message.contact_id ||
@@ -404,7 +410,7 @@ export async function getContactEmails(
     const staff = context.staff;
     if (!staff) return [];
     const [sentResult, receivedResult] = await Promise.all([
-      base().eq("direction", "outbound").order("created_at", { ascending: false }).limit(limit),
+      base().eq("direction", "outbound").order("created_at", { ascending: false }).limit(limit * 2),
       base()
         .eq("direction", "inbound")
         .eq("assigned_staff_id", staff.id)
@@ -413,7 +419,10 @@ export async function getContactEmails(
     ]);
     if (sentResult.error) console.error("Failed to load sent contact emails:", sentResult.error.message);
     if (receivedResult.error) console.error("Failed to load received contact emails:", receivedResult.error.message);
-    return [...((sentResult.data ?? []) as EmailMessage[]), ...((receivedResult.data ?? []) as EmailMessage[])]
+    const visibleSent = ((sentResult.data ?? []) as EmailMessage[]).filter(
+      (row) => !row.assigned_staff_id || row.assigned_staff_id === staff.id,
+    );
+    return [...visibleSent, ...((receivedResult.data ?? []) as EmailMessage[])]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, limit);
   }
