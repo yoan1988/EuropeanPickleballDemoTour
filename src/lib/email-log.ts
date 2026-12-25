@@ -159,6 +159,7 @@ export async function logInboundEmail({
 export interface EmailInboxFilters {
   direction?: "all" | "inbound" | "outbound";
   contact?: "all" | "enquiry" | "tester" | "brand" | "no_contact";
+  visibility?: string;
   q?: string;
   from?: string;
   to?: string;
@@ -296,6 +297,13 @@ export async function getEmailInbox(
       query = query.is("contact_id", null);
     } else {
       query = query.eq("contact_source", filters.contact);
+    }
+  }
+  if (filters.visibility && filters.visibility !== "all") {
+    if (filters.visibility === "admin_only") {
+      query = query.is("assigned_staff_id", null);
+    } else {
+      query = query.eq("assigned_staff_id", filters.visibility);
     }
   }
   query = applyInboxFilters(query, filters);

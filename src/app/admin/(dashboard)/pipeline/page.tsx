@@ -10,7 +10,6 @@ import {
 import { getRegions } from "@/lib/regions";
 import { getStaffCountryOptions } from "@/lib/admin-crm";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
-import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { formatNextAction, NEXT_ACTION_TIME_OPTIONS } from "@/lib/next-action";
@@ -195,11 +194,11 @@ export default async function AdminPipelinePage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Lead follow-up</p>
-          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Pipeline</h1>
-          <p className="mt-2 text-sm text-muted">Every new enquiry arrives as Not done. Update status, set next action dates, open records for notes.</p>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Follow-up pipeline</h1>
+          <p className="mt-2 text-sm text-muted">Every new enquiry arrives as Not done. Update status and next action due date/time here; open a record for contact edits, notes and assignment.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/enquiries" className="btn btn-secondary btn-sm">Enquiries inbox</Link>
+          <Link href="/admin/enquiries" className="btn btn-secondary btn-sm">Website enquiries</Link>
           <Link href="/admin/contacts/new" className="btn btn-primary btn-sm"><Plus size={15} /> Add contact</Link>
         </div>
       </div>
@@ -281,42 +280,50 @@ export default async function AdminPipelinePage({
                           {enquiry.contact_name}
                         </Link>
                         {enquiry.organization && <p className="mt-0.5 text-xs text-muted">{enquiry.organization}</p>}
-                        {enquiry.role_title && <p className="text-xs text-muted">{enquiry.role_title}</p>}
-                        <p className="mt-1 truncate text-xs text-muted">{enquiry.email}</p>
-                        <p className="mt-1 text-xs text-muted">
-                          {[enquiry.city, enquiry.country].filter(Boolean).join(", ") || "No location"}
-                          {enquiry.region ? ` · ${enquiry.region}` : ""}
-                        </p>
-                        {enquiry.type === "club" && enquiry.estimated_participants && (
-                          <p className="mt-1 text-xs font-600 text-navy">
-                            Participants: {enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants}
-                          </p>
-                        )}
+                        <details className="mt-1.5 text-xs">
+                          <summary className="cursor-pointer font-600 text-muted hover:text-navy">Contact details</summary>
+                          <div className="mt-1 space-y-0.5 text-muted">
+                            {enquiry.role_title && <p>Role: {enquiry.role_title}</p>}
+                            <p className="truncate">{enquiry.email}</p>
+                            <p>
+                              {[enquiry.city, enquiry.country].filter(Boolean).join(", ") || "No location"}
+                              {enquiry.region ? ` · ${enquiry.region}` : ""}
+                            </p>
+                            {enquiry.type === "club" && enquiry.estimated_participants && (
+                              <p className="font-600 text-navy">
+                                Participants: {enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants}
+                              </p>
+                            )}
+                          </div>
+                        </details>
                         <form action={updateEnquiryNextAction} className="mt-3 rounded-lg border border-line bg-ice/60 p-2.5">
                           <input type="hidden" name="id" value={enquiry.id} />
                           <label htmlFor={`next-${enquiry.id}`} className="block text-[0.62rem] font-700 uppercase tracking-[0.1em] text-muted">
                             Next action due
                           </label>
-                          <div className="mt-1 flex items-center gap-1.5">
+                          <div className="mt-1.5 grid gap-1.5">
                             <input
                               id={`next-${enquiry.id}`}
                               name="next_action_date"
                               type="date"
+                              aria-label={`Next action date for ${enquiry.contact_name}`}
                               defaultValue={enquiry.next_action_date ?? ""}
-                              className="h-8 min-w-[112px] flex-1 rounded-lg border border-line bg-white px-2 text-xs text-navy"
+                              className="h-9 w-full min-w-0 rounded-lg border border-line bg-white px-2 text-xs text-navy"
                             />
-                            <select
-                              name="next_action_time"
-                              defaultValue={enquiry.next_action_time ?? ""}
-                              aria-label={`Next action time for ${enquiry.contact_name}`}
-                              className="h-8 w-[105px] shrink-0 rounded-lg border border-line bg-white px-1.5 text-xs text-navy"
-                            >
-                              <option value="">No time</option>
-                              {NEXT_ACTION_TIME_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value}>{option.label}</option>
-                              ))}
-                            </select>
-                            <button type="submit" className="h-8 shrink-0 rounded-lg bg-navy px-2.5 text-xs font-600 text-white hover:bg-navy-800">Save</button>
+                            <div className="flex items-center gap-1.5">
+                              <select
+                                name="next_action_time"
+                                defaultValue={enquiry.next_action_time ?? ""}
+                                aria-label={`Next action time for ${enquiry.contact_name}`}
+                                className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-xs text-navy"
+                              >
+                                <option value="">No time</option>
+                                {NEXT_ACTION_TIME_OPTIONS.map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                              <button type="submit" className="h-9 shrink-0 rounded-lg bg-navy px-3 text-xs font-600 text-white hover:bg-navy-800">Save</button>
+                            </div>
                           </div>
                           {(overdue || dueToday) && (
                             <p className={`mt-1 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${overdue ? "text-red-600" : "text-amber-700"}`}>
@@ -325,17 +332,6 @@ export default async function AdminPipelinePage({
                             </p>
                           )}
                         </form>
-
-                        {context.role === "admin" && (
-                          <div className="mt-3 rounded-lg border border-line bg-ice/60 p-2">
-                            <EnquiryAssignForm
-                              enquiryId={enquiry.id}
-                              assignedStaffId={enquiry.assigned_staff_id}
-                              staffList={staffList}
-                              returnTo="pipeline"
-                            />
-                          </div>
-                        )}
 
                         <div className="mt-3 flex flex-col gap-2">
                           <Link href={`/admin/enquiries/${enquiry.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">

@@ -11,6 +11,7 @@ import {
 } from "@/actions/admin-staff";
 import type { StaffAccount } from "@/lib/auth";
 import type { RegionRow } from "@/lib/regions";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
 const initial: StaffActionState = {};
 
@@ -45,7 +46,7 @@ export default function StaffManager({
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">Create staff account</h2>
-        <p className="mt-1 text-sm text-muted">Staff can only access Enquiries, Pipeline, Contacts and Testers for their assigned regions/countries.</p>
+        <p className="mt-1 text-sm text-muted">Staff see enquiries and pipeline records assigned to them, emails assigned to them or linked to their contacts, and testers in their assigned regions/countries. New contacts can only be created inside their assigned scope.</p>
         {createState.error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{createState.error}</p>}
         <form action={createAction} className="mt-5 grid gap-5 lg:grid-cols-12">
           <div className="lg:col-span-4">
@@ -102,9 +103,13 @@ export default function StaffManager({
                 </form>
                 <form action={deleteStaff}>
                   <input type="hidden" name="id" value={member.id} />
-                  <button type="submit" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50">
+                  <ConfirmSubmitButton
+                    message={`Delete staff account ${member.email}? This removes their login and cannot be undone.`}
+                    ariaLabel={`Delete staff ${member.email}`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50"
+                  >
                     <Trash2 size={14} /> Delete
-                  </button>
+                  </ConfirmSubmitButton>
                 </form>
               </div>
             </div>

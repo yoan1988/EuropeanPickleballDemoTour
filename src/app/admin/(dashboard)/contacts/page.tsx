@@ -12,7 +12,6 @@ import { getAdminBrands } from "@/lib/data";
 import { getEventOptions } from "@/lib/brand-portal";
 import { formatDateTime } from "@/lib/format";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
-import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { getStaffCountryOptions } from "@/lib/admin-crm";
 
 export const dynamic = "force-dynamic";
@@ -52,9 +51,12 @@ export default async function AdminContactsPage({
     from = startDate.toISOString().slice(0, 10);
     to = now.toISOString().slice(0, 10);
   }
+  const view = ["all", "enquiry", "tester"].includes(pick("view"))
+    ? (pick("view") as "all" | "enquiry" | "tester")
+    : "all";
   const filters: ContactFilters = {
     q: pick("q"),
-    source: ctype === "tester" ? "tester" : ctype === "all" ? "all" : "enquiry",
+    source: view !== "all" ? view : ctype === "tester" ? "tester" : ctype === "all" ? "all" : "enquiry",
     type: ["brand", "club", "player", "other"].includes(ctype) ? ctype : "",
     status: pick("status"),
     region: pick("region"),
@@ -74,6 +76,7 @@ export default async function AdminContactsPage({
     getStaffCountryOptions(),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
+  const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
   const buildHref = (page: number) => {
     const search = new URLSearchParams();
     const base: Record<string, string | undefined> = {
@@ -156,12 +159,30 @@ export default async function AdminContactsPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Central database</p>
-          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Contacts</h1>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Contact directory</h1>
           <p className="mt-2 text-sm text-muted">
-            All enquiries and testers in one searchable directory. Open a record to edit details and notes.
+            Website/manual enquiries and testers in one searchable directory. Open a record to edit details, notes and assignment.
           </p>
         </div>
         <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {([
+          ["all", "All contacts"],
+          ["enquiry", "Enquiries"],
+          ["tester", "Testers"],
+        ] as const).map(([value, label]) => (
+          <Link
+            key={value}
+            href={`/admin/contacts${value === "all" ? "" : `?view=${value}`}`}
+            className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] ${
+              view === value ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
       </div>
 
       {pick("assigned") && (
@@ -188,7 +209,7 @@ export default async function AdminContactsPage({
           <p className="px-6 py-12 text-center text-sm text-muted">No contacts match these filters.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1200px] text-left text-sm">
+            <table className="w-full min-w-[1100px] text-left text-sm">
               <thead className="bg-ice font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-3">Contact</th>
@@ -228,20 +249,17 @@ export default async function AdminContactsPage({
                       ) : null}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{formatDateTime(row.created_at)}</td>
-                    <td className="min-w-[200px] px-4 py-3">
+                    <td className="min-w-[150px] px-4 py-3">
                       {row.source === "enquiry" ? (
-                        context.role === "admin" ? (
-                          <EnquiryAssignForm
-                            enquiryId={row.id}
-                            assignedStaffId={row.assigned_staff_id}
-                            staffList={staffList}
-                            returnTo="contacts"
-                          />
-                        ) : (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-amber-800">Assigned to you</span>
-                        )
+                        <span className={`inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${row.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                          {row.assigned_staff_id
+                            ? context.role === "admin"
+                              ? `Admin + ${staffEmails.get(row.assigned_staff_id) ?? "Staff"}`
+                              : "Assigned to you"
+                            : "Admin only"}
+                        </span>
                       ) : (
-                        <span className="text-xs text-muted">Region scoped</span>
+                        <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-600 text-muted">Region scoped</span>
                       )}
                     </td>
                     <td className="px-4 py-3">

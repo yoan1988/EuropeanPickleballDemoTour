@@ -97,6 +97,9 @@ export interface EventRow {
   external_url: string | null;
   status: EventStatus;
   sort_order: number;
+  price_cents?: number | null;
+  pricing_track?: "tournament_demo" | "club_demo" | null;
+  currency?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -280,14 +283,12 @@ export interface BrandEventRequest {
 export interface BrandInvoice {
   id: string;
   brand_id: string;
-  invoice_type: "event" | "all_events";
+  invoice_type: "event";
   event_id: string | null;
   title: string;
   amount_cents: number;
   status: "requested" | "sent" | "paid";
   invoice_pdf_path: string | null;
-  coverage_start: string | null;
-  coverage_end: string | null;
   created_at: string;
   updated_at: string;
   paid_at: string | null;

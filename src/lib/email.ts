@@ -552,24 +552,14 @@ export async function sendPaymentConfirmed({
   brandName,
   locale,
   invoiceTitle,
-  coverageStart,
-  coverageEnd,
-  allEvents,
 }: {
   to: string;
   brandName: string;
   locale: string;
   invoiceTitle: string;
-  coverageStart?: string | null;
-  coverageEnd?: string | null;
-  allEvents?: boolean;
 }) {
   const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
-  let content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.paymentConfirmed.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}`;
-  if (allEvents && coverageStart && coverageEnd) {
-    content += `${rows([[t("email.label.period"), t("email.coverage", { start: coverageStart, end: coverageEnd })]])}${p(t("email.allEventsNote"))}`;
-  }
-  content += button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/schedule"));
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.paymentConfirmed.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}${button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/schedule"))}`;
   return sendMail({
     to,
     subject: t("email.paymentConfirmed.subject"),

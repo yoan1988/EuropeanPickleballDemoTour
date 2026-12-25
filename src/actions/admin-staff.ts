@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateTempPassword } from "@/lib/brand-portal";
@@ -138,15 +139,19 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
   const id = value(formData, "id");
   if (!id) return;
   const { regions, countries } = await parseScope(formData);
-  if (regions.length === 0) return;
+  if (regions.length === 0) redirect("/admin/staff?error=regions");
   const active = formData.get("active") === "on";
   const admin = createAdminClient();
   const { error } = await admin
     .from("staff_users")
     .update({ regions, countries, active })
     .eq("id", id);
-  if (error) console.error("Failed to update staff scope:", error.message);
+  if (error) {
+    console.error("Failed to update staff scope:", error.message);
+    redirect("/admin/staff?error=save");
+  }
   revalidatePath("/admin/staff");
+  redirect("/admin/staff?updated=1");
 }
 
 export async function deleteStaff(formData: FormData): Promise<void> {

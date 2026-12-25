@@ -16,6 +16,7 @@ import { deleteEvent, moveEvent } from "@/actions/admin-events";
 import { getAdminEvents } from "@/lib/data";
 import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
 import { getRegions } from "@/lib/regions";
+import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; month?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; month?: string; category?: string; status?: string; region?: string }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -38,10 +39,34 @@ export default async function AdminEventsPage({
   ).sort();
   const monthFilter =
     params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : "all";
-  const events =
-    monthFilter === "all"
-      ? allEvents
-      : allEvents.filter((event) => event.start_date.startsWith(monthFilter));
+  const categoryFilter = ["PPA", "APP", "OPEN", "CLUB_DEMO"].includes(params.category ?? "")
+    ? (params.category as "PPA" | "APP" | "OPEN" | "CLUB_DEMO")
+    : "all";
+  const statusFilter = ["upcoming", "completed"].includes(params.status ?? "")
+    ? (params.status as "upcoming" | "completed")
+    : "all";
+  const regionFilter =
+    params.region && regions.some((region) => region.code === params.region)
+      ? params.region
+      : "all";
+  const events = allEvents.filter(
+    (event) =>
+      (monthFilter === "all" || event.start_date.startsWith(monthFilter)) &&
+      (categoryFilter === "all" || event.category === categoryFilter) &&
+      (statusFilter === "all" || event.status === statusFilter) &&
+      (regionFilter === "all" || event.region === regionFilter),
+  );
+  const eventsHref = (nextMonth: string) => {
+    const search = new URLSearchParams();
+    if (nextMonth !== "all") search.set("month", nextMonth);
+    if (categoryFilter !== "all") search.set("category", categoryFilter);
+    if (statusFilter !== "all") search.set("status", statusFilter);
+    if (regionFilter !== "all") search.set("region", regionFilter);
+    const text = search.toString();
+    return `/admin/events${text ? `?${text}` : ""}`;
+  };
+  const hasFilters =
+    monthFilter !== "all" || categoryFilter !== "all" || statusFilter !== "all" || regionFilter !== "all";
 
   return (
     <div className="space-y-6">
@@ -83,7 +108,7 @@ export default async function AdminEventsPage({
             Month
           </span>
           <Link
-            href="/admin/events"
+            href={eventsHref("all")}
             className={`rounded-lg px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
               monthFilter === "all"
                 ? "bg-navy text-white"
@@ -95,7 +120,7 @@ export default async function AdminEventsPage({
           {months.map((item) => (
             <Link
               key={item}
-              href={`/admin/events?month=${item}`}
+              href={eventsHref(item)}
               className={`rounded-lg px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
                 monthFilter === item
                   ? "bg-navy text-white"
@@ -107,6 +132,37 @@ export default async function AdminEventsPage({
           ))}
         </div>
       )}
+
+      <form method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft">
+        <div>
+          <label className="admin-label" htmlFor="events-filter-category">Category</label>
+          <select id="events-filter-category" name="category" defaultValue={categoryFilter} className="admin-input h-10">
+            <option value="all">All categories</option>
+            <option value="PPA">PPA Tour</option>
+            <option value="APP">APP Tour</option>
+            <option value="OPEN">International Open</option>
+            <option value="CLUB_DEMO">Club Demo</option>
+          </select>
+        </div>
+        <div>
+          <label className="admin-label" htmlFor="events-filter-status">Status</label>
+          <select id="events-filter-status" name="status" defaultValue={statusFilter} className="admin-input h-10">
+            <option value="all">All statuses</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div>
+          <label className="admin-label" htmlFor="events-filter-region">Region</label>
+          <select id="events-filter-region" name="region" defaultValue={regionFilter} className="admin-input h-10">
+            <option value="all">All regions</option>
+            {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
+          </select>
+        </div>
+        {monthFilter !== "all" && <input type="hidden" name="month" value={monthFilter} />}
+        <button type="submit" className="btn btn-secondary btn-sm">Apply filters</button>
+        {hasFilters && <Link href="/admin/events" className="btn btn-secondary btn-sm">Reset</Link>}
+      </form>
 
       {allEvents.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
@@ -131,7 +187,7 @@ export default async function AdminEventsPage({
           <h2 className="font-display text-2xl font-800 uppercase text-navy">
             No events in this month
           </h2>
-          <Link href="/admin/events" className="btn btn-secondary btn-sm mt-4">
+          <Link href={eventsHref("all")} className="btn btn-secondary btn-sm mt-4">
             Show all months
           </Link>
         </div>
@@ -177,6 +233,12 @@ export default async function AdminEventsPage({
                     {event.region ? ` · ${regionNames[event.region] ?? event.region}` : ""}
                     {event.venue ? ` · ${event.venue}` : ""}
                   </p>
+                  {typeof event.price_cents === "number" && event.price_cents > 0 && (
+                    <p className="mt-1.5 text-xs font-600 text-navy">
+                      Automatic price: {formatEuros(event.price_cents, event.currency ?? "EUR")}
+                      {event.pricing_track ? ` · ${PRICING_TRACK_LABELS[event.pricing_track]}` : ""}
+                    </p>
+                  )}
                   {event.brands.length > 0 && (
                     <p className="mt-1.5 truncate text-xs text-muted">
                       Brands:{" "}

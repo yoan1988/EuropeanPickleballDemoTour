@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import EventForm from "@/components/admin/EventForm";
 import { getAdminBrands, getAdminEvent } from "@/lib/data";
 import { getAdminApprovedProducts } from "@/lib/brand-portal";
-import { getRegions } from "@/lib/regions";
+import { getMarketCountries, getEventPricingData } from "@/lib/event-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +22,12 @@ export default async function EditEventPage({
 }) {
   await requireAdmin();
   const { id } = await params;
-  const [event, brands, products, regions] = await Promise.all([
+  const [event, brands, products, countries, pricing] = await Promise.all([
     getAdminEvent(id),
     getAdminBrands(),
     getAdminApprovedProducts(),
-    getRegions(),
+    getMarketCountries(),
+    getEventPricingData(),
   ]);
   if (!event) notFound();
 
@@ -45,7 +46,14 @@ export default async function EditEventPage({
         </h1>
         <p className="mt-2 text-sm text-muted">{event.title}</p>
       </div>
-      <EventForm brands={brands} products={products} regions={regions} event={event} />
+      <EventForm
+        brands={brands}
+        products={products}
+        countries={countries}
+        regions={pricing.rows}
+        pricingMap={pricing.map}
+        event={event}
+      />
     </div>
   );
 }

@@ -27,6 +27,7 @@ export default function ContactPicker({
   const [selectedValue, setSelectedValue] = useState(initial?.value ?? "");
   const [query, setQuery] = useState(initial?.label ?? "");
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `${inputId ?? name}-suggestions`;
 
@@ -48,12 +49,14 @@ export default function ContactPicker({
     setSelectedValue(option.value);
     setQuery(option.label);
     setOpen(false);
+    setActiveIndex(-1);
   };
 
   const clear = () => {
     setSelectedValue("");
     setQuery("");
     setOpen(true);
+    setActiveIndex(0);
     inputRef.current?.focus();
   };
 
@@ -77,6 +80,11 @@ export default function ContactPicker({
           aria-expanded={open}
           aria-autocomplete="list"
           aria-controls={listId}
+          aria-activedescendant={
+            open && activeIndex >= 0 && results[activeIndex]
+              ? `${listId}-option-${activeIndex}`
+              : undefined
+          }
           aria-required={required}
           autoComplete="off"
           value={query}
@@ -84,10 +92,40 @@ export default function ContactPicker({
             setQuery(event.target.value);
             setSelectedValue("");
             setOpen(true);
+            setActiveIndex(0);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            setActiveIndex((index) => (index < 0 ? 0 : index));
+          }}
           onKeyDown={(event) => {
-            if (event.key === "Escape") setOpen(false);
+            if (event.key === "Escape") {
+              setOpen(false);
+              return;
+            }
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              setOpen(true);
+              setActiveIndex((index) =>
+                results.length === 0 ? -1 : (index + 1) % results.length,
+              );
+            } else if (event.key === "ArrowUp") {
+              event.preventDefault();
+              setOpen(true);
+              setActiveIndex((index) =>
+                results.length === 0
+                  ? -1
+                  : index <= 0
+                    ? results.length - 1
+                    : index - 1,
+              );
+            } else if (event.key === "Enter" && open) {
+              const option = results[activeIndex];
+              if (option) {
+                event.preventDefault();
+                choose(option);
+              }
+            }
           }}
           placeholder={placeholder}
           className="admin-input pl-9 pr-9"
@@ -116,18 +154,25 @@ export default function ContactPicker({
               No contacts match &ldquo;{query.trim()}&rdquo;.
             </p>
           ) : (
-            results.map((option) => {
+            results.map((option, index) => {
               const selected = option.value === selectedValue;
+              const active = index === activeIndex;
               return (
                 <button
                   key={option.value}
+                  id={`${listId}-option-${index}`}
                   type="button"
                   role="option"
                   aria-selected={selected}
+                  onMouseEnter={() => setActiveIndex(index)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(option)}
                   className={`flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-                    selected ? "bg-brand/10 text-brand" : "text-navy hover:bg-ice"
+                    selected
+                      ? "bg-brand/10 text-brand"
+                      : active
+                        ? "bg-ice text-navy"
+                        : "text-navy"
                   }`}
                 >
                   <span className="min-w-0 flex-1 break-words font-600">{option.label}</span>
@@ -144,7 +189,7 @@ export default function ContactPicker({
         </div>
       )}
 
-      <p className="mt-1 text-xs text-muted">Type to search, then click a contact suggestion.</p>
+      <p className="mt-1 text-xs text-muted">Type to search, then click a suggestion or use arrow keys and Enter.</p>
     </div>
   );
 }

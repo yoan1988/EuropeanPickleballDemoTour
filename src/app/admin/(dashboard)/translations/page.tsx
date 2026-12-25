@@ -31,6 +31,25 @@ export default async function AdminTranslationsPage({
   let contentRows: { entity_type: string; entity_id: string; field: string; value: string }[] = [];
   let total = 0;
   let english: Record<string, string> = {};
+  const entityOptions: { value: string; label: string }[] = [];
+
+  if (tab === "content") {
+    const [eventsData, brandsData, productsData, offersData, testersData] = await Promise.all([
+      admin.from("events").select("id, title").order("title").limit(200),
+      admin.from("brands").select("id, name").order("name").limit(200),
+      admin.from("brand_products").select("id, name").order("name").limit(200),
+      admin.from("brand_offers").select("id, title").order("title").limit(200),
+      admin.from("testers").select("id, full_name").order("full_name").limit(200),
+    ]);
+    for (const row of (eventsData.data ?? []) as { id: string; title: string }[]) entityOptions.push({ value: row.id, label: `event — ${row.title}` });
+    for (const row of (brandsData.data ?? []) as { id: string; name: string }[]) entityOptions.push({ value: row.id, label: `brand — ${row.name}` });
+    for (const row of (productsData.data ?? []) as { id: string; name: string }[]) entityOptions.push({ value: row.id, label: `product — ${row.name}` });
+    for (const row of (offersData.data ?? []) as { id: string; title: string }[]) entityOptions.push({ value: row.id, label: `offer — ${row.title}` });
+    for (const row of (testersData.data ?? []) as { id: string; full_name: string }[]) entityOptions.push({ value: row.id, label: `tester — ${row.full_name}` });
+    for (const key of ["whatsappNumber","contactEmail","notificationEmail","instagramTourUrl","tiktokUrl","heroTitle","heroSubtitle","footerDescription","footerCopyright"]) {
+      entityOptions.push({ value: key, label: `setting — ${key}` });
+    }
+  }
 
   if (tab === "ui") {
     let request = admin
@@ -135,9 +154,20 @@ export default async function AdminTranslationsPage({
         <div className="mt-5 space-y-2">
           <form action={saveContentTranslation} className="grid gap-2 rounded-xl border border-dashed border-line bg-ice/50 p-4 lg:grid-cols-12">
             <input type="hidden" name="locale" value={locale} />
-            <input name="entity_type" placeholder="entity_type (event, brand, product, offer, setting)" className="field-input lg:col-span-2" required />
-            <input name="entity_id" placeholder="entity_id (UUID or setting key)" className="field-input lg:col-span-3" required />
-            <input name="field" placeholder="field (title, description, ...)" className="field-input lg:col-span-2" required />
+            <select name="entity_type" defaultValue="" aria-label="Entity type" className="field-input lg:col-span-2" required>
+              <option value="">Entity type...</option>
+              {["event","brand","product","offer","tester","setting"].map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+            <input name="entity_id" list="content-entity-options" placeholder="Select entity or type ID/key" aria-label="Entity ID" className="field-input lg:col-span-3" required />
+            <datalist id="content-entity-options">
+              {entityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </datalist>
+            <input name="field" list="content-field-options" placeholder="Field (title, description, ...)" aria-label="Translation field" className="field-input lg:col-span-2" required />
+            <datalist id="content-field-options">
+              {["title","description","venue","name","summary","content","address","value"].map((field) => <option key={field} value={field} />)}
+            </datalist>
             <textarea name="value" placeholder="Translated value" rows={2} className="field-input lg:col-span-4" required />
             <button type="submit" className="btn btn-secondary btn-sm self-start lg:col-span-1">Add</button>
           </form>

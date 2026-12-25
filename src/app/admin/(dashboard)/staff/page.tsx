@@ -7,8 +7,13 @@ import StaffManager from "@/components/admin/StaffManager";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Staff", robots: { index: false, follow: false } };
 
-export default async function AdminStaffPage() {
+export default async function AdminStaffPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ updated?: string; error?: string }>;
+}) {
   await requireAdmin();
+  const params = await searchParams;
   const [staff, regions, countryOptions] = await Promise.all([
     getStaffList(),
     getRegions(),
@@ -19,10 +24,18 @@ export default async function AdminStaffPage() {
       <div>
         <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Team access</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Staff</h1>
-        <p className="mt-2 max-w-3xl text-sm text-muted">
-          Create restricted staff logins. Staff can edit Enquiries, Pipeline, Contacts and Testers only for their assigned regions and countries.
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          Create restricted staff logins. Staff only see enquiries and pipeline records assigned to them, email threads assigned to them or linked to their contacts, and testers in their assigned regions/countries. New contacts can only be created inside their assigned scope and are automatically assigned to the creator + admin.
         </p>
       </div>
+      {params.updated && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Staff scope saved.</p>
+      )}
+      {params.error && (
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {params.error === "regions" ? "Select at least one region." : "Could not save staff scope. Please try again."}
+        </p>
+      )}
       <StaffManager staff={staff} regions={regions} countryOptions={countryOptions} />
     </div>
   );

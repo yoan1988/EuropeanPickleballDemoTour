@@ -2,12 +2,7 @@ import { getLanguages, getUiMessages } from "@/lib/i18n";
 import { getRegions } from "@/lib/regions";
 import { getSettings, getEvents, getBrands } from "@/lib/data";
 import { makeTranslator } from "@/lib/i18n-shared";
-import {
-  ALL_EVENTS_MONTHS,
-  ALL_EVENTS_PRICE_CENTS,
-  EVENT_PRICE_CENTS,
-  formatEuros,
-} from "@/lib/pricing";
+
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import { getPublicCatalogOffers, getPublicCatalogProducts } from "@/lib/brand-portal";
 import { getIndexNowKey } from "@/lib/indexnow";
@@ -37,7 +32,7 @@ export async function buildLlmsText(full = false): Promise<string> {
   lines.push(`- ${t("ai.llms.regionsLabel")}: ${regions.map((r) => t(`region.${r.code}`) || r.name).join(", ")}`);
   lines.push(`- ${t("ai.llms.launchLabel")}: ${t("ai.llms.launchValue")}`);
   lines.push(`- ${t("ai.llms.playersCostLabel")}: ${t("ai.llms.playersCostValue")}`);
-  lines.push(`- ${t("ai.llms.brandsPricingLabel")}: ${t("ai.llms.brandsPricingValue")}`);
+  lines.push(`- ${t("ai.llms.brandsPricingLabel")}: Per-event fee depends on the event region and category (Tournament Demo or Club Demo).`);
   lines.push(`- ${t("ai.llms.lastUpdatedLabel")}: ${new Date().toISOString().slice(0, 10)}`);
   lines.push("");
   lines.push(`## ${t("ai.llms.faqHeading")}`);
@@ -91,12 +86,11 @@ export async function buildLlmsText(full = false): Promise<string> {
   lines.push(`${CONTACT_EMAIL}`);
   lines.push("");
   if (!full) {
-    lines.push(`<!-- ${formatEuros(EVENT_PRICE_CENTS)} per event, ${formatEuros(ALL_EVENTS_PRICE_CENTS)} for ${ALL_EVENTS_MONTHS} months; free for players. -->`);
+    lines.push(`<!-- Event participation pricing depends on region and event category; player testing is free. -->`);
   } else {
     lines.push(`## Additional details`);
     lines.push(`- Player testing is free.`);
-    lines.push(`- Brand event participation: ${formatEuros(EVENT_PRICE_CENTS)} per event.`);
-    lines.push(`- All-Events Pass: ${formatEuros(ALL_EVENTS_PRICE_CENTS)} for ${ALL_EVENTS_MONTHS} months, billed once and renewable.`);
+    lines.push(`- Brand event participation: per-event fee based on the event region and category.`);
     lines.push(`- Products and offers are subject to admin approval and may change.`);
   }
   if (settings.contactEmail) lines.push(`<!-- Public contact email: ${settings.contactEmail} -->`);

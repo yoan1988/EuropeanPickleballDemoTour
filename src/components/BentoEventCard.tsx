@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Brand, EventCategory, EventWithBrands } from "@/lib/types";
 import { formatEventDate } from "@/lib/format";
+import { formatEuros } from "@/lib/pricing";
 import { useI18n } from "@/components/I18nProvider";
 
 const categoryStyles: Record<EventCategory, string> = {
@@ -91,6 +92,12 @@ export default function BentoEventCard({
                 {event.city}, {event.country}
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
+              {typeof event.price_cents === "number" && event.price_cents > 0 && (
+                <span className="mt-1 block text-xs font-600 text-brand">
+                  Participation: {formatEuros(event.price_cents, event.currency ?? "EUR")}
+                  {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
+                </span>
+              )}
               {badge && <span className="mt-2 inline-flex">{badge}</span>}
             </span>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
@@ -161,6 +168,12 @@ export default function BentoEventCard({
               <p className="flex items-center gap-2">
                 <Clock3 size={15} className="shrink-0 text-brand" />
                 {event.venue}
+              </p>
+            )}
+            {typeof event.price_cents === "number" && event.price_cents > 0 && (
+              <p className="font-600 text-navy">
+                Participation fee: {formatEuros(event.price_cents, event.currency ?? "EUR")}
+                {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
               </p>
             )}
           </div>

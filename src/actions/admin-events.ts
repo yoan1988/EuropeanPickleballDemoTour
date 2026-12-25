@@ -9,6 +9,7 @@ import { uploadImage } from "@/lib/uploads";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { EventCategory, EventFormState, EventStatus } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
+import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
 
 const CATEGORIES: EventCategory[] = ["PPA", "APP", "OPEN", "CLUB_DEMO"];
 const STATUSES: EventStatus[] = ["upcoming", "completed"];
@@ -97,12 +98,31 @@ export async function saveEvent(
     }
   }
 
+  const marketCountries = await getMarketCountries();
+  const matchedCountry = marketCountries.find(
+    (item) => item.name.toLowerCase() === country.trim().toLowerCase(),
+  );
+  if (matchedCountry?.region_code && matchedCountry.region_code !== region) {
+    const regionName =
+      regions.find((item) => item.code === matchedCountry.region_code)?.name ??
+      matchedCountry.region_code;
+    fieldErrors.region = `${country} belongs to ${regionName}. Select the matching region.`;
+  }
   if (Object.keys(fieldErrors).length > 0) {
     return {
       error: "Please fix the highlighted fields.",
       fieldErrors,
     };
   }
+
+  const eventPricing = await getEventPriceFor(region, category);
+  if (!eventPricing) {
+    return {
+      error:
+        "No event price is configured for this region and event type. Set it in Settings → Event pricing first.",
+    };
+  }
+
   let existing: { image_url: string | null } | null = null;
 
   if (id) {
@@ -137,6 +157,9 @@ export async function saveEvent(
     image_url: imageUrl,
     external_url: externalUrl,
     status,
+    price_cents: eventPricing.amountCents,
+    pricing_track: eventPricing.track,
+    currency: eventPricing.currency,
     updated_at: new Date().toISOString(),
   };
 

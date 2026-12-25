@@ -11,7 +11,8 @@ import type {
   EventWithBrands,
   ProductFormOption,
 } from "@/lib/types";
-import type { RegionRow } from "@/lib/regions";
+import type { MarketCountry } from "@/lib/event-pricing";
+import { formatEuros, pricingTrackForCategory, PRICING_TRACK_LABELS } from "@/lib/pricing";
 
 const initialState: EventFormState = {};
 
@@ -30,17 +31,26 @@ export default function EventForm({
   brands,
   products = [],
   event,
+  countries,
   regions,
+  pricingMap,
 }: {
   brands: Brand[];
   products?: ProductFormOption[];
   event?: EventWithBrands | null;
-  regions: RegionRow[];
+  countries: MarketCountry[];
+  regions: { regionCode: string; regionName: string }[];
+  pricingMap: Record<string, number>;
 }) {
   const [state, formAction, pending] = useActionState(
     saveEvent,
     initialState,
   );
+  const [category, setCategory] = useState(event?.category ?? "CLUB_DEMO");
+  const [region, setRegion] = useState(event?.region ?? regions[0]?.regionCode ?? "europe");
+  const [country, setCountry] = useState(event?.country ?? "");
+  const track = pricingTrackForCategory(category);
+  const previewPrice = pricingMap[`${region}:${track}`] ?? null;
   const [selectedBrandIds, setSelectedBrandIds] = useState<string[]>(
     event?.brands.map((brand) => brand.id) ?? [],
   );
@@ -92,7 +102,8 @@ export default function EventForm({
             <select
               id="event-category"
               name="category"
-              defaultValue={event?.category ?? "CLUB_DEMO"}
+              value={category}
+              onChange={(changeEvent) => setCategory(changeEvent.target.value as typeof category)}
               className="admin-input"
             >
               <option value="CLUB_DEMO">Club Demo</option>
@@ -135,26 +146,6 @@ export default function EventForm({
           </div>
 
           <div>
-            <label className="admin-label" htmlFor="event-region">
-              Region *
-            </label>
-            <select
-              id="event-region"
-              name="region"
-              required
-              defaultValue={event?.region ?? "europe"}
-              className="admin-input"
-            >
-              {regions.map((region) => (
-                <option key={region.code} value={region.code}>
-                  {region.name}
-                </option>
-              ))}
-            </select>
-            <FieldError errors={state.fieldErrors} name="region" />
-          </div>
-
-          <div>
             <label className="admin-label" htmlFor="event-country">
               Country *
             </label>
@@ -163,10 +154,67 @@ export default function EventForm({
               name="country"
               type="text"
               required
-              defaultValue={event?.country ?? ""}
+              list="event-country-options"
+              value={country}
+              onChange={(changeEvent) => {
+                const nextCountry = changeEvent.target.value;
+                setCountry(nextCountry);
+                const matched = countries.find(
+                  (item) => item.name.toLowerCase() === nextCountry.trim().toLowerCase(),
+                );
+                if (matched?.region_code && regions.some((item) => item.regionCode === matched.region_code)) {
+                  setRegion(matched.region_code);
+                }
+              }}
               className="admin-input"
+              placeholder="Start typing a country..."
             />
+            <datalist id="event-country-options">
+              {countries.map((item) => (
+                <option key={item.code} value={item.name} />
+              ))}
+            </datalist>
             <FieldError errors={state.fieldErrors} name="country" />
+          </div>
+
+          <div>
+            <label className="admin-label" htmlFor="event-region">
+              Region *
+            </label>
+            <select
+              id="event-region"
+              name="region"
+              required
+              value={region}
+              onChange={(changeEvent) => setRegion(changeEvent.target.value)}
+              className="admin-input"
+            >
+              {regions.map((item) => (
+                <option key={item.regionCode} value={item.regionCode}>
+                  {item.regionName}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted">Set automatically when the country is in the market list.</p>
+            <FieldError errors={state.fieldErrors} name="region" />
+          </div>
+
+          <div className="rounded-xl border border-brand/25 bg-brand/5 p-4 sm:col-span-2">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Automatic event price</p>
+            {previewPrice !== null ? (
+              <>
+                <p className="mt-1 font-display text-2xl font-800 text-navy">
+                  {formatEuros(previewPrice)} · {PRICING_TRACK_LABELS[track]}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Priced from Settings → Event pricing for {regions.find((item) => item.regionCode === region)?.regionName ?? region}. This price is stored on the event when saved. Existing invoices keep their issued amount.
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm font-600 text-amber-800">
+                No price is configured for this region and event type. Set it in Settings → Event pricing before saving.
+              </p>
+            )}
           </div>
 
           <div className="sm:col-span-2">

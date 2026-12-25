@@ -14,6 +14,17 @@ export interface PipelineFilters {
   staff?: string;
 }
 
+export interface EnquiryInboxFilters {
+  type?: EnquiryType | "all";
+  status?: EnquiryStatus | "all";
+  region?: string;
+  country?: string;
+  from?: string;
+  to?: string;
+  q?: string;
+  page?: number;
+}
+
 export interface ContactFilters {
   q?: string;
   source?: "all" | "enquiry" | "tester";
@@ -98,6 +109,70 @@ export async function getPipelineEnquiries(
     return [];
   }
   return (data ?? []) as Enquiry[];
+}
+
+export async function getEnquiryTypeCounts(
+  context: AdminContext,
+): Promise<{ all: number; brand: number; club: number; player: number; other: number }> {
+  const admin = createAdminClient();
+  const types: EnquiryType[] = ["brand", "club", "player", "other"];
+  const countFor = async (type?: EnquiryType) => {
+    let query = admin.from("enquiries").select("id", { count: "exact", head: true });
+    query = applyEnquiryScope(query, context);
+    if (type) query = query.eq("type", type);
+    const { count, error } = await query;
+    if (error) console.error("Failed to count enquiries:", error.message);
+    return count ?? 0;
+  };
+  const [all, brand, club, player, other] = await Promise.all([
+    countFor(),
+    countFor(types[0]),
+    countFor(types[1]),
+    countFor(types[2]),
+    countFor(types[3]),
+  ]);
+  return { all, brand, club, player, other };
+}
+
+export async function getEnquiriesInbox(
+  context: AdminContext,
+  filters: EnquiryInboxFilters,
+): Promise<{ rows: Enquiry[]; total: number; page: number; pages: number }> {
+  const admin = createAdminClient();
+  const pageSize = 30;
+  const page = Math.max(1, Number(filters.page ?? 1) || 1);
+  let query = admin
+    .from("enquiries")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false });
+  query = applyEnquiryScope(query, context);
+  if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
+  if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
+  if (filters.region) query = query.eq("region", filters.region);
+  if (filters.country) query = query.eq("country", filters.country);
+  const from = dateBoundary(filters.from);
+  const to = dateBoundary(filters.to, true);
+  if (from) query = query.gte("created_at", from);
+  if (to) query = query.lte("created_at", to);
+  const term = (filters.q ?? "").replace(/[,()%]/g, " ").trim().slice(0, 80);
+  if (term) {
+    query = query.or(
+      `contact_name.ilike.%${term}%,email.ilike.%${term}%,organization.ilike.%${term}%,role_title.ilike.%${term}%,message.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%`,
+    );
+  }
+  const start = (page - 1) * pageSize;
+  const { data, error, count } = await query.range(start, start + pageSize - 1);
+  if (error) {
+    console.error("Failed to load enquiries inbox:", error.message);
+    return { rows: [], total: 0, page: 1, pages: 1 };
+  }
+  const total = count ?? 0;
+  return {
+    rows: (data ?? []) as Enquiry[],
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function getContactDirectory(

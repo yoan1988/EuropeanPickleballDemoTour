@@ -15,7 +15,7 @@ import { deleteEmailMessage } from "@/actions/emails";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admin - Emails", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin - Mailbox", robots: { index: false, follow: false } };
 
 function pickParam(params: Record<string, string | string[] | undefined>, key: string): string {
   const value = params[key];
@@ -41,6 +41,12 @@ export default async function AdminEmailsPage({
   const contact = allowedContacts.includes(pick("contact"))
     ? (pick("contact") as EmailInboxFilters["contact"])
     : "all";
+  const rawVisibility = pick("visibility");
+  const visibility =
+    context.role === "admin" &&
+    (rawVisibility === "admin_only" || /^[0-9a-f-]{36}$/i.test(rawVisibility))
+      ? rawVisibility
+      : "all";
   const period = ["today", "7d", "30d", "month"].includes(pick("period")) ? pick("period") : "all";
   let from = "";
   let to = "";
@@ -57,6 +63,7 @@ export default async function AdminEmailsPage({
   const filters: EmailInboxFilters = {
     direction,
     contact,
+    visibility,
     q: pick("q"),
     from,
     to,
@@ -89,6 +96,7 @@ export default async function AdminEmailsPage({
     Boolean(filters.q),
     direction !== "all",
     contact !== "all",
+    context.role === "admin" && visibility !== "all",
     period !== "all",
   ].filter(Boolean).length;
   const filterFields: AdminFilterField[] = [
@@ -128,6 +136,22 @@ export default async function AdminEmailsPage({
           : []),
       ],
     },
+    ...(context.role === "admin"
+      ? [{
+          name: "visibility",
+          label: "Email assignment",
+          type: "select" as const,
+          value: visibility,
+          options: [
+            { value: "all", label: "All assignments" },
+            { value: "admin_only", label: "Admin only" },
+            ...staffList.map((member) => ({
+              value: member.id,
+              label: `${member.email}${member.active ? "" : " (inactive)"}`,
+            })),
+          ],
+        }]
+      : []),
     {
       name: "period",
       label: "Date",
@@ -159,7 +183,7 @@ export default async function AdminEmailsPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Mailbox</p>
-          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Emails</h1>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Mailbox</h1>
           <p className="mt-2 text-sm text-muted">
             Messages sent and received from <strong className="text-navy">hello@pickleballdemotour.com</strong>, linked to their contact record.
           </p>

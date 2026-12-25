@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inbox, Trash2, ExternalLink } from "lucide-react";
+import { ExternalLink, Inbox, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
-  getPipelineEnquiries,
+  getEnquiriesInbox,
+  getEnquiryTypeCounts,
   getStaffCountryOptions,
   getStaffList,
-  type PipelineFilters,
+  type EnquiryInboxFilters,
 } from "@/lib/admin-crm";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { getRegions } from "@/lib/regions";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
-import { deleteEnquiry, quickUpdateEnquiryStatus } from "@/actions/admin-enquiries";
+import { formatNextAction } from "@/lib/next-action";
+import { deleteEnquiry } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
-import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admin - Enquiries", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin - Website enquiries", robots: { index: false, follow: false } };
 
 const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
@@ -64,62 +65,67 @@ export default async function AdminEnquiriesPage({
     from = startDate.toISOString().slice(0, 10);
     to = now.toISOString().slice(0, 10);
   }
-  const filters: PipelineFilters = {
+  const q = pick("q");
+  const page = Math.max(1, Number(pick("page")) || 1);
+  const filters: EnquiryInboxFilters = {
     type: activeType,
     status,
     region: pick("region"),
     country: pick("country"),
     from,
     to,
+    q,
+    page,
   };
-  const q = pick("q").toLowerCase();
-  const [all, response, regions, countryOptions, staffList] = await Promise.all([
-    getPipelineEnquiries(context, {}),
-    getPipelineEnquiries(context, filters),
+  const [result, counts, regions, countryOptions, staffList] = await Promise.all([
+    getEnquiriesInbox(context, filters),
+    getEnquiryTypeCounts(context),
     getRegions(),
     getStaffCountryOptions(),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
   const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
-  const filtered = q
-    ? response.filter((item) =>
-        [item.contact_name, item.email, item.organization ?? "", item.role_title ?? "", item.city ?? "", item.country ?? "", item.message]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-      )
-    : response;
-  const counts = {
-    all: all.length,
-    brand: all.filter((item) => item.type === "brand").length,
-    club: all.filter((item) => item.type === "club").length,
-    player: all.filter((item) => item.type === "player").length,
-    other: all.filter((item) => item.type === "other").length,
-  };
-  const tabs: { value: "all" | EnquiryType; label: string }[] = [
-    { value: "all", label: "All" },
-    { value: "brand", label: "Brand enquiries" },
-    { value: "club", label: "Club & organizers" },
-    { value: "player", label: "Players" },
-    { value: "other", label: "Other" },
-  ];
-  const tabHref = (value: "all" | EnquiryType) => {
-    const search = new URLSearchParams();
-    if (value !== "all") search.set("type", value);
-    if (status !== "all") search.set("status", status);
-    const text = search.toString();
-    return `/admin/enquiries${text ? `?${text}` : ""}`;
-  };
-
   const activeFilterCount = [
     Boolean(q),
+    activeType !== "all",
     status !== "all",
     Boolean(filters.region),
     Boolean(filters.country),
     period !== "all",
   ].filter(Boolean).length;
+
+  const tabHref = (value: "all" | EnquiryType) => {
+    const search = new URLSearchParams();
+    if (value !== "all") search.set("type", value);
+    if (q) search.set("q", q);
+    if (status !== "all") search.set("status", status);
+    if (filters.region) search.set("region", filters.region);
+    if (filters.country) search.set("country", filters.country);
+    if (period !== "all") search.set("period", period);
+    const text = search.toString();
+    return `/admin/enquiries${text ? `?${text}` : ""}`;
+  };
+  const pageHref = (target: number) => {
+    const search = new URLSearchParams();
+    if (activeType !== "all") search.set("type", activeType);
+    if (q) search.set("q", q);
+    if (status !== "all") search.set("status", status);
+    if (filters.region) search.set("region", filters.region);
+    if (filters.country) search.set("country", filters.country);
+    if (period !== "all") search.set("period", period);
+    if (target > 1) search.set("page", String(target));
+    const text = search.toString();
+    return `/admin/enquiries${text ? `?${text}` : ""}`;
+  };
+  const tabs: { value: "all" | EnquiryType; label: string; count: number }[] = [
+    { value: "all", label: "All", count: counts.all },
+    { value: "brand", label: "Brand enquiries", count: counts.brand },
+    { value: "club", label: "Club & organizers", count: counts.club },
+    { value: "player", label: "Players", count: counts.player },
+    { value: "other", label: "Other", count: counts.other },
+  ];
   const filterFields: AdminFilterField[] = [
-    { name: "q", label: "Search", type: "search", value: pick("q"), placeholder: "Name, email, organisation, role, message...", wide: true },
+    { name: "q", label: "Search", type: "search", value: q, placeholder: "Name, email, organisation, role, message...", wide: true },
     { name: "status", label: "Status", type: "select", value: status, options: [
       { value: "all", label: "All statuses" },
       ...STATUSES.map((item) => ({ value: item, label: STATUS_LABELS[item] })),
@@ -145,9 +151,9 @@ export default async function AdminEnquiriesPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Inbox</p>
-          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Enquiries</h1>
-          <p className="mt-2 text-sm text-muted">Every brand, club and player form submission arrives here with status Not done.</p>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">CRM</p>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Website enquiries</h1>
+          <p className="mt-2 text-sm text-muted">Every website and manually added enquiry. Open a record to edit contact fields, assignment, status and notes.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
@@ -156,16 +162,14 @@ export default async function AdminEnquiriesPage({
       </div>
 
       {pick("assigned") && (
-        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          Assignment saved.
-        </p>
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Assignment saved.</p>
       )}
 
       <div className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <Link key={tab.value} href={tabHref(tab.value)} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${activeType === tab.value ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"}`}>
             {tab.label}
-            <span className={`rounded-full px-2 py-0.5 text-xs ${activeType === tab.value ? "bg-white/15 text-white" : "bg-ice text-brand"}`}>{counts[tab.value]}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs ${activeType === tab.value ? "bg-white/15 text-white" : "bg-ice text-brand"}`}>{tab.count}</span>
           </Link>
         ))}
       </div>
@@ -179,20 +183,20 @@ export default async function AdminEnquiriesPage({
         </summary>
         <div className="border-t border-line p-5">
           <AdminFilters fields={filterFields} />
-          <p className="mt-3 text-xs text-muted">{filtered.length} result(s)</p>
+          <p className="mt-3 text-xs text-muted">{result.total} result(s)</p>
         </div>
       </details>
 
-      {filtered.length === 0 ? (
+      {result.rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Inbox size={22} /></span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No enquiries found</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">New messages from public forms appear here automatically.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((enquiry) => (
-            <article key={enquiry.id} className={`rounded-2xl border bg-white p-5 shadow-soft sm:p-6 ${enquiry.status === "new" ? "border-brand/30" : "border-line"}`}>
+        <div className="space-y-3">
+          {result.rows.map((enquiry) => (
+            <article key={enquiry.id} className={`rounded-2xl border bg-white p-5 shadow-soft ${enquiry.status === "new" ? "border-brand/30" : "border-line"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -211,9 +215,14 @@ export default async function AdminEnquiriesPage({
                     {enquiry.contact_name}
                     {enquiry.organization && <span className="text-navy/55"> · {enquiry.organization}</span>}
                   </h2>
+                  <p className="mt-1 text-xs text-muted">
+                    {enquiry.email}
+                    {enquiry.role_title ? ` · ${enquiry.role_title}` : ""}
+                    {enquiry.next_action_date ? ` · Due ${formatNextAction(enquiry.next_action_date, enquiry.next_action_time)}` : ""}
+                  </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/admin/enquiries/${enquiry.id}`} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Open / Edit</Link>
+                  <Link href={`/admin/enquiries/${enquiry.id}`} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Open enquiry</Link>
                   {context.role === "admin" && (
                     <form action={deleteEnquiry}>
                       <input type="hidden" name="id" value={enquiry.id} />
@@ -224,40 +233,18 @@ export default async function AdminEnquiriesPage({
                   )}
                 </div>
               </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>Email: <a href={`mailto:${enquiry.email}`} className="font-600 text-navy underline">{enquiry.email}</a></span>
-                {enquiry.role_title && <span>Role: {enquiry.role_title}</span>}
-                {enquiry.region && <span>Region: {enquiry.region}</span>}
-                {(enquiry.city || enquiry.country) && <span>Location: {[enquiry.city, enquiry.country].filter(Boolean).join(", ")}</span>}
-                {enquiry.type === "club" && enquiry.estimated_participants && <span>Participants: <strong className="text-navy">{enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants}</strong></span>}
-                {enquiry.preferred_dates && <span>Preferred dates: {enquiry.preferred_dates}</span>}
-                {enquiry.website && <span>Website: {enquiry.website}</span>}
-                {enquiry.instagram && <span>Instagram: {enquiry.instagram}</span>}
-              </div>
-              <div className="mt-4 rounded-xl bg-ice p-4">
-                <p className="text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">Message</p>
-                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-navy">{enquiry.message}</p>
-              </div>
-              <form action={quickUpdateEnquiryStatus} className="mt-3 flex flex-wrap items-center gap-2">
-                <input type="hidden" name="id" value={enquiry.id} />
-                <label htmlFor={`status-${enquiry.id}`} className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Pipeline status</label>
-                <select id={`status-${enquiry.id}`} name="status" defaultValue={enquiry.status} className="h-9 rounded-lg border border-line bg-white px-2 text-xs text-navy">
-                  {STATUSES.map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
-                </select>
-                <button type="submit" className="btn btn-secondary btn-sm">Update</button>
-              </form>
-              {context.role === "admin" && (
-                <div className="mt-3 rounded-lg border border-line bg-ice/60 p-2.5">
-                  <EnquiryAssignForm
-                    enquiryId={enquiry.id}
-                    assignedStaffId={enquiry.assigned_staff_id}
-                    staffList={staffList}
-                    returnTo="enquiries"
-                  />
-                </div>
-              )}
+              <p className="mt-3 line-clamp-2 whitespace-pre-wrap rounded-xl bg-ice px-4 py-3 text-sm leading-relaxed text-navy">{enquiry.message}</p>
             </article>
+          ))}
+        </div>
+      )}
+
+      {result.pages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {Array.from({ length: result.pages }, (_, index) => index + 1).map((number) => (
+            <Link key={number} href={pageHref(number)} className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-600 ${number === result.page ? "border-navy bg-navy text-white" : "border-line bg-white text-navy"}`}>
+              {number}
+            </Link>
           ))}
         </div>
       )}

@@ -472,7 +472,7 @@ export async function getAdminEventRequests(): Promise<BrandEventRequest[]> {
   const { data, error } = await admin
     .from("brand_event_requests")
     .select(
-      "*, brands(name, contact_email), events(title, city, country, start_date)",
+      "*, brands(name, contact_email), events(title, city, country, start_date, price_cents, currency)",
     )
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
