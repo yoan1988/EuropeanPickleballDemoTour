@@ -23,6 +23,7 @@ import {
   replyToEmail,
 } from "@/actions/emails";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import ContactPicker from "@/components/admin/ContactPicker";
 import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -272,15 +273,18 @@ export default async function AdminEmailDetailPage({
                       {attachableContacts.length === 0 ? (
                         <p className="mt-3 text-xs text-muted">No contacts are available in your scope.</p>
                       ) : (
-                        <form action={attachEmailToContact} className="mt-3 space-y-2">
+                        <form action={attachEmailToContact} className="mt-3 space-y-3">
                           <input type="hidden" name="email_id" value={message.id} />
-                          <label className="admin-label" htmlFor="attach-contact">Existing contact</label>
-                          <select id="attach-contact" name="contact" required defaultValue="" className="admin-input">
-                            <option value="">Select a contact...</option>
-                            {attachableContacts.map((item) => (
-                              <option key={item.value} value={item.value}>{item.label}</option>
-                            ))}
-                          </select>
+                          <div>
+                            <label className="admin-label" htmlFor="attach-contact-search">Existing contact *</label>
+                            <ContactPicker
+                              name="contact"
+                              inputId="attach-contact-search"
+                              options={attachableContacts.map((item) => ({ value: item.value, label: item.label }))}
+                              placeholder="Search by name, email or organization..."
+                              required
+                            />
+                          </div>
                           <button type="submit" className="btn btn-primary btn-sm">Attach contact</button>
                         </form>
                       )}

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import { getComposeContacts } from "@/lib/email-log";
 import { sendNewContactEmail } from "@/actions/emails";
+import ContactPicker from "@/components/admin/ContactPicker";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Compose email", robots: { index: false, follow: false } };
@@ -51,15 +52,17 @@ export default async function AdminComposeEmailPage({
       ) : (
         <form action={sendNewContactEmail} className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div>
-            <label className="admin-label" htmlFor="compose-contact">To contact *</label>
-            <select id="compose-contact" name="contact" defaultValue={selected} required className="admin-input">
-              <option value="">Select a contact...</option>
-              {contacts.map((contact) => (
-                <option key={contact.value} value={contact.value}>{contact.label}</option>
-              ))}
-            </select>
+            <label className="admin-label" htmlFor="compose-contact-search">To contact *</label>
+            <ContactPicker
+              name="contact"
+              inputId="compose-contact-search"
+              options={contacts.map((contact) => ({ value: contact.value, label: contact.label }))}
+              defaultValue={selected}
+              placeholder="Search by name, email or organization..."
+              required
+            />
             {context.role === "staff" && (
-              <p className="mt-2 text-xs text-muted">Only contacts in your assigned regions/countries are listed.</p>
+              <p className="mt-2 text-xs text-muted">Only contacts in your assigned scope are available.</p>
             )}
           </div>
           <div>
