@@ -63,6 +63,7 @@ async function handleEnquiry(
   const city = value(formData, "city");
   const rawWebsite = value(formData, "website");
   const instagram = value(formData, "instagram");
+  const tiktok = value(formData, "tiktok");
   const preferredDates = value(formData, "preferred_dates");
   const message = value(formData, "message");
   const rawParticipants = value(formData, "estimated_participants");
@@ -97,7 +98,6 @@ async function handleEnquiry(
       fieldErrors.organization = t("form.error.orgRequired");
     }
     if (!country) fieldErrors.country = t("form.error.countryRequired");
-    if (!instagram) fieldErrors.instagram = t("form.error.instagramRequired");
     if (!rawWebsite) {
       fieldErrors.website = t("form.error.websiteRequired");
     } else {
@@ -161,6 +161,7 @@ async function handleEnquiry(
     city: city ? city.slice(0, 120) : null,
     website: website ? website.slice(0, 300) : null,
     instagram: instagram ? instagram.slice(0, 200) : null,
+    tiktok: tiktok ? tiktok.slice(0, 200) : null,
     preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
     message: message.slice(0, 5000),
     estimated_participants: type === "club" ? Number(rawParticipants) : null,

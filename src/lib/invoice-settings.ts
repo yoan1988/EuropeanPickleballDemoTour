@@ -17,7 +17,6 @@ export interface InvoiceSettings {
   bankName: string;
   iban: string;
   bic: string;
-  paymentTermsDays: number;
   quoteValidDays: number;
   legalNotes: string;
   paymentInstructions: string;
@@ -40,7 +39,6 @@ const FIELD_MAP: Record<string, keyof InvoiceSettings> = {
   bank_name: "bankName",
   iban: "iban",
   bic: "bic",
-  payment_terms_days: "paymentTermsDays",
   quote_valid_days: "quoteValidDays",
   legal_notes: "legalNotes",
   payment_instructions: "paymentInstructions",
@@ -63,7 +61,6 @@ export const EMPTY_INVOICE_SETTINGS: InvoiceSettings = {
   bankName: "",
   iban: "",
   bic: "",
-  paymentTermsDays: 14,
   quoteValidDays: 30,
   legalNotes: "",
   paymentInstructions: "",
@@ -76,13 +73,12 @@ export async function getInvoiceSettings(): Promise<InvoiceSettings> {
   if (data) {
     const row = data as Record<string, unknown>;
     for (const [column, key] of Object.entries(FIELD_MAP)) {
-      if (key === "paymentTermsDays" || key === "quoteValidDays") continue;
+      if (key === "quoteValidDays") continue;
       const value = row[column];
       if (typeof value === "string" && value.trim()) {
         (settings[key] as string) = value.trim();
       }
     }
-    settings.paymentTermsDays = Number(row.payment_terms_days ?? 14) || 14;
     settings.quoteValidDays = Number(row.quote_valid_days ?? 30) || 30;
   }
   return settings;

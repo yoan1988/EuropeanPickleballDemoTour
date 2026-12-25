@@ -24,11 +24,7 @@ export async function saveInvoiceSettings(
   const text = (key: string, max = 300) => value(formData, key).slice(0, max);
   const email = value(formData, "contact_email").toLowerCase();
   if (email && !isEmail(email)) return { error: "Enter a valid contact email." };
-  const terms = Number(value(formData, "payment_terms_days"));
   const validDays = Number(value(formData, "quote_valid_days"));
-  if (!Number.isInteger(terms) || terms < 0 || terms > 365) {
-    return { error: "Payment terms must be between 0 and 365 days." };
-  }
   if (!Number.isInteger(validDays) || validDays < 1 || validDays > 365) {
     return { error: "Quote validity must be between 1 and 365 days." };
   }
@@ -52,7 +48,6 @@ export async function saveInvoiceSettings(
       bank_name: text("bank_name", 160) || null,
       iban: text("iban", 80) || null,
       bic: text("bic", 40) || null,
-      payment_terms_days: terms,
       quote_valid_days: validDays,
       legal_notes: text("legal_notes", 2000) || null,
       payment_instructions: text("payment_instructions", 2000) || null,

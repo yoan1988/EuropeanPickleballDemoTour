@@ -203,11 +203,26 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
               id="brand-instagram"
               name="instagram"
               type="text"
-              required
               className="field-input"
               placeholder={t("enquiry.instagramPlaceholder")}
             />
             <FieldError errors={errors} name="instagram" />
+          </div>
+        )}
+
+        {isBrand && (
+          <div>
+            <label className="field-label" htmlFor="brand-tiktok">
+              {t("enquiry.tiktok")}
+            </label>
+            <input
+              id="brand-tiktok"
+              name="tiktok"
+              type="text"
+              className="field-input"
+              placeholder={t("enquiry.tiktokPlaceholder")}
+            />
+            <FieldError errors={errors} name="tiktok" />
           </div>
         )}
 

@@ -49,10 +49,12 @@ export default function BentoEventCard({
   event,
   action,
   badge,
+  showEstimatedPlayers = false,
 }: {
   event: EventWithBrands;
   action?: ReactNode;
   badge?: ReactNode;
+  showEstimatedPlayers?: boolean;
 }) {
   const { locale, languages, t } = useI18n();
   const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
@@ -98,6 +100,16 @@ export default function BentoEventCard({
                   {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
                 </span>
               )}
+              {showEstimatedPlayers && event.estimated_players ? (
+                <span className="mt-1 block text-xs font-600 text-navy">
+                  Estimated players: {event.estimated_players.toLocaleString("en-GB")}
+                </span>
+              ) : null}
+              {event.shipping_location ? (
+                <span className={`mt-1 block text-xs font-600 ${event.stock_received ? "text-emerald-700" : "text-amber-800"}`}>
+                  Ship to: {event.shipping_location.label} · {event.stock_received ? "Paddles received here" : "Send paddles here first"}
+                </span>
+              ) : null}
               {badge && <span className="mt-2 inline-flex">{badge}</span>}
             </span>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
@@ -176,7 +188,39 @@ export default function BentoEventCard({
                 {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
               </p>
             )}
+            {showEstimatedPlayers && event.estimated_players ? (
+              <p className="font-600 text-navy">
+                Estimated players: {event.estimated_players.toLocaleString("en-GB")}
+              </p>
+            ) : null}
           </div>
+
+          {event.shipping_location && (
+            <div className={`mt-4 rounded-xl border p-4 text-xs leading-relaxed ${event.stock_received ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
+              <p className={`font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] ${event.stock_received ? "text-emerald-800" : "text-amber-800"}`}>
+                Shipping destination for demo paddles
+              </p>
+              <p className="mt-1 font-700 text-navy">{event.shipping_location.label}</p>
+              {event.shipping_location.recipient_name && (
+                <p className="text-navy">{event.shipping_location.recipient_name}</p>
+              )}
+              <p className="text-navy">
+                {[event.shipping_location.address_line1, event.shipping_location.address_line2].filter(Boolean).join(", ")}
+              </p>
+              <p className="text-navy">
+                {[event.shipping_location.postal_code, event.shipping_location.city, event.shipping_location.address_country].filter(Boolean).join(", ")}
+              </p>
+              {(event.shipping_location.phone || event.shipping_location.email) && (
+                <p className="text-muted">{[event.shipping_location.phone, event.shipping_location.email].filter(Boolean).join(" · ")}</p>
+              )}
+              {event.shipping_location.instructions && (
+                <p className="mt-1 text-navy">{event.shipping_location.instructions}</p>
+              )}
+              <p className={`mt-2 font-700 ${event.stock_received ? "text-emerald-800" : "text-amber-800"}`}>
+                {event.stock_received ? "Paddles received at this location — ready to select." : "Paddles not received here yet — ship them first."}
+              </p>
+            </div>
+          )}
 
           {event.description && (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted">

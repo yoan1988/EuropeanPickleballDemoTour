@@ -11,7 +11,7 @@ import { isValidNextActionTime } from "@/lib/next-action";
 import { getRegions } from "@/lib/regions";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
-const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
+const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done", "archived"];
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -57,14 +57,22 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   // Website submissions are immutable contact data: only internal CRM fields
   // (role, pipeline status, next action) may be changed by admin or staff.
   if ((existing.entry_source ?? "website") === "website") {
+    const website = value(formData, "website");
+    const instagram = value(formData, "instagram");
+    const tiktok = value(formData, "tiktok");
+    const update: Record<string, unknown> = {
+      role_title: roleTitle ? roleTitle.slice(0, 160) : null,
+      status,
+      next_action_date: nextActionDate,
+      next_action_time: nextActionTime,
+    };
+    // Submitted values stay immutable. Admin/staff may only fill empty fields.
+    if (!existing.website && website) update.website = website.slice(0, 300);
+    if (!existing.instagram && instagram) update.instagram = instagram.slice(0, 200);
+    if (!existing.tiktok && tiktok) update.tiktok = tiktok.slice(0, 200);
     const { error } = await admin
       .from("enquiries")
-      .update({
-        role_title: roleTitle ? roleTitle.slice(0, 160) : null,
-        status,
-        next_action_date: nextActionDate,
-        next_action_time: nextActionTime,
-      })
+      .update(update)
       .eq("id", id);
     if (error) {
       console.error("Failed to update enquiry internal fields:", error.message);
@@ -110,6 +118,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       city: city ? city.slice(0, 120) : null,
       website: website ? website.slice(0, 300) : null,
       instagram: instagram ? instagram.slice(0, 200) : null,
+      tiktok: values.tiktok ? values.tiktok.slice(0, 200) : null,
       preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
       message: message.slice(0, 5000),
       estimated_participants: participants,
@@ -165,6 +174,44 @@ export async function assignEnquiry(formData: FormData): Promise<void> {
   };
   const target = targets[returnTo] ?? `/admin/enquiries/${id}`;
   redirect(`${target}?assigned=1`);
+}
+
+export async function archiveEnquiry(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const id = value(formData, "id");
+  const existing = await getScopedEnquiry(context, id);
+  if (!existing) redirect("/admin/enquiries");
+  if (existing.status !== "done") redirect(`/admin/enquiries/${id}?error=archive`);
+  const admin = createAdminClient();
+  const { error } = await admin.from("enquiries").update({ status: "archived" }).eq("id", id);
+  if (error) {
+    console.error("Failed to archive enquiry:", error.message);
+    redirect(`/admin/enquiries/${id}?error=archive`);
+  }
+  revalidateContactPaths("enquiry", id);
+  const returnTo = value(formData, "return");
+  if (returnTo === "pipeline") redirect("/admin/pipeline?archived=1");
+  if (returnTo === "enquiries") redirect("/admin/enquiries?archived=1");
+  redirect(`/admin/enquiries/${id}?archived=1`);
+}
+
+export async function restoreEnquiry(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const id = value(formData, "id");
+  const existing = await getScopedEnquiry(context, id);
+  if (!existing) redirect("/admin/enquiries");
+  if (existing.status !== "archived") redirect(`/admin/enquiries/${id}`);
+  const admin = createAdminClient();
+  const { error } = await admin.from("enquiries").update({ status: "done" }).eq("id", id);
+  if (error) {
+    console.error("Failed to restore enquiry:", error.message);
+    redirect(`/admin/enquiries/${id}?error=archive`);
+  }
+  revalidateContactPaths("enquiry", id);
+  const returnTo = value(formData, "return");
+  if (returnTo === "pipeline") redirect("/admin/pipeline?status=archived&restored=1");
+  if (returnTo === "enquiries") redirect("/admin/enquiries?status=archived&restored=1");
+  redirect(`/admin/enquiries/${id}?restored=1`);
 }
 
 export async function updateEnquiryStatus(formData: FormData): Promise<void> {
@@ -303,6 +350,7 @@ export async function createContact(
       city: values.city ? values.city.slice(0, 120) : null,
       website: values.website ? values.website.slice(0, 300) : null,
       instagram: values.instagram ? values.instagram.slice(0, 200) : null,
+      tiktok: values.tiktok ? values.tiktok.slice(0, 200) : null,
       preferred_dates: values.preferred_dates ? values.preferred_dates.slice(0, 200) : null,
       message: values.message.slice(0, 5000),
       estimated_participants: participantResult.value,

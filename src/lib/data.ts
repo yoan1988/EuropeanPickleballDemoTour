@@ -2,7 +2,6 @@ import type {
   Brand,
   Enquiry,
   EventCategory,
-  EventProductSummary,
   EventRow,
   EventWithBrands,
   SiteSettings,
@@ -10,7 +9,7 @@ import type {
 import { DEFAULT_SETTINGS } from "./settings";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
 import { contentKey, getContentTranslations, localizeRecords } from "./i18n";
-import { getEventBrandPayments } from "@/lib/event-payments";
+import { attachAutoEventCollections } from "@/lib/event-collections";
 
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
   PPA: "PPA Tour",
@@ -26,30 +25,6 @@ export const ENQUIRY_TYPE_LABELS = {
   other: "Other",
 } as const;
 
-
-type RawEventRow = EventRow & {
-  event_brands?: { brands: Brand | Brand[] | null }[];
-  event_demo_products?: {
-    brand_products: EventProductSummary | EventProductSummary[] | null;
-  }[];
-};
-
-function mapEventRow(row: RawEventRow): EventWithBrands {
-  const { event_brands, event_demo_products, ...event } = row;
-  const brands: Brand[] = [];
-  for (const link of event_brands ?? []) {
-    const value = link.brands;
-    if (Array.isArray(value)) brands.push(...value);
-    else if (value) brands.push(value);
-  }
-  const demoProducts: EventProductSummary[] = [];
-  for (const link of event_demo_products ?? []) {
-    const value = link.brand_products;
-    if (Array.isArray(value)) demoProducts.push(...value);
-    else if (value) demoProducts.push(value);
-  }
-  return { ...event, brands, demoProducts };
-}
 
 export async function getSettings(locale = "en"): Promise<SiteSettings> {
   const supabase = createPublicClient();
@@ -107,9 +82,7 @@ export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("events")
-    .select(
-      "*, event_brands(brands(id, name, description, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name, brand_id))",
-    )
+    .select("*")
     .order("start_date", { ascending: true })
     .order("sort_order", { ascending: true });
 
@@ -118,22 +91,7 @@ export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
     return [];
   }
 
-  const mapped = (data ?? []).map((row) => mapEventRow(row as RawEventRow));
-  const payments = await getEventBrandPayments(mapped.map((event) => event.id));
-  const events = mapped.map((event) => {
-    const paidBrandIds = new Set(
-      (payments.get(event.id) ?? [])
-        .filter((payment) => payment.status === "paid")
-        .map((payment) => payment.brandId),
-    );
-    return {
-      ...event,
-      brands: event.brands.filter((brand) => paidBrandIds.has(brand.id)),
-      demoProducts: event.demoProducts.filter(
-        (product) => Boolean(product.brand_id && paidBrandIds.has(product.brand_id)),
-      ),
-    };
-  });
+  const events = await attachAutoEventCollections((data ?? []) as EventRow[]);
   if (locale === "en") return events;
   const lookup = await getContentTranslations(locale);
   return localizeRecords(lookup, "event", events, [
@@ -158,28 +116,24 @@ export async function getAdminEvents(): Promise<EventWithBrands[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("events")
-    .select(
-      "*, event_brands(brands(*)), event_demo_products(brand_products(id, name))",
-    )
+    .select("*")
     .order("sort_order", { ascending: true })
     .order("start_date", { ascending: true });
   if (error) throw new Error(error.message);
-
-  return (data ?? []).map((row) => mapEventRow(row as RawEventRow));
+  return attachAutoEventCollections((data ?? []) as EventRow[]);
 }
 
 export async function getAdminEvent(id: string): Promise<EventWithBrands | null> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("events")
-    .select(
-      "*, event_brands(brands(*)), event_demo_products(brand_products(id, name))",
-    )
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
-  return mapEventRow(data as RawEventRow);
+  const [event] = await attachAutoEventCollections([data as EventRow]);
+  return event ?? null;
 }
 
 export async function getAdminBrand(id: string): Promise<Brand | null> {

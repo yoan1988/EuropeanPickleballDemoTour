@@ -1,7 +1,7 @@
 export type EventCategory = "PPA" | "APP" | "OPEN" | "CLUB_DEMO";
 export type EventStatus = "upcoming" | "completed";
 export type EnquiryType = "brand" | "club" | "player" | "other";
-export type EnquiryStatus = "new" | "in_progress" | "done";
+export type EnquiryStatus = "new" | "in_progress" | "done" | "archived";
 export type EnquiryEntrySource = "website" | "admin" | "staff";
 
 export interface Brand {
@@ -106,6 +106,7 @@ export interface EventRow {
   external_url: string | null;
   status: EventStatus;
   sort_order: number;
+  estimated_players?: number | null;
   price_cents?: number | null;
   pricing_track?: "tournament_demo" | "club_demo" | null;
   currency?: string | null;
@@ -120,9 +121,30 @@ export interface EventProductSummary {
   brand_id?: string;
 }
 
+export interface ShippingLocation {
+  id: string;
+  label: string;
+  region_code: string;
+  applies_to_country: string | null;
+  recipient_name: string | null;
+  phone: string | null;
+  email: string | null;
+  address_line1: string;
+  address_line2: string | null;
+  postal_code: string | null;
+  city: string;
+  address_country: string;
+  instructions: string | null;
+  active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface EventWithBrands extends EventRow {
   brands: Brand[];
   demoProducts: EventProductSummary[];
+  shipping_location?: ShippingLocation | null;
+  stock_received?: boolean;
 }
 
 export interface Enquiry {
@@ -142,6 +164,7 @@ export interface Enquiry {
   assigned_at?: string | null;
   website: string | null;
   instagram: string | null;
+  tiktok?: string | null;
   preferred_dates: string | null;
   message: string;
   status: EnquiryStatus;
@@ -305,7 +328,6 @@ export interface BrandInvoice {
   quote_number?: string | null;
   invoice_number?: string | null;
   issue_date?: string | null;
-  due_date?: string | null;
   valid_until?: string | null;
   sent_at?: string | null;
   generated_at?: string | null;

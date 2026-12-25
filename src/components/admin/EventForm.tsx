@@ -5,12 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Loader2, Save } from "lucide-react";
 import { saveEvent } from "@/actions/admin-events";
-import type {
-  Brand,
-  EventFormState,
-  EventWithBrands,
-  ProductFormOption,
-} from "@/lib/types";
+import type { EventFormState, EventWithBrands, ShippingLocation } from "@/lib/types";
 import type { MarketCountry } from "@/lib/event-pricing";
 import { formatEuros, pricingTrackForCategory, PRICING_TRACK_LABELS } from "@/lib/pricing";
 
@@ -28,21 +23,19 @@ function FieldError({
 }
 
 export default function EventForm({
-  brands,
-  products = [],
   event,
   countries,
   regions,
   pricingMap,
   staffList = [],
+  shippingLocations = [],
 }: {
-  brands: Brand[];
-  products?: ProductFormOption[];
   event?: EventWithBrands | null;
   countries: MarketCountry[];
   regions: { regionCode: string; regionName: string }[];
   pricingMap: Record<string, number>;
   staffList?: { id: string; email: string; active: boolean }[];
+  shippingLocations?: ShippingLocation[];
 }) {
   const [state, formAction, pending] = useActionState(
     saveEvent,
@@ -53,15 +46,18 @@ export default function EventForm({
   const [country, setCountry] = useState(event?.country ?? "");
   const track = pricingTrackForCategory(category);
   const previewPrice = pricingMap[`${region}:${track}`] ?? null;
-  const [selectedBrandIds, setSelectedBrandIds] = useState<string[]>(
-    event?.brands.map((brand) => brand.id) ?? [],
-  );
-  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(
-    event?.demoProducts.map((product) => product.id) ?? [],
-  );
-  const selectedProducts = products.filter((product) =>
-    selectedBrandIds.includes(product.brand_id),
-  );
+  const normalizedCountry = country.trim().toLowerCase();
+  const shippingLocation =
+    shippingLocations.find(
+      (location) =>
+        location.region_code === region &&
+        location.applies_to_country &&
+        location.applies_to_country.trim().toLowerCase() === normalizedCountry,
+    ) ??
+    shippingLocations.find(
+      (location) => location.region_code === region && !location.applies_to_country,
+    ) ??
+    null;
 
   return (
     <form action={formAction} className="space-y-6">
@@ -231,6 +227,49 @@ export default function EventForm({
             )}
           </div>
 
+          <div className="rounded-xl border border-line bg-ice/60 p-4 sm:col-span-2">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Shipping destination for demo paddles</p>
+            {shippingLocation ? (
+              <>
+                <p className="mt-1 text-sm font-700 text-navy">{shippingLocation.label}</p>
+                <p className="mt-1 text-xs leading-relaxed text-navy">
+                  {[
+                    shippingLocation.recipient_name,
+                    shippingLocation.address_line1,
+                    shippingLocation.address_line2,
+                    [shippingLocation.postal_code, shippingLocation.city, shippingLocation.address_country].filter(Boolean).join(", "),
+                    [shippingLocation.phone, shippingLocation.email].filter(Boolean).join(" · "),
+                  ].filter(Boolean).join(" · ")}
+                </p>
+                {shippingLocation.instructions && <p className="mt-1 text-xs text-muted">{shippingLocation.instructions}</p>}
+                <p className="mt-1 text-xs text-muted">Resolved automatically from region/country. Brands see this address in the brand portal.</p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm font-600 text-amber-800">
+                No shipping location configured for this region/country. Add it in Settings → Shipping locations before saving.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="admin-label" htmlFor="event-estimated-players">
+              Estimated players
+            </label>
+            <input
+              id="event-estimated-players"
+              name="estimated_players"
+              type="number"
+              min={1}
+              max={100000}
+              step={1}
+              defaultValue={event?.estimated_players ?? ""}
+              className="admin-input"
+              placeholder="e.g. 60"
+            />
+            <FieldError errors={state.fieldErrors} name="estimated_players" />
+            <p className="mt-1 text-xs text-muted">Shown to brands in the brand portal and to admin. Not shown on the public home schedule.</p>
+          </div>
+
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="event-venue">
               Venue or club
@@ -307,105 +346,11 @@ export default function EventForm({
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Participating brands
+          Participating brands &amp; demo paddle collection
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Select the paddle brands present at this event.
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          Added automatically. Participating brands and their received demo paddles appear on this event only after the brand&apos;s payment is confirmed. No manual selection is required.
         </p>
-        {brands.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">
-            No brands yet. Add brands first in the Brands section.
-          </p>
-        ) : (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {brands.map((brand) => (
-              <label
-                key={brand.id}
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-500 text-navy transition-colors hover:bg-ice"
-              >
-                <input
-                  type="checkbox"
-                  name="brand_ids"
-                  value={brand.id}
-                  checked={selectedBrandIds.includes(brand.id)}
-                  onChange={(changeEvent) => {
-                    const checked = changeEvent.target.checked;
-                    setSelectedBrandIds((prev) =>
-                      checked
-                        ? [...prev, brand.id]
-                        : prev.filter((item) => item !== brand.id),
-                    );
-                    if (!checked) {
-                      const brandProductIds = new Set(
-                        products
-                          .filter((product) => product.brand_id === brand.id)
-                          .map((product) => product.id),
-                      );
-                      setSelectedProductIds((prev) =>
-                        prev.filter((id) => !brandProductIds.has(id)),
-                      );
-                    }
-                  }}
-                  className="h-4 w-4 accent-[#285fbf]"
-                />
-                {brand.name}
-                {!brand.visible && (
-                  <span className="ml-auto text-[0.68rem] uppercase text-muted">
-                    hidden
-                  </span>
-                )}
-              </label>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Demo paddle collection
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          Only approved paddles belonging to the selected participating brands
-          can be included in this event&apos;s demo collection.
-        </p>
-        {selectedBrandIds.length === 0 ? (
-          <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm text-muted">
-            Select at least one participating brand above.
-          </p>
-        ) : selectedProducts.length === 0 ? (
-          <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm text-muted">
-            No approved paddles for the selected brands yet. Paddles become
-            available after admin approval in Approvals.
-          </p>
-        ) : (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {selectedProducts.map((product) => (
-              <label
-                key={product.id}
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-500 text-navy transition-colors hover:bg-ice"
-              >
-                <input
-                  type="checkbox"
-                  name="demo_product_ids"
-                  value={product.id}
-                  checked={selectedProductIds.includes(product.id)}
-                  onChange={(changeEvent) =>
-                    setSelectedProductIds((prev) =>
-                      changeEvent.target.checked
-                        ? [...prev, product.id]
-                        : prev.filter((id) => id !== product.id),
-                    )
-                  }
-                  className="h-4 w-4 accent-[#285fbf]"
-                />
-                <span>
-                  <span className="font-600">{product.brand_name}</span> -{" "}
-                  {product.name}
-                </span>
-              </label>
-            ))}
-          </div>
-        )}
       </section>
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">

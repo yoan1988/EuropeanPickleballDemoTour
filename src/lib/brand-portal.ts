@@ -1,6 +1,8 @@
 import { randomBytes } from "crypto";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
 import { getContentTranslations, localizeRecords } from "./i18n";
+import { attachAutoEventCollections } from "@/lib/event-collections";
+import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 import type {
   Brand,
   BrandOffer,
@@ -425,12 +427,10 @@ export async function getBrandSchedule(brandId: string): Promise<{
   requests: BrandEventRequest[];
 }> {
   const admin = createAdminClient();
-  const [eventsRes, requestsRes] = await Promise.all([
+  const [eventsRes, requestsRes, locations, receivedLocationIds] = await Promise.all([
     admin
       .from("events")
-      .select(
-        "*, event_brands(brands(id, name, description, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name))",
-      )
+      .select("*")
       .eq("status", "upcoming")
       .order("start_date", { ascending: true }),
     admin
@@ -438,28 +438,19 @@ export async function getBrandSchedule(brandId: string): Promise<{
       .select("*")
       .eq("brand_id", brandId)
       .order("created_at", { ascending: false }),
+    getShippingLocations(false),
+    getBrandReceivedLocationIds(brandId),
   ]);
   if (eventsRes.error) throw new Error(eventsRes.error.message);
   if (requestsRes.error) throw new Error(requestsRes.error.message);
-  const events = ((eventsRes.data ?? []) as (EventRow & {
-    event_brands?: { brands: Brand | Brand[] | null }[];
-    event_demo_products?: {
-      brand_products: { id: string; name: string } | { id: string; name: string }[] | null;
-    }[];
-  })[]).map((row) => {
-    const { event_brands, event_demo_products, ...event } = row;
-    const brands: Brand[] = [];
-    for (const link of event_brands ?? []) {
-      if (Array.isArray(link.brands)) brands.push(...link.brands);
-      else if (link.brands) brands.push(link.brands);
-    }
-    const demoProducts: { id: string; name: string }[] = [];
-    for (const link of event_demo_products ?? []) {
-      const value = link.brand_products;
-      if (Array.isArray(value)) demoProducts.push(...value);
-      else if (value) demoProducts.push(value);
-    }
-    return { ...event, brands, demoProducts };
+  const withCollections = await attachAutoEventCollections((eventsRes.data ?? []) as EventRow[]);
+  const events = withCollections.map((event) => {
+    const location = resolveShippingLocation(locations, event.region, event.country);
+    return {
+      ...event,
+      shipping_location: location,
+      stock_received: Boolean(location && receivedLocationIds.has(location.id)),
+    };
   });
   return {
     events,

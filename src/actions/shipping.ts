@@ -1,0 +1,174 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getRegions } from "@/lib/regions";
+import { isEmail, isValidDateString } from "@/lib/validation";
+
+function value(formData: FormData, key: string): string {
+  return String(formData.get(key) ?? "").trim();
+}
+
+export async function saveShippingLocation(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = value(formData, "id");
+  const label = value(formData, "label");
+  const regionCode = value(formData, "region_code");
+  const appliesToCountry = value(formData, "applies_to_country");
+  const recipientName = value(formData, "recipient_name");
+  const phone = value(formData, "phone");
+  const email = value(formData, "email").toLowerCase();
+  const addressLine1 = value(formData, "address_line1");
+  const addressLine2 = value(formData, "address_line2");
+  const postalCode = value(formData, "postal_code");
+  const city = value(formData, "city");
+  const addressCountry = value(formData, "address_country");
+  const instructions = value(formData, "instructions");
+  const active = formData.get("active") === "on";
+
+  if (label.length < 2 || addressLine1.length < 3 || city.length < 2 || addressCountry.length < 2) {
+    redirect("/admin/settings?tab=shipping&error=required");
+  }
+  if (email && !isEmail(email)) redirect("/admin/settings?tab=shipping&error=email");
+  const regions = await getRegions();
+  if (!regions.some((region) => region.code === regionCode)) {
+    redirect("/admin/settings?tab=shipping&error=region");
+  }
+  const admin = createAdminClient();
+  const payload = {
+    label: label.slice(0, 160),
+    region_code: regionCode,
+    applies_to_country: appliesToCountry ? appliesToCountry.slice(0, 120) : null,
+    recipient_name: recipientName ? recipientName.slice(0, 160) : null,
+    phone: phone ? phone.slice(0, 60) : null,
+    email: email || null,
+    address_line1: addressLine1.slice(0, 200),
+    address_line2: addressLine2 ? addressLine2.slice(0, 200) : null,
+    postal_code: postalCode ? postalCode.slice(0, 40) : null,
+    city: city.slice(0, 120),
+    address_country: addressCountry.slice(0, 120),
+    instructions: instructions ? instructions.slice(0, 1200) : null,
+    active,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = id
+    ? await admin.from("shipping_locations").update(payload).eq("id", id)
+    : await admin.from("shipping_locations").insert(payload);
+  if (error) {
+    console.error("Failed to save shipping location:", error.message);
+    redirect(`/admin/settings?tab=shipping&error=${error.code === "23505" ? "duplicate" : "save"}`);
+  }
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/events");
+  revalidatePath("/admin/events/new");
+  revalidatePath("/brand-portal/schedule");
+  redirect("/admin/settings?tab=shipping&saved=1");
+}
+
+export async function deleteShippingLocation(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = value(formData, "id");
+  if (!id) redirect("/admin/settings?tab=shipping");
+  const admin = createAdminClient();
+  const { error } = await admin.from("shipping_locations").delete().eq("id", id);
+  if (error) {
+    console.error("Failed to delete shipping location:", error.message);
+    redirect("/admin/settings?tab=shipping&error=in_use");
+  }
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/events");
+  revalidatePath("/brand-portal/schedule");
+  redirect("/admin/settings?tab=shipping&deleted=1");
+}
+
+export async function addStockReceipt(formData: FormData): Promise<void> {
+  const user = await requireAdmin();
+  const brandId = value(formData, "brand_id");
+  const locationId = value(formData, "location_id");
+  const existingModelId = value(formData, "demo_paddle_id");
+  const newModelName = value(formData, "new_model_name");
+  const quantity = Number(value(formData, "quantity"));
+  const receivedOn = value(formData, "received_on");
+  const notes = value(formData, "notes");
+  if (!brandId || !locationId) redirect(`/admin/brands/${brandId}?error=stock`);
+
+  const admin = createAdminClient();
+  const { data: brand } = await admin.from("brands").select("id").eq("id", brandId).maybeSingle();
+  const { data: location } = await admin
+    .from("shipping_locations")
+    .select("id")
+    .eq("id", locationId)
+    .eq("active", true)
+    .maybeSingle();
+  if (!brand || !location) redirect(`/admin/brands/${brandId}?error=stock`);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
+    redirect(`/admin/brands/${brandId}?error=stock_quantity`);
+  }
+  if (!receivedOn || !isValidDateString(receivedOn)) {
+    redirect(`/admin/brands/${brandId}?error=stock_date`);
+  }
+
+  let demoPaddleId: string | null = null;
+  let modelName = "";
+  if (newModelName) {
+    if (newModelName.length < 2) redirect(`/admin/brands/${brandId}?error=stock_model`);
+    const { data: newPaddle, error: modelError } = await admin
+      .from("demo_paddles")
+      .insert({ brand_id: brandId, model_name: newModelName.slice(0, 140) })
+      .select("id, model_name")
+      .single();
+    if (modelError || !newPaddle) redirect(`/admin/brands/${brandId}?error=stock_model`);
+    demoPaddleId = (newPaddle as { id: string }).id;
+    modelName = (newPaddle as { model_name: string }).model_name;
+  } else if (existingModelId) {
+    const { data: model } = await admin
+      .from("demo_paddles")
+      .select("id, model_name, revoked_at")
+      .eq("id", existingModelId)
+      .eq("brand_id", brandId)
+      .maybeSingle();
+    if (!model || (model as { revoked_at: string | null }).revoked_at) {
+      redirect(`/admin/brands/${brandId}?error=stock_model`);
+    }
+    demoPaddleId = (model as { id: string }).id;
+    modelName = (model as { model_name: string }).model_name;
+  } else {
+    redirect(`/admin/brands/${brandId}?error=stock_model`);
+  }
+
+  const { error } = await admin.from("brand_stock_receipts").insert({
+    brand_id: brandId,
+    location_id: locationId,
+    demo_paddle_id: demoPaddleId,
+    model_name: modelName,
+    quantity,
+    received_on: receivedOn,
+    received_by_email: user.email ?? null,
+    notes: notes ? notes.slice(0, 1000) : null,
+  });
+  if (error) {
+    console.error("Failed to add stock receipt:", error.message);
+    redirect(`/admin/brands/${brandId}?error=stock`);
+  }
+  revalidatePath(`/admin/brands/${brandId}`);
+  revalidatePath("/admin/events");
+  revalidatePath("/admin/accounting");
+  revalidatePath("/brand-portal/schedule");
+  redirect(`/admin/brands/${brandId}?stock_added=1`);
+}
+
+export async function deleteStockReceipt(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = value(formData, "id");
+  const brandId = value(formData, "brand_id");
+  if (!id || !brandId) redirect("/admin/brands");
+  const admin = createAdminClient();
+  const { error } = await admin.from("brand_stock_receipts").delete().eq("id", id).eq("brand_id", brandId);
+  if (error) console.error("Failed to delete stock receipt:", error.message);
+  revalidatePath(`/admin/brands/${brandId}`);
+  revalidatePath("/brand-portal/schedule");
+  revalidatePath("/admin/events");
+  redirect(`/admin/brands/${brandId}?stock_deleted=1`);
+}

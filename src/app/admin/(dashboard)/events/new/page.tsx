@@ -3,10 +3,9 @@ import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import EventForm from "@/components/admin/EventForm";
-import { getAdminBrands } from "@/lib/data";
-import { getAdminApprovedProducts } from "@/lib/brand-portal";
 import { getMarketCountries, getEventPricingData } from "@/lib/event-pricing";
 import { getStaffList } from "@/lib/admin-crm";
+import { getShippingLocations } from "@/lib/shipping";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +16,11 @@ export const metadata: Metadata = {
 
 export default async function NewEventPage() {
   await requireAdmin();
-  const [brands, products, countries, pricing, staffList] = await Promise.all([
-    getAdminBrands(),
-    getAdminApprovedProducts(),
+  const [countries, pricing, staffList, shippingLocations] = await Promise.all([
     getMarketCountries(),
     getEventPricingData(),
     getStaffList(),
+    getShippingLocations(true),
   ]);
   return (
     <div className="space-y-6">
@@ -42,12 +40,11 @@ export default async function NewEventPage() {
         </p>
       </div>
       <EventForm
-        brands={brands}
-        products={products}
         countries={countries}
         regions={pricing.rows}
         pricingMap={pricing.map}
         staffList={staffList}
+        shippingLocations={shippingLocations}
       />
     </div>
   );

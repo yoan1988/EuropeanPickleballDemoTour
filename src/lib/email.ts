@@ -252,6 +252,7 @@ export async function sendEnquiryNotification(
     ["City", enquiry.city],
     ["Website", enquiry.website],
     ["Instagram", enquiry.instagram],
+    ["TikTok", enquiry.tiktok],
     ["Preferred dates", enquiry.preferred_dates],
     ["Message", enquiry.message],
     ["Submitted", enquiry.created_at],

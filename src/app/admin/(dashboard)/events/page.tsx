@@ -238,6 +238,9 @@ export default async function AdminEventsPage({
                     {event.region ? ` · ${regionNames[event.region] ?? event.region}` : ""}
                     {event.venue ? ` · ${event.venue}` : ""}
                   </p>
+                  {event.estimated_players ? (
+                    <p className="mt-1 text-xs font-600 text-navy">Estimated players: {event.estimated_players.toLocaleString("en-GB")}</p>
+                  ) : null}
                   {typeof event.price_cents === "number" && event.price_cents > 0 && (
                     <p className="mt-1.5 text-xs font-600 text-navy">
                       Automatic price: {formatEuros(event.price_cents, event.currency ?? "EUR")}
@@ -246,7 +249,7 @@ export default async function AdminEventsPage({
                   )}
                   {event.brands.length > 0 && (
                     <p className="mt-1.5 truncate text-xs text-muted">
-                      Brands:{" "}
+                      Paid brands:{" "}
                       <span className="font-600 text-navy">
                         {event.brands.map((brand) => brand.name).join(", ")}
                       </span>

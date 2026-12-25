@@ -13,6 +13,7 @@ export interface ContactFormValues {
   city: string;
   website: string;
   instagram: string;
+  tiktok: string;
   preferred_dates: string;
   message: string;
   rawParticipants: string;
@@ -31,6 +32,7 @@ export function readContactFormValues(formData: FormData): ContactFormValues {
     city: value("city"),
     website: value("website"),
     instagram: value("instagram"),
+    tiktok: value("tiktok"),
     preferred_dates: value("preferred_dates"),
     message: value("message"),
     rawParticipants: value("estimated_participants"),

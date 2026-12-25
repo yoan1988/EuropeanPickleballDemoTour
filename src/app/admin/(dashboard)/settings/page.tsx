@@ -6,6 +6,10 @@ import SettingsForm from "@/components/admin/SettingsForm";
 import PricingForm from "@/components/admin/PricingForm";
 import AdminSignatureForm from "@/components/admin/AdminSignatureForm";
 import InvoiceSettingsForm from "@/components/admin/InvoiceSettingsForm";
+import ShippingLocationsManager from "@/components/admin/ShippingLocationsManager";
+import { getShippingLocations } from "@/lib/shipping";
+import { getRegions } from "@/lib/regions";
+import AdminAlert from "@/components/admin/AdminAlert";
 import { getInvoiceSettings, missingInvoiceSettings } from "@/lib/invoice-settings";
 import { getAdminSignature } from "@/lib/email-signatures";
 import { getSettings } from "@/lib/data";
@@ -23,6 +27,7 @@ const TABS = [
   ["general", "General"],
   ["pricing", "Event pricing"],
   ["invoicing", "Invoicing"],
+  ["shipping", "Shipping locations"],
   ["signatures", "Signatures"],
   ["email", "Email status"],
 ] as const;
@@ -30,7 +35,7 @@ const TABS = [
 export default async function AdminSettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; saved?: string; deleted?: string; error?: string }>;
 }) {
   const adminUser = await requireAdmin();
   const params = await searchParams;
@@ -49,6 +54,9 @@ export default async function AdminSettingsPage({
   const recipient = settings ? settings.notificationEmail || settings.contactEmail : "";
   const adminSignature = tab === "signatures" ? await getAdminSignature(adminUser.email ?? "") : null;
   const invoiceSettings = tab === "invoicing" ? await getInvoiceSettings() : null;
+  const [shippingLocations, regions] = tab === "shipping"
+    ? await Promise.all([getShippingLocations(false), getRegions()])
+    : [[], []];
 
   return (
     <div className="space-y-6">
@@ -81,6 +89,24 @@ export default async function AdminSettingsPage({
       {tab === "pricing" && pricing && <PricingForm rows={pricing.rows} />}
       {tab === "invoicing" && invoiceSettings && (
         <InvoiceSettingsForm settings={invoiceSettings} missing={missingInvoiceSettings(invoiceSettings)} />
+      )}
+      {tab === "shipping" && (
+        <>
+          {params.saved && <AdminAlert tone="success">Shipping location saved.</AdminAlert>}
+          {params.deleted && <AdminAlert tone="success">Shipping location deleted.</AdminAlert>}
+          {params.error && (
+            <AdminAlert tone="error">
+              {params.error === "duplicate"
+                ? "A location already exists for that region/country combination."
+                : params.error === "in_use"
+                  ? "This location is used by stock receipts and cannot be deleted. Deactivate it instead."
+                  : params.error === "email"
+                    ? "Enter a valid contact email."
+                    : "Could not save the shipping location. Check required fields."}
+            </AdminAlert>
+          )}
+          <ShippingLocationsManager locations={shippingLocations} regions={regions} />
+        </>
       )}
       {tab === "signatures" && adminSignature && (
         <AdminSignatureForm signature={adminSignature} accountEmail={adminUser.email ?? ""} />

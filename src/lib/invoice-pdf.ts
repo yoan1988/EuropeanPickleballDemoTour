@@ -46,7 +46,6 @@ interface BankSnapshot {
   bankName: string;
   iban: string;
   bic: string;
-  paymentTermsDays: number;
   quoteValidDays: number;
   legalNotes: string;
   paymentInstructions: string;
@@ -71,14 +70,12 @@ interface InvoiceDbRow {
   quote_number: string | null;
   invoice_number: string | null;
   issue_date: string | null;
-  due_date: string | null;
   valid_until: string | null;
   seller_snapshot: SellerSnapshot | null;
   buyer_snapshot: BuyerSnapshot | null;
   bank_snapshot: BankSnapshot | null;
   line_items: InvoiceLineItem[] | null;
   tax_notes: string | null;
-  payment_terms: string | null;
   quote_pdf_path: string | null;
   invoice_pdf_path: string | null;
   paid_at: string | null;
@@ -134,7 +131,6 @@ function bankFromSettings(settings: InvoiceSettings): BankSnapshot {
     bankName: settings.bankName,
     iban: settings.iban,
     bic: settings.bic,
-    paymentTermsDays: settings.paymentTermsDays,
     quoteValidDays: settings.quoteValidDays,
     legalNotes: settings.legalNotes,
     paymentInstructions: settings.paymentInstructions,
@@ -214,9 +210,7 @@ function renderPdf({
   lineItems,
   issueDate,
   dueOrValidDate,
-  paidAt,
   taxNotes,
-  paymentTerms,
 }: {
   documentType: "quote" | "invoice";
   documentNumber: string;
@@ -226,9 +220,7 @@ function renderPdf({
   lineItems: InvoiceLineItem[];
   issueDate: string;
   dueOrValidDate: string;
-  paidAt: string | null;
   taxNotes: string;
-  paymentTerms: string;
 }): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
@@ -280,8 +272,8 @@ function renderPdf({
     const metaY = y + 14;
     const metaCols = [
       ["Issue date", formatPdfDate(issueDate)],
-      [documentType === "invoice" ? "Due date" : "Valid until", formatPdfDate(dueOrValidDate)],
-      [documentType === "invoice" && paidAt ? "Paid on" : "Currency", documentType === "invoice" && paidAt ? formatPdfDate(paidAt.slice(0, 10)) : "EUR (€)"],
+      [documentType === "invoice" ? "Paid on" : "Valid until", formatPdfDate(dueOrValidDate)],
+      ["Currency", "EUR (€)"],
     ];
     metaCols.forEach(([label, value], index) => {
       const x = 58 + index * (contentWidth / 3);
@@ -386,7 +378,6 @@ function renderPdf({
       `IBAN: ${bank.iban}`,
       `BIC / SWIFT: ${bank.bic}`,
       `Payment reference: ${documentNumber}`,
-      paymentTerms ? `Payment terms: ${paymentTerms}` : "",
     ].filter(Boolean);
     const noteLines = [
       bank.paymentInstructions,
@@ -487,11 +478,8 @@ export async function generateInvoicePdfForRecord(
   const bank = documentType === "invoice" && invoice.bank_snapshot ? invoice.bank_snapshot : bankFromSettings(settings);
   const lineItems = buildLineItems(invoice, event);
   const dueDate = documentType === "invoice"
-    ? invoice.due_date || addDays(issueDate, bank.paymentTermsDays)
+    ? invoice.paid_at?.slice(0, 10) || issueDate
     : invoice.valid_until || addDays(issueDate, bank.quoteValidDays);
-  const paymentTerms = invoice.payment_terms || (documentType === "invoice"
-    ? `Due within ${bank.paymentTermsDays} days`
-    : `Quote valid for ${bank.quoteValidDays} days`);
   const documentNumber = documentType === "invoice" ? (invoiceNumber as string) : quoteNumber;
   const taxNotes = invoice.tax_notes || bank.legalNotes;
 
@@ -505,9 +493,7 @@ export async function generateInvoicePdfForRecord(
       lineItems,
       issueDate,
       dueOrValidDate: dueDate,
-      paidAt: documentType === "invoice" ? invoice.paid_at : null,
       taxNotes,
-      paymentTerms,
     });
     const storagePath = `documents/${invoice.brand_id}/${invoice.id}/${documentType}-${documentNumber}.pdf`;
     const { error: uploadError } = await admin.storage
@@ -522,14 +508,12 @@ export async function generateInvoicePdfForRecord(
       quote_number: quoteNumber,
       invoice_number: documentType === "invoice" ? invoiceNumber : invoice.invoice_number,
       issue_date: issueDate,
-      due_date: documentType === "invoice" ? dueDate : invoice.due_date,
       valid_until: documentType === "quote" ? dueDate : invoice.valid_until,
       seller_snapshot: seller,
       buyer_snapshot: buyer,
       bank_snapshot: bank,
       line_items: lineItems,
       tax_notes: taxNotes,
-      payment_terms: paymentTerms,
       document_error: null,
       generated_at: new Date().toISOString(),
       generated_by_email: generatedByEmail,

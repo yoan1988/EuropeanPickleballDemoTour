@@ -13,6 +13,7 @@ import {
 } from "@/lib/email";
 import type { BrandInvoice } from "@/lib/types";
 import { generateInvoicePdfForRecord } from "@/lib/invoice-pdf";
+import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -84,26 +85,31 @@ export async function requestEventInvoices(): Promise<void> {
   }
   const { data: events } = await admin
     .from("events")
-    .select("id, title, price_cents, currency")
+    .select("id, title, price_cents, currency, region, country")
     .in("id", eventIds);
-  const eventById = new Map(
-    ((events ?? []) as {
-      id: string;
-      title: string;
-      price_cents: number | null;
-      currency: string | null;
-    }[]).map((row) => [row.id, row]),
-  );
+  const eventRows = (events ?? []) as {
+    id: string;
+    title: string;
+    price_cents: number | null;
+    currency: string | null;
+    region: string;
+    country: string;
+  }[];
+  const [locations, receivedLocationIds] = await Promise.all([
+    getShippingLocations(true),
+    getBrandReceivedLocationIds(brand.id),
+  ]);
+  const hasStockForAll = eventRows.every((event) => {
+    const location = resolveShippingLocation(locations, event.region, event.country);
+    return Boolean(location && receivedLocationIds.has(location.id));
+  });
+  if (eventRows.length !== eventIds.length || !hasStockForAll) {
+    redirect("/brand-portal/schedule?billing=stock");
+  }
+  const eventById = new Map(eventRows.map((row) => [row.id, row]));
   const rows = eventIds
     .map((eventId) => eventById.get(eventId))
-    .filter(
-      (event): event is {
-        id: string;
-        title: string;
-        price_cents: number | null;
-        currency: string | null;
-      } => Boolean(event),
-    )
+    .filter((event): event is (typeof eventRows)[number] => Boolean(event))
     .filter((event) => typeof event.price_cents === "number" && event.price_cents > 0)
     .map((event) => ({
       brand_id: brand.id,

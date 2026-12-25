@@ -21,6 +21,7 @@ import {
   sanitizeRichText,
 } from "@/lib/rich-text";
 import type { BrandOffer, BrandProduct, BrandPortalState } from "@/lib/types";
+import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -540,12 +541,18 @@ export async function requestEventParticipation(
   const admin = createAdminClient();
   const { data: event } = await admin
     .from("events")
-    .select("id, status, title, region")
+    .select("id, status, title, region, country")
     .eq("id", eventId)
     .maybeSingle();
   if (!event || (event as { status: string }).status !== "upcoming") {
     redirect("/brand-portal/schedule?error=unavailable");
   }
+  const eventRowBase = event as { status: string; title: string; region: string; country: string };
+  const locations = await getShippingLocations(true);
+  const location = resolveShippingLocation(locations, eventRowBase.region, eventRowBase.country);
+  if (!location) redirect("/brand-portal/schedule?error=shipping");
+  const receivedLocationIds = await getBrandReceivedLocationIds(brand.id);
+  if (!receivedLocationIds.has(location.id)) redirect("/brand-portal/schedule?error=paddles");
   const { error } = await admin.from("brand_event_requests").upsert(
     {
       brand_id: brand.id,
@@ -576,7 +583,8 @@ export async function requestEventParticipation(
     console.error("Event request email error:", emailError);
   }
   revalidatePath("/brand-portal/schedule");
-  revalidatePath("/admin/event-requests");
+  revalidatePath("/admin/events");
+  revalidatePath("/admin/invoices");
   redirect("/brand-portal/schedule?requested=1");
 }
 

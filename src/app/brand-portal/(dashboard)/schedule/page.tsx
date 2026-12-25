@@ -80,8 +80,16 @@ export default async function BrandPortalSchedulePage({
     requested:
       "Your invoice request has been sent to the tour team. It will appear below with its PDF.",
     none: "No new selected event needs an invoice.",
+    stock:
+      "Your demo paddles must be received at the shipping location for each selected event before requesting an invoice.",
     error:
-      "Could not create the billing request. Make sure each selected event has a configured price and try again.",
+      "Could not create the billing request. Make sure each selected event has a configured price and receive paddles at the event shipping location first.",
+  };
+  const eventErrorMessages: Record<string, string> = {
+    unavailable: "This event is no longer available for participation requests.",
+    request: "Could not select this event. Please try again.",
+    shipping: "Shipping destination is not configured for this event yet. Contact the tour team.",
+    paddles: "Your demo paddles have not been received at this event's shipping location yet.",
   };
 
   return (
@@ -130,7 +138,7 @@ export default async function BrandPortalSchedulePage({
       )}
       {params.error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-500 text-red-700">
-          This event is no longer available for participation requests.
+          {eventErrorMessages[params.error] ?? "This event request could not be completed."}
         </div>
       )}
 

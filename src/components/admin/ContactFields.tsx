@@ -11,6 +11,7 @@ export interface ContactFieldValues {
   city?: string | null;
   website?: string | null;
   instagram?: string | null;
+  tiktok?: string | null;
   preferred_dates?: string | null;
   estimated_participants?: number | null;
   message?: string | null;
@@ -101,16 +102,20 @@ export default function ContactFields({
         <label className="admin-label" htmlFor={`${prefix}-city`}>City</label>
         <input id={`${prefix}-city`} name="city" defaultValue={values.city ?? ""} className="admin-input" />
       </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-website`}>Website</label>
+        <input id={`${prefix}-website`} name="website" defaultValue={values.website ?? ""} className="admin-input" />
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-instagram`}>Instagram</label>
+        <input id={`${prefix}-instagram`} name="instagram" defaultValue={values.instagram ?? ""} className="admin-input" />
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-tiktok`}>TikTok</label>
+        <input id={`${prefix}-tiktok`} name="tiktok" defaultValue={values.tiktok ?? ""} className="admin-input" />
+      </div>
       {showExtended && (
         <>
-          <div>
-            <label className="admin-label" htmlFor={`${prefix}-website`}>Website</label>
-            <input id={`${prefix}-website`} name="website" defaultValue={values.website ?? ""} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor={`${prefix}-instagram`}>Instagram</label>
-            <input id={`${prefix}-instagram`} name="instagram" defaultValue={values.instagram ?? ""} className="admin-input" />
-          </div>
           <div>
             <label className="admin-label" htmlFor={`${prefix}-dates`}>Preferred dates</label>
             <input id={`${prefix}-dates`} name="preferred_dates" defaultValue={values.preferred_dates ?? ""} className="admin-input" />

@@ -368,6 +368,17 @@ export default function BrandScheduleEvents({
                   {STATUS_LABELS[request.status]}
                 </p>
               </div>
+            ) : !event.shipping_location ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+                Shipping destination is not configured for this event yet. Contact the tour team before sending paddles.
+              </div>
+            ) : !event.stock_received ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-700 text-amber-900">Send demo paddles first</p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-900">
+                  Ship your demo paddles to <strong>{event.shipping_location.label}</strong> using the shipping address shown above. Event selection unlocks automatically when admin records their receipt.
+                </p>
+              </div>
             ) : (
               <form action={requestEventParticipation}>
                 <input type="hidden" name="event_id" value={event.id} />
@@ -380,7 +391,7 @@ export default function BrandScheduleEvents({
                   <span>
                     Select this event
                     <span className="mt-0.5 block text-xs font-400 text-muted">
-                      Locked once clicked - invoice requested separately
+                      Paddles received at destination · locked once clicked
                     </span>
                   </span>
                 </button>
@@ -400,6 +411,7 @@ export default function BrandScheduleEvents({
                 event={event}
                 action={action}
                 badge={badge}
+                showEstimatedPlayers
               />
             );
           })}

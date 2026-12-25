@@ -12,6 +12,8 @@ import {
 import { getRegions } from "@/lib/regions";
 import {
   addContactNote,
+  archiveEnquiry,
+  restoreEnquiry,
   updateEnquiry,
 } from "@/actions/admin-enquiries";
 import { deleteEnquiry } from "@/actions/admin-enquiries";
@@ -30,6 +32,7 @@ const STATUS_OPTIONS = [
   ["new", "Not done"],
   ["in_progress", "In progress"],
   ["done", "Done"],
+  ["archived", "Archived"],
 ] as const;
 
 const TYPE_LABELS: Record<string, string> = {
@@ -50,7 +53,7 @@ export default async function AdminEnquiryDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; assigned?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; assigned?: string; archived?: string; restored?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -84,6 +87,20 @@ export default async function AdminEnquiryDetailPage({
               {enquiry.locale ? ` · ${enquiry.locale}` : ""}
             </p>
           </div>
+          {enquiry.status === "done" && (
+            <form action={archiveEnquiry}>
+              <input type="hidden" name="id" value={enquiry.id} />
+              <input type="hidden" name="return" value="detail" />
+              <button type="submit" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-600 text-navy hover:bg-ice">Archive</button>
+            </form>
+          )}
+          {enquiry.status === "archived" && (
+            <form action={restoreEnquiry}>
+              <input type="hidden" name="id" value={enquiry.id} />
+              <input type="hidden" name="return" value="detail" />
+              <button type="submit" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-600 text-navy hover:bg-ice">Restore to Done</button>
+            </form>
+          )}
           {context.role === "admin" && (
             <form action={deleteEnquiry}>
               <input type="hidden" name="id" value={enquiry.id} />
@@ -97,6 +114,8 @@ export default async function AdminEnquiryDetailPage({
 
       {query.saved && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry saved.</p>}
       {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Assignment saved.</p>}
+      {query.archived && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry archived.</p>}
+      {query.restored && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry restored to Done.</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {query.error === "participants" ? "Participant estimate must be between 10 and 100 (100 displays as 100+)." : "Could not save. Please check the fields and try again."}
@@ -123,6 +142,7 @@ export default async function AdminEnquiryDetailPage({
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Region</dt><dd className="mt-1 text-navy">{enquiry.region || "—"}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Website</dt><dd className="mt-1 break-all text-navy">{enquiry.website || "—"}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Instagram</dt><dd className="mt-1 break-all text-navy">{enquiry.instagram || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">TikTok</dt><dd className="mt-1 break-all text-navy">{enquiry.tiktok || "—"}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Preferred dates</dt><dd className="mt-1 text-navy">{enquiry.preferred_dates || "—"}</dd></div>
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Estimated participants</dt><dd className="mt-1 text-navy">{enquiry.estimated_participants ? (enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants) : "—"}</dd></div>
                 <div className="sm:col-span-2">
@@ -153,6 +173,18 @@ export default async function AdminEnquiryDetailPage({
                   <label className="admin-label" htmlFor="e-role">Role / position</label>
                   <input id="e-role" name="role_title" maxLength={160} defaultValue={enquiry.role_title ?? ""} className="admin-input" />
                 </div>
+                <div>
+                  <label className="admin-label" htmlFor="e-website">Website {enquiry.website ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-website" name="website" maxLength={300} defaultValue={enquiry.website ?? ""} readOnly={Boolean(enquiry.website)} className="admin-input read-only:bg-ice" />
+                </div>
+                <div>
+                  <label className="admin-label" htmlFor="e-instagram">Instagram {enquiry.instagram ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-instagram" name="instagram" maxLength={200} defaultValue={enquiry.instagram ?? ""} readOnly={Boolean(enquiry.instagram)} className="admin-input read-only:bg-ice" />
+                </div>
+                <div>
+                  <label className="admin-label" htmlFor="e-tiktok">TikTok {enquiry.tiktok ? "(submitted — locked)" : "(add manually)"}</label>
+                  <input id="e-tiktok" name="tiktok" maxLength={200} defaultValue={enquiry.tiktok ?? ""} readOnly={Boolean(enquiry.tiktok)} className="admin-input read-only:bg-ice" />
+                </div>
                 <div className="sm:col-span-2">
                   <label className="admin-label" htmlFor="e-next-action">Next action due (date &amp; time)</label>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -182,6 +214,7 @@ export default async function AdminEnquiryDetailPage({
                     city: enquiry.city,
                     website: enquiry.website,
                     instagram: enquiry.instagram,
+                    tiktok: enquiry.tiktok,
                     preferred_dates: enquiry.preferred_dates,
                     estimated_participants: enquiry.estimated_participants,
                     message: enquiry.message,

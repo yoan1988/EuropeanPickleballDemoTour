@@ -101,10 +101,6 @@ export default function InvoiceSettingsForm({
             <input id="inv-bic" name="bic" defaultValue={settings.bic} maxLength={40} className="admin-input" />
           </div>
           <div>
-            <label className="admin-label" htmlFor="inv-terms">Payment terms (days)</label>
-            <input id="inv-terms" name="payment_terms_days" type="number" min={0} max={365} defaultValue={settings.paymentTermsDays} className="admin-input" />
-          </div>
-          <div>
             <label className="admin-label" htmlFor="inv-valid">Quote validity (days)</label>
             <input id="inv-valid" name="quote_valid_days" type="number" min={1} max={365} defaultValue={settings.quoteValidDays} className="admin-input" />
           </div>

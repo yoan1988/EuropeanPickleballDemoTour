@@ -4,11 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import EventForm from "@/components/admin/EventForm";
-import { getAdminBrands, getAdminEvent } from "@/lib/data";
-import { getAdminApprovedProducts } from "@/lib/brand-portal";
+import { getAdminEvent } from "@/lib/data";
 import { getMarketCountries, getEventPricingData } from "@/lib/event-pricing";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 import { formatEuros } from "@/lib/pricing";
+import { getShippingLocations } from "@/lib/shipping";
 import { getStaffList } from "@/lib/admin-crm";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +25,12 @@ export default async function EditEventPage({
 }) {
   await requireAdmin();
   const { id } = await params;
-  const [event, brands, products, countries, pricing, staffList] = await Promise.all([
+  const [event, countries, pricing, staffList, shippingLocations] = await Promise.all([
     getAdminEvent(id),
-    getAdminBrands(),
-    getAdminApprovedProducts(),
     getMarketCountries(),
     getEventPricingData(),
     getStaffList(),
+    getShippingLocations(true),
   ]);
   if (!event) notFound();
   const payments = (await getEventBrandPayments([event.id])).get(event.id) ?? [];
@@ -52,12 +51,11 @@ export default async function EditEventPage({
         <p className="mt-2 text-sm text-muted">{event.title}</p>
       </div>
       <EventForm
-        brands={brands}
-        products={products}
         countries={countries}
         regions={pricing.rows}
         pricingMap={pricing.map}
         staffList={staffList}
+        shippingLocations={shippingLocations}
         event={event}
       />
 
@@ -89,6 +87,18 @@ export default async function EditEventPage({
             </table>
           </div>
         )}
+        <div className="mt-5 rounded-xl bg-ice p-4">
+          <h3 className="font-display text-sm font-800 uppercase tracking-[0.06em] text-navy">Automatic event collection</h3>
+          <p className="mt-1 text-xs text-muted">Paid brands and approved products linked to demo paddles received at this event&apos;s shipping location are added automatically.</p>
+          <p className="mt-2 text-xs text-navy">
+            <strong>Paid brands:</strong>{" "}
+            {event.brands.length > 0 ? event.brands.map((brand) => brand.name).join(", ") : "None yet — added automatically after a brand payment is confirmed."}
+          </p>
+          <p className="mt-1 text-xs text-navy">
+            <strong>Demo paddles:</strong>{" "}
+            {event.demoProducts.length > 0 ? event.demoProducts.map((product) => product.name).join(", ") : "None yet — approved paddles of paid brands with received stock appear here automatically."}
+          </p>
+        </div>
       </section>
     </div>
   );

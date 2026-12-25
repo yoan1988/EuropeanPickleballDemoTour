@@ -21,6 +21,7 @@ const STATUS_LABELS: Record<string, string> = {
   new: "Not done",
   in_progress: "In progress",
   done: "Done",
+  archived: "Archived",
 };
 
 export default async function AdminContactsPage({
@@ -121,6 +122,7 @@ export default async function AdminContactsPage({
       { value: "new", label: "Not done" },
       { value: "in_progress", label: "In progress" },
       { value: "done", label: "Done" },
+      { value: "archived", label: "Archived" },
     ] },
     { name: "region", label: "Region", type: "select", value: filters.region ?? "", options: [
       { value: "", label: "All regions" },

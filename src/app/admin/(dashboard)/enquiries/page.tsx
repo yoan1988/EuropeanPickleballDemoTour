@@ -14,7 +14,7 @@ import { getRegions } from "@/lib/regions";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { formatNextAction } from "@/lib/next-action";
-import { deleteEnquiry } from "@/actions/admin-enquiries";
+import { archiveEnquiry, deleteEnquiry, restoreEnquiry } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
@@ -22,16 +22,18 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Website enquiries", robots: { index: false, follow: false } };
 
 const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
-const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
+const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done", "archived"];
 const STATUS_LABELS: Record<EnquiryStatus, string> = {
   new: "Not done",
   in_progress: "In progress",
   done: "Done",
+  archived: "Archived",
 };
 const STATUS_STYLES: Record<EnquiryStatus, string> = {
   new: "bg-brand/10 text-brand",
   in_progress: "bg-amber-100 text-amber-800",
   done: "bg-emerald-100 text-emerald-700",
+  archived: "bg-slate-100 text-slate-600",
 };
 
 export default async function AdminEnquiriesPage({
@@ -164,6 +166,8 @@ export default async function AdminEnquiriesPage({
       {pick("assigned") && (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Assignment saved.</p>
       )}
+      {pick("archived") && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry archived.</p>}
+      {pick("restored") && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry restored to Done.</p>}
 
       <div className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
@@ -223,6 +227,20 @@ export default async function AdminEnquiriesPage({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/admin/enquiries/${enquiry.id}`} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Open enquiry</Link>
+                  {enquiry.status === "done" && (
+                    <form action={archiveEnquiry}>
+                      <input type="hidden" name="id" value={enquiry.id} />
+                      <input type="hidden" name="return" value="enquiries" />
+                      <button type="submit" className="btn btn-secondary btn-sm">Archive</button>
+                    </form>
+                  )}
+                  {enquiry.status === "archived" && (
+                    <form action={restoreEnquiry}>
+                      <input type="hidden" name="id" value={enquiry.id} />
+                      <input type="hidden" name="return" value="enquiries" />
+                      <button type="submit" className="btn btn-secondary btn-sm">Restore to Done</button>
+                    </form>
+                  )}
                   {context.role === "admin" && (
                     <form action={deleteEnquiry}>
                       <input type="hidden" name="id" value={enquiry.id} />

@@ -10,6 +10,7 @@ import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validatio
 import type { EventCategory, EventFormState, EventStatus } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
 import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
+import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 
 const CATEGORIES: EventCategory[] = ["PPA", "APP", "OPEN", "CLUB_DEMO"];
 const STATUSES: EventStatus[] = ["upcoming", "completed"];
@@ -37,17 +38,7 @@ export async function saveEvent(
   const description = value(formData, "description");
   const rawExternalUrl = value(formData, "external_url");
   const managerStaffId = value(formData, "manager_staff_id");
-  const brandIds = Array.from(
-    new Set(formData.getAll("brand_ids").map((item) => String(item)).filter(Boolean)),
-  );
-  const demoProductIds = Array.from(
-    new Set(
-      formData
-        .getAll("demo_product_ids")
-        .map((item) => String(item))
-        .filter(Boolean),
-    ),
-  );
+  const rawEstimatedPlayers = value(formData, "estimated_players");
   const removeImage = formData.get("remove_image") === "yes";
   const imageFile = formData.get("image");
 
@@ -70,6 +61,15 @@ export async function saveEvent(
   }
   if (!CATEGORIES.includes(category)) fieldErrors.category = "Invalid category.";
   if (!STATUSES.includes(status)) fieldErrors.status = "Invalid status.";
+  let estimatedPlayers: number | null = null;
+  if (rawEstimatedPlayers) {
+    const parsed = Number(rawEstimatedPlayers);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 100000) {
+      fieldErrors.estimated_players = "Estimated players must be a whole number between 1 and 100,000.";
+    } else {
+      estimatedPlayers = parsed;
+    }
+  }
 
   let externalUrl: string | null = null;
   if (rawExternalUrl) {
@@ -90,24 +90,6 @@ export async function saveEvent(
       .maybeSingle();
     if (!manager) fieldErrors.manager_staff_id = "Select an active staff member.";
     else validManagerStaffId = managerStaffId;
-  }
-
-  if (demoProductIds.length > 0) {
-    const { data: productRows, error: productError } = await supabase
-      .from("brand_products")
-      .select("id, brand_id")
-      .in("id", demoProductIds);
-    const rows = (productRows ?? []) as { id: string; brand_id: string }[];
-    if (
-      productError ||
-      rows.length !== demoProductIds.length ||
-      rows.some((row) => !brandIds.includes(row.brand_id))
-    ) {
-      return {
-        error:
-          "Only approved paddles belonging to the selected participating brands can be included in the demo collection.",
-      };
-    }
   }
 
   const marketCountries = await getMarketCountries();
@@ -132,6 +114,17 @@ export async function saveEvent(
     return {
       error:
         "No event price is configured for this region and event type. Set it in Settings → Event pricing first.",
+    };
+  }
+  const shippingLocation = resolveShippingLocation(
+    await getShippingLocations(true),
+    region,
+    country,
+  );
+  if (!shippingLocation) {
+    return {
+      error:
+        "No shipping location is configured for this region/country. Add it in Settings → Shipping locations first.",
     };
   }
 
@@ -173,10 +166,9 @@ export async function saveEvent(
     pricing_track: eventPricing.track,
     currency: eventPricing.currency,
     manager_staff_id: validManagerStaffId,
+    estimated_players: estimatedPlayers,
     updated_at: new Date().toISOString(),
   };
-
-  let eventId = id;
 
   if (id) {
     const { error } = await supabase.from("events").update(payload).eq("id", id);
@@ -207,7 +199,6 @@ export async function saveEvent(
       console.error("Failed to create event:", error?.message);
       return { error: "Could not create the event. Please try again." };
     }
-    eventId = (inserted as { id: string }).id;
 
     // Keep the default order chronological while preserving manual reordering.
     await Promise.all(
@@ -222,51 +213,9 @@ export async function saveEvent(
     );
   }
 
-  const { error: deleteLinksError } = await supabase
-    .from("event_brands")
-    .delete()
-    .eq("event_id", eventId);
-  if (deleteLinksError) {
-    console.error("Failed to reset event brands:", deleteLinksError.message);
-  }
-
-  if (brandIds.length > 0) {
-    const { error: insertLinksError } = await supabase
-      .from("event_brands")
-      .insert(brandIds.map((brandId) => ({ event_id: eventId, brand_id: brandId })));
-    if (insertLinksError) {
-      console.error("Failed to save event brands:", insertLinksError.message);
-      return { error: "Event saved, but brands could not be linked. Please try again." };
-    }
-  }
-
-  const { error: deleteDemoError } = await supabase
-    .from("event_demo_products")
-    .delete()
-    .eq("event_id", eventId);
-  if (deleteDemoError) {
-    console.error("Failed to reset event demo paddles:", deleteDemoError.message);
-  }
-  if (demoProductIds.length > 0) {
-    const { error: insertDemoError } = await supabase
-      .from("event_demo_products")
-      .insert(
-        demoProductIds.map((productId) => ({
-          event_id: eventId,
-          product_id: productId,
-        })),
-      );
-    if (insertDemoError) {
-      console.error("Failed to save event demo paddles:", insertDemoError.message);
-      return {
-        error:
-          "Event saved, but demo paddles could not be linked. Please try again.",
-      };
-    }
-  }
-
   revalidatePath("/");
   revalidatePath("/admin/events");
+  revalidatePath("/admin/accounting");
   await notifyIndexNowPaths(["/"]);
   redirect("/admin/events?saved=1");
 }

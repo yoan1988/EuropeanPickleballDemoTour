@@ -87,6 +87,7 @@ export async function getPipelineEnquiries(
   }
   if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
   if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
+  else query = query.neq("status", "archived");
   if (filters.region) query = query.eq("region", filters.region);
   if (filters.country) query = query.eq("country", filters.country);
   const today = new Date().toISOString().slice(0, 10);
@@ -117,7 +118,7 @@ export async function getEnquiryTypeCounts(
   const admin = createAdminClient();
   const types: EnquiryType[] = ["brand", "club", "player", "other"];
   const countFor = async (type?: EnquiryType) => {
-    let query = admin.from("enquiries").select("id", { count: "exact", head: true });
+    let query = admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "archived");
     query = applyEnquiryScope(query, context);
     if (type) query = query.eq("type", type);
     const { count, error } = await query;
@@ -148,6 +149,7 @@ export async function getEnquiriesInbox(
   query = applyEnquiryScope(query, context);
   if (filters.type && filters.type !== "all") query = query.eq("type", filters.type);
   if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
+  else query = query.neq("status", "archived");
   if (filters.region) query = query.eq("region", filters.region);
   if (filters.country) query = query.eq("country", filters.country);
   const from = dateBoundary(filters.from);

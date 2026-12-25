@@ -14,7 +14,7 @@ import AdminAlert from "@/components/admin/AdminAlert";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { formatNextAction, NEXT_ACTION_TIME_OPTIONS } from "@/lib/next-action";
-import { quickUpdateEnquiryStatus, updateEnquiryNextAction } from "@/actions/admin-enquiries";
+import { archiveEnquiry, quickUpdateEnquiryStatus, restoreEnquiry, updateEnquiryNextAction } from "@/actions/admin-enquiries";
 import { createNoteThread } from "@/actions/pipeline-notes";
 import { getPipelineNotes, type PipelineNoteThread } from "@/lib/pipeline-notes";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
@@ -22,19 +22,22 @@ import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Follow-up pipeline", robots: { index: false, follow: false } };
 
+const ACTIVE_STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
 const STATUS_LABELS: Record<EnquiryStatus, string> = {
   new: "Not done",
   in_progress: "In progress",
   done: "Done",
+  archived: "Archived",
 };
 const STATUS_HEADS: Record<EnquiryStatus, string> = {
   new: "bg-brand text-white",
   in_progress: "bg-amber-500 text-white",
   done: "bg-emerald-600 text-white",
+  archived: "bg-slate-600 text-white",
 };
 const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const TYPE_FILTERS = ["all", ...TYPES, "note"] as const;
-const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
+const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done", "archived"];
 const NEXT_ACTIONS = [
   ["", "Any due date"],
   ["overdue", "Overdue"],
@@ -274,6 +277,8 @@ export default async function AdminPipelinePage({
       {pick("created") && <AdminAlert tone="success">Contact created and added to the pipeline as Not done.</AdminAlert>}
       {pick("assigned") && <AdminAlert tone="success">Assignment saved.</AdminAlert>}
       {pick("note_deleted") && <AdminAlert tone="success">Internal note deleted.</AdminAlert>}
+      {pick("archived") && <AdminAlert tone="success">Enquiry archived.</AdminAlert>}
+      {pick("restored") && <AdminAlert tone="success">Enquiry restored to Done.</AdminAlert>}
       {pick("note_error") && <AdminAlert tone="error">{NOTE_ERRORS[pick("note_error")] ?? "Could not save the internal note."}</AdminAlert>}
 
       <details className="rounded-2xl border border-line bg-white shadow-soft">
@@ -339,9 +344,36 @@ export default async function AdminPipelinePage({
           <p className="mt-2 text-sm text-muted">New website enquiries, manually added contacts and internal notes appear here.</p>
           {activeFilterCount > 0 && <Link href="/admin/pipeline" className="btn btn-secondary btn-sm mt-4">Reset filters</Link>}
         </div>
+      ) : status === "archived" ? (
+        <section className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5">
+          <div className="flex items-center justify-between rounded-xl bg-slate-600 px-4 py-3 text-white">
+            <h2 className="font-display text-sm font-800 uppercase tracking-[0.08em]">Archived enquiries</h2>
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-display text-xs font-700">{enquiries.length}</span>
+          </div>
+          <div className="mt-3 space-y-3">
+            {enquiries.map((enquiry) => (
+              <article key={enquiry.id} className="rounded-xl border border-line bg-white p-4 shadow-soft">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
+                    <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">{enquiry.contact_name}</Link>
+                    {enquiry.organization && <p className="text-xs text-muted">{enquiry.organization}</p>}
+                    <p className="mt-1 text-xs text-muted">{enquiry.email}</p>
+                    <p className="mt-1 text-xs text-muted">Created {formatDateTime(enquiry.created_at)} · Archived</p>
+                  </div>
+                  <form action={restoreEnquiry}>
+                    <input type="hidden" name="id" value={enquiry.id} />
+                    <input type="hidden" name="return" value="pipeline" />
+                    <button type="submit" className="btn btn-secondary btn-sm">Restore to Done</button>
+                  </form>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       ) : (
         <div className="grid gap-4 lg:grid-cols-3">
-          {STATUSES.map((columnStatus) => {
+          {ACTIVE_STATUSES.map((columnStatus) => {
             const items = hideEnquiries ? [] : enquiries.filter((item) => item.status === columnStatus);
             const noteItems = filteredNotes.filter((note) => note.status === columnStatus);
             return (
@@ -430,10 +462,18 @@ export default async function AdminPipelinePage({
                           <form action={quickUpdateEnquiryStatus} className="flex items-center gap-1.5">
                             <input type="hidden" name="id" value={enquiry.id} />
                             <select name="status" defaultValue={enquiry.status} aria-label={`Move ${enquiry.contact_name}`} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-xs text-navy">
-                              {STATUSES.map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
+                              {ACTIVE_STATUSES.map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
                             </select>
                             <button type="submit" className="h-8 rounded-lg border border-line px-2.5 text-xs font-600 text-navy hover:bg-ice">Move</button>
                           </form>
+                          {enquiry.status === "done" && (
+                            <form action={archiveEnquiry} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-ice/60 px-2.5 py-2">
+                              <input type="hidden" name="id" value={enquiry.id} />
+                              <input type="hidden" name="return" value="pipeline" />
+                              <span className="text-[0.65rem] text-muted">Done card can be archived.</span>
+                              <button type="submit" className="h-7 rounded-lg border border-line bg-white px-2.5 text-xs font-600 text-navy hover:bg-ice">Archive</button>
+                            </form>
+                          )}
                         </div>
                       </article>
                     );
