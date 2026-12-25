@@ -203,7 +203,7 @@ export default async function HomePage({
       <main>
         {/* HERO */}
         <section id="home" className="bg-white">
-          <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36 lg:pt-72">
+          <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36 lg:pt-36">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-7">
                 <TypingHeroTitle
@@ -226,7 +226,7 @@ export default async function HomePage({
                 </div>
 
                 <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
-                  <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
+                  <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
                   {t("common.freeForPlayers")}
                 </p>
               </div>
@@ -273,7 +273,7 @@ export default async function HomePage({
                     key={benefit}
                     className="flex items-center gap-2.5 text-sm font-600 text-navy"
                   >
-                    <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
+                    <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
                     {benefit}
                   </li>
                 ))}
@@ -452,7 +452,7 @@ export default async function HomePage({
                         key={service}
                         className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                       >
-                        <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
+                        <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
                         {service}
                       </li>
                     ))}
@@ -496,7 +496,7 @@ export default async function HomePage({
                     key={item}
                     className="flex items-center gap-2.5 text-sm font-600 text-white/90"
                   >
-                    <Image src="/images/pickleball-yellow-ball-check.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
+                    <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
                     {item}
                   </li>
                 ))}
