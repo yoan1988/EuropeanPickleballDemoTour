@@ -2,6 +2,7 @@ export type EventCategory = "PPA" | "APP" | "OPEN" | "CLUB_DEMO";
 export type EventStatus = "upcoming" | "completed";
 export type EnquiryType = "brand" | "club" | "player" | "other";
 export type EnquiryStatus = "new" | "in_progress" | "done";
+export type EnquiryEntrySource = "website" | "admin" | "staff";
 
 export interface Brand {
   id: string;
@@ -129,6 +130,8 @@ export interface Enquiry {
   message: string;
   status: EnquiryStatus;
   locale?: string;
+  entry_source?: EnquiryEntrySource;
+  created_by_email?: string | null;
   consent: boolean;
   consent_at: string | null;
   created_at: string;
@@ -294,4 +297,27 @@ export interface BrandInvoice {
     country: string;
     start_date: string;
   } | null;
+}
+
+
+export type EmailContactSource = "enquiry" | "tester" | "brand";
+export type EmailDirection = "inbound" | "outbound";
+
+export interface EmailMessage {
+  id: string;
+  direction: EmailDirection;
+  status: string;
+  resend_email_id: string | null;
+  message_id: string | null;
+  from_email: string;
+  from_name: string | null;
+  to_emails: string[];
+  subject: string;
+  body_text: string | null;
+  body_html: string | null;
+  error: string | null;
+  contact_source: EmailContactSource | null;
+  contact_id: string | null;
+  created_by_email: string | null;
+  created_at: string;
 }

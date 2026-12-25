@@ -171,6 +171,7 @@ async function handleEnquiry(
     consent_at: new Date().toISOString(),
     ip_hash: ipHash,
     user_agent: (headersList.get("user-agent") ?? "").slice(0, 500),
+    entry_source: "website",
   };
 
   const { data: inserted, error } = await supabase
@@ -200,6 +201,7 @@ async function handleEnquiry(
             to: row.email,
             name: row.contact_name,
             locale,
+            contactId: row.id,
           })
         : Promise.resolve({ sent: false }),
     ]);

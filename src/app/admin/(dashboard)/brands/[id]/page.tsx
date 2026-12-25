@@ -6,6 +6,8 @@ import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import BrandForm from "@/components/admin/BrandForm";
 import BrandPortalAccess from "@/components/admin/BrandPortalAccess";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import ContactEmails from "@/components/admin/ContactEmails";
+import { getContactEmails } from "@/lib/email-log";
 import { addDemoPaddle, deleteDemoPaddle } from "@/actions/admin-brands";
 import { getAdminBrand } from "@/lib/data";
 import {
@@ -27,10 +29,11 @@ export default async function EditBrandPage({
 }) {
   await requireAdmin();
   const { id } = await params;
-  const [brand, demoPaddles, account] = await Promise.all([
+  const [brand, demoPaddles, account, emails] = await Promise.all([
     getAdminBrand(id),
     getAdminDemoPaddles(id),
     getBrandPortalAccount(id),
+    getContactEmails("brand", id),
   ]);
   if (!brand) notFound();
 
@@ -135,6 +138,8 @@ export default async function EditBrandPage({
           )}
         </section>
       </div>
+
+      <ContactEmails messages={emails} />
     </div>
   );
 }

@@ -122,7 +122,7 @@ export async function submitTester(
   }
 
   const locale = await resolveLocale(value(formData, "_locale"));
-  const { error } = await admin.from("testers").insert({
+  const { data: insertedTester, error } = await admin.from("testers").insert({
     full_name: fullName.slice(0, 200),
     email: email.slice(0, 254),
     phone: phone ? phone.slice(0, 40) : null,
@@ -137,9 +137,9 @@ export async function submitTester(
     consent_at: new Date().toISOString(),
     ip_hash: ipHash,
     user_agent: (headersList.get("user-agent") ?? "").slice(0, 500),
-  });
+  }).select("id").single();
 
-  if (error) {
+  if (error || !insertedTester) {
     console.error("Failed to save tester:", error.message);
     return {
       status: "error",
@@ -168,6 +168,7 @@ export async function submitTester(
         locale,
         brands: brandNames,
         eventTitle,
+        contactId: (insertedTester as { id: string }).id,
       }),
       recipient
         ? sendAdminNewTester(
@@ -181,6 +182,7 @@ export async function submitTester(
               eventTitle,
             },
             recipient,
+            (insertedTester as { id: string }).id,
           )
         : Promise.resolve({ sent: false }),
     ]);

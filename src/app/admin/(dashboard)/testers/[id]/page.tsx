@@ -9,6 +9,8 @@ import { getEventOptions } from "@/lib/brand-portal";
 import { addContactNote, updateContactTags } from "@/actions/admin-enquiries";
 import { deleteTester } from "@/actions/testers";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import ContactEmails from "@/components/admin/ContactEmails";
+import { getContactEmails } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +25,12 @@ export default async function AdminTesterDetailPage({
   const { id } = await params;
   const tester = await getScopedTester(context, id);
   if (!tester) notFound();
-  const [notes, knownTags, brands, events] = await Promise.all([
+  const [notes, knownTags, brands, events, emails] = await Promise.all([
     getContactNotes("tester", id),
     getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
+    getContactEmails("tester", id),
   ]);
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
   const eventTitle = events.find((event) => event.id === tester.event_id)?.title;
@@ -69,6 +72,8 @@ export default async function AdminTesterDetailPage({
               <div className="sm:col-span-2"><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Brands tested</dt><dd className="mt-1 text-navy">{(tester.brand_ids ?? []).map((brandId) => brandNames.get(brandId) ?? brandId).join(", ") || "—"}</dd></div>
             </dl>
           </section>
+
+          <ContactEmails messages={emails} />
 
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Internal notes</h2>

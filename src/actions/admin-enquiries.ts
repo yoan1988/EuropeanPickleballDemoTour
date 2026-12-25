@@ -47,11 +47,44 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const existing = await getScopedEnquiry(context, id);
   if (!existing) redirect("/admin/enquiries");
 
+  const roleTitle = value(formData, "role_title");
+  const status = value(formData, "status") as EnquiryStatus;
+  const rawNextAction = value(formData, "next_action_date");
+  const nextActionDate =
+    rawNextAction && isValidDateString(rawNextAction) ? rawNextAction : null;
+
+  if (
+    !STATUSES.includes(status) ||
+    (rawNextAction && !isValidDateString(rawNextAction))
+  ) {
+    redirect(`/admin/enquiries/${id}?error=invalid`);
+  }
+
+  const admin = createAdminClient();
+
+  // Website submissions are immutable contact data: only internal CRM fields
+  // (role, pipeline status, next action) may be changed by admin or staff.
+  if ((existing.entry_source ?? "website") === "website") {
+    const { error } = await admin
+      .from("enquiries")
+      .update({
+        role_title: roleTitle ? roleTitle.slice(0, 160) : null,
+        status,
+        next_action_date: nextActionDate,
+      })
+      .eq("id", id);
+    if (error) {
+      console.error("Failed to update enquiry internal fields:", error.message);
+      redirect(`/admin/enquiries/${id}?error=save`);
+    }
+    revalidateContactPaths("enquiry", id);
+    redirect(`/admin/enquiries/${id}?saved=1`);
+  }
+
   const type = value(formData, "type") as EnquiryType;
   const contactName = value(formData, "contact_name");
   const email = value(formData, "email").toLowerCase();
   const organization = value(formData, "organization");
-  const roleTitle = value(formData, "role_title");
   const region = value(formData, "region");
   const country = value(formData, "country");
   const city = value(formData, "city");
@@ -59,11 +92,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const instagram = value(formData, "instagram");
   const preferredDates = value(formData, "preferred_dates");
   const message = value(formData, "message");
-  const status = value(formData, "status") as EnquiryStatus;
   const rawParticipants = value(formData, "estimated_participants");
-  const rawNextAction = value(formData, "next_action_date");
-  const nextActionDate =
-    rawNextAction && isValidDateString(rawNextAction) ? rawNextAction : null;
 
   if (
     !TYPES.includes(type) ||
@@ -85,7 +114,6 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   }
 
   const allowedTags = await getKnownTags();
-  const admin = createAdminClient();
   const { error } = await admin
     .from("enquiries")
     .update({
@@ -282,6 +310,8 @@ export async function createContact(
       consent_at: null,
       ip_hash: "manual-entry",
       user_agent: "admin-contact",
+      entry_source: context.role === "admin" ? "admin" : "staff",
+      created_by_email: context.user.email ?? null,
     })
     .select("id")
     .single();

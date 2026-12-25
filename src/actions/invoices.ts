@@ -101,7 +101,7 @@ async function notifyInvoiceRequest(brandId: string, titles: string[]) {
           })
         : Promise.resolve({ sent: false }),
       adminRecipient
-        ? sendAdminInvoiceRequest({ brandName: ctx.name, titles, recipient: adminRecipient })
+        ? sendAdminInvoiceRequest({ brandName: ctx.name, brandId, titles, recipient: adminRecipient })
         : Promise.resolve({ sent: false }),
     ]);
   } catch (error) {

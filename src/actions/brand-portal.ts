@@ -61,7 +61,7 @@ async function upsertPending(
 
 
 async function notifySubmission(
-  brand: { name: string; contact_email?: string | null; locale?: string | null },
+  brand: { id: string; name: string; contact_email?: string | null; locale?: string | null },
   type: string,
 ) {
   try {
@@ -79,6 +79,7 @@ async function notifySubmission(
       recipient
         ? sendAdminNewSubmission({
             brandName: brand.name,
+            brandId: brand.id,
             type,
             recipient,
           })

@@ -4,6 +4,7 @@ import { resolveLocale } from "@/lib/i18n";
 import { makeTranslator, type Messages, type Translator } from "@/lib/i18n-shared";
 import type { Enquiry } from "@/lib/types";
 import { CONTACT_EMAIL, EMAIL_FROM, SITE_URL } from "@/lib/site";
+import { logOutboundEmail, type EmailContact } from "@/lib/email-log";
 
 function escapeHtml(value: string): string {
   return value
@@ -36,9 +37,10 @@ async function emailT(locale: string): Promise<Translator> {
   return makeTranslator(await getEmailMessages(validLocale));
 }
 
-interface MailResult {
+export interface MailResult {
   sent: boolean;
   error?: string;
+  resendId?: string | null;
 }
 
 async function sendMail({
@@ -46,11 +48,15 @@ async function sendMail({
   subject,
   html,
   replyTo,
+  contact,
+  createdByEmail,
 }: {
   to: string;
   subject: string;
   html: string;
   replyTo?: string;
+  contact?: EmailContact | null;
+  createdByEmail?: string | null;
 }): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -77,12 +83,32 @@ async function sendMail({
     if (!response.ok) {
       const text = await response.text();
       console.error("[email] Resend error:", response.status, text.slice(0, 300));
-      return { sent: false, error: `Resend HTTP ${response.status}` };
+      const error = `Resend HTTP ${response.status}`;
+      await logOutboundEmail({ to, subject, html, status: "failed", error, contact, createdByEmail });
+      return { sent: false, error };
     }
-    return { sent: true };
+    let resendId: string | null = null;
+    try {
+      const payload = (await response.json()) as { id?: string };
+      if (typeof payload.id === "string") resendId = payload.id;
+    } catch {
+      resendId = null;
+    }
+    await logOutboundEmail({
+      to,
+      subject,
+      html,
+      status: "sent",
+      resendId,
+      contact,
+      createdByEmail,
+    });
+    return { sent: true, resendId };
   } catch (error) {
     console.error("[email] Failed to send:", error);
-    return { sent: false, error: "Network error" };
+    const message = "Network error";
+    await logOutboundEmail({ to, subject, html, status: "failed", error: message, contact, createdByEmail });
+    return { sent: false, error: message };
   }
 }
 
@@ -213,12 +239,14 @@ export async function sendEnquiryNotification(
     replyTo: enquiry.email,
     subject: `New ${label} — ${enquiry.contact_name}${enquiry.organization ? ` (${enquiry.organization})` : ""}`,
     html: layout({ title: `New ${label}`, content }),
+    contact: { source: "enquiry", id: enquiry.id },
   });
 }
 
 export async function sendAdminNewTester(
   tester: { full_name: string; email: string; country: string; region?: string | null; city: string; brands: string[]; eventTitle?: string | null },
   recipient: string,
+  contactId?: string,
 ): Promise<MailResult> {
   const content = `${rows([
     ["Name", tester.full_name],
@@ -234,15 +262,18 @@ export async function sendAdminNewTester(
     replyTo: tester.email,
     subject: `New tester — ${tester.full_name}`,
     html: layout({ title: "New tester registration", content }),
+    contact: contactId ? { source: "tester", id: contactId } : undefined,
   });
 }
 
 export async function sendAdminNewSubmission({
   brandName,
+  brandId,
   type,
   recipient,
 }: {
   brandName: string;
+  brandId?: string;
   type: string;
   recipient: string;
 }) {
@@ -254,15 +285,18 @@ export async function sendAdminNewSubmission({
     to: recipient,
     subject: `New submission pending — ${brandName}`,
     html: layout({ title: "New submission awaiting review", content }),
+    contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
 
 export async function sendAdminInvoiceRequest({
   brandName,
+  brandId,
   titles,
   recipient,
 }: {
   brandName: string;
+  brandId?: string;
   titles: string[];
   recipient: string;
 }) {
@@ -274,15 +308,18 @@ export async function sendAdminInvoiceRequest({
     to: recipient,
     subject: `New invoice request — ${brandName}`,
     html: layout({ title: "New invoice request", content }),
+    contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
 
 export async function sendAdminBrandPortalCreated({
   brandName,
+  brandId,
   email,
   recipient,
 }: {
   brandName: string;
+  brandId?: string;
   email: string;
   recipient: string;
 }) {
@@ -294,6 +331,7 @@ export async function sendAdminBrandPortalCreated({
     to: recipient,
     subject: `Brand portal access created — ${brandName}`,
     html: layout({ title: "Brand portal access created", content }),
+    contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
 
@@ -303,10 +341,12 @@ export async function sendEnquiryConfirmation({
   to,
   name,
   locale,
+  contactId,
 }: {
   to: string;
   name: string;
   locale: string;
+  contactId?: string;
 }): Promise<MailResult> {
   const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
   const content = `${p(t("email.greeting", { name }))}${p(t("email.enquiry.intro"))}${button(t("email.contact"), `mailto:${CONTACT_EMAIL}`)}${p(t("email.team"))}`;
@@ -314,6 +354,7 @@ export async function sendEnquiryConfirmation({
     to,
     subject: t("email.enquiry.subject"),
     html: localizedLayout({ t, locale: valid, title: t("email.enquiry.title"), content }),
+    contact: contactId ? { source: "enquiry", id: contactId } : undefined,
   });
 }
 
@@ -323,12 +364,14 @@ export async function sendTesterConfirmation({
   locale,
   brands,
   eventTitle,
+  contactId,
 }: {
   to: string;
   name: string;
   locale: string;
   brands: string[];
   eventTitle?: string | null;
+  contactId?: string;
 }): Promise<MailResult> {
   const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
   const content = `${p(t("email.greeting", { name }))}${p(t("email.tester.intro"))}${rows([
@@ -339,6 +382,7 @@ export async function sendTesterConfirmation({
     to,
     subject: t("email.tester.subject"),
     html: localizedLayout({ t, locale: valid, title: t("email.tester.title"), content }),
+    contact: contactId ? { source: "tester", id: contactId } : undefined,
   });
 }
 
@@ -556,5 +600,41 @@ export async function sendStaffInvite({
       title: reset ? "Staff password reset" : "Staff access",
       content,
     }),
+  });
+}
+
+
+// ---------- Admin/staff manual reply ----------
+
+export async function sendAdminReplyEmail({
+  to,
+  subject,
+  body,
+  contact,
+  createdByEmail,
+}: {
+  to: string;
+  subject: string;
+  body: string;
+  contact: EmailContact;
+  createdByEmail?: string | null;
+}): Promise<MailResult> {
+  const paragraphs = body
+    .split(/\n{2,}/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155">${escapeHtml(item).replaceAll("\n", "<br>")}</p>`)
+    .join("");
+  const html = layout({
+    title: subject,
+    content: `${paragraphs}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">Pickleball Demo Tour · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${CONTACT_EMAIL}</a></p>`,
+  });
+  return sendMail({
+    to,
+    subject,
+    html,
+    replyTo: CONTACT_EMAIL,
+    contact,
+    createdByEmail,
   });
 }

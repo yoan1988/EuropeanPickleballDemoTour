@@ -16,6 +16,8 @@ import {
 } from "@/actions/admin-enquiries";
 import { deleteEnquiry } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import ContactEmails from "@/components/admin/ContactEmails";
+import { getContactEmails } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,19 @@ const STATUS_OPTIONS = [
   ["in_progress", "In progress"],
   ["done", "Done"],
 ] as const;
+
+const TYPE_LABELS: Record<string, string> = {
+  brand: "Brand",
+  club: "Club & organizer",
+  player: "Player",
+  other: "Other",
+};
+
+const SOURCE_LABELS: Record<string, string> = {
+  website: "Website form (submitted by contact)",
+  admin: "Added manually by admin",
+  staff: "Added manually by staff",
+};
 
 export default async function AdminEnquiryDetailPage({
   params,
@@ -38,11 +53,14 @@ export default async function AdminEnquiryDetailPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const enquiry = await getScopedEnquiry(context, id);
   if (!enquiry) notFound();
-  const [notes, regions, knownTags] = await Promise.all([
+  const [notes, regions, knownTags, emails] = await Promise.all([
     getContactNotes("enquiry", id),
     getRegions(),
     getKnownTags(),
+    getContactEmails("enquiry", id),
   ]);
+  const isWebsiteSubmission = (enquiry.entry_source ?? "website") === "website";
+  const location = [enquiry.city, enquiry.country].filter(Boolean).join(", ") || "—";
 
   return (
     <div className="space-y-6">
@@ -79,83 +97,132 @@ export default async function AdminEnquiryDetailPage({
 
       <div className="grid gap-6 xl:grid-cols-12">
         <div className="space-y-6 xl:col-span-8">
+          {isWebsiteSubmission && (
+            <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-xl font-800 uppercase text-navy">Submitted by contact</h2>
+                  <p className="mt-1 text-xs text-muted">Original form data is locked and stays exactly as the contact sent it. Only internal CRM fields below can be edited.</p>
+                </div>
+                <span className="rounded-full bg-ice px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] text-brand">Read-only</span>
+              </div>
+              <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Type</dt><dd className="mt-1 font-600 text-navy">{TYPE_LABELS[enquiry.type] ?? enquiry.type}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Contact name</dt><dd className="mt-1 text-navy">{enquiry.contact_name}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Email</dt><dd className="mt-1 break-all text-navy">{enquiry.email}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Organization</dt><dd className="mt-1 text-navy">{enquiry.organization || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Location</dt><dd className="mt-1 text-navy">{location}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Region</dt><dd className="mt-1 text-navy">{enquiry.region || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Website</dt><dd className="mt-1 break-all text-navy">{enquiry.website || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Instagram</dt><dd className="mt-1 break-all text-navy">{enquiry.instagram || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Preferred dates</dt><dd className="mt-1 text-navy">{enquiry.preferred_dates || "—"}</dd></div>
+                <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Estimated participants</dt><dd className="mt-1 text-navy">{enquiry.estimated_participants ? (enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants) : "—"}</dd></div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Message from contact</dt>
+                  <dd className="mt-1 whitespace-pre-wrap rounded-xl bg-ice p-4 leading-relaxed text-navy">{enquiry.message}</dd>
+                </div>
+              </dl>
+            </section>
+          )}
+
           <form action={updateEnquiry} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <input type="hidden" name="id" value={enquiry.id} />
-            <h2 className="font-display text-xl font-800 uppercase text-navy">Edit data</h2>
+            <h2 className="font-display text-xl font-800 uppercase text-navy">
+              {isWebsiteSubmission ? "Internal CRM fields" : "Edit contact"}
+            </h2>
+            {isWebsiteSubmission && (
+              <p className="mt-1 text-xs text-muted">These fields are managed by the tour team. Submitted contact details and the message remain unchanged.</p>
+            )}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="admin-label" htmlFor="e-type">Type *</label>
-                <select id="e-type" name="type" defaultValue={enquiry.type} className="admin-input">
-                  <option value="brand">Brand</option>
-                  <option value="club">Club & organizer</option>
-                  <option value="player">Player</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
+              {!isWebsiteSubmission && (
+                <>
+                  <div>
+                    <label className="admin-label" htmlFor="e-type">Type *</label>
+                    <select id="e-type" name="type" defaultValue={enquiry.type} className="admin-input">
+                      <option value="brand">Brand</option>
+                      <option value="club">Club & organizer</option>
+                      <option value="player">Player</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </>
+              )}
               <div>
                 <label className="admin-label" htmlFor="e-status">Pipeline status *</label>
                 <select id="e-status" name="status" defaultValue={enquiry.status} className="admin-input">
                   {STATUS_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>
-              <div>
-                <label className="admin-label" htmlFor="e-name">Contact name *</label>
-                <input id="e-name" name="contact_name" defaultValue={enquiry.contact_name} required className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-email">Email *</label>
-                <input id="e-email" name="email" type="email" defaultValue={enquiry.email} required className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-org">Organization</label>
-                <input id="e-org" name="organization" defaultValue={enquiry.organization ?? ""} className="admin-input" />
-              </div>
+              {!isWebsiteSubmission && (
+                <>
+                  <div>
+                    <label className="admin-label" htmlFor="e-name">Contact name *</label>
+                    <input id="e-name" name="contact_name" defaultValue={enquiry.contact_name} required className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-email">Email *</label>
+                    <input id="e-email" name="email" type="email" defaultValue={enquiry.email} required className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-org">Organization</label>
+                    <input id="e-org" name="organization" defaultValue={enquiry.organization ?? ""} className="admin-input" />
+                  </div>
+                </>
+              )}
               <div>
                 <label className="admin-label" htmlFor="e-role">Role / position</label>
                 <input id="e-role" name="role_title" defaultValue={enquiry.role_title ?? ""} className="admin-input" />
               </div>
-              <div>
-                <label className="admin-label" htmlFor="e-region">Region</label>
-                <select id="e-region" name="region" defaultValue={enquiry.region ?? ""} className="admin-input">
-                  <option value="">—</option>
-                  {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-country">Country</label>
-                <input id="e-country" name="country" defaultValue={enquiry.country ?? ""} className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-city">City</label>
-                <input id="e-city" name="city" defaultValue={enquiry.city ?? ""} className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-website">Website</label>
-                <input id="e-website" name="website" defaultValue={enquiry.website ?? ""} className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-instagram">Instagram</label>
-                <input id="e-instagram" name="instagram" defaultValue={enquiry.instagram ?? ""} className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-dates">Preferred dates</label>
-                <input id="e-dates" name="preferred_dates" defaultValue={enquiry.preferred_dates ?? ""} className="admin-input" />
-              </div>
-              <div>
-                <label className="admin-label" htmlFor="e-participants">Estimated participants (club)</label>
-                <input id="e-participants" name="estimated_participants" type="number" min={10} max={100} step={10} defaultValue={enquiry.estimated_participants ?? ""} className="admin-input" placeholder="10–100 (100 = 100+)" />
-              </div>
+              {!isWebsiteSubmission && (
+                <>
+                  <div>
+                    <label className="admin-label" htmlFor="e-region">Region</label>
+                    <select id="e-region" name="region" defaultValue={enquiry.region ?? ""} className="admin-input">
+                      <option value="">—</option>
+                      {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-country">Country</label>
+                    <input id="e-country" name="country" defaultValue={enquiry.country ?? ""} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-city">City</label>
+                    <input id="e-city" name="city" defaultValue={enquiry.city ?? ""} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-website">Website</label>
+                    <input id="e-website" name="website" defaultValue={enquiry.website ?? ""} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-instagram">Instagram</label>
+                    <input id="e-instagram" name="instagram" defaultValue={enquiry.instagram ?? ""} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-dates">Preferred dates</label>
+                    <input id="e-dates" name="preferred_dates" defaultValue={enquiry.preferred_dates ?? ""} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label" htmlFor="e-participants">Estimated participants (club)</label>
+                    <input id="e-participants" name="estimated_participants" type="number" min={10} max={100} step={10} defaultValue={enquiry.estimated_participants ?? ""} className="admin-input" placeholder="10–100 (100 = 100+)" />
+                  </div>
+                </>
+              )}
               <div>
                 <label className="admin-label" htmlFor="e-next-action">Next action due</label>
                 <input id="e-next-action" name="next_action_date" type="date" defaultValue={enquiry.next_action_date ?? ""} className="admin-input" />
               </div>
-              <div className="sm:col-span-2">
-                <label className="admin-label" htmlFor="e-message">Message</label>
-                <textarea id="e-message" name="message" rows={5} defaultValue={enquiry.message} className="admin-input" />
-              </div>
+              {!isWebsiteSubmission && (
+                <div className="sm:col-span-2">
+                  <label className="admin-label" htmlFor="e-message">Message</label>
+                  <textarea id="e-message" name="message" rows={5} defaultValue={enquiry.message} className="admin-input" />
+                </div>
+              )}
             </div>
             <button type="submit" className="btn btn-primary btn-sm mt-5">Save enquiry</button>
           </form>
+
+          <ContactEmails messages={emails} />
 
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Internal notes</h2>
@@ -203,6 +270,8 @@ export default async function AdminEnquiryDetailPage({
             <h2 className="font-display text-xl font-800 uppercase text-navy">Record info</h2>
             <dl className="mt-3 space-y-2 text-xs">
               <div><dt className="font-700 text-muted">Enquiry ID</dt><dd className="break-all font-mono text-navy">{enquiry.id}</dd></div>
+              <div><dt className="font-700 text-muted">Source</dt><dd className="text-navy">{SOURCE_LABELS[enquiry.entry_source ?? "website"] ?? "Website form"}</dd></div>
+              {enquiry.created_by_email && <div><dt className="font-700 text-muted">Added by</dt><dd className="break-all text-navy">{enquiry.created_by_email}</dd></div>}
               <div><dt className="font-700 text-muted">Created</dt><dd className="text-navy">{formatDateTime(enquiry.created_at)}</dd></div>
               <div><dt className="font-700 text-muted">Locale</dt><dd className="text-navy">{enquiry.locale ?? "en"}</dd></div>
               <div><dt className="font-700 text-muted">Participant estimate</dt><dd className="text-navy">{enquiry.estimated_participants ? (enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants) : "—"}</dd></div>

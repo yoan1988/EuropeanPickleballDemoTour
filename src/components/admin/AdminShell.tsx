@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Languages,
   LogOut,
+  Mail,
   Receipt,
   Settings,
   Tags,
@@ -28,6 +29,7 @@ const navItems = [
   { href: "/admin/brands", label: "Brands", icon: Tags },
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+  { href: "/admin/emails", label: "Emails", icon: Mail },
   { href: "/admin/pipeline", label: "Pipeline", icon: CalendarCheck },
   { href: "/admin/contacts", label: "Contacts", icon: ClipboardCheck },
   { href: "/admin/testers", label: "Testers", icon: Users },
@@ -37,6 +39,7 @@ const navItems = [
 ];
 const staffAllowed = new Set([
   "/admin/enquiries",
+  "/admin/emails",
   "/admin/pipeline",
   "/admin/contacts",
   "/admin/testers",

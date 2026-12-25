@@ -180,6 +180,7 @@ export async function saveBrand(
     if (portal.created && recipient) {
       await sendAdminBrandPortalCreated({
         brandName: name,
+        brandId,
         email: portal.email,
         recipient,
       });
