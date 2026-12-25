@@ -123,6 +123,7 @@ export interface Enquiry {
   region?: string | null;
   estimated_participants?: number | null;
   next_action_date?: string | null;
+  next_action_time?: string | null;
   assigned_staff_id?: string | null;
   assigned_at?: string | null;
   tags?: string[];

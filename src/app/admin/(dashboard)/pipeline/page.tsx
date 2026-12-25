@@ -13,7 +13,8 @@ import { getStaffCountryOptions } from "@/lib/admin-crm";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
-import { formatDateTime, formatShortDate } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import { formatNextAction, NEXT_ACTION_TIME_OPTIONS } from "@/lib/next-action";
 import {
   quickUpdateEnquiryStatus,
   updateEnquiryNextAction,
@@ -76,6 +77,13 @@ export default async function AdminPipelinePage({
   const nextAction = ["overdue", "today", "upcoming", "none"].includes(rawNextAction)
     ? (rawNextAction as PipelineFilters["nextAction"])
     : undefined;
+  const staffList = context.role === "admin" ? await getStaffList() : [];
+  const rawStaff = pick("staff");
+  const staffFilter =
+    context.role === "admin" &&
+    (rawStaff === "unassigned" || staffList.some((member) => member.id === rawStaff))
+      ? rawStaff
+      : "all";
   const filters: PipelineFilters = {
     type,
     status,
@@ -85,13 +93,13 @@ export default async function AdminPipelinePage({
     from,
     to,
     nextAction,
+    staff: staffFilter,
   };
-  const [enquiries, regions, tags, countryOptions, staffList] = await Promise.all([
+  const [enquiries, regions, tags, countryOptions] = await Promise.all([
     getPipelineEnquiries(context, filters),
     getRegions(),
     getKnownTags(),
     getStaffCountryOptions(),
-    context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
   const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
   const today = now.toISOString().slice(0, 10);
@@ -103,6 +111,7 @@ export default async function AdminPipelinePage({
     Boolean(filters.tag),
     period !== "all",
     Boolean(nextAction),
+    context.role === "admin" && staffFilter !== "all",
   ].filter(Boolean).length;
   const detailsOpen = activeFilterCount > 0;
 
@@ -127,6 +136,22 @@ export default async function AdminPipelinePage({
         ...STATUSES.map((item) => ({ value: item, label: STATUS_LABELS[item] })),
       ],
     },
+    ...(context.role === "admin"
+      ? [{
+          name: "staff",
+          label: "Pipeline owner",
+          type: "select" as const,
+          value: staffFilter,
+          options: [
+            { value: "all", label: "All pipelines" },
+            { value: "unassigned", label: "Admin only (unassigned)" },
+            ...staffList.map((member) => ({
+              value: member.id,
+              label: `${member.email}${member.active ? "" : " (inactive)"}`,
+            })),
+          ],
+        }]
+      : []),
     {
       name: "region",
       label: "Region",
@@ -297,14 +322,25 @@ export default async function AdminPipelinePage({
                               name="next_action_date"
                               type="date"
                               defaultValue={enquiry.next_action_date ?? ""}
-                              className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-xs text-navy"
+                              className="h-8 min-w-[112px] flex-1 rounded-lg border border-line bg-white px-2 text-xs text-navy"
                             />
+                            <select
+                              name="next_action_time"
+                              defaultValue={enquiry.next_action_time ?? ""}
+                              aria-label={`Next action time for ${enquiry.contact_name}`}
+                              className="h-8 w-[105px] shrink-0 rounded-lg border border-line bg-white px-1.5 text-xs text-navy"
+                            >
+                              <option value="">No time</option>
+                              {NEXT_ACTION_TIME_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                              ))}
+                            </select>
                             <button type="submit" className="h-8 shrink-0 rounded-lg bg-navy px-2.5 text-xs font-600 text-white hover:bg-navy-800">Save</button>
                           </div>
                           {(overdue || dueToday) && (
                             <p className={`mt-1 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${overdue ? "text-red-600" : "text-amber-700"}`}>
                               {overdue ? "Overdue" : "Due today"}
-                              {enquiry.next_action_date ? ` · ${formatShortDate(enquiry.next_action_date)}` : ""}
+                              {enquiry.next_action_date ? ` · ${formatNextAction(enquiry.next_action_date, enquiry.next_action_time)}` : ""}
                             </p>
                           )}
                         </form>

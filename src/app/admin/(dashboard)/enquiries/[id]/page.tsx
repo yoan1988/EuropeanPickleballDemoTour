@@ -21,6 +21,7 @@ import ContactEmails from "@/components/admin/ContactEmails";
 import EnquiryAssignForm from "@/components/admin/EnquiryAssignForm";
 import { getContactEmails } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
+import { NEXT_ACTION_TIME_OPTIONS } from "@/lib/next-action";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Enquiry", robots: { index: false, follow: false } };
@@ -215,9 +216,30 @@ export default async function AdminEnquiryDetailPage({
                   </div>
                 </>
               )}
-              <div>
-                <label className="admin-label" htmlFor="e-next-action">Next action due</label>
-                <input id="e-next-action" name="next_action_date" type="date" defaultValue={enquiry.next_action_date ?? ""} className="admin-input" />
+              <div className="sm:col-span-2">
+                <label className="admin-label" htmlFor="e-next-action">Next action due (date &amp; time)</label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    id="e-next-action"
+                    name="next_action_date"
+                    type="date"
+                    aria-label="Next action date"
+                    defaultValue={enquiry.next_action_date ?? ""}
+                    className="admin-input"
+                  />
+                  <select
+                    id="e-next-action-time"
+                    name="next_action_time"
+                    aria-label="Next action time"
+                    defaultValue={enquiry.next_action_time ?? ""}
+                    className="admin-input"
+                  >
+                    <option value="">No time</option>
+                    {NEXT_ACTION_TIME_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
               {!isWebsiteSubmission && (
                 <div className="sm:col-span-2">

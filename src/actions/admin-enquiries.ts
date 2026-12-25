@@ -6,6 +6,7 @@ import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getKnownTags, getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
 import { isEmail, isValidDateString } from "@/lib/validation";
+import { isValidNextActionTime } from "@/lib/next-action";
 import { getRegions } from "@/lib/regions";
 import { scopeAllowed } from "@/lib/admin-scope";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
@@ -50,12 +51,18 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const roleTitle = value(formData, "role_title");
   const status = value(formData, "status") as EnquiryStatus;
   const rawNextAction = value(formData, "next_action_date");
+  const rawNextActionTime = value(formData, "next_action_time");
   const nextActionDate =
     rawNextAction && isValidDateString(rawNextAction) ? rawNextAction : null;
+  const nextActionTime =
+    nextActionDate && rawNextActionTime && isValidNextActionTime(rawNextActionTime)
+      ? rawNextActionTime
+      : null;
 
   if (
     !STATUSES.includes(status) ||
-    (rawNextAction && !isValidDateString(rawNextAction))
+    (rawNextAction && !isValidDateString(rawNextAction)) ||
+    (rawNextActionTime && !isValidNextActionTime(rawNextActionTime))
   ) {
     redirect(`/admin/enquiries/${id}?error=invalid`);
   }
@@ -71,6 +78,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
         role_title: roleTitle ? roleTitle.slice(0, 160) : null,
         status,
         next_action_date: nextActionDate,
+        next_action_time: nextActionTime,
       })
       .eq("id", id);
     if (error) {
@@ -131,6 +139,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       message: message.slice(0, 5000),
       estimated_participants: participants,
       next_action_date: nextActionDate,
+      next_action_time: nextActionTime,
       status,
       tags: normalizeTags(
         (existing.tags ?? []).filter(
@@ -270,13 +279,15 @@ export async function updateEnquiryNextAction(formData: FormData): Promise<void>
   const context = await requireStaffContext();
   const id = value(formData, "id");
   const rawDate = value(formData, "next_action_date");
+  const rawTime = value(formData, "next_action_time");
   const existing = await getScopedEnquiry(context, id);
   if (!existing) return;
   const nextDate = rawDate && isValidDateString(rawDate) ? rawDate : null;
+  const nextTime = nextDate && rawTime && isValidNextActionTime(rawTime) ? rawTime : null;
   const admin = createAdminClient();
   const { error } = await admin
     .from("enquiries")
-    .update({ next_action_date: nextDate })
+    .update({ next_action_date: nextDate, next_action_time: nextTime })
     .eq("id", id);
   if (error) console.error("Failed to update next action date:", error.message);
   revalidateContactPaths("enquiry", id);
