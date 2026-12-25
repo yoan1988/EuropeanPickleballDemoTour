@@ -165,6 +165,9 @@ export default async function AdminTranslationsPage({
         </div>
       ) : (
         <div className="mt-5 space-y-2">
+          <p className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-xs leading-relaxed text-navy">
+            Website texts moved from General Settings are managed here: entity type <strong>setting</strong> and entity ID <strong>heroTitle</strong>, <strong>heroSubtitle</strong>, <strong>footerDescription</strong> or <strong>footerCopyright</strong> with field <strong>value</strong>.
+          </p>
           <form action={saveContentTranslation} className="grid gap-2 rounded-xl border border-dashed border-line bg-ice/50 p-4 lg:grid-cols-12">
             <input type="hidden" name="locale" value={locale} />
             <select name="entity_type" defaultValue="" aria-label="Entity type" className="field-input min-w-0 w-full lg:col-span-2" required>

@@ -77,10 +77,10 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
                   </code>
                 </p>
               )}
-              <p className="text-xs text-muted">
-                No email is sent automatically. Share the email, access link and
-                password securely with the brand. The password stays valid until
-                you generate a new one from the brand admin page.
+              <p className={`text-xs leading-relaxed ${state.portal.emailSent ? "text-emerald-800" : "text-amber-800"}`}>
+                {state.portal.emailSent
+                  ? `A branded invitation email was sent automatically to ${state.portal.email} with the login link and temporary password.`
+                  : "The invitation email could not be sent automatically. Share the login email, access link and password securely with the brand. The password stays valid until you generate a new one from the brand admin page."}
               </p>
             </div>
           </div>

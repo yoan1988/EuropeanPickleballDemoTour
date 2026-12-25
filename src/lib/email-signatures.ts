@@ -9,7 +9,9 @@ export interface EmailSignature {
   displayName: string;
   roleTitle: string;
   email: string;
-  phone: string;
+  whatsapp: string;
+  zalo: string;
+  wechat: string;
   enabled: boolean;
 }
 
@@ -44,7 +46,9 @@ export async function getAdminSignature(email: string): Promise<EmailSignature> 
       displayName: clean(row.display_name),
       roleTitle: clean(row.role_title),
       email: clean(row.email) || CONTACT_EMAIL,
-      phone: clean(row.phone, 60),
+      whatsapp: clean(row.whatsapp, 80),
+      zalo: clean(row.zalo, 80),
+      wechat: clean(row.wechat, 80),
       enabled: row.enabled !== false,
     };
   }
@@ -55,7 +59,9 @@ export async function getAdminSignature(email: string): Promise<EmailSignature> 
     displayName: ownerId === "yoansimons@gmail.com" ? "Yoan Simons" : titleFromEmail(ownerId),
     roleTitle: "Tour Director",
     email: CONTACT_EMAIL,
-    phone: settings.whatsappNumber ?? "",
+    whatsapp: settings.whatsappNumber ?? "",
+    zalo: "",
+    wechat: "",
     enabled: true,
   };
 }
@@ -79,7 +85,9 @@ export async function getStaffSignature(
       displayName: clean(row.display_name),
       roleTitle: clean(row.role_title),
       email: clean(row.email) || CONTACT_EMAIL,
-      phone: clean(row.phone, 60),
+      whatsapp: clean(row.whatsapp, 80),
+      zalo: clean(row.zalo, 80),
+      wechat: clean(row.wechat, 80),
       enabled: row.enabled !== false,
     };
   }
@@ -89,7 +97,9 @@ export async function getStaffSignature(
     displayName: titleFromEmail(staffEmail),
     roleTitle: "Tour Staff",
     email: CONTACT_EMAIL,
-    phone: "",
+    whatsapp: "",
+    zalo: "",
+    wechat: "",
     enabled: true,
   };
 }
@@ -109,7 +119,9 @@ export async function upsertSignature({
   displayName,
   roleTitle,
   email,
-  phone,
+  whatsapp,
+  zalo,
+  wechat,
   enabled,
 }: {
   ownerType: "admin" | "staff";
@@ -117,7 +129,9 @@ export async function upsertSignature({
   displayName: string;
   roleTitle?: string | null;
   email?: string | null;
-  phone?: string | null;
+  whatsapp?: string | null;
+  zalo?: string | null;
+  wechat?: string | null;
   enabled?: boolean;
 }): Promise<{ error?: string }> {
   const admin = createAdminClient();
@@ -128,7 +142,9 @@ export async function upsertSignature({
       display_name: clean(displayName, 120),
       role_title: clean(roleTitle, 120) || null,
       email: clean(email) || CONTACT_EMAIL,
-      phone: clean(phone, 60) || null,
+      whatsapp: clean(whatsapp, 80) || null,
+      zalo: clean(zalo, 80) || null,
+      wechat: clean(wechat, 80) || null,
       enabled: enabled !== false,
       updated_at: new Date().toISOString(),
     },

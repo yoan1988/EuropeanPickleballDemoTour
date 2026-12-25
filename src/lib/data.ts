@@ -43,12 +43,10 @@ export async function getSettings(locale = "en"): Promise<SiteSettings> {
       settings[row.key] = row.value ?? "";
     }
   }
-  if (locale !== "en") {
-    const lookup = await getContentTranslations(locale);
-    for (const key of Object.keys(DEFAULT_SETTINGS)) {
-      const translated = lookup.get(contentKey("setting", key, "value"));
-      if (translated !== undefined) settings[key] = translated;
-    }
+  const lookup = await getContentTranslations(locale);
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    const translated = lookup.get(contentKey("setting", key, "value"));
+    if (translated !== undefined) settings[key] = translated;
   }
   return settings as unknown as SiteSettings;
 }

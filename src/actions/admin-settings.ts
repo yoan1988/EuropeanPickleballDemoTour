@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { SettingsFormState } from "@/lib/types";
 
@@ -24,10 +23,6 @@ export async function saveSettings(
   const instagramPersonalUrl = "";
   const rawInstagramTour = value(formData, "instagramTourUrl");
   const rawTiktok = value(formData, "tiktokUrl");
-  const heroTitle = value(formData, "heroTitle");
-  const heroSubtitle = value(formData, "heroSubtitle");
-  const footerDescription = value(formData, "footerDescription");
-  const footerCopyright = value(formData, "footerCopyright");
 
   const digits = whatsappNumber.replace(/[^\d]/g, "");
   if (whatsappNumber && digits.length < 7) {
@@ -57,39 +52,26 @@ export async function saveSettings(
     }
   }
 
-  if (!heroTitle) fieldErrors.heroTitle = "Hero headline is required.";
-  if (!heroSubtitle) fieldErrors.heroSubtitle = "Hero supporting text is required.";
-  if (heroTitle.length > 120) fieldErrors.heroTitle = "Maximum 120 characters.";
-  if (heroSubtitle.length > 500) fieldErrors.heroSubtitle = "Maximum 500 characters.";
-  if (footerDescription.length > 300) {
-    fieldErrors.footerDescription = "Maximum 300 characters.";
-  }
-  if (footerCopyright.length > 200) {
-    fieldErrors.footerCopyright = "Maximum 200 characters.";
-  }
-
   if (Object.keys(fieldErrors).length > 0) {
     return { error: "Please fix the highlighted fields.", fieldErrors };
   }
 
-  const values: Record<keyof typeof DEFAULT_SETTINGS, string> = {
+  const values: Record<string, string> = {
     whatsappNumber,
     contactEmail,
     notificationEmail,
     instagramPersonalUrl,
     instagramTourUrl,
     tiktokUrl,
-    heroTitle,
-    heroSubtitle,
-    footerDescription,
-    footerCopyright,
   };
 
   const supabase = createAdminClient();
   const now = new Date().toISOString();
-  const rows = (Object.keys(values) as (keyof typeof DEFAULT_SETTINGS)[]).map(
-    (key) => ({ key, value: values[key], updated_at: now }),
-  );
+  const rows = Object.keys(values).map((key) => ({
+    key,
+    value: values[key],
+    updated_at: now,
+  }));
 
   const { error } = await supabase
     .from("site_settings")

@@ -45,7 +45,9 @@ function signatureFields(formData: FormData) {
     displayName: value(formData, "signature_display_name"),
     roleTitle: value(formData, "signature_role_title"),
     email: value(formData, "signature_email").toLowerCase(),
-    phone: value(formData, "signature_phone"),
+    whatsapp: value(formData, "signature_whatsapp"),
+    zalo: value(formData, "signature_zalo"),
+    wechat: value(formData, "signature_wechat"),
     enabled: formData.get("signature_enabled") !== "off",
   };
 }
@@ -102,7 +104,9 @@ export async function createStaff(
     displayName: sigInput.displayName || defaultSignature.displayName,
     roleTitle: sigInput.roleTitle || defaultSignature.roleTitle,
     email: sigInput.email || defaultSignature.email,
-    phone: sigInput.phone || defaultSignature.phone,
+    whatsapp: sigInput.whatsapp || defaultSignature.whatsapp,
+    zalo: sigInput.zalo || defaultSignature.zalo,
+    wechat: sigInput.wechat || defaultSignature.wechat,
     enabled: true,
   });
   let emailSent = false;
@@ -188,7 +192,9 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
       displayName: sigInput.displayName || current.displayName,
       roleTitle: sigInput.roleTitle || current.roleTitle,
       email: sigInput.email || current.email,
-      phone: sigInput.phone || current.phone,
+      whatsapp: sigInput.whatsapp || current.whatsapp,
+      zalo: sigInput.zalo || current.zalo,
+      wechat: sigInput.wechat || current.wechat,
       enabled: formData.has("signature_enabled") ? formData.get("signature_enabled") === "on" : current.enabled,
     });
   }

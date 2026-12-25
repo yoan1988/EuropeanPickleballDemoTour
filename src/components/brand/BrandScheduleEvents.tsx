@@ -352,15 +352,9 @@ export default function BrandScheduleEvents({
           {filtered.map((event) => {
             const request = requestByEvent.get(event.id);
             const action = request ? (
-              <div className="rounded-xl border border-line bg-ice p-4">
+              <div>
                 <label className="flex cursor-not-allowed items-center gap-2.5 text-sm font-600 text-navy">
-                  <input
-                    type="checkbox"
-                    checked
-                    readOnly
-                    disabled
-                    className="h-5 w-5 accent-[#285fbf]"
-                  />
+                  <input type="checkbox" checked readOnly disabled className="h-5 w-5 accent-[#285fbf]" />
                   Participation selected - locked
                 </label>
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand">
@@ -369,22 +363,15 @@ export default function BrandScheduleEvents({
                 </p>
               </div>
             ) : !event.shipping_location ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+              <p className="text-xs leading-relaxed text-muted">
                 Shipping destination is not configured for this event yet. Contact the tour team before sending paddles.
-              </div>
-            ) : !event.stock_received ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                <p className="text-sm font-700 text-amber-900">Send demo paddles first</p>
-                <p className="mt-1 text-xs leading-relaxed text-amber-900">
-                  Ship your demo paddles to <strong>{event.shipping_location.label}</strong> using the shipping address shown above. Event selection unlocks automatically when admin records their receipt.
-                </p>
-              </div>
-            ) : (
+              </p>
+            ) : !event.stock_received ? null : (
               <form action={requestEventParticipation}>
                 <input type="hidden" name="event_id" value={event.id} />
                 <button
                   type="submit"
-                  className="flex w-full items-center gap-2.5 rounded-lg border border-line px-4 py-3 text-left text-sm font-600 text-navy transition-colors hover:border-brand hover:bg-ice"
+                  className="flex w-full items-center gap-2.5 rounded-lg border border-line bg-white px-4 py-3 text-left text-sm font-600 text-navy transition-colors hover:border-brand hover:bg-ice"
                   title="Once selected, this choice cannot be undone."
                 >
                   <span className="pointer-events-none flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-navy" />

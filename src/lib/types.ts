@@ -144,6 +144,7 @@ export interface EventWithBrands extends EventRow {
   brands: Brand[];
   demoProducts: EventProductSummary[];
   shipping_location?: ShippingLocation | null;
+  shipping_coverage?: string | null;
   stock_received?: boolean;
 }
 

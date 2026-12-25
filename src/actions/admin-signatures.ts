@@ -21,13 +21,15 @@ export async function saveAdminSignature(
   const displayName = String(formData.get("display_name") ?? "").trim();
   const roleTitle = String(formData.get("role_title") ?? "").trim();
   const shownEmail = String(formData.get("email") ?? "").trim().toLowerCase();
-  const phone = String(formData.get("phone") ?? "").trim();
+  const whatsapp = String(formData.get("whatsapp") ?? "").trim();
+  const zalo = String(formData.get("zalo") ?? "").trim();
+  const wechat = String(formData.get("wechat") ?? "").trim();
   const enabled = formData.get("enabled") === "on";
   if (displayName.length < 2 || displayName.length > 120) {
     return { error: "Display name is required (max 120 characters)." };
   }
-  if (roleTitle.length > 120 || phone.length > 60) {
-    return { error: "Role/title or phone is too long." };
+  if (roleTitle.length > 120 || whatsapp.length > 80 || zalo.length > 80 || wechat.length > 80) {
+    return { error: "Role/title or contact details are too long." };
   }
   if (shownEmail && !isEmail(shownEmail)) {
     return { error: "Enter a valid email address for the signature." };
@@ -38,7 +40,9 @@ export async function saveAdminSignature(
     displayName,
     roleTitle,
     email: shownEmail || (await getAdminSignature(emailAccount)).email,
-    phone,
+    whatsapp,
+    zalo,
+    wechat,
     enabled,
   });
   if (result.error) return { error: result.error };

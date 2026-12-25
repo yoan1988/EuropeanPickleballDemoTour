@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
 import { getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
+import { getRegions } from "@/lib/regions";
 import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 import type {
   Brand,
@@ -427,7 +428,7 @@ export async function getBrandSchedule(brandId: string): Promise<{
   requests: BrandEventRequest[];
 }> {
   const admin = createAdminClient();
-  const [eventsRes, requestsRes, locations, receivedLocationIds] = await Promise.all([
+  const [eventsRes, requestsRes, locations, receivedLocationIds, regions] = await Promise.all([
     admin
       .from("events")
       .select("*")
@@ -440,15 +441,42 @@ export async function getBrandSchedule(brandId: string): Promise<{
       .order("created_at", { ascending: false }),
     getShippingLocations(false),
     getBrandReceivedLocationIds(brandId),
+    getRegions(),
   ]);
+  const regionNames = new Map(regions.map((region) => [region.code, region.name]));
   if (eventsRes.error) throw new Error(eventsRes.error.message);
   if (requestsRes.error) throw new Error(requestsRes.error.message);
   const withCollections = await attachAutoEventCollections((eventsRes.data ?? []) as EventRow[]);
   const events = withCollections.map((event) => {
     const location = resolveShippingLocation(locations, event.region, event.country);
+    const regionName = regionNames.get(event.region) ?? event.region;
+    let shippingCoverage: string | null = null;
+    if (location) {
+      const overrides = locations.filter(
+        (item) =>
+          item.region_code === location.region_code &&
+          item.active &&
+          item.applies_to_country,
+      );
+      if (location.applies_to_country) {
+        const defaultLocation = locations.find(
+          (item) => item.region_code === location.region_code && item.active && !item.applies_to_country,
+        );
+        shippingCoverage = `Send paddles here to participate in all events in ${location.applies_to_country}.${defaultLocation ? ` For other ${regionName} events, send paddles to ${defaultLocation.label}.` : ""}`;
+      } else if (overrides.length > 0) {
+        shippingCoverage = `Send paddles here to participate in all ${regionName} events except countries with a dedicated hub: ${overrides.map((item) => item.applies_to_country).join(", ")}.`;
+      } else {
+        shippingCoverage = `Send paddles here to participate in all ${regionName} events, across all countries in the region.`;
+      }
+    }
+    if (receivedLocationIds.size > 0 && (!location || !receivedLocationIds.has(location.id))) {
+      const mismatchNote = "Note that if the destination region or country does not match your stock location, the shipping cost will not be covered by the Pickleball Demo Tour.";
+      shippingCoverage = shippingCoverage ? `${shippingCoverage} ${mismatchNote}` : mismatchNote;
+    }
     return {
       ...event,
       shipping_location: location,
+      shipping_coverage: shippingCoverage,
       stock_received: Boolean(location && receivedLocationIds.has(location.id)),
     };
   });

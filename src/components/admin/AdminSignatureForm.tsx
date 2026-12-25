@@ -7,6 +7,16 @@ import type { EmailSignature } from "@/lib/email-signatures";
 
 const initial: SignatureFormState = {};
 
+function whatsappHref(value: string): string {
+  const digits = value.replace(/[^\d]/g, "");
+  return digits ? `https://wa.me/${digits}` : "";
+}
+
+function zaloHref(value: string): string {
+  const id = value.replace(/[\s+()\-.]/g, "");
+  return id ? `https://zalo.me/${id}` : "";
+}
+
 export default function AdminSignatureForm({
   signature,
   accountEmail,
@@ -41,15 +51,25 @@ export default function AdminSignatureForm({
           <label className="admin-label" htmlFor="sig-admin-role">Role / title</label>
           <input id="sig-admin-role" name="role_title" maxLength={120} defaultValue={signature.roleTitle} className="admin-input" />
         </div>
-        <div>
+        <div className="sm:col-span-2">
           <label className="admin-label" htmlFor="sig-admin-email">Email shown</label>
           <input id="sig-admin-email" name="email" type="email" defaultValue={signature.email} className="admin-input" />
         </div>
         <div>
-          <label className="admin-label" htmlFor="sig-admin-phone">Phone shown</label>
-          <input id="sig-admin-phone" name="phone" maxLength={60} defaultValue={signature.phone} className="admin-input" />
+          <label className="admin-label" htmlFor="sig-admin-whatsapp">WhatsApp (optional)</label>
+          <input id="sig-admin-whatsapp" name="whatsapp" maxLength={80} defaultValue={signature.whatsapp} className="admin-input" placeholder="+33 6 12 34 56 78" />
+          <p className="mt-1 text-xs text-muted">Shown as a clickable wa.me link.</p>
         </div>
-        <label className="flex items-center gap-2 text-sm font-600 text-navy sm:col-span-2">
+        <div>
+          <label className="admin-label" htmlFor="sig-admin-zalo">Zalo (optional)</label>
+          <input id="sig-admin-zalo" name="zalo" maxLength={80} defaultValue={signature.zalo} className="admin-input" placeholder="Phone number or Zalo ID" />
+          <p className="mt-1 text-xs text-muted">Shown as a clickable zalo.me link.</p>
+        </div>
+        <div>
+          <label className="admin-label" htmlFor="sig-admin-wechat">WeChat (optional)</label>
+          <input id="sig-admin-wechat" name="wechat" maxLength={80} defaultValue={signature.wechat} className="admin-input" placeholder="WeChat ID" />
+        </div>
+        <label className="flex items-center gap-2 self-end text-sm font-600 text-navy">
           <input type="checkbox" name="enabled" defaultChecked={signature.enabled} className="h-4 w-4 accent-[#285fbf]" />
           Include this signature in sent emails
         </label>
@@ -59,7 +79,16 @@ export default function AdminSignatureForm({
         <p className="mt-2 text-navy">Kind regards,</p>
         <p className="mt-1 font-700 text-navy">{signature.displayName || "Your name"}</p>
         <p className="text-muted">{signature.roleTitle || "Role / title"}</p>
-        <p className="text-muted">{signature.email || "hello@pickleballdemotour.com"}{signature.phone ? ` · ${signature.phone}` : ""}</p>
+        <p className="text-muted">{signature.email || "hello@pickleballdemotour.com"}</p>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {signature.whatsapp && (
+            <a href={whatsappHref(signature.whatsapp) || "#"} className="font-600 text-brand hover:underline">WhatsApp: {signature.whatsapp}</a>
+          )}
+          {signature.zalo && (
+            <a href={zaloHref(signature.zalo) || "#"} className="font-600 text-brand hover:underline">Zalo: {signature.zalo}</a>
+          )}
+          {signature.wechat && <span className="font-600 text-navy">WeChat: {signature.wechat}</span>}
+        </div>
       </div>
       <button type="submit" className="btn btn-primary btn-sm" disabled={pending}>
         {pending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}

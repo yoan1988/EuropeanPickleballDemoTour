@@ -60,7 +60,7 @@ export default async function RootLayout({
   const requestHeaders = await headers();
   const lang = requestHeaders.get("x-locale") || "en";
   return (
-    <html lang={lang} className={`${barlow.variable} ${inter.variable}`}>
+    <html lang={lang} dir={/^(ar|he|fa|ur)(-|$)/i.test(lang) ? "rtl" : "ltr"} className={`${barlow.variable} ${inter.variable}`}>
       <body className="font-sans antialiased">
         {children}
         <SiteAnalytics />

@@ -84,8 +84,20 @@ export default function StaffManager({
             <input id="staff-signature-role" name="signature_role_title" className="admin-input" placeholder="e.g. Tour Operations" />
           </div>
           <div className="lg:col-span-4">
-            <label className="admin-label" htmlFor="staff-signature-phone">Signature phone</label>
-            <input id="staff-signature-phone" name="signature_phone" className="admin-input" />
+            <label className="admin-label" htmlFor="staff-signature-email">Signature email shown</label>
+            <input id="staff-signature-email" name="signature_email" type="email" className="admin-input" placeholder="hello@pickleballdemotour.com" />
+          </div>
+          <div className="lg:col-span-4">
+            <label className="admin-label" htmlFor="staff-signature-whatsapp">WhatsApp (optional)</label>
+            <input id="staff-signature-whatsapp" name="signature_whatsapp" className="admin-input" placeholder="+33 6 12 34 56 78" />
+          </div>
+          <div className="lg:col-span-4">
+            <label className="admin-label" htmlFor="staff-signature-zalo">Zalo (optional)</label>
+            <input id="staff-signature-zalo" name="signature_zalo" className="admin-input" />
+          </div>
+          <div className="lg:col-span-4">
+            <label className="admin-label" htmlFor="staff-signature-wechat">WeChat (optional)</label>
+            <input id="staff-signature-wechat" name="signature_wechat" className="admin-input" />
           </div>
           <div className="lg:col-span-12">
             <button type="submit" className="btn btn-primary btn-sm" disabled={creating}>
@@ -165,11 +177,29 @@ export default function StaffManager({
                 />
               </div>
               <div className="lg:col-span-3">
-                <label className="admin-label" htmlFor={`staff-sig-phone-${member.id}`}>Phone</label>
+                <label className="admin-label" htmlFor={`staff-sig-whatsapp-${member.id}`}>WhatsApp (optional)</label>
                 <input
-                  id={`staff-sig-phone-${member.id}`}
-                  name="signature_phone"
-                  defaultValue={signatures[member.id]?.phone ?? ""}
+                  id={`staff-sig-whatsapp-${member.id}`}
+                  name="signature_whatsapp"
+                  defaultValue={signatures[member.id]?.whatsapp ?? ""}
+                  className="admin-input"
+                />
+              </div>
+              <div className="lg:col-span-3">
+                <label className="admin-label" htmlFor={`staff-sig-zalo-${member.id}`}>Zalo (optional)</label>
+                <input
+                  id={`staff-sig-zalo-${member.id}`}
+                  name="signature_zalo"
+                  defaultValue={signatures[member.id]?.zalo ?? ""}
+                  className="admin-input"
+                />
+              </div>
+              <div className="lg:col-span-3">
+                <label className="admin-label" htmlFor={`staff-sig-wechat-${member.id}`}>WeChat (optional)</label>
+                <input
+                  id={`staff-sig-wechat-${member.id}`}
+                  name="signature_wechat"
+                  defaultValue={signatures[member.id]?.wechat ?? ""}
                   className="admin-input"
                 />
               </div>

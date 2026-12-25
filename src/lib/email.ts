@@ -143,21 +143,24 @@ function layout({
   preheader?: string;
   content: string;
 }) {
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#f4f5f6">
+  return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#f6f7f9">
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preheader ?? title)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f7f9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038">
 <tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #e2e5ea;border-radius:16px;overflow:hidden">
-<tr><td style="background:#142038;padding:22px 26px">
-<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="Pickleball Demo Tour" height="34" style="display:block;height:34px;width:auto;background:#ffffff;border-radius:8px;padding:7px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e8ef;border-radius:14px;overflow:hidden">
+<tr><td style="height:4px;background:#285fbf;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f5">
+<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="Pickleball Demo Tour" height="30" style="display:block;height:30px;width:auto">
 </td></tr>
-<tr><td style="padding:28px 26px">
-<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#142038">${escapeHtml(title)}</h1>
+<tr><td style="padding:26px 28px 6px">
+<h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#142038">${escapeHtml(title)}</h1>
+</td></tr>
+<tr><td style="padding:18px 28px 28px">
 ${content}
 </td></tr>
-<tr><td style="padding:18px 26px;background:#f4f5f6;border-top:1px solid #e2e5ea;color:#5b6675;font-size:12px;line-height:1.6">
-<p style="margin:0">${escapeHtml(title)} — Pickleball Demo Tour</p>
-<p style="margin:6px 0 0"><a href="${SITE_URL}/en/privacy" style="color:#285fbf">Privacy Policy</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${CONTACT_EMAIL}</a></p>
+<tr><td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #eef1f5;color:#6b7788;font-size:12px;line-height:1.6">
+<p style="margin:0">Pickleball Demo Tour</p>
+<p style="margin:4px 0 0"><a href="${SITE_URL}/en/privacy" style="color:#285fbf;text-decoration:none">Privacy Policy</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf;text-decoration:none">${CONTACT_EMAIL}</a></p>
 </td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -175,22 +178,27 @@ function localizedLayout({
   content: string;
 }) {
   const privateUrl = `${SITE_URL}/${locale}/privacy`;
-  return `<!doctype html><html lang="${escapeHtml(locale)}"><body style="margin:0;padding:0;background:#f4f5f6">
+  const rtl = /^(ar|he|fa|ur)(-|$)/i.test(locale);
+  const direction = rtl ? "rtl" : "ltr";
+  return `<!doctype html><html lang="${escapeHtml(locale)}" dir="${direction}"><body style="margin:0;padding:0;background:#f6f7f9" dir="${direction}">
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(title)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f7f9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038" dir="${direction}">
 <tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #e2e5ea;border-radius:16px;overflow:hidden">
-<tr><td style="background:#142038;padding:22px 26px">
-<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="${escapeHtml(t("email.brand"))}" height="34" style="display:block;height:34px;width:auto;background:#ffffff;border-radius:8px;padding:7px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e8ef;border-radius:14px;overflow:hidden">
+<tr><td style="height:4px;background:#285fbf;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f5">
+<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
 </td></tr>
-<tr><td style="padding:28px 26px">
-<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#142038">${escapeHtml(title)}</h1>
+<tr><td style="padding:26px 28px 6px">
+<h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#142038">${escapeHtml(title)}</h1>
+</td></tr>
+<tr><td style="padding:18px 28px 28px">
 ${content}
 </td></tr>
-<tr><td style="padding:18px 26px;background:#f4f5f6;border-top:1px solid #e2e5ea;color:#5b6675;font-size:12px;line-height:1.6">
+<tr><td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #eef1f5;color:#6b7788;font-size:12px;line-height:1.6">
 <p style="margin:0">${escapeHtml(t("email.footer"))}</p>
-<p style="margin:6px 0 0">${escapeHtml(t("email.automated"))}</p>
-<p style="margin:6px 0 0"><a href="${privateUrl}" style="color:#285fbf">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${escapeHtml(t("email.contact"))}</a></p>
+<p style="margin:4px 0 0">${escapeHtml(t("email.automated"))}</p>
+<p style="margin:4px 0 0"><a href="${privateUrl}" style="color:#285fbf;text-decoration:none">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf;text-decoration:none">${escapeHtml(t("email.contact"))}</a></p>
 </td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -644,9 +652,27 @@ export async function sendAdminReplyEmail({
     .filter(Boolean)
     .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155">${escapeHtml(item).replaceAll("\n", "<br>")}</p>`)
     .join("");
+  const whatsappDigits = signature?.whatsapp ? signature.whatsapp.replace(/[^\d]/g, "") : "";
+  const zaloId = signature?.zalo ? signature.zalo.replace(/[\s+()\-.]/g, "") : "";
+  const contactLines = signature
+    ? [
+        signature.email ? `<a href="mailto:${escapeHtml(signature.email)}" style="color:#5b6675;text-decoration:none">${escapeHtml(signature.email)}</a>` : "",
+        signature.whatsapp && whatsappDigits
+          ? `WhatsApp: <a href="https://wa.me/${whatsappDigits}" style="color:#285fbf;text-decoration:none">${escapeHtml(signature.whatsapp)}</a>`
+          : signature.whatsapp
+            ? `WhatsApp: ${escapeHtml(signature.whatsapp)}`
+            : "",
+        signature.zalo && zaloId
+          ? `Zalo: <a href="https://zalo.me/${encodeURIComponent(zaloId)}" style="color:#285fbf;text-decoration:none">${escapeHtml(signature.zalo)}</a>`
+          : signature.zalo
+            ? `Zalo: ${escapeHtml(signature.zalo)}`
+            : "",
+        signature.wechat ? `WeChat: ${escapeHtml(signature.wechat)}` : "",
+      ].filter(Boolean)
+    : [];
   const signatureHtml =
     signature && signature.enabled && signature.displayName
-      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#334155"><tr><td><p style="margin:0 0 4px">Kind regards,</p><p style="margin:0;font-size:15px;font-weight:700;color:#142038">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}<p style="margin:0;color:#5b6675">${escapeHtml(signature.email)}${signature.phone ? ` · ${escapeHtml(signature.phone)}` : ""}</p></td></tr></table>`
+      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#334155"><tr><td><p style="margin:0 0 4px">Kind regards,</p><p style="margin:0;font-size:15px;font-weight:700;color:#142038">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}${contactLines.length ? `<p style="margin:2px 0 0;color:#5b6675">${contactLines.join(" &nbsp;·&nbsp; ")}</p>` : ""}</td></tr></table>`
       : "";
   const html = layout({
     title: subject,

@@ -5,7 +5,6 @@ import Image from "next/image";
 import {
   ArrowUpRight,
   CalendarDays,
-  Clock3,
   MapPin,
   Plus,
   X,
@@ -88,9 +87,20 @@ export default function BentoEventCard({
               <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
                 {event.title}
               </span>
-              <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
+              <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
                 <CalendarDays size={14} />
-                {formatEventDate(event.start_date, event.end_date, intlLocale)} -{" "}
+                {formatEventDate(event.start_date, event.end_date, intlLocale)}
+              </span>
+              {event.venue && (
+                <span className="mt-1 block text-sm font-600 text-navy">{event.venue}</span>
+              )}
+              {event.description && (
+                <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted">
+                  {event.description}
+                </span>
+              )}
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
+                <MapPin size={14} className="shrink-0 text-brand" />
                 {event.city}, {event.country}
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
@@ -106,7 +116,7 @@ export default function BentoEventCard({
                 </span>
               ) : null}
               {event.shipping_location ? (
-                <span className={`mt-1 block text-xs font-600 ${event.stock_received ? "text-emerald-700" : "text-amber-800"}`}>
+                <span className="mt-1 block text-xs font-600 text-navy">
                   Ship to: {event.shipping_location.label} · {event.stock_received ? "Paddles received here" : "Send paddles here first"}
                 </span>
               ) : null}
@@ -126,9 +136,7 @@ export default function BentoEventCard({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] ${categoryStyles[event.category]}`}
-            >
+            <span className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] ${categoryStyles[event.category]}`}>
               {categoryLabel}
             </span>
             <span className="rounded-full bg-ice px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-navy">
@@ -143,6 +151,9 @@ export default function BentoEventCard({
           <h3 className="mt-2 font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl">
             {event.title}
           </h3>
+          {event.venue && (
+            <p className="mt-1 text-sm font-600 text-muted">{event.venue}</p>
+          )}
         </div>
         <button
           type="button"
@@ -168,7 +179,13 @@ export default function BentoEventCard({
         </div>
 
         <div className="flex flex-col lg:col-span-5">
-          <div className="space-y-2 text-sm text-muted">
+          {event.description && (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
+              {event.description}
+            </p>
+          )}
+
+          <div className={`${event.description ? "mt-4" : ""} space-y-2 text-sm text-muted`}>
             <p className="flex items-center gap-2">
               <MapPin size={15} className="shrink-0 text-brand" />
               <span className="font-600 text-navy">
@@ -176,12 +193,6 @@ export default function BentoEventCard({
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
             </p>
-            {event.venue && (
-              <p className="flex items-center gap-2">
-                <Clock3 size={15} className="shrink-0 text-brand" />
-                {event.venue}
-              </p>
-            )}
             {typeof event.price_cents === "number" && event.price_cents > 0 && (
               <p className="font-600 text-navy">
                 Participation fee: {formatEuros(event.price_cents, event.currency ?? "EUR")}
@@ -196,37 +207,52 @@ export default function BentoEventCard({
           </div>
 
           {event.shipping_location && (
-            <div className={`mt-4 rounded-xl border p-4 text-xs leading-relaxed ${event.stock_received ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
-              <p className={`font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] ${event.stock_received ? "text-emerald-800" : "text-amber-800"}`}>
+            <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed">
+              <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand">
                 Shipping destination for demo paddles
               </p>
-              <p className="mt-1 font-700 text-navy">{event.shipping_location.label}</p>
-              {event.shipping_location.recipient_name && (
-                <p className="text-navy">{event.shipping_location.recipient_name}</p>
+              <p className="mt-1.5 text-sm font-700 text-navy">{event.shipping_location.label}</p>
+              {event.shipping_coverage && (
+                <p className="mt-1 font-600 text-navy">{event.shipping_coverage}</p>
               )}
-              <p className="text-navy">
-                {[event.shipping_location.address_line1, event.shipping_location.address_line2].filter(Boolean).join(", ")}
+              <div className="mt-2 space-y-0.5 text-navy">
+                {event.shipping_location.recipient_name && (
+                  <p>{event.shipping_location.recipient_name}</p>
+                )}
+                <p>
+                  {[event.shipping_location.address_line1, event.shipping_location.address_line2].filter(Boolean).join(", ")}
+                </p>
+                <p>
+                  {[event.shipping_location.postal_code, event.shipping_location.city, event.shipping_location.address_country].filter(Boolean).join(", ")}
+                </p>
+                {(event.shipping_location.phone || event.shipping_location.email) && (
+                  <p className="text-muted">{[event.shipping_location.phone, event.shipping_location.email].filter(Boolean).join(" · ")}</p>
+                )}
+                {event.shipping_location.instructions && (
+                  <p className="pt-1 text-muted">{event.shipping_location.instructions}</p>
+                )}
+              </div>
+              <p className={`mt-2 font-700 ${event.stock_received ? "text-emerald-700" : "text-navy"}`}>
+                {event.stock_received
+                  ? "Paddles received at this location — you can select events here."
+                  : "Paddles not received at this location yet."}
               </p>
-              <p className="text-navy">
-                {[event.shipping_location.postal_code, event.shipping_location.city, event.shipping_location.address_country].filter(Boolean).join(", ")}
-              </p>
-              {(event.shipping_location.phone || event.shipping_location.email) && (
-                <p className="text-muted">{[event.shipping_location.phone, event.shipping_location.email].filter(Boolean).join(" · ")}</p>
+              {!event.stock_received && (
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="font-700 text-navy">Send demo paddles first</p>
+                  <p className="mt-1 text-muted">
+                    Ship your demo paddles to <strong>{event.shipping_location.label}</strong> using the shipping address above. Event selection unlocks automatically when admin records their receipt. You will then be able to fill in each paddle&apos;s information such as description, image and technical description.
+                  </p>
+                </div>
               )}
-              {event.shipping_location.instructions && (
-                <p className="mt-1 text-navy">{event.shipping_location.instructions}</p>
-              )}
-              <p className={`mt-2 font-700 ${event.stock_received ? "text-emerald-800" : "text-amber-800"}`}>
-                {event.stock_received ? "Paddles received at this location — ready to select." : "Paddles not received here yet — ship them first."}
+              {action && <div className="mt-3 border-t border-line pt-3">{action}</div>}
+              <p className="mt-3 border-t border-line pt-3 text-muted">
+                Note: You can send the paddles you want without restriction on number. Do not send any product other than the paddles you want players to try.
               </p>
             </div>
           )}
 
-          {event.description && (
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted">
-              {event.description}
-            </p>
-          )}
+          {action && !event.shipping_location && <div className="mt-4">{action}</div>}
 
           {event.brands.length > 0 && (
             <div className="mt-5">
@@ -249,8 +275,6 @@ export default function BentoEventCard({
               {event.demoProducts.map((product) => product.name).join(", ")}
             </p>
           )}
-
-          {action && <div className="mt-5">{action}</div>}
 
           {event.external_url && (
             <div className="mt-5">
