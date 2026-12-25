@@ -10,14 +10,12 @@ const initial: CreateContactState = {};
 export default function AddContactForm({
   regions,
   countryOptions,
-  tagOptions,
   staffCountries = [],
   staffList = [],
   autoAssignStaff = false,
 }: {
   regions: RegionRow[];
   countryOptions: string[];
-  tagOptions: string[];
   staffCountries?: string[];
   staffList?: { id: string; email: string; active: boolean }[];
   autoAssignStaff?: boolean;
@@ -97,18 +95,6 @@ export default function AddContactForm({
             <p className="mt-1 text-xs text-muted">10 to 100; 100 = 100+.</p>
           </div>
         )}
-        <div className="sm:col-span-2">
-          <span className="admin-label">Tags (predefined list)</span>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {tagOptions.map((tag) => (
-              <label key={tag} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-600 text-navy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
-                <input type="checkbox" name="tags" value={tag} className="h-3.5 w-3.5 accent-[#285fbf]" />
-                {tag}
-              </label>
-            ))}
-          </div>
-          <p className="mt-1 text-xs text-muted">Base type tag is added automatically. No free-text tags.</p>
-        </div>
         <div className="sm:col-span-2">
           <label className="admin-label" htmlFor="c-message">Message / context</label>
           <textarea id="c-message" name="message" rows={4} className="admin-input" />

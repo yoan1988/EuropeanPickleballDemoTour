@@ -5,7 +5,6 @@ export interface TesterFilters {
   event: string;
   region: string;
   country: string;
-  tag: string;
   from: string;
   to: string;
   brandIds: string[];
@@ -29,7 +28,6 @@ export function parseTesterFilters(params: SearchParamsRecord): TesterFilters {
     event: first(params.event).trim(),
     region: first(params.region).trim(),
     country: first(params.country).trim(),
-    tag: first(params.tag).trim(),
     from: first(params.from).trim(),
     to: first(params.to).trim(),
     brandIds: toBrandIds(params.brand),
@@ -44,7 +42,6 @@ export function testerFiltersFromURLSearchParams(
     event: (params.get("event") ?? "").trim(),
     region: (params.get("region") ?? "").trim(),
     country: (params.get("country") ?? "").trim(),
-    tag: (params.get("tag") ?? "").trim(),
     from: (params.get("from") ?? "").trim(),
     to: (params.get("to") ?? "").trim(),
     brandIds: Array.from(new Set(params.getAll("brand").filter(Boolean))),
@@ -57,7 +54,6 @@ export function testerFiltersToQuery(filters: TesterFilters): string {
   if (filters.event) params.set("event", filters.event);
   if (filters.region) params.set("region", filters.region);
   if (filters.country) params.set("country", filters.country);
-  if (filters.tag) params.set("tag", filters.tag);
   if (filters.from) params.set("from", filters.from);
   if (filters.to) params.set("to", filters.to);
   for (const id of filters.brandIds) params.append("brand", id);
@@ -81,7 +77,6 @@ export function filterTesters(
     }
     if (filters.region && tester.region !== filters.region) return false;
     if (filters.country && tester.country !== filters.country) return false;
-    if (filters.tag && !(tester.tags ?? []).includes(filters.tag)) return false;
 
     const submittedDate = tester.created_at.slice(0, 10);
     if (filters.from && submittedDate < filters.from) return false;

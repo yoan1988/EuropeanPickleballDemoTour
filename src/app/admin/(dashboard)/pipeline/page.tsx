@@ -4,7 +4,6 @@ import { CalendarCheck, ChevronDown, ExternalLink, Plus } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getPipelineEnquiries,
-  getKnownTags,
   getStaffList,
   type PipelineFilters,
 } from "@/lib/admin-crm";
@@ -89,16 +88,14 @@ export default async function AdminPipelinePage({
     status,
     region: pick("region"),
     country: pick("country"),
-    tag: pick("tag"),
     from,
     to,
     nextAction,
     staff: staffFilter,
   };
-  const [enquiries, regions, tags, countryOptions] = await Promise.all([
+  const [enquiries, regions, countryOptions] = await Promise.all([
     getPipelineEnquiries(context, filters),
     getRegions(),
-    getKnownTags(),
     getStaffCountryOptions(),
   ]);
   const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
@@ -108,7 +105,6 @@ export default async function AdminPipelinePage({
     status !== "all",
     Boolean(filters.region),
     Boolean(filters.country),
-    Boolean(filters.tag),
     period !== "all",
     Boolean(nextAction),
     context.role === "admin" && staffFilter !== "all",
@@ -192,13 +188,6 @@ export default async function AdminPipelinePage({
         { value: "month", label: "This month" },
       ],
     },
-    {
-      name: "tag",
-      label: "Tag",
-      type: "chips",
-      value: filters.tag ?? "",
-      options: [{ value: "", label: "All tags" }, ...tags.map((tag) => ({ value: tag, label: tag }))],
-    },
   ];
 
   return (
@@ -207,7 +196,7 @@ export default async function AdminPipelinePage({
         <div>
           <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Lead follow-up</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Pipeline</h1>
-          <p className="mt-2 text-sm text-muted">Every new enquiry arrives as Not done. Update status, set next action dates, open records for notes and tags.</p>
+          <p className="mt-2 text-sm text-muted">Every new enquiry arrives as Not done. Update status, set next action dates, open records for notes.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/enquiries" className="btn btn-secondary btn-sm">Enquiries inbox</Link>
@@ -303,14 +292,6 @@ export default async function AdminPipelinePage({
                             Participants: {enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants}
                           </p>
                         )}
-                        {(enquiry.tags ?? []).length > 0 && (
-                          <div className="mt-2 flex flex-wrap gap-1">
-                            {(enquiry.tags ?? []).map((tag) => (
-                              <span key={tag} className="rounded-full bg-ice px-2 py-0.5 text-[0.62rem] font-600 text-navy">{tag}</span>
-                            ))}
-                          </div>
-                        )}
-
                         <form action={updateEnquiryNextAction} className="mt-3 rounded-lg border border-line bg-ice/60 p-2.5">
                           <input type="hidden" name="id" value={enquiry.id} />
                           <label htmlFor={`next-${enquiry.id}`} className="block text-[0.62rem] font-700 uppercase tracking-[0.1em] text-muted">
@@ -358,7 +339,7 @@ export default async function AdminPipelinePage({
 
                         <div className="mt-3 flex flex-col gap-2">
                           <Link href={`/admin/enquiries/${enquiry.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
-                            Edit record, notes & tags <ExternalLink size={13} />
+                            Edit record & notes <ExternalLink size={13} />
                           </Link>
                           <form action={quickUpdateEnquiryStatus} className="flex items-center gap-1.5">
                             <input type="hidden" name="id" value={enquiry.id} />

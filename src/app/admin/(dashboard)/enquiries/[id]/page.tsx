@@ -6,13 +6,11 @@ import { requireStaffContext } from "@/lib/auth";
 import {
   getScopedEnquiry,
   getContactNotes,
-  getKnownTags,
   getStaffList,
 } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import {
   addContactNote,
-  updateContactTags,
   updateEnquiry,
 } from "@/actions/admin-enquiries";
 import { deleteEnquiry } from "@/actions/admin-enquiries";
@@ -56,10 +54,9 @@ export default async function AdminEnquiryDetailPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const enquiry = await getScopedEnquiry(context, id);
   if (!enquiry) notFound();
-  const [notes, regions, knownTags, emails, staffList] = await Promise.all([
+  const [notes, regions, emails, staffList] = await Promise.all([
     getContactNotes("enquiry", id),
     getRegions(),
-    getKnownTags(),
     getContactEmails("enquiry", id, 20, context),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
@@ -304,24 +301,6 @@ export default async function AdminEnquiryDetailPage({
                 This record is assigned to you. Only admin and you can see it.
               </p>
             )}
-          </section>
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-            <h2 className="font-display text-xl font-800 uppercase text-navy">Tags</h2>
-            <form action={updateContactTags} className="mt-4">
-              <input type="hidden" name="source" value="enquiry" />
-              <input type="hidden" name="id" value={enquiry.id} />
-              <p className="text-xs text-muted">Base type tag: <strong className="text-navy">{enquiry.type}</strong> (kept automatically).</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {knownTags.map((tag) => (
-                  <label key={tag} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-600 text-navy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
-                    <input type="checkbox" name="tags" value={tag} defaultChecked={(enquiry.tags ?? []).includes(tag)} className="h-3.5 w-3.5 accent-[#285fbf]" />
-                    {tag}
-                  </label>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-muted">Predefined list only - no free-text tags.</p>
-              <button type="submit" className="btn btn-secondary btn-sm mt-3">Save tags</button>
-            </form>
           </section>
           <section className="rounded-2xl border border-line bg-white p-5 text-sm shadow-soft">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Record info</h2>

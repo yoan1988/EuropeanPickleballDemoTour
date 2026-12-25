@@ -4,7 +4,6 @@ import { Inbox, Trash2, ExternalLink } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getPipelineEnquiries,
-  getKnownTags,
   getStaffCountryOptions,
   getStaffList,
   type PipelineFilters,
@@ -70,23 +69,21 @@ export default async function AdminEnquiriesPage({
     status,
     region: pick("region"),
     country: pick("country"),
-    tag: pick("tag"),
     from,
     to,
   };
   const q = pick("q").toLowerCase();
-  const [all, response, regions, knownTags, countryOptions, staffList] = await Promise.all([
+  const [all, response, regions, countryOptions, staffList] = await Promise.all([
     getPipelineEnquiries(context, {}),
     getPipelineEnquiries(context, filters),
     getRegions(),
-    getKnownTags(),
     getStaffCountryOptions(),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
   const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
   const filtered = q
     ? response.filter((item) =>
-        [item.contact_name, item.email, item.organization ?? "", item.role_title ?? "", item.city ?? "", item.country ?? "", item.message, ...(item.tags ?? [])]
+        [item.contact_name, item.email, item.organization ?? "", item.role_title ?? "", item.city ?? "", item.country ?? "", item.message]
           .join(" ")
           .toLowerCase()
           .includes(q),
@@ -119,7 +116,6 @@ export default async function AdminEnquiriesPage({
     status !== "all",
     Boolean(filters.region),
     Boolean(filters.country),
-    Boolean(filters.tag),
     period !== "all",
   ].filter(Boolean).length;
   const filterFields: AdminFilterField[] = [
@@ -143,7 +139,6 @@ export default async function AdminEnquiriesPage({
       { value: "30d", label: "Last 30 days" },
       { value: "month", label: "This month" },
     ] },
-    { name: "tag", label: "Tag", type: "chips", value: filters.tag ?? "", options: knownTags.map((tag) => ({ value: tag, label: tag })) },
   ];
 
   return (
@@ -239,9 +234,6 @@ export default async function AdminEnquiriesPage({
                 {enquiry.preferred_dates && <span>Preferred dates: {enquiry.preferred_dates}</span>}
                 {enquiry.website && <span>Website: {enquiry.website}</span>}
                 {enquiry.instagram && <span>Instagram: {enquiry.instagram}</span>}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1">
-                {(enquiry.tags ?? []).map((tag) => <span key={tag} className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-600 text-navy">{tag}</span>)}
               </div>
               <div className="mt-4 rounded-xl bg-ice p-4">
                 <p className="text-[0.68rem] font-700 uppercase tracking-[0.14em] text-muted">Message</p>

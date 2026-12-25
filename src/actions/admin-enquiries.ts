@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getKnownTags, getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
+import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
 import { isEmail, isValidDateString } from "@/lib/validation";
 import { isValidNextActionTime } from "@/lib/next-action";
 import { getRegions } from "@/lib/regions";
@@ -16,20 +16,6 @@ const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
-}
-
-function normalizeTags(
-  values: string[],
-  category: string,
-  allowed: string[],
-): string[] {
-  const tags = new Set<string>([category]);
-  for (const item of values) {
-    const tag = item.trim().toLowerCase();
-    if (allowed.includes(tag)) tags.add(tag);
-    if (tags.size >= 20) break;
-  }
-  return Array.from(tags);
 }
 
 function revalidateContactPaths(source: "enquiry" | "tester", id: string) {
@@ -121,7 +107,6 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
     participants = parsed;
   }
 
-  const allowedTags = await getKnownTags();
   const { error } = await admin
     .from("enquiries")
     .update({
@@ -141,13 +126,6 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       next_action_date: nextActionDate,
       next_action_time: nextActionTime,
       status,
-      tags: normalizeTags(
-        (existing.tags ?? []).filter(
-          (tag) => tag !== existing.type && allowedTags.includes(tag),
-        ),
-        type,
-        allowedTags,
-      ),
     })
     .eq("id", id);
   if (error) {
@@ -214,27 +192,6 @@ export async function updateEnquiryStatus(formData: FormData): Promise<void> {
 
 export async function quickUpdateEnquiryStatus(formData: FormData): Promise<void> {
   await updateEnquiryStatus(formData);
-}
-
-export async function updateContactTags(formData: FormData): Promise<void> {
-  const context = await requireStaffContext();
-  const source = value(formData, "source") === "tester" ? "tester" : "enquiry";
-  const id = value(formData, "id");
-  const selectedTags = formData.getAll("tags").map((item) => String(item));
-  const record =
-    source === "tester"
-      ? await getScopedTester(context, id)
-      : await getScopedEnquiry(context, id);
-  if (!record) return;
-  const category = source === "tester" ? "tester" : (record as { type: string }).type;
-  const tags = normalizeTags(selectedTags, category, await getKnownTags());
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from(source === "tester" ? "testers" : "enquiries")
-    .update({ tags })
-    .eq("id", id);
-  if (error) console.error("Failed to update tags:", error.message);
-  revalidateContactPaths(source, id);
 }
 
 export async function addContactNote(formData: FormData): Promise<void> {
@@ -315,7 +272,6 @@ export async function createContact(
   const preferredDates = value(formData, "preferred_dates");
   const message = value(formData, "message");
   const rawParticipants = value(formData, "estimated_participants");
-  const selectedTags = formData.getAll("tags").map((item) => String(item));
   const requestedStaffId = value(formData, "assigned_staff_id");
 
   if (!TYPES.includes(type)) return { error: "Select a contact type." };
@@ -371,7 +327,6 @@ export async function createContact(
       message: message.slice(0, 5000),
       estimated_participants: participants,
       next_action_date: null,
-      tags: normalizeTags(selectedTags, type, await getKnownTags()),
       status: "new",
       locale: "en",
       consent: false,

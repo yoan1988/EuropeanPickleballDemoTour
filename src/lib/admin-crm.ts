@@ -8,7 +8,6 @@ export interface PipelineFilters {
   status?: EnquiryStatus | "all";
   region?: string;
   country?: string;
-  tag?: string;
   from?: string;
   to?: string;
   nextAction?: "overdue" | "today" | "upcoming" | "none";
@@ -22,7 +21,6 @@ export interface ContactFilters {
   status?: string;
   region?: string;
   country?: string;
-  tag?: string;
   from?: string;
   to?: string;
   brand?: string;
@@ -45,7 +43,6 @@ export interface ContactDirectoryRow {
   city: string | null;
   website: string | null;
   status: string | null;
-  tags: string[] | null;
   estimated_participants: number | null;
   created_at: string;
   locale: string | null;
@@ -81,7 +78,6 @@ export async function getPipelineEnquiries(
   if (filters.status && filters.status !== "all") query = query.eq("status", filters.status);
   if (filters.region) query = query.eq("region", filters.region);
   if (filters.country) query = query.eq("country", filters.country);
-  if (filters.tag) query = query.contains("tags", [filters.tag]);
   const today = new Date().toISOString().slice(0, 10);
   if (filters.nextAction === "overdue") {
     query = query.lt("next_action_date", today).neq("status", "done");
@@ -139,7 +135,6 @@ export async function getContactDirectory(
   }
   if (filters.region) query = query.eq("region", filters.region);
   if (filters.country) query = query.eq("country", filters.country);
-  if (filters.tag) query = query.contains("tags", [filters.tag]);
   const from = dateBoundary(filters.from);
   const to = dateBoundary(filters.to, true);
   if (from) query = query.gte("created_at", from);
@@ -227,19 +222,6 @@ export async function getContactNotes(source: "enquiry" | "tester", id: string) 
     body: string;
     created_at: string;
   }[];
-}
-
-export async function getKnownTags(): Promise<string[]> {
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("contact_tags")
-    .select("name")
-    .order("sort_order", { ascending: true });
-  if (error) {
-    console.error("Failed to load tags:", error.message);
-    return [];
-  }
-  return ((data ?? []) as { name: string }[]).map((row) => row.name);
 }
 
 export async function getStaffList(): Promise<StaffAccount[]> {

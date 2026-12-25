@@ -12,7 +12,7 @@ import { requireStaffContext } from "@/lib/auth";
 import { filterScopedRows } from "@/lib/admin-scope";
 import { getAdminBrands } from "@/lib/data";
 import { getAdminTesters, getEventOptions } from "@/lib/brand-portal";
-import { getKnownTags, getStaffCountryOptions } from "@/lib/admin-crm";
+import { getStaffCountryOptions } from "@/lib/admin-crm";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { getRegions } from "@/lib/regions";
 import { formatDateTime, formatShortDate } from "@/lib/format";
@@ -56,12 +56,11 @@ export default async function AdminTestersPage({
   }
   const params = { ...rawParams, ...(from ? { from } : {}), ...(to ? { to } : {}) };
   const filters = parseTesterFilters(params);
-  const [rawTesters, brands, events, regions, knownTags, countryOptions] = await Promise.all([
+  const [rawTesters, brands, events, regions, countryOptions] = await Promise.all([
     getAdminTesters(),
     getAdminBrands(),
     getEventOptions(),
     getRegions(),
-    getKnownTags(),
     getStaffCountryOptions(),
   ]);
   const allTesters = filterScopedRows(context, rawTesters);
@@ -83,7 +82,6 @@ export default async function AdminTestersPage({
     Boolean(filters.country),
     period !== "all",
     filters.brandIds.length > 0,
-    Boolean(filters.tag),
   ].filter(Boolean).length;
   const filterFields: AdminFilterField[] = [
     { name: "q", label: "Search", type: "search", value: filters.q, placeholder: "Name, email, phone, city, country, event, brand...", wide: true },
@@ -110,10 +108,6 @@ export default async function AdminTestersPage({
     { name: "brand", label: "Brand", type: "chips", value: filters.brandIds[0] ?? "", options: [
       { value: "", label: "All brands" },
       ...brands.map((brand) => ({ value: brand.id, label: brand.name })),
-    ] },
-    { name: "tag", label: "Tag", type: "chips", value: filters.tag, options: [
-      { value: "", label: "All tags" },
-      ...knownTags.map((tag) => ({ value: tag, label: tag })),
     ] },
   ];
 
@@ -238,12 +232,6 @@ export default async function AdminTestersPage({
                   {tester.brand_ids
                     .map((id) => brandNames.get(id) ?? "Brand")
                     .join(", ")}
-                </p>
-                <p className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
-                  <span className="font-700 text-muted">Tags:</span>
-                  {(tester.tags ?? []).map((tag) => (
-                    <span key={tag} className="rounded-full bg-white px-2 py-0.5 text-[0.65rem] font-600 text-navy">{tag}</span>
-                  ))}
                 </p>
               </div>
             </article>

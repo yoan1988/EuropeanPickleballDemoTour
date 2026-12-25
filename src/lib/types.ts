@@ -126,7 +126,6 @@ export interface Enquiry {
   next_action_time?: string | null;
   assigned_staff_id?: string | null;
   assigned_at?: string | null;
-  tags?: string[];
   website: string | null;
   instagram: string | null;
   preferred_dates: string | null;
@@ -217,7 +216,6 @@ export interface Tester {
   country: string;
   region?: string | null;
   city: string;
-  tags?: string[];
   brand_ids: string[];
   event_id: string | null;
   locale?: string;

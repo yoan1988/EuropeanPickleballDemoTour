@@ -164,7 +164,6 @@ async function handleEnquiry(
     preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
     message: message.slice(0, 5000),
     estimated_participants: type === "club" ? Number(rawParticipants) : null,
-    tags: [type],
     status: "new",
     locale,
     consent: true,

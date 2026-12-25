@@ -3,10 +3,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, ExternalLink, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
-import { getEmailContactDetails, getScopedEmailMessage } from "@/lib/email-log";
-import { getScopedEnquiry, getScopedTester, getStaffList } from "@/lib/admin-crm";
+import {
+  getComposeContacts,
+  getEmailContactDetails,
+  getScopedEmailMessage,
+} from "@/lib/email-log";
+import {
+  getScopedEnquiry,
+  getScopedTester,
+  getStaffCountryOptions,
+  getStaffList,
+} from "@/lib/admin-crm";
+import { getRegions } from "@/lib/regions";
 import {
   assignIncomingEmail,
+  attachEmailToContact,
+  createContactFromEmail,
   deleteEmailMessage,
   replyToEmail,
 } from "@/actions/emails";
@@ -21,6 +33,11 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Write a message and a subject (max 5000 characters).",
   send: "The email could not be sent. Please check Resend configuration and try again.",
   assign: "Could not update the email assignment. Please try again.",
+  has_contact: "This email already has an attached contact.",
+  attach: "Could not attach the contact to this email. Please try again.",
+  contact_invalid: "Check the contact fields: type, name, valid email, region and country are required.",
+  contact_scope: "This region/country is outside your assigned staff scope.",
+  contact_save: "Could not create the contact. Please try again.",
 };
 
 export default async function AdminEmailDetailPage({
@@ -28,7 +45,7 @@ export default async function AdminEmailDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ sent?: string; assigned?: string; error?: string }>;
+  searchParams: Promise<{ sent?: string; assigned?: string; attached?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -40,6 +57,19 @@ export default async function AdminEmailDetailPage({
       : Promise.resolve(null),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
+  const attachableContacts = contact ? [] : await getComposeContacts(context);
+  const allRegions = contact ? [] : await getRegions();
+  const countryOptions = contact ? [] : await getStaffCountryOptions();
+  const allowedRegions =
+    context.role === "staff"
+      ? allRegions.filter((region) => (context.staff?.regions ?? []).includes(region.code))
+      : allRegions;
+  const datalistCountries =
+    context.role === "staff" && (context.staff?.countries?.length ?? 0) > 0
+      ? context.staff?.countries ?? []
+      : countryOptions;
+  const suggestedContactName =
+    message.from_name || message.from_email.split("@")[0] || "Contact";
 
   let contactAccessible = false;
   if (contact) {
@@ -96,6 +126,7 @@ export default async function AdminEmailDetailPage({
 
       {query.sent && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Reply sent from hello@pickleballdemotour.com and attached to the contact.</p>}
       {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email assignment saved.</p>}
+      {query.attached && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email attached to the contact.</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {ERROR_MESSAGES[query.error] ?? "Something went wrong. Please try again."}
@@ -228,9 +259,93 @@ export default async function AdminEmailDetailPage({
                 )}
               </div>
             ) : (
-              <p className="mt-4 text-sm text-muted">
-                {message.contact_id ? "The attached contact record is not available." : "No contact matched this email address."}
-              </p>
+              <div className="mt-4 space-y-3">
+                <p className="text-sm text-muted">
+                  {message.contact_id
+                    ? "The attached contact record is not available."
+                    : "No contact matched this email address. Attach it to an existing contact or create a new one."}
+                </p>
+                {!message.contact_id && (
+                  <>
+                    <details className="rounded-xl border border-line p-3">
+                      <summary className="cursor-pointer text-sm font-700 text-navy">Attach to existing contact</summary>
+                      {attachableContacts.length === 0 ? (
+                        <p className="mt-3 text-xs text-muted">No contacts are available in your scope.</p>
+                      ) : (
+                        <form action={attachEmailToContact} className="mt-3 space-y-2">
+                          <input type="hidden" name="email_id" value={message.id} />
+                          <label className="admin-label" htmlFor="attach-contact">Existing contact</label>
+                          <select id="attach-contact" name="contact" required defaultValue="" className="admin-input">
+                            <option value="">Select a contact...</option>
+                            {attachableContacts.map((item) => (
+                              <option key={item.value} value={item.value}>{item.label}</option>
+                            ))}
+                          </select>
+                          <button type="submit" className="btn btn-primary btn-sm">Attach contact</button>
+                        </form>
+                      )}
+                    </details>
+                    <details className="rounded-xl border border-line p-3">
+                      <summary className="cursor-pointer text-sm font-700 text-navy">Create new contact</summary>
+                      <form action={createContactFromEmail} className="mt-3 space-y-3">
+                        <input type="hidden" name="email_id" value={message.id} />
+                        <div>
+                          <label className="admin-label" htmlFor="ec-type">Type *</label>
+                          <select id="ec-type" name="type" defaultValue="other" className="admin-input">
+                            <option value="brand">Brand</option>
+                            <option value="club">Club & organizer</option>
+                            <option value="player">Player</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="admin-label" htmlFor="ec-name">Contact name *</label>
+                          <input id="ec-name" name="contact_name" required defaultValue={suggestedContactName} className="admin-input" />
+                        </div>
+                        <div>
+                          <label className="admin-label" htmlFor="ec-email">Email *</label>
+                          <input id="ec-email" name="email" type="email" required defaultValue={message.from_email} className="admin-input" />
+                        </div>
+                        <div>
+                          <label className="admin-label" htmlFor="ec-org">Organization</label>
+                          <input id="ec-org" name="organization" className="admin-input" />
+                        </div>
+                        <div>
+                          <label className="admin-label" htmlFor="ec-region">Region *</label>
+                          <select id="ec-region" name="region" required defaultValue="" className="admin-input">
+                            <option value="">Select region</option>
+                            {allowedRegions.map((region) => (
+                              <option key={region.code} value={region.code}>{region.name}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="admin-label" htmlFor="ec-country">Country *</label>
+                          <input id="ec-country" name="country" required list="ec-countries" className="admin-input" />
+                          <datalist id="ec-countries">
+                            {datalistCountries.map((country) => <option key={country} value={country} />)}
+                          </datalist>
+                          {context.role === "staff" && (context.staff?.countries?.length ?? 0) > 0 && (
+                            <p className="mt-1 text-xs text-muted">Allowed countries: {(context.staff?.countries ?? []).join(", ")}</p>
+                          )}
+                        </div>
+                        <div>
+                          <label className="admin-label" htmlFor="ec-city">City</label>
+                          <input id="ec-city" name="city" className="admin-input" />
+                        </div>
+                        <p className="text-xs leading-relaxed text-muted">
+                          {context.role === "staff"
+                            ? "This contact will be assigned to you and admin automatically."
+                            : assignedStaffEmail
+                              ? `This contact will be assigned to admin + ${assignedStaffEmail}.`
+                              : "This contact will be visible to admin only. You can assign it to a staff member later."}
+                        </p>
+                        <button type="submit" className="btn btn-primary btn-sm">Create contact &amp; attach</button>
+                      </form>
+                    </details>
+                  </>
+                )}
+              </div>
             )}
           </section>
           <section className="rounded-2xl border border-line bg-white p-5 text-xs text-muted shadow-soft">

@@ -11,6 +11,8 @@ import {
 import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
 import { sendAdminReplyEmail } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getRegions } from "@/lib/regions";
+import { scopeAllowed } from "@/lib/admin-scope";
 import { isEmail } from "@/lib/validation";
 
 function value(formData: FormData, key: string): string {
@@ -186,4 +188,143 @@ export async function deleteEmailMessage(formData: FormData): Promise<void> {
   if (error) console.error("Failed to delete email message:", error.message);
   revalidatePath("/admin/emails");
   redirect("/admin/emails?deleted=1");
+}
+
+
+const CONTACT_TYPES = ["brand", "club", "player", "other"] as const;
+
+export async function attachEmailToContact(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const emailId = value(formData, "email_id");
+  const rawContact = value(formData, "contact");
+  const message = await getScopedEmailMessage(context, emailId);
+  if (!message) redirect("/admin/emails");
+  if (message.contact_id) redirect(`/admin/emails/${emailId}?error=has_contact`);
+
+  const separator = rawContact.indexOf(":");
+  const source = separator > 0 ? rawContact.slice(0, separator) : "";
+  const contactId = separator > 0 ? rawContact.slice(separator + 1) : "";
+  if (
+    !contactId ||
+    (source !== "enquiry" && source !== "tester" && source !== "brand")
+  ) {
+    redirect(`/admin/emails/${emailId}?error=contact`);
+  }
+  const contact: EmailContact = { source, id: contactId };
+  if (!(await staffCanUseContact(context, contact))) {
+    redirect(`/admin/emails/${emailId}?error=contact`);
+  }
+  const details = await getEmailContactDetails(contact);
+  if (!details) redirect(`/admin/emails/${emailId}?error=contact`);
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("email_messages")
+    .update({ contact_source: contact.source, contact_id: contact.id })
+    .eq("id", emailId);
+  if (error) {
+    console.error("Failed to attach email to contact:", error.message);
+    redirect(`/admin/emails/${emailId}?error=attach`);
+  }
+  revalidatePath("/admin/emails");
+  revalidatePath(`/admin/emails/${emailId}`);
+  revalidatePath(details.href);
+  redirect(`/admin/emails/${emailId}?attached=1`);
+}
+
+export async function createContactFromEmail(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const emailId = value(formData, "email_id");
+  const message = await getScopedEmailMessage(context, emailId);
+  if (!message) redirect("/admin/emails");
+  if (message.contact_id) redirect(`/admin/emails/${emailId}?error=has_contact`);
+
+  const type = value(formData, "type");
+  const contactName = value(formData, "contact_name");
+  const email = value(formData, "email").toLowerCase();
+  const organization = value(formData, "organization");
+  const region = value(formData, "region");
+  const country = value(formData, "country");
+  const city = value(formData, "city");
+
+  if (
+    !(CONTACT_TYPES as readonly string[]).includes(type) ||
+    contactName.length < 2 ||
+    !isEmail(email) ||
+    !region ||
+    !country
+  ) {
+    redirect(`/admin/emails/${emailId}?error=contact_invalid`);
+  }
+  const regions = await getRegions();
+  if (!regions.some((item) => item.code === region)) {
+    redirect(`/admin/emails/${emailId}?error=contact_invalid`);
+  }
+  if (!scopeAllowed(context, { region, country })) {
+    redirect(`/admin/emails/${emailId}?error=contact_scope`);
+  }
+
+  const admin = createAdminClient();
+  let assignedStaffId: string | null = null;
+  if (context.role === "staff") {
+    if (!context.staff?.id) redirect(`/admin/emails/${emailId}?error=contact_save`);
+    assignedStaffId = context.staff.id;
+  } else if (message.assigned_staff_id) {
+    const { data: staff } = await admin
+      .from("staff_users")
+      .select("id")
+      .eq("id", message.assigned_staff_id)
+      .eq("active", true)
+      .maybeSingle();
+    assignedStaffId = staff ? message.assigned_staff_id : null;
+  }
+
+  const now = new Date().toISOString();
+  const { data: inserted, error } = await admin
+    .from("enquiries")
+    .insert({
+      type,
+      contact_name: contactName.slice(0, 200),
+      email: email.slice(0, 254),
+      organization: organization ? organization.slice(0, 200) : null,
+      region,
+      country: country.slice(0, 120),
+      city: city ? city.slice(0, 120) : null,
+      message: `Email from ${message.from_email}${message.subject ? ` — ${message.subject}` : ""}`.slice(0, 5000),
+      estimated_participants: null,
+      next_action_date: null,
+      next_action_time: null,
+      status: "new",
+      locale: "en",
+      consent: false,
+      consent_at: null,
+      ip_hash: "email-inbound",
+      user_agent: "email-contact",
+      entry_source: context.role === "admin" ? "admin" : "staff",
+      created_by_email: context.user.email ?? null,
+      assigned_staff_id: assignedStaffId,
+      assigned_at: assignedStaffId ? now : null,
+    })
+    .select("id")
+    .single();
+  if (error || !inserted) {
+    console.error("Failed to create contact from email:", error?.message);
+    redirect(`/admin/emails/${emailId}?error=contact_save`);
+  }
+  const newId = (inserted as { id: string }).id;
+  const { error: attachError } = await admin
+    .from("email_messages")
+    .update({ contact_source: "enquiry", contact_id: newId })
+    .eq("id", emailId);
+  if (attachError) {
+    console.error("Failed to attach new contact to email:", attachError.message);
+    redirect(`/admin/emails/${emailId}?error=attach`);
+  }
+  revalidatePath("/admin/emails");
+  revalidatePath(`/admin/emails/${emailId}`);
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/pipeline");
+  revalidatePath("/admin/contacts");
+  revalidatePath(`/admin/enquiries/${newId}`);
+  redirect(`/admin/emails/${emailId}?attached=1`);
 }

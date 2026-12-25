@@ -4,7 +4,6 @@ import { ExternalLink } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getContactDirectory,
-  getKnownTags,
   getStaffList,
   type ContactFilters,
 } from "@/lib/admin-crm";
@@ -60,7 +59,6 @@ export default async function AdminContactsPage({
     status: pick("status"),
     region: pick("region"),
     country: pick("country"),
-    tag: pick("tag"),
     from,
     to,
     brand: pick("brand"),
@@ -68,10 +66,9 @@ export default async function AdminContactsPage({
     minParticipants: pick("min"),
     page: Number(pick("page")) || 1,
   };
-  const [directory, regions, tags, brands, events, countryOptions, staffList] = await Promise.all([
+  const [directory, regions, brands, events, countryOptions, staffList] = await Promise.all([
     getContactDirectory(context, filters),
     getRegions(),
-    getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
     getStaffCountryOptions(),
@@ -85,7 +82,6 @@ export default async function AdminContactsPage({
       status: filters.status,
       region: filters.region,
       country: filters.country,
-      tag: filters.tag,
       period: period === "all" ? "" : period,
       brand: filters.brand,
       event: filters.event,
@@ -102,7 +98,6 @@ export default async function AdminContactsPage({
     Boolean(filters.status),
     Boolean(filters.region),
     Boolean(filters.country),
-    Boolean(filters.tag),
     period !== "all",
     Boolean(filters.brand),
     Boolean(filters.event),
@@ -154,7 +149,6 @@ export default async function AdminContactsPage({
       { value: "50", label: "50+" },
       { value: "100", label: "100+" },
     ] },
-    { name: "tag", label: "Tag", type: "chips", value: filters.tag ?? "", options: [{ value: "", label: "All tags" }, ...tags.map((tag) => ({ value: tag, label: tag }))] },
   ];
 
   return (
@@ -164,7 +158,7 @@ export default async function AdminContactsPage({
           <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Central database</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Contacts</h1>
           <p className="mt-2 text-sm text-muted">
-            All enquiries and testers in one searchable directory. Open a record to edit details, notes and tags.
+            All enquiries and testers in one searchable directory. Open a record to edit details and notes.
           </p>
         </div>
         <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
@@ -194,14 +188,13 @@ export default async function AdminContactsPage({
           <p className="px-6 py-12 text-center text-sm text-muted">No contacts match these filters.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1300px] text-left text-sm">
+            <table className="w-full min-w-[1200px] text-left text-sm">
               <thead className="bg-ice font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-3">Contact</th>
                   <th className="px-4 py-3">Source / Type</th>
                   <th className="px-4 py-3">Location</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Tags</th>
                   <th className="px-4 py-3">Details</th>
                   <th className="px-4 py-3">Created</th>
                   <th className="px-4 py-3">Assignment</th>
@@ -227,13 +220,6 @@ export default async function AdminContactsPage({
                     </td>
                     <td className="px-4 py-3 text-xs text-navy">
                       {row.status ? STATUS_LABELS[row.status] ?? row.status : "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex max-w-[180px] flex-wrap gap-1">
-                        {(row.tags ?? []).map((tag) => (
-                          <span key={tag} className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-600 text-navy">{tag}</span>
-                        ))}
-                      </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted">
                       {row.event_title && <span className="block">Event: {row.event_title}</span>}

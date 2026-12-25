@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
-import { getContactNotes, getKnownTags, getScopedTester } from "@/lib/admin-crm";
+import { getContactNotes, getScopedTester } from "@/lib/admin-crm";
 import { getAdminBrands } from "@/lib/data";
 import { getEventOptions } from "@/lib/brand-portal";
-import { addContactNote, updateContactTags } from "@/actions/admin-enquiries";
+import { addContactNote } from "@/actions/admin-enquiries";
 import { deleteTester } from "@/actions/testers";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactEmails from "@/components/admin/ContactEmails";
@@ -25,9 +25,8 @@ export default async function AdminTesterDetailPage({
   const { id } = await params;
   const tester = await getScopedTester(context, id);
   if (!tester) notFound();
-  const [notes, knownTags, brands, events, emails] = await Promise.all([
+  const [notes, brands, events, emails] = await Promise.all([
     getContactNotes("tester", id),
-    getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
     getContactEmails("tester", id, 20, context),
@@ -97,24 +96,6 @@ export default async function AdminTesterDetailPage({
         </div>
 
         <div className="space-y-6 xl:col-span-4">
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-            <h2 className="font-display text-xl font-800 uppercase text-navy">Tags</h2>
-            <form action={updateContactTags} className="mt-4">
-              <input type="hidden" name="source" value="tester" />
-              <input type="hidden" name="id" value={tester.id} />
-              <p className="text-xs text-muted">Base type tag: <strong className="text-navy">tester</strong> (kept automatically).</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {knownTags.map((tag) => (
-                  <label key={tag} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-600 text-navy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
-                    <input type="checkbox" name="tags" value={tag} defaultChecked={(tester.tags ?? []).includes(tag)} className="h-3.5 w-3.5 accent-[#285fbf]" />
-                    {tag}
-                  </label>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-muted">Predefined list only - no free-text tags.</p>
-              <button type="submit" className="btn btn-secondary btn-sm mt-3">Save tags</button>
-            </form>
-          </section>
           <section className="rounded-2xl border border-line bg-white p-5 text-sm shadow-soft">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Record info</h2>
             <dl className="mt-3 space-y-2 text-xs">
