@@ -23,6 +23,8 @@ function revalidateBilling() {
   revalidatePath("/brand-portal/how-it-works");
   revalidatePath("/admin/invoices");
   revalidatePath("/admin/events");
+  revalidatePath("/");
+  revalidatePath("/brands");
 }
 
 async function notifyInvoiceRequest(brandId: string, titles: string[]) {

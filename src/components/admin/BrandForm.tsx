@@ -193,6 +193,62 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
+          Invoicing details
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Required for quotes and invoices. These details appear as “Bill To” on every PDF for this brand.
+        </p>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div>
+            <label className="admin-label" htmlFor="brand-legal-name">Legal entity name *</label>
+            <input id="brand-legal-name" name="legal_name" required defaultValue={brand?.legal_name ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="legal_name" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-vat">VAT / tax number</label>
+            <input id="brand-vat" name="vat_number" defaultValue={brand?.vat_number ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="vat_number" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="brand-billing-address">Billing address *</label>
+            <input id="brand-billing-address" name="billing_address" required defaultValue={brand?.billing_address ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="billing_address" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-city">Billing city *</label>
+            <input id="brand-billing-city" name="billing_city" required defaultValue={brand?.billing_city ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="billing_city" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-postal">Postal code</label>
+            <input id="brand-billing-postal" name="billing_postal_code" defaultValue={brand?.billing_postal_code ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="billing_postal_code" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-country">Billing country *</label>
+            <input id="brand-billing-country" name="billing_country" required defaultValue={brand?.billing_country ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="billing_country" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-registration">Registration number</label>
+            <input id="brand-registration" name="registration_number" defaultValue={brand?.registration_number ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="registration_number" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-contact">Billing contact name</label>
+            <input id="brand-billing-contact" name="billing_contact_name" defaultValue={brand?.billing_contact_name ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="billing_contact_name" />
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="brand-billing-email">Billing email</label>
+            <input id="brand-billing-email" name="billing_email" type="email" defaultValue={brand?.billing_email ?? ""} className="admin-input" />
+            <FieldError errors={state.fieldErrors} name="billing_email" />
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
           Brand logo
         </h2>
         <p className="mt-1 text-sm text-muted">

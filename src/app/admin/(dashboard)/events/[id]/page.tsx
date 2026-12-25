@@ -7,6 +7,8 @@ import EventForm from "@/components/admin/EventForm";
 import { getAdminBrands, getAdminEvent } from "@/lib/data";
 import { getAdminApprovedProducts } from "@/lib/brand-portal";
 import { getMarketCountries, getEventPricingData } from "@/lib/event-pricing";
+import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
+import { formatEuros } from "@/lib/pricing";
 import { getStaffList } from "@/lib/admin-crm";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +34,7 @@ export default async function EditEventPage({
     getStaffList(),
   ]);
   if (!event) notFound();
+  const payments = (await getEventBrandPayments([event.id])).get(event.id) ?? [];
 
   return (
     <div className="space-y-6">
@@ -57,6 +60,36 @@ export default async function EditEventPage({
         staffList={staffList}
         event={event}
       />
+
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">Brand payment status</h2>
+        <p className="mt-1 text-sm text-muted">Only brands marked Paid are automatically displayed on the public event page with their linked demo paddles.</p>
+        {payments.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm text-muted">No brand requested participation for this event yet.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
+                <tr><th className="py-2 pr-3">Brand</th><th className="py-2 pr-3">Payment status</th><th className="py-2 pr-3">Invoice / quote</th><th className="py-2">Amount</th></tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {payments.map((payment) => (
+                  <tr key={payment.brandId}>
+                    <td className="py-2.5 pr-3 font-600 text-navy">{payment.brandName}</td>
+                    <td className="py-2.5 pr-3">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${brandPaymentStyle(payment.status)}`}>
+                        {brandPaymentLabel(payment.status)}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-xs text-muted">{payment.invoiceNumber ?? "—"}</td>
+                    <td className="py-2.5 text-navy">{payment.amountCents ? formatEuros(payment.amountCents) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

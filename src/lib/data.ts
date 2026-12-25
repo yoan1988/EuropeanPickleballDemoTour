@@ -10,6 +10,7 @@ import type {
 import { DEFAULT_SETTINGS } from "./settings";
 import { createAdminClient, createPublicClient } from "./supabase/admin";
 import { contentKey, getContentTranslations, localizeRecords } from "./i18n";
+import { getEventBrandPayments } from "@/lib/event-payments";
 
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
   PPA: "PPA Tour",
@@ -107,7 +108,7 @@ export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, event_brands(brands(id, name, description, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name))",
+      "*, event_brands(brands(id, name, description, website_url, logo_url, visible, sort_order)), event_demo_products(brand_products(id, name, brand_id))",
     )
     .order("start_date", { ascending: true })
     .order("sort_order", { ascending: true });
@@ -117,7 +118,22 @@ export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
     return [];
   }
 
-  const events = (data ?? []).map((row) => mapEventRow(row as RawEventRow));
+  const mapped = (data ?? []).map((row) => mapEventRow(row as RawEventRow));
+  const payments = await getEventBrandPayments(mapped.map((event) => event.id));
+  const events = mapped.map((event) => {
+    const paidBrandIds = new Set(
+      (payments.get(event.id) ?? [])
+        .filter((payment) => payment.status === "paid")
+        .map((payment) => payment.brandId),
+    );
+    return {
+      ...event,
+      brands: event.brands.filter((brand) => paidBrandIds.has(brand.id)),
+      demoProducts: event.demoProducts.filter(
+        (product) => Boolean(product.brand_id && paidBrandIds.has(product.brand_id)),
+      ),
+    };
+  });
   if (locale === "en") return events;
   const lookup = await getContentTranslations(locale);
   return localizeRecords(lookup, "event", events, [

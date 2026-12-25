@@ -35,6 +35,15 @@ export async function saveBrand(
   const description = value(formData, "description");
   const contactEmail = value(formData, "contact_email").toLowerCase();
   const rawWebsite = value(formData, "website_url");
+  const legalName = value(formData, "legal_name");
+  const vatNumber = value(formData, "vat_number");
+  const billingAddress = value(formData, "billing_address");
+  const billingCity = value(formData, "billing_city");
+  const billingPostalCode = value(formData, "billing_postal_code");
+  const billingCountry = value(formData, "billing_country");
+  const registrationNumber = value(formData, "registration_number");
+  const billingContactName = value(formData, "billing_contact_name");
+  const billingEmail = value(formData, "billing_email").toLowerCase();
   const visible = formData.get("visible") === "on";
   const removeLogo = formData.get("remove_logo") === "yes";
   const logoFile = formData.get("logo");
@@ -46,6 +55,11 @@ export async function saveBrand(
       "A valid contact email is required to create the private brand portal.";
   }
   if (description.length > 4000) fieldErrors.description = "Description is too long.";
+  if (legalName.length < 2) fieldErrors.legal_name = "Legal entity name is required for invoicing.";
+  if (billingAddress.length < 2) fieldErrors.billing_address = "Billing address is required for invoicing.";
+  if (billingCity.length < 2) fieldErrors.billing_city = "Billing city is required for invoicing.";
+  if (billingCountry.length < 2) fieldErrors.billing_country = "Billing country is required for invoicing.";
+  if (billingEmail && !isEmail(billingEmail)) fieldErrors.billing_email = "Enter a valid billing email.";
 
   let websiteUrl: string | null = null;
   if (rawWebsite) {
@@ -109,6 +123,15 @@ export async function saveBrand(
     ...(slug ? { slug } : {}),
     description: description || null,
     contact_email: contactEmail,
+    legal_name: legalName.slice(0, 200),
+    vat_number: vatNumber ? vatNumber.slice(0, 80) : null,
+    billing_address: billingAddress.slice(0, 300),
+    billing_city: billingCity.slice(0, 120),
+    billing_postal_code: billingPostalCode ? billingPostalCode.slice(0, 40) : null,
+    billing_country: billingCountry.slice(0, 120),
+    registration_number: registrationNumber ? registrationNumber.slice(0, 80) : null,
+    billing_contact_name: billingContactName ? billingContactName.slice(0, 160) : null,
+    billing_email: billingEmail || null,
     website_url: websiteUrl,
     logo_url: logoUrl,
     visible,

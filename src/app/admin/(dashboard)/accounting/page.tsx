@@ -15,6 +15,7 @@ import {
 } from "@/lib/accounting";
 import ExpenseForm from "@/components/admin/ExpenseForm";
 import AdminAlert from "@/components/admin/AdminAlert";
+import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -43,6 +44,10 @@ export default async function AdminAccountingPage({
         : Promise.resolve([]),
   ]);
 
+  const paymentsByEvent = await getEventBrandPayments(eventsForForm.map((event) => event.id));
+  const eventPaymentRows = eventsForForm.flatMap((event) =>
+    (paymentsByEvent.get(event.id) ?? []).map((payment) => ({ event, payment })),
+  );
   let revenueRows: { event_id: string | null; amount_cents: number; status: string }[] = [];
   if (isAdmin) {
     const admin = createAdminClient();
@@ -109,6 +114,32 @@ export default async function AdminAccountingPage({
       {pick("deleted") && <AdminAlert tone="success">Expense deleted.</AdminAlert>}
       {pick("updated") && <AdminAlert tone="success">Expense updated.</AdminAlert>}
       {pick("error") && <AdminAlert tone="error">{pick("error")}</AdminAlert>}
+
+      {eventPaymentRows.length > 0 && (
+        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <h2 className="font-display text-xl font-800 uppercase text-navy">Brand payments for {isAdmin ? "events" : "your events"}</h2>
+          <p className="mt-1 text-sm text-muted">Paid brands appear automatically on the public event page with their linked demo paddles.</p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left text-sm">
+              <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
+                <tr><th className="py-2 pr-3">Event</th><th className="py-2 pr-3">Brand</th><th className="py-2 pr-3">Payment</th><th className="py-2">Invoice / quote</th></tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {eventPaymentRows.map(({ event, payment }) => (
+                  <tr key={`${event.id}-${payment.brandId}`}>
+                    <td className="py-2.5 pr-3 text-xs font-600 text-navy">{event.title}</td>
+                    <td className="py-2.5 pr-3 text-navy">{payment.brandName}</td>
+                    <td className="py-2.5 pr-3">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${brandPaymentStyle(payment.status)}`}>{brandPaymentLabel(payment.status)}</span>
+                    </td>
+                    <td className="py-2.5 text-xs text-muted">{payment.invoiceNumber ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">

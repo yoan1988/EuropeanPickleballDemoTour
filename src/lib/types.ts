@@ -117,6 +117,7 @@ export interface EventRow {
 export interface EventProductSummary {
   id: string;
   name: string;
+  brand_id?: string;
 }
 
 export interface EventWithBrands extends EventRow {

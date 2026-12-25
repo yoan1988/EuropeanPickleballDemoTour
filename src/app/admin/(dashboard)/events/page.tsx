@@ -17,6 +17,7 @@ import { getAdminEvents } from "@/lib/data";
 import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
 import { getRegions } from "@/lib/regions";
 import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
+import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,11 @@ export default async function AdminEventsPage({
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const [allEvents, regions] = await Promise.all([getAdminEvents(), getRegions()]);
+  const [allEvents, regions, payments] = await Promise.all([
+    getAdminEvents(),
+    getRegions(),
+    getEventBrandPayments(),
+  ]);
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
   const months = Array.from(
     new Set(allEvents.map((event) => event.start_date.slice(0, 7))),
@@ -246,6 +251,19 @@ export default async function AdminEventsPage({
                         {event.brands.map((brand) => brand.name).join(", ")}
                       </span>
                     </p>
+                  )}
+                  {(payments.get(event.id) ?? []).length > 0 ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[0.68rem] font-700 uppercase tracking-[0.08em] text-muted">Payments:</span>
+                      {(payments.get(event.id) ?? []).map((payment) => (
+                        <span key={payment.brandId} className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${brandPaymentStyle(payment.status)}`}>
+                          {payment.brandName}: {brandPaymentLabel(payment.status)}
+                          {payment.invoiceNumber ? ` · ${payment.invoiceNumber}` : ""}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-muted">No brand participation payments yet.</p>
                   )}
                 </div>
 
