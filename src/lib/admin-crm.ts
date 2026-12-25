@@ -38,6 +38,7 @@ export interface ContactDirectoryRow {
   contact_name: string;
   email: string;
   organization: string | null;
+  role_title?: string | null;
   region: string | null;
   country: string | null;
   city: string | null;
@@ -136,7 +137,7 @@ export async function getContactDirectory(
     const term = filters.q.replace(/[,()%]/g, " ").trim().slice(0, 80);
     if (term) {
       query = query.or(
-        `contact_name.ilike.%${term}%,email.ilike.%${term}%,organization.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%,event_title.ilike.%${term}%`,
+        `contact_name.ilike.%${term}%,email.ilike.%${term}%,organization.ilike.%${term}%,role_title.ilike.%${term}%,city.ilike.%${term}%,country.ilike.%${term}%,event_title.ilike.%${term}%`,
       );
     }
   }
@@ -207,16 +208,17 @@ export async function getContactNotes(source: "enquiry" | "tester", id: string) 
   }[];
 }
 
-export async function getKnownTags(context: AdminContext): Promise<string[]> {
+export async function getKnownTags(): Promise<string[]> {
   const admin = createAdminClient();
-  let query = admin.from("admin_contacts").select("tags").limit(1000);
-  query = applyScope(query, context);
-  const { data } = await query;
-  const tags = new Set<string>();
-  for (const row of (data ?? []) as { tags: string[] | null }[]) {
-    for (const tag of row.tags ?? []) tags.add(tag);
+  const { data, error } = await admin
+    .from("contact_tags")
+    .select("name")
+    .order("sort_order", { ascending: true });
+  if (error) {
+    console.error("Failed to load tags:", error.message);
+    return [];
   }
-  return Array.from(tags).sort();
+  return ((data ?? []) as { name: string }[]).map((row) => row.name);
 }
 
 export async function getStaffList(): Promise<StaffAccount[]> {

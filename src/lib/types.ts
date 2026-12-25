@@ -1,6 +1,6 @@
 export type EventCategory = "PPA" | "APP" | "OPEN" | "CLUB_DEMO";
 export type EventStatus = "upcoming" | "completed";
-export type EnquiryType = "brand" | "club" | "player";
+export type EnquiryType = "brand" | "club" | "player" | "other";
 export type EnquiryStatus = "new" | "in_progress" | "done";
 
 export interface Brand {
@@ -116,6 +116,7 @@ export interface Enquiry {
   contact_name: string;
   email: string;
   organization: string | null;
+  role_title?: string | null;
   country: string | null;
   city: string | null;
   region?: string | null;

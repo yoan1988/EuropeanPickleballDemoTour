@@ -3,9 +3,6 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Download,
-  Filter,
-  RotateCcw,
-  Search,
   Trash2,
   Users,
 } from "lucide-react";
@@ -15,6 +12,8 @@ import { requireStaffContext } from "@/lib/auth";
 import { filterScopedRows } from "@/lib/admin-scope";
 import { getAdminBrands } from "@/lib/data";
 import { getAdminTesters, getEventOptions } from "@/lib/brand-portal";
+import { getKnownTags, getStaffCountryOptions } from "@/lib/admin-crm";
+import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { getRegions } from "@/lib/regions";
 import { formatDateTime, formatShortDate } from "@/lib/format";
 import {
@@ -36,20 +35,38 @@ export default async function AdminTestersPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const context = await requireStaffContext();
-  const params = await searchParams;
+  const rawParams = await searchParams;
+  const pickParam = (key: string) => {
+    const value = rawParams[key];
+    return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+  };
+  const period = ["today", "7d", "30d", "month"].includes(pickParam("period"))
+    ? pickParam("period")
+    : "all";
+  const now = new Date();
+  let from = "";
+  let to = "";
+  if (period !== "all") {
+    const startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    if (period === "7d") startDate.setUTCDate(startDate.getUTCDate() - 6);
+    if (period === "30d") startDate.setUTCDate(startDate.getUTCDate() - 29);
+    if (period === "month") startDate.setUTCDate(1);
+    from = startDate.toISOString().slice(0, 10);
+    to = now.toISOString().slice(0, 10);
+  }
+  const params = { ...rawParams, ...(from ? { from } : {}), ...(to ? { to } : {}) };
   const filters = parseTesterFilters(params);
-  const [rawTesters, brands, events, regions] = await Promise.all([
+  const [rawTesters, brands, events, regions, knownTags, countryOptions] = await Promise.all([
     getAdminTesters(),
     getAdminBrands(),
     getEventOptions(),
     getRegions(),
+    getKnownTags(),
+    getStaffCountryOptions(),
   ]);
   const allTesters = filterScopedRows(context, rawTesters);
   const filtered = filterTesters(allTesters, brands, filters);
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
-  const countries = Array.from(
-    new Set(allTesters.map((tester) => tester.country).filter(Boolean)),
-  ).sort((a, b) => a.localeCompare(b));
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
   const testerRegions = Array.from(
     new Set(allTesters.map((tester) => tester.region).filter((value): value is string => Boolean(value))),
@@ -59,14 +76,46 @@ export default async function AdminTestersPage({
       (regions.find((region) => region.code === b)?.sort_order ?? 99),
   );
   const exportQuery = testerFiltersToQuery(filters);
-  const hasFilters =
-    Boolean(filters.q) ||
-    Boolean(filters.event) ||
-    Boolean(filters.region) ||
-    Boolean(filters.country) ||
-    Boolean(filters.from) ||
-    Boolean(filters.to) ||
-    filters.brandIds.length > 0;
+  const activeFilterCount = [
+    Boolean(filters.q),
+    Boolean(filters.event),
+    Boolean(filters.region),
+    Boolean(filters.country),
+    period !== "all",
+    filters.brandIds.length > 0,
+    Boolean(filters.tag),
+  ].filter(Boolean).length;
+  const filterFields: AdminFilterField[] = [
+    { name: "q", label: "Search", type: "search", value: filters.q, placeholder: "Name, email, phone, city, country, event, brand...", wide: true },
+    { name: "event", label: "Event", type: "select", value: filters.event, options: [
+      { value: "", label: "All events" },
+      { value: "__none__", label: "No event specified" },
+      ...events.map((event) => ({ value: event.id, label: `${event.title} - ${formatShortDate(event.start_date)} - ${event.city}` })),
+    ] },
+    { name: "region", label: "Region", type: "select", value: filters.region, options: [
+      { value: "", label: "All regions" },
+      ...(testerRegions.length > 0 ? testerRegions : []).map((code) => ({ value: code, label: regionNames[code] ?? code })),
+    ] },
+    { name: "country", label: "Country", type: "select", value: filters.country, options: [
+      { value: "", label: "All countries" },
+      ...countryOptions.map((country) => ({ value: country, label: country })),
+    ] },
+    { name: "period", label: "Submitted", type: "select", value: period, options: [
+      { value: "all", label: "All time" },
+      { value: "today", label: "Today" },
+      { value: "7d", label: "Last 7 days" },
+      { value: "30d", label: "Last 30 days" },
+      { value: "month", label: "This month" },
+    ] },
+    { name: "brand", label: "Brand", type: "chips", value: filters.brandIds[0] ?? "", options: [
+      { value: "", label: "All brands" },
+      ...brands.map((brand) => ({ value: brand.id, label: brand.name })),
+    ] },
+    { name: "tag", label: "Tag", type: "chips", value: filters.tag, options: [
+      { value: "", label: "All tags" },
+      ...knownTags.map((tag) => ({ value: tag, label: tag })),
+    ] },
+  ];
 
   return (
     <div className="space-y-6">
@@ -83,165 +132,25 @@ export default async function AdminTestersPage({
         </p>
       </div>
 
-      <form
-        method="get"
-        action="/admin/testers"
-        className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
-      >
-        <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Filter testers
-        </h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-12">
-          <div className="md:col-span-6">
-            <label className="admin-label" htmlFor="tester-search">
-              Search
-            </label>
-            <div className="relative">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-              />
-              <input
-                id="tester-search"
-                type="search"
-                name="q"
-                defaultValue={filters.q}
-                className="admin-input pl-9"
-                placeholder="Name, email, phone, city, brand, event..."
-              />
-            </div>
-          </div>
-          <div className="md:col-span-3">
-            <label className="admin-label" htmlFor="tester-event-filter">
-              Event
-            </label>
-            <select
-              id="tester-event-filter"
-              name="event"
-              defaultValue={filters.event}
-              className="admin-input"
-            >
-              <option value="">All events</option>
-              <option value="__none__">No event specified</option>
-              {events.map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.title} - {formatShortDate(event.start_date)} -{" "}
-                  {event.city}
-                </option>
-              ))}
-            </select>
-          </div>
-          {testerRegions.length > 0 && (
-            <div className="md:col-span-3">
-              <label className="admin-label" htmlFor="tester-region-filter">
-                Region
-              </label>
-              <select
-                id="tester-region-filter"
-                name="region"
-                defaultValue={filters.region}
-                className="admin-input"
-              >
-                <option value="">All regions</option>
-                {testerRegions.map((code) => (
-                  <option key={code} value={code}>
-                    {regionNames[code] ?? code}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <div className="md:col-span-3">
-            <label className="admin-label" htmlFor="tester-country-filter">
-              Country
-            </label>
-            <select
-              id="tester-country-filter"
-              name="country"
-              defaultValue={filters.country}
-              className="admin-input"
-            >
-              <option value="">All countries</option>
-              {countries.map((country) => (
-                <option key={country} value={country}>
-                  {country}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="md:col-span-3">
-            <label className="admin-label" htmlFor="tester-from-filter">
-              Submitted from
-            </label>
-            <input
-              id="tester-from-filter"
-              type="date"
-              name="from"
-              defaultValue={filters.from}
-              className="admin-input"
-            />
-          </div>
-          <div className="md:col-span-3">
-            <label className="admin-label" htmlFor="tester-to-filter">
-              Submitted to
-            </label>
-            <input
-              id="tester-to-filter"
-              type="date"
-              name="to"
-              defaultValue={filters.to}
-              className="admin-input"
-            />
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <span className="admin-label">Brands (match any selected)</span>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {brands.map((brand) => (
-              <label
-                key={brand.id}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-500 text-navy transition-colors hover:bg-ice"
-              >
-                <input
-                  type="checkbox"
-                  name="brand"
-                  value={brand.id}
-                  defaultChecked={filters.brandIds.includes(brand.id)}
-                  className="h-4 w-4 accent-[#285fbf]"
-                />
-                {brand.name}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <button type="submit" className="btn btn-primary btn-sm">
-            <Filter size={15} />
-            Apply filters
-          </button>
-          {hasFilters && (
-            <Link href="/admin/testers" className="btn btn-secondary btn-sm">
-              <RotateCcw size={15} />
-              Reset
-            </Link>
-          )}
-          {context.role === "admin" && (
-            <Link
-              href={`/admin/testers/export${exportQuery ? `?${exportQuery}` : ""}`}
-              className="btn btn-navy btn-sm"
-              download
-            >
-              <Download size={15} />
-              Export CSV ({filtered.length})
-            </Link>
-          )}
-          <span className="ml-auto text-sm text-muted">
-            Showing {filtered.length} of {allTesters.length} testers
+      <details open={activeFilterCount > 0} className="rounded-2xl border border-line bg-white shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
+            Filters {activeFilterCount > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">{activeFilterCount}</span>}
           </span>
+          <span className="text-xs font-600 uppercase tracking-[0.08em] text-muted">Show / hide filters</span>
+        </summary>
+        <div className="border-t border-line p-5">
+          <AdminFilters fields={filterFields} />
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            {context.role === "admin" && (
+              <Link href={`/admin/testers/export${exportQuery ? `?${exportQuery}` : ""}`} className="btn btn-navy btn-sm" download>
+                <Download size={15} /> Export CSV ({filtered.length})
+              </Link>
+            )}
+            <span className="ml-auto text-sm text-muted">Showing {filtered.length} of {allTesters.length} testers</span>
+          </div>
         </div>
-      </form>
+      </details>
 
       {allTesters.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">

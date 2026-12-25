@@ -22,6 +22,7 @@ export const ENQUIRY_TYPE_LABELS = {
   brand: "Brand enquiry",
   club: "Club & organizer",
   player: "Player",
+  other: "Other",
 } as const;
 
 

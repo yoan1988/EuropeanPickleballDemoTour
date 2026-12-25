@@ -4,8 +4,11 @@ import { Inbox, Trash2, ExternalLink } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getPipelineEnquiries,
+  getKnownTags,
+  getStaffCountryOptions,
   type PipelineFilters,
 } from "@/lib/admin-crm";
+import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { getRegions } from "@/lib/regions";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
@@ -16,7 +19,7 @@ import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Enquiries", robots: { index: false, follow: false } };
 
-const TYPES: EnquiryType[] = ["brand", "club", "player"];
+const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
 const STATUS_LABELS: Record<EnquiryStatus, string> = {
   new: "Not done",
@@ -46,23 +49,40 @@ export default async function AdminEnquiriesPage({
   const status = STATUSES.includes(pick("status") as EnquiryStatus)
     ? (pick("status") as EnquiryStatus)
     : "all";
+  const period = ["today", "7d", "30d", "month"].includes(pick("period"))
+    ? pick("period")
+    : "all";
+  let from = "";
+  let to = "";
+  const now = new Date();
+  if (period !== "all") {
+    const startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    if (period === "7d") startDate.setUTCDate(startDate.getUTCDate() - 6);
+    if (period === "30d") startDate.setUTCDate(startDate.getUTCDate() - 29);
+    if (period === "month") startDate.setUTCDate(1);
+    from = startDate.toISOString().slice(0, 10);
+    to = now.toISOString().slice(0, 10);
+  }
   const filters: PipelineFilters = {
     type: activeType,
     status,
     region: pick("region"),
     country: pick("country"),
-    from: pick("from"),
-    to: pick("to"),
+    tag: pick("tag"),
+    from,
+    to,
   };
   const q = pick("q").toLowerCase();
-  const [all, response, regions] = await Promise.all([
+  const [all, response, regions, knownTags, countryOptions] = await Promise.all([
     getPipelineEnquiries(context, {}),
     getPipelineEnquiries(context, filters),
     getRegions(),
+    getKnownTags(),
+    getStaffCountryOptions(),
   ]);
   const filtered = q
     ? response.filter((item) =>
-        [item.contact_name, item.email, item.organization ?? "", item.city ?? "", item.country ?? "", item.message, ...(item.tags ?? [])]
+        [item.contact_name, item.email, item.organization ?? "", item.role_title ?? "", item.city ?? "", item.country ?? "", item.message, ...(item.tags ?? [])]
           .join(" ")
           .toLowerCase()
           .includes(q),
@@ -73,12 +93,14 @@ export default async function AdminEnquiriesPage({
     brand: all.filter((item) => item.type === "brand").length,
     club: all.filter((item) => item.type === "club").length,
     player: all.filter((item) => item.type === "player").length,
+    other: all.filter((item) => item.type === "other").length,
   };
   const tabs: { value: "all" | EnquiryType; label: string }[] = [
     { value: "all", label: "All" },
     { value: "brand", label: "Brand enquiries" },
     { value: "club", label: "Club & organizers" },
     { value: "player", label: "Players" },
+    { value: "other", label: "Other" },
   ];
   const tabHref = (value: "all" | EnquiryType) => {
     const search = new URLSearchParams();
@@ -87,6 +109,38 @@ export default async function AdminEnquiriesPage({
     const text = search.toString();
     return `/admin/enquiries${text ? `?${text}` : ""}`;
   };
+
+  const activeFilterCount = [
+    Boolean(q),
+    status !== "all",
+    Boolean(filters.region),
+    Boolean(filters.country),
+    Boolean(filters.tag),
+    period !== "all",
+  ].filter(Boolean).length;
+  const filterFields: AdminFilterField[] = [
+    { name: "q", label: "Search", type: "search", value: pick("q"), placeholder: "Name, email, organisation, role, message...", wide: true },
+    { name: "status", label: "Status", type: "select", value: status, options: [
+      { value: "all", label: "All statuses" },
+      ...STATUSES.map((item) => ({ value: item, label: STATUS_LABELS[item] })),
+    ] },
+    { name: "region", label: "Region", type: "select", value: filters.region ?? "", options: [
+      { value: "", label: "All regions" },
+      ...regions.map((region) => ({ value: region.code, label: region.name })),
+    ] },
+    { name: "country", label: "Country", type: "select", value: filters.country ?? "", options: [
+      { value: "", label: "All countries" },
+      ...countryOptions.map((country) => ({ value: country, label: country })),
+    ] },
+    { name: "period", label: "Created", type: "select", value: period, options: [
+      { value: "all", label: "All time" },
+      { value: "today", label: "Today" },
+      { value: "7d", label: "Last 7 days" },
+      { value: "30d", label: "Last 30 days" },
+      { value: "month", label: "This month" },
+    ] },
+    { name: "tag", label: "Tag", type: "chips", value: filters.tag ?? "", options: knownTags.map((tag) => ({ value: tag, label: tag })) },
+  ];
 
   return (
     <div className="space-y-6">
@@ -111,46 +165,18 @@ export default async function AdminEnquiriesPage({
         ))}
       </div>
 
-      <form method="get" action="/admin/enquiries" className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-        {activeType !== "all" && <input type="hidden" name="type" value={activeType} />}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div>
-            <label className="admin-label" htmlFor="eq">Search</label>
-            <input id="eq" name="q" defaultValue={pick("q")} className="admin-input" placeholder="Name, email, organisation, message..." />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="estatus">Status</label>
-            <select id="estatus" name="status" defaultValue={status} className="admin-input">
-              <option value="all">All statuses</option>
-              {STATUSES.map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="eregion">Region</label>
-            <select id="eregion" name="region" defaultValue={filters.region} className="admin-input">
-              <option value="">All regions</option>
-              {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="ecountry">Country</label>
-            <input id="ecountry" name="country" defaultValue={filters.country} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="efrom">From</label>
-            <input id="efrom" name="from" type="date" defaultValue={filters.from} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="eto">To</label>
-            <input id="eto" name="to" type="date" defaultValue={filters.to} className="admin-input" />
-          </div>
-          <div className="flex flex-wrap items-end gap-2 md:col-span-2">
-            <button type="submit" className="btn btn-primary btn-sm">Apply</button>
-            <Link href="/admin/enquiries" className="btn btn-secondary btn-sm">Reset</Link>
-            <span className="text-xs text-muted">{filtered.length} result(s)</span>
-          </div>
+      <details open={activeFilterCount > 0} className="rounded-2xl border border-line bg-white shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
+            Filters {activeFilterCount > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">{activeFilterCount}</span>}
+          </span>
+          <span className="text-xs font-600 uppercase tracking-[0.08em] text-muted">Show / hide filters</span>
+        </summary>
+        <div className="border-t border-line p-5">
+          <AdminFilters fields={filterFields} />
+          <p className="mt-3 text-xs text-muted">{filtered.length} result(s)</p>
         </div>
-      </form>
+      </details>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
@@ -189,6 +215,7 @@ export default async function AdminEnquiriesPage({
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span>Email: <a href={`mailto:${enquiry.email}`} className="font-600 text-navy underline">{enquiry.email}</a></span>
+                {enquiry.role_title && <span>Role: {enquiry.role_title}</span>}
                 {enquiry.region && <span>Region: {enquiry.region}</span>}
                 {(enquiry.city || enquiry.country) && <span>Location: {[enquiry.city, enquiry.country].filter(Boolean).join(", ")}</span>}
                 {enquiry.type === "club" && enquiry.estimated_participants && <span>Participants: <strong className="text-navy">{enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants}</strong></span>}

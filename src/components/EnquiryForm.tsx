@@ -33,7 +33,9 @@ function FieldError({
   return <p className="field-error">{errors[name]}</p>;
 }
 
-export default function EnquiryForm({ type }: { type: EnquiryType }) {
+type PublicEnquiryType = Exclude<EnquiryType, "other">;
+
+export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
   const { locale, t } = useI18n();
   const [state, formAction, pending] = useActionState(
     actions[type],

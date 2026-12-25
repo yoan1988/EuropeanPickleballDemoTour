@@ -41,7 +41,7 @@ export default async function AdminEnquiryDetailPage({
   const [notes, regions, knownTags] = await Promise.all([
     getContactNotes("enquiry", id),
     getRegions(),
-    getKnownTags(context),
+    getKnownTags(),
   ]);
 
   return (
@@ -89,6 +89,7 @@ export default async function AdminEnquiryDetailPage({
                   <option value="brand">Brand</option>
                   <option value="club">Club & organizer</option>
                   <option value="player">Player</option>
+                  <option value="other">Other</option>
                 </select>
               </div>
               <div>
@@ -108,6 +109,10 @@ export default async function AdminEnquiryDetailPage({
               <div>
                 <label className="admin-label" htmlFor="e-org">Organization</label>
                 <input id="e-org" name="organization" defaultValue={enquiry.organization ?? ""} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="e-role">Role / position</label>
+                <input id="e-role" name="role_title" defaultValue={enquiry.role_title ?? ""} className="admin-input" />
               </div>
               <div>
                 <label className="admin-label" htmlFor="e-region">Region</label>
@@ -181,10 +186,16 @@ export default async function AdminEnquiryDetailPage({
             <form action={updateContactTags} className="mt-4">
               <input type="hidden" name="source" value="enquiry" />
               <input type="hidden" name="id" value={enquiry.id} />
-              <label className="admin-label" htmlFor="e-tags">Comma-separated tags</label>
-              <input id="e-tags" name="tags" list="contact-tag-options" defaultValue={(enquiry.tags ?? []).join(", ")} className="admin-input" />
-              <datalist id="contact-tag-options">{knownTags.map((tag) => <option key={tag} value={tag} />)}</datalist>
-              <p className="mt-2 text-xs text-muted">Base tag is kept automatically. Max 20 tags.</p>
+              <p className="text-xs text-muted">Base type tag: <strong className="text-navy">{enquiry.type}</strong> (kept automatically).</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {knownTags.map((tag) => (
+                  <label key={tag} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-600 text-navy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+                    <input type="checkbox" name="tags" value={tag} defaultChecked={(enquiry.tags ?? []).includes(tag)} className="h-3.5 w-3.5 accent-[#285fbf]" />
+                    {tag}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted">Predefined list only - no free-text tags.</p>
               <button type="submit" className="btn btn-secondary btn-sm mt-3">Save tags</button>
             </form>
           </section>

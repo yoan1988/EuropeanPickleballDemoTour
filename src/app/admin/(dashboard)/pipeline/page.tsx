@@ -8,6 +8,8 @@ import {
   type PipelineFilters,
 } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
+import { getStaffCountryOptions } from "@/lib/admin-crm";
+import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { ENQUIRY_TYPE_LABELS } from "@/lib/data";
 import { formatDateTime, formatShortDate } from "@/lib/format";
 import {
@@ -29,7 +31,7 @@ const STATUS_HEADS: Record<EnquiryStatus, string> = {
   in_progress: "bg-amber-500 text-white",
   done: "bg-emerald-600 text-white",
 };
-const TYPES: EnquiryType[] = ["brand", "club", "player"];
+const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
 const NEXT_ACTIONS = [
   ["", "Any due date"],
@@ -50,14 +52,17 @@ export default async function AdminPipelinePage({
     const value = params[key];
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
-  const preset = pick("preset");
-  let from = pick("from");
-  let to = pick("to");
+  const period = ["today", "7d", "30d", "month"].includes(pick("period"))
+    ? pick("period")
+    : "all";
+  let from = "";
+  let to = "";
   const now = new Date();
-  if (preset === "today" || preset === "7d" || preset === "30d") {
+  if (period !== "all") {
     const startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    if (preset === "7d") startDate.setUTCDate(startDate.getUTCDate() - 6);
-    if (preset === "30d") startDate.setUTCDate(startDate.getUTCDate() - 29);
+    if (period === "7d") startDate.setUTCDate(startDate.getUTCDate() - 6);
+    if (period === "30d") startDate.setUTCDate(startDate.getUTCDate() - 29);
+    if (period === "month") startDate.setUTCDate(1);
     from = startDate.toISOString().slice(0, 10);
     to = now.toISOString().slice(0, 10);
   }
@@ -79,10 +84,11 @@ export default async function AdminPipelinePage({
     to,
     nextAction,
   };
-  const [enquiries, regions, tags] = await Promise.all([
+  const [enquiries, regions, tags, countryOptions] = await Promise.all([
     getPipelineEnquiries(context, filters),
     getRegions(),
-    getKnownTags(context),
+    getKnownTags(),
+    getStaffCountryOptions(),
   ]);
   const today = now.toISOString().slice(0, 10);
   const activeFilterCount = [
@@ -91,29 +97,80 @@ export default async function AdminPipelinePage({
     Boolean(filters.region),
     Boolean(filters.country),
     Boolean(filters.tag),
-    Boolean(from),
-    Boolean(to),
+    period !== "all",
     Boolean(nextAction),
   ].filter(Boolean).length;
-  const detailsOpen = activeFilterCount > 0 || Boolean(preset);
+  const detailsOpen = activeFilterCount > 0;
 
-  const query = (extra: Record<string, string>) => {
-    const search = new URLSearchParams();
-    const base: Record<string, string> = {
-      type: type === "all" ? "" : type,
-      status: status === "all" ? "" : status,
-      region: filters.region ?? "",
-      country: filters.country ?? "",
-      tag: filters.tag ?? "",
-      from: from ?? "",
-      to: to ?? "",
-      next_action: nextAction ?? "",
-      ...extra,
-    };
-    for (const [key, value] of Object.entries(base)) if (value) search.set(key, value);
-    const text = search.toString();
-    return `/admin/pipeline${text ? `?${text}` : ""}`;
-  };
+  const filterFields: AdminFilterField[] = [
+    {
+      name: "type",
+      label: "Type",
+      type: "select",
+      value: type,
+      options: [
+        { value: "all", label: "All types" },
+        ...TYPES.map((item) => ({ value: item, label: ENQUIRY_TYPE_LABELS[item] })),
+      ],
+    },
+    {
+      name: "status",
+      label: "Status",
+      type: "select",
+      value: status,
+      options: [
+        { value: "all", label: "All statuses" },
+        ...STATUSES.map((item) => ({ value: item, label: STATUS_LABELS[item] })),
+      ],
+    },
+    {
+      name: "region",
+      label: "Region",
+      type: "select",
+      value: filters.region ?? "",
+      options: [
+        { value: "", label: "All regions" },
+        ...regions.map((region) => ({ value: region.code, label: region.name })),
+      ],
+    },
+    {
+      name: "country",
+      label: "Country",
+      type: "select",
+      value: filters.country ?? "",
+      options: [
+        { value: "", label: "All countries" },
+        ...countryOptions.map((country) => ({ value: country, label: country })),
+      ],
+    },
+    {
+      name: "next_action",
+      label: "Next action due",
+      type: "select",
+      value: nextAction ?? "",
+      options: NEXT_ACTIONS.map(([value, label]) => ({ value, label })),
+    },
+    {
+      name: "period",
+      label: "Created",
+      type: "select",
+      value: period,
+      options: [
+        { value: "all", label: "All time" },
+        { value: "today", label: "Today" },
+        { value: "7d", label: "Last 7 days" },
+        { value: "30d", label: "Last 30 days" },
+        { value: "month", label: "This month" },
+      ],
+    },
+    {
+      name: "tag",
+      label: "Tag",
+      type: "chips",
+      value: filters.tag ?? "",
+      options: [{ value: "", label: "All tags" }, ...tags.map((tag) => ({ value: tag, label: tag }))],
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -148,69 +205,9 @@ export default async function AdminPipelinePage({
             <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
           </span>
         </summary>
-        <form method="get" action="/admin/pipeline" className="border-t border-line p-5">
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div>
-              <label className="admin-label" htmlFor="pipeline-type">Type</label>
-              <select id="pipeline-type" name="type" defaultValue={type} className="admin-input">
-                <option value="all">All types</option>
-                {TYPES.map((item) => <option key={item} value={item}>{ENQUIRY_TYPE_LABELS[item]}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-status">Status</label>
-              <select id="pipeline-status" name="status" defaultValue={status} className="admin-input">
-                <option value="all">All statuses</option>
-                {STATUSES.map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-region">Region</label>
-              <select id="pipeline-region" name="region" defaultValue={filters.region} className="admin-input">
-                <option value="">All regions</option>
-                {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-country">Country</label>
-              <input id="pipeline-country" name="country" defaultValue={filters.country} className="admin-input" />
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-tag">Tag</label>
-              <input id="pipeline-tag" name="tag" list="pipeline-tags" defaultValue={filters.tag} className="admin-input" />
-              <datalist id="pipeline-tags">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist>
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-next-action">Next action due</label>
-              <select id="pipeline-next-action" name="next_action" defaultValue={nextAction ?? ""} className="admin-input">
-                {NEXT_ACTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-from">Created from</label>
-              <input id="pipeline-from" name="from" type="date" defaultValue={from} className="admin-input" />
-            </div>
-            <div>
-              <label className="admin-label" htmlFor="pipeline-to">Created to</label>
-              <input id="pipeline-to" name="to" type="date" defaultValue={to} className="admin-input" />
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button type="submit" className="btn btn-primary btn-sm">Apply filters</button>
-            <Link href="/admin/pipeline" className="btn btn-secondary btn-sm">Reset</Link>
-            <span className="ml-2 text-xs text-muted">Quick dates:</span>
-            {[
-              ["today", "Today"],
-              ["7d", "7 days"],
-              ["30d", "30 days"],
-            ].map(([value, label]) => (
-              <Link key={value} href={query({ preset: value, from: "", to: "" })} className={`rounded-full border px-3 py-1.5 text-xs font-600 ${preset === value ? "border-brand bg-brand text-white" : "border-line bg-white text-navy hover:bg-ice"}`}>
-                {label}
-              </Link>
-            ))}
-            <span className="ml-auto text-xs text-muted">{enquiries.length} enquiry(ies)</span>
-          </div>
-        </form>
+        <div className="border-t border-line p-5">
+          <AdminFilters fields={filterFields} />
+        </div>
       </details>
 
       {enquiries.length === 0 ? (
@@ -254,6 +251,7 @@ export default async function AdminPipelinePage({
                           {enquiry.contact_name}
                         </Link>
                         {enquiry.organization && <p className="mt-0.5 text-xs text-muted">{enquiry.organization}</p>}
+                        {enquiry.role_title && <p className="text-xs text-muted">{enquiry.role_title}</p>}
                         <p className="mt-1 truncate text-xs text-muted">{enquiry.email}</p>
                         <p className="mt-1 text-xs text-muted">
                           {[enquiry.city, enquiry.country].filter(Boolean).join(", ") || "No location"}

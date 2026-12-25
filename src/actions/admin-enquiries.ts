@@ -4,24 +4,28 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
+import { getKnownTags, getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
 import { isEmail, isValidDateString } from "@/lib/validation";
 import { getRegions } from "@/lib/regions";
 import { scopeAllowed } from "@/lib/admin-scope";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
 
-const TYPES: EnquiryType[] = ["brand", "club", "player"];
+const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done"];
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
 
-function normalizeTags(raw: string, category: string): string[] {
+function normalizeTags(
+  values: string[],
+  category: string,
+  allowed: string[],
+): string[] {
   const tags = new Set<string>([category]);
-  for (const item of raw.split(",")) {
-    const tag = item.trim().toLowerCase().replace(/^#+/, "").slice(0, 32);
-    if (tag) tags.add(tag);
+  for (const item of values) {
+    const tag = item.trim().toLowerCase();
+    if (allowed.includes(tag)) tags.add(tag);
     if (tags.size >= 20) break;
   }
   return Array.from(tags);
@@ -47,6 +51,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const contactName = value(formData, "contact_name");
   const email = value(formData, "email").toLowerCase();
   const organization = value(formData, "organization");
+  const roleTitle = value(formData, "role_title");
   const region = value(formData, "region");
   const country = value(formData, "country");
   const city = value(formData, "city");
@@ -79,6 +84,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
     participants = parsed;
   }
 
+  const allowedTags = await getKnownTags();
   const admin = createAdminClient();
   const { error } = await admin
     .from("enquiries")
@@ -87,6 +93,7 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       contact_name: contactName.slice(0, 200),
       email: email.slice(0, 254),
       organization: organization ? organization.slice(0, 200) : null,
+      role_title: roleTitle ? roleTitle.slice(0, 160) : null,
       region: region || null,
       country: country ? country.slice(0, 120) : null,
       city: city ? city.slice(0, 120) : null,
@@ -98,8 +105,11 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
       next_action_date: nextActionDate,
       status,
       tags: normalizeTags(
-        (existing.tags ?? []).filter((tag) => tag !== existing.type).join(","),
+        (existing.tags ?? []).filter(
+          (tag) => tag !== existing.type && allowedTags.includes(tag),
+        ),
         type,
+        allowedTags,
       ),
     })
     .eq("id", id);
@@ -132,14 +142,14 @@ export async function updateContactTags(formData: FormData): Promise<void> {
   const context = await requireStaffContext();
   const source = value(formData, "source") === "tester" ? "tester" : "enquiry";
   const id = value(formData, "id");
-  const rawTags = value(formData, "tags");
+  const selectedTags = formData.getAll("tags").map((item) => String(item));
   const record =
     source === "tester"
       ? await getScopedTester(context, id)
       : await getScopedEnquiry(context, id);
   if (!record) return;
   const category = source === "tester" ? "tester" : (record as { type: string }).type;
-  const tags = normalizeTags(rawTags, category);
+  const tags = normalizeTags(selectedTags, category, await getKnownTags());
   const admin = createAdminClient();
   const { error } = await admin
     .from(source === "tester" ? "testers" : "enquiries")
@@ -216,6 +226,7 @@ export async function createContact(
   const contactName = value(formData, "contact_name");
   const email = value(formData, "email").toLowerCase();
   const organization = value(formData, "organization");
+  const roleTitle = value(formData, "role_title");
   const region = value(formData, "region");
   const country = value(formData, "country");
   const city = value(formData, "city");
@@ -224,7 +235,7 @@ export async function createContact(
   const preferredDates = value(formData, "preferred_dates");
   const message = value(formData, "message");
   const rawParticipants = value(formData, "estimated_participants");
-  const rawTags = value(formData, "tags");
+  const selectedTags = formData.getAll("tags").map((item) => String(item));
 
   if (!TYPES.includes(type)) return { error: "Select a contact type." };
   if (contactName.length < 2) return { error: "Contact name is required." };
@@ -254,6 +265,7 @@ export async function createContact(
       contact_name: contactName.slice(0, 200),
       email: email.slice(0, 254),
       organization: organization ? organization.slice(0, 200) : null,
+      role_title: roleTitle ? roleTitle.slice(0, 160) : null,
       region,
       country: country.slice(0, 120),
       city: city ? city.slice(0, 120) : null,
@@ -263,7 +275,7 @@ export async function createContact(
       message: message.slice(0, 5000),
       estimated_participants: participants,
       next_action_date: null,
-      tags: normalizeTags(rawTags, type),
+      tags: normalizeTags(selectedTags, type, await getKnownTags()),
       status: "new",
       locale: "en",
       consent: false,

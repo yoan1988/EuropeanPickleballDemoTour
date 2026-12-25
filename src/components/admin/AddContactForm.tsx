@@ -10,10 +10,12 @@ const initial: CreateContactState = {};
 export default function AddContactForm({
   regions,
   countryOptions,
+  tagOptions,
   staffCountries = [],
 }: {
   regions: RegionRow[];
   countryOptions: string[];
+  tagOptions: string[];
   staffCountries?: string[];
 }) {
   const [state, formAction, pending] = useActionState(createContact, initial);
@@ -32,6 +34,7 @@ export default function AddContactForm({
             <option value="brand">Brand</option>
             <option value="club">Club & organizer</option>
             <option value="player">Player</option>
+            <option value="other">Other</option>
           </select>
         </div>
         <div>
@@ -45,6 +48,10 @@ export default function AddContactForm({
         <div>
           <label className="admin-label" htmlFor="c-org">Organization</label>
           <input id="c-org" name="organization" className="admin-input" />
+        </div>
+        <div>
+          <label className="admin-label" htmlFor="c-role">Role / position</label>
+          <input id="c-role" name="role_title" className="admin-input" placeholder="e.g. Marketing manager, Club president" />
         </div>
         <div>
           <label className="admin-label" htmlFor="c-region">Region *</label>
@@ -87,9 +94,16 @@ export default function AddContactForm({
           </div>
         )}
         <div className="sm:col-span-2">
-          <label className="admin-label" htmlFor="c-tags">Tags</label>
-          <input id="c-tags" name="tags" placeholder="e.g. vip, follow-up" className="admin-input" />
-          <p className="mt-1 text-xs text-muted">Base type tag is added automatically. Comma-separated, max 20.</p>
+          <span className="admin-label">Tags (predefined list)</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {tagOptions.map((tag) => (
+              <label key={tag} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-600 text-navy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+                <input type="checkbox" name="tags" value={tag} className="h-3.5 w-3.5 accent-[#285fbf]" />
+                {tag}
+              </label>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-muted">Base type tag is added automatically. No free-text tags.</p>
         </div>
         <div className="sm:col-span-2">
           <label className="admin-label" htmlFor="c-message">Message / context</label>

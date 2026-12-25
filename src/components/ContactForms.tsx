@@ -3,10 +3,9 @@
 import { Fragment, useEffect, useState } from "react";
 import { Building2, Megaphone, Minus, Plus, Users } from "lucide-react";
 import EnquiryForm from "@/components/EnquiryForm";
-import type { EnquiryType } from "@/lib/types";
 import { useI18n } from "@/components/I18nProvider";
 
-const hashMap: Record<string, EnquiryType> = {
+const hashMap: Record<string, "player" | "brand" | "club"> = {
   "#contact-players": "player",
   "#contact-brands": "brand",
   "#contact-clubs": "club",
@@ -43,7 +42,7 @@ export default function ContactForms() {
       formTitle: t("contact.clubs.formTitle"),
     },
   ];
-  const [active, setActive] = useState<EnquiryType | null>(null);
+  const [active, setActive] = useState<"player" | "brand" | "club" | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {

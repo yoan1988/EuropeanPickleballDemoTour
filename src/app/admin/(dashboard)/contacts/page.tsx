@@ -11,6 +11,8 @@ import { getRegions } from "@/lib/regions";
 import { getAdminBrands } from "@/lib/data";
 import { getEventOptions } from "@/lib/brand-portal";
 import { formatDateTime } from "@/lib/format";
+import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
+import { getStaffCountryOptions } from "@/lib/admin-crm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Contacts", robots: { index: false, follow: false } };
@@ -32,51 +34,125 @@ export default async function AdminContactsPage({
     const value = params[key];
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
+  const ctype = ["brand", "club", "player", "tester", "other"].includes(pick("ctype"))
+    ? pick("ctype")
+    : "all";
+  const period = ["today", "7d", "30d", "month"].includes(pick("period"))
+    ? pick("period")
+    : "all";
+  let from = "";
+  let to = "";
+  const now = new Date();
+  if (period !== "all") {
+    const startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    if (period === "7d") startDate.setUTCDate(startDate.getUTCDate() - 6);
+    if (period === "30d") startDate.setUTCDate(startDate.getUTCDate() - 29);
+    if (period === "month") startDate.setUTCDate(1);
+    from = startDate.toISOString().slice(0, 10);
+    to = now.toISOString().slice(0, 10);
+  }
   const filters: ContactFilters = {
     q: pick("q"),
-    source: (["all", "enquiry", "tester"].includes(pick("source")) ? pick("source") : "all") as ContactFilters["source"],
-    type: pick("type"),
+    source: ctype === "tester" ? "tester" : ctype === "all" ? "all" : "enquiry",
+    type: ["brand", "club", "player", "other"].includes(ctype) ? ctype : "",
     status: pick("status"),
     region: pick("region"),
     country: pick("country"),
     tag: pick("tag"),
-    from: pick("from"),
-    to: pick("to"),
+    from,
+    to,
     brand: pick("brand"),
     event: pick("event"),
     minParticipants: pick("min"),
-    maxParticipants: pick("max"),
     page: Number(pick("page")) || 1,
   };
-  const [directory, regions, tags, brands, events] = await Promise.all([
+  const [directory, regions, tags, brands, events, countryOptions] = await Promise.all([
     getContactDirectory(context, filters),
     getRegions(),
-    getKnownTags(context),
+    getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
+    getStaffCountryOptions(),
   ]);
   const buildHref = (page: number) => {
     const search = new URLSearchParams();
     const base: Record<string, string | undefined> = {
       q: filters.q,
-      source: filters.source === "all" ? "" : filters.source,
-      type: filters.type,
+      ctype: ctype === "all" ? "" : ctype,
       status: filters.status,
       region: filters.region,
       country: filters.country,
       tag: filters.tag,
-      from: filters.from,
-      to: filters.to,
+      period: period === "all" ? "" : period,
       brand: filters.brand,
       event: filters.event,
       min: filters.minParticipants,
-      max: filters.maxParticipants,
       page: page > 1 ? String(page) : "",
     };
     for (const [key, value] of Object.entries(base)) if (value) search.set(key, value);
     const text = search.toString();
     return `/admin/contacts${text ? `?${text}` : ""}`;
   };
+  const activeFilterCount = [
+    Boolean(filters.q),
+    ctype !== "all",
+    Boolean(filters.status),
+    Boolean(filters.region),
+    Boolean(filters.country),
+    Boolean(filters.tag),
+    period !== "all",
+    Boolean(filters.brand),
+    Boolean(filters.event),
+    Boolean(filters.minParticipants),
+  ].filter(Boolean).length;
+  const filterFields: AdminFilterField[] = [
+    { name: "q", label: "Search", type: "search", value: filters.q, placeholder: "Name, email, organisation, role, city, country, event...", wide: true },
+    { name: "ctype", label: "Contact type", type: "select", value: ctype, options: [
+      { value: "all", label: "All contact types" },
+      { value: "brand", label: "Brand" },
+      { value: "club", label: "Club & organizer" },
+      { value: "player", label: "Player" },
+      { value: "tester", label: "Tester" },
+      { value: "other", label: "Other" },
+    ] },
+    { name: "status", label: "Pipeline status", type: "select", value: filters.status ?? "", options: [
+      { value: "", label: "All statuses" },
+      { value: "new", label: "Not done" },
+      { value: "in_progress", label: "In progress" },
+      { value: "done", label: "Done" },
+    ] },
+    { name: "region", label: "Region", type: "select", value: filters.region ?? "", options: [
+      { value: "", label: "All regions" },
+      ...regions.map((region) => ({ value: region.code, label: region.name })),
+    ] },
+    { name: "country", label: "Country", type: "select", value: filters.country ?? "", options: [
+      { value: "", label: "All countries" },
+      ...countryOptions.map((country) => ({ value: country, label: country })),
+    ] },
+    { name: "period", label: "Created", type: "select", value: period, options: [
+      { value: "all", label: "All time" },
+      { value: "today", label: "Today" },
+      { value: "7d", label: "Last 7 days" },
+      { value: "30d", label: "Last 30 days" },
+      { value: "month", label: "This month" },
+    ] },
+    { name: "brand", label: "Brand (testers)", type: "select", value: filters.brand ?? "", options: [
+      { value: "", label: "All brands" },
+      ...brands.map((brand) => ({ value: brand.id, label: brand.name })),
+    ] },
+    { name: "event", label: "Event (testers)", type: "select", value: filters.event ?? "", options: [
+      { value: "", label: "All events" },
+      ...events.map((event) => ({ value: event.id, label: event.title })),
+    ] },
+    { name: "min", label: "Participants", type: "select", value: filters.minParticipants ?? "", options: [
+      { value: "", label: "Any participant count" },
+      { value: "10", label: "10+" },
+      { value: "20", label: "20+" },
+      { value: "50", label: "50+" },
+      { value: "100", label: "100+" },
+    ] },
+    { name: "tag", label: "Tag", type: "chips", value: filters.tag ?? "", options: [{ value: "", label: "All tags" }, ...tags.map((tag) => ({ value: tag, label: tag }))] },
+  ];
 
   return (
     <div className="space-y-6">
@@ -91,92 +167,18 @@ export default async function AdminContactsPage({
         <Link href="/admin/contacts/new" className="btn btn-primary btn-sm">Add contact</Link>
       </div>
 
-      <form method="get" action="/admin/contacts" className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div className="xl:col-span-2">
-            <label className="admin-label" htmlFor="contacts-q">Search</label>
-            <input id="contacts-q" name="q" defaultValue={filters.q} className="admin-input" placeholder="Name, email, organisation, city, country, event..." />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-source">Source</label>
-            <select id="contacts-source" name="source" defaultValue={filters.source} className="admin-input">
-              <option value="all">All sources</option>
-              <option value="enquiry">Enquiries</option>
-              <option value="tester">Testers</option>
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-type">Type</label>
-            <select id="contacts-type" name="type" defaultValue={filters.type} className="admin-input">
-              <option value="">All types</option>
-              <option value="brand">Brand</option>
-              <option value="club">Club & organizer</option>
-              <option value="player">Player</option>
-              <option value="tester">Tester</option>
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-status">Pipeline status</label>
-            <select id="contacts-status" name="status" defaultValue={filters.status} className="admin-input">
-              <option value="">All statuses</option>
-              <option value="new">Not done</option>
-              <option value="in_progress">In progress</option>
-              <option value="done">Done</option>
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-region">Region</label>
-            <select id="contacts-region" name="region" defaultValue={filters.region} className="admin-input">
-              <option value="">All regions</option>
-              {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-country">Country</label>
-            <input id="contacts-country" name="country" defaultValue={filters.country} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-tag">Tag</label>
-            <input id="contacts-tag" name="tag" list="contacts-tags" defaultValue={filters.tag} className="admin-input" />
-            <datalist id="contacts-tags">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-from">Created from</label>
-            <input id="contacts-from" name="from" type="date" defaultValue={filters.from} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-to">Created to</label>
-            <input id="contacts-to" name="to" type="date" defaultValue={filters.to} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-brand">Brand (testers)</label>
-            <select id="contacts-brand" name="brand" defaultValue={filters.brand} className="admin-input">
-              <option value="">All brands</option>
-              {brands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-event">Event (testers)</label>
-            <select id="contacts-event" name="event" defaultValue={filters.event} className="admin-input">
-              <option value="">All events</option>
-              {events.map((event) => <option key={event.id} value={event.id}>{event.title}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-min">Min participants</label>
-            <input id="contacts-min" name="min" type="number" min={10} max={100} step={10} defaultValue={filters.minParticipants} className="admin-input" />
-          </div>
-          <div>
-            <label className="admin-label" htmlFor="contacts-max">Max participants</label>
-            <input id="contacts-max" name="max" type="number" min={10} max={100} step={10} defaultValue={filters.maxParticipants} className="admin-input" />
-          </div>
-          <div className="flex flex-wrap items-end gap-2 xl:col-span-2">
-            <button type="submit" className="btn btn-primary btn-sm">Apply filters</button>
-            <Link href="/admin/contacts" className="btn btn-secondary btn-sm">Reset</Link>
-            <span className="text-xs text-muted">{directory.total} contact(s)</span>
-          </div>
+      <details open={activeFilterCount > 0} className="group rounded-2xl border border-line bg-white shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
+            Filters {activeFilterCount > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">{activeFilterCount}</span>}
+          </span>
+          <span className="text-xs font-600 uppercase tracking-[0.08em] text-muted">Show / hide filters</span>
+        </summary>
+        <div className="border-t border-line p-5">
+          <AdminFilters fields={filterFields} />
+          <p className="mt-3 text-xs text-muted">{directory.total} contact(s)</p>
         </div>
-      </form>
+      </details>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
         {directory.rows.length === 0 ? (
@@ -202,6 +204,7 @@ export default async function AdminContactsPage({
                     <td className="px-4 py-3">
                       <p className="font-600 text-navy">{row.contact_name}</p>
                       {row.organization && <p className="text-xs text-muted">{row.organization}</p>}
+                      {row.role_title && <p className="text-xs text-muted">{row.role_title}</p>}
                       <p className="mt-0.5 text-xs text-muted">{row.email}</p>
                     </td>
                     <td className="px-4 py-3 text-xs">

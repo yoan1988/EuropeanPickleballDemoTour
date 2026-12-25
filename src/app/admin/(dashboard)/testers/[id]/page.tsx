@@ -25,7 +25,7 @@ export default async function AdminTesterDetailPage({
   if (!tester) notFound();
   const [notes, knownTags, brands, events] = await Promise.all([
     getContactNotes("tester", id),
-    getKnownTags(context),
+    getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
   ]);
@@ -97,10 +97,16 @@ export default async function AdminTesterDetailPage({
             <form action={updateContactTags} className="mt-4">
               <input type="hidden" name="source" value="tester" />
               <input type="hidden" name="id" value={tester.id} />
-              <label className="admin-label" htmlFor="t-tags">Comma-separated tags</label>
-              <input id="t-tags" name="tags" list="tester-tag-options" defaultValue={(tester.tags ?? []).join(", ")} className="admin-input" />
-              <datalist id="tester-tag-options">{knownTags.map((tag) => <option key={tag} value={tag} />)}</datalist>
-              <p className="mt-2 text-xs text-muted">Base tag is kept automatically. Max 20 tags.</p>
+              <p className="text-xs text-muted">Base type tag: <strong className="text-navy">tester</strong> (kept automatically).</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {knownTags.map((tag) => (
+                  <label key={tag} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-600 text-navy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+                    <input type="checkbox" name="tags" value={tag} defaultChecked={(tester.tags ?? []).includes(tag)} className="h-3.5 w-3.5 accent-[#285fbf]" />
+                    {tag}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted">Predefined list only - no free-text tags.</p>
               <button type="submit" className="btn btn-secondary btn-sm mt-3">Save tags</button>
             </form>
           </section>
