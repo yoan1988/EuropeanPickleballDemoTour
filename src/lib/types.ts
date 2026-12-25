@@ -318,6 +318,8 @@ export interface EmailMessage {
   error: string | null;
   contact_source: EmailContactSource | null;
   contact_id: string | null;
+  assigned_staff_id: string | null;
+  assigned_at: string | null;
   created_by_email: string | null;
   created_at: string;
 }

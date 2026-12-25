@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { logInboundEmail } from "@/lib/email-log";
 import { getIntegrationSecret } from "@/lib/integration-secrets";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -135,6 +136,12 @@ export async function POST(request: Request) {
   const eventFrom = event.data?.from ?? "";
   if (!emailId || !eventFrom) {
     return NextResponse.json({ error: "Missing email metadata" }, { status: 400 });
+  }
+
+  // Admin notification copies sent from hello@ to hello@ are already logged as
+  // outbound emails; do not duplicate them as incoming messages.
+  if (bareEmail(eventFrom) === CONTACT_EMAIL.toLowerCase()) {
+    return NextResponse.json({ received: true, ignored: "self" });
   }
 
   const content = await fetchReceivedEmail(emailId);

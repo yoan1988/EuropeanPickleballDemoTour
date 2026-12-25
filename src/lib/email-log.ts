@@ -46,6 +46,7 @@ export async function logOutboundEmail({
   error,
   contact,
   createdByEmail,
+  assignedStaffId,
 }: {
   to: string;
   subject: string;
@@ -55,6 +56,7 @@ export async function logOutboundEmail({
   error?: string | null;
   contact?: EmailContact | null;
   createdByEmail?: string | null;
+  assignedStaffId?: string | null;
 }) {
   try {
     const resolvedContact = contact ?? (await findEmailContact(to));
@@ -71,6 +73,8 @@ export async function logOutboundEmail({
       error: error ?? null,
       contact_source: resolvedContact?.source ?? null,
       contact_id: resolvedContact?.id ?? null,
+      assigned_staff_id: assignedStaffId ?? null,
+      assigned_at: assignedStaffId ? new Date().toISOString() : null,
       created_by_email: createdByEmail ?? null,
       created_at: new Date().toISOString(),
     });
@@ -178,53 +182,118 @@ async function staffAllowedContactIds(context: AdminContext): Promise<string[]> 
   return ((data ?? []) as { id: string }[]).map((row) => row.id);
 }
 
-export async function getEmailInbox(
-  context: AdminContext,
-  filters: EmailInboxFilters,
-): Promise<{ rows: EmailMessage[]; total: number; page: number; pages: number }> {
-  const admin = createAdminClient();
-  const page = Math.max(1, Number(filters.page ?? 1) || 1);
-  const staffIds = context.role === "staff" ? await staffAllowedContactIds(context) : null;
-  if (staffIds && staffIds.length === 0) {
-    return { rows: [], total: 0, page: 1, pages: 1 };
-  }
-
-  let query = admin
-    .from("email_messages")
-    .select("*", { count: "exact" })
-    .order("created_at", { ascending: false });
-  let queryError = false;
-
-  if (filters.direction && filters.direction !== "all") {
-    query = query.eq("direction", filters.direction);
-  }
-  if (filters.contact && filters.contact !== "all") {
-    if (filters.contact === "unassigned") {
-      if (staffIds) return { rows: [], total: 0, page: 1, pages: 1 };
-      query = query.is("contact_id", null);
-    } else {
-      query = query.eq("contact_source", filters.contact);
-    }
-  }
-  if (staffIds) {
-    if (filters.contact === "brand" || filters.contact === "unassigned") {
-      return { rows: [], total: 0, page: 1, pages: 1 };
-    }
-    query = query.in("contact_id", staffIds).in("contact_source", ["enquiry", "tester"]);
-  }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function applyInboxFilters(query: any, filters: EmailInboxFilters): any {
   if (filters.from) query = query.gte("created_at", filters.from);
   if (filters.to) query = query.lte("created_at", filters.to);
   const term = (filters.q ?? "").replace(/[,()%{}]/g, " ").trim().slice(0, 80);
   if (term) {
     query = query.or(`subject.ilike.%${term}%,from_email.ilike.%${term}%,body_text.ilike.%${term}%`);
   }
+  return query;
+}
+
+function emptyInbox() {
+  return { rows: [] as EmailMessage[], total: 0, page: 1, pages: 1 };
+}
+
+async function getStaffEmailInbox(
+  context: AdminContext,
+  filters: EmailInboxFilters,
+): Promise<{ rows: EmailMessage[]; total: number; page: number; pages: number }> {
+  const staff = context.staff;
+  if (!staff) return emptyInbox();
+  const admin = createAdminClient();
+  const page = Math.max(1, Number(filters.page ?? 1) || 1);
+  const direction = filters.direction ?? "all";
+  const contactFilter = filters.contact ?? "all";
+  const allowedIds = await staffAllowedContactIds(context);
+  const rows: EmailMessage[] = [];
+
+  if (direction !== "inbound" && contactFilter !== "brand" && contactFilter !== "unassigned") {
+    const sentById = new Map<string, EmailMessage>();
+    if (allowedIds.length > 0) {
+      let query = admin
+        .from("email_messages")
+        .select("*")
+        .eq("direction", "outbound")
+        .in("contact_source", ["enquiry", "tester"])
+        .in("contact_id", allowedIds);
+      if (contactFilter !== "all") query = query.eq("contact_source", contactFilter);
+      query = applyInboxFilters(query, filters);
+      const { data, error } = await query;
+      if (error) console.error("Failed to load staff sent emails:", error.message);
+      for (const row of (data ?? []) as EmailMessage[]) sentById.set(row.id, row);
+    }
+    let assignedQuery = admin
+      .from("email_messages")
+      .select("*")
+      .eq("direction", "outbound")
+      .eq("assigned_staff_id", staff.id);
+    if (contactFilter !== "all") assignedQuery = assignedQuery.eq("contact_source", contactFilter);
+    assignedQuery = applyInboxFilters(assignedQuery, filters);
+    const { data: assignedRows, error: assignedError } = await assignedQuery;
+    if (assignedError) console.error("Failed to load assigned staff sent emails:", assignedError.message);
+    for (const row of (assignedRows ?? []) as EmailMessage[]) sentById.set(row.id, row);
+    rows.push(...sentById.values());
+  }
+
+  if (direction !== "outbound") {
+    let query = admin
+      .from("email_messages")
+      .select("*")
+      .eq("direction", "inbound")
+      .eq("assigned_staff_id", staff.id);
+    if (contactFilter !== "all" && contactFilter !== "unassigned") {
+      query = query.eq("contact_source", contactFilter);
+    }
+    query = applyInboxFilters(query, filters);
+    const { data, error } = await query;
+    if (error) console.error("Failed to load staff assigned emails:", error.message);
+    else rows.push(...((data ?? []) as EmailMessage[]));
+  }
+
+  rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const total = rows.length;
+  const start = (page - 1) * EMAIL_PAGE_SIZE;
+  return {
+    rows: rows.slice(start, start + EMAIL_PAGE_SIZE),
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / EMAIL_PAGE_SIZE)),
+  };
+}
+
+export async function getEmailInbox(
+  context: AdminContext,
+  filters: EmailInboxFilters,
+): Promise<{ rows: EmailMessage[]; total: number; page: number; pages: number }> {
+  if (context.role === "staff") return getStaffEmailInbox(context, filters);
+  const admin = createAdminClient();
+  const page = Math.max(1, Number(filters.page ?? 1) || 1);
+
+  let query = admin
+    .from("email_messages")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false });
+
+  if (filters.direction && filters.direction !== "all") {
+    query = query.eq("direction", filters.direction);
+  }
+  if (filters.contact && filters.contact !== "all") {
+    if (filters.contact === "unassigned") {
+      query = query.is("contact_id", null);
+    } else {
+      query = query.eq("contact_source", filters.contact);
+    }
+  }
+  query = applyInboxFilters(query, filters);
   const start = (page - 1) * EMAIL_PAGE_SIZE;
   const { data, error, count } = await query.range(start, start + EMAIL_PAGE_SIZE - 1);
   if (error) {
     console.error("Failed to load email inbox:", error.message);
-    queryError = true;
+    return emptyInbox();
   }
-  if (queryError) return { rows: [], total: 0, page: 1, pages: 1 };
   const total = count ?? 0;
   return {
     rows: (data ?? []) as EmailMessage[],
@@ -248,6 +317,10 @@ export async function getScopedEmailMessage(
   if (error || !data) return null;
   const message = data as EmailMessage;
   if (context.role === "admin") return message;
+  const staff = context.staff;
+  if (!staff) return null;
+  if (message.assigned_staff_id === staff.id) return message;
+  if (message.direction === "inbound") return null;
   if (
     !message.contact_id ||
     (message.contact_source !== "enquiry" && message.contact_source !== "tester")
@@ -317,13 +390,35 @@ export async function getContactEmails(
   source: EmailContactSource,
   id: string,
   limit = 20,
+  context?: AdminContext,
 ): Promise<EmailMessage[]> {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("email_messages")
-    .select("*")
-    .eq("contact_source", source)
-    .eq("contact_id", id)
+  const base = () =>
+    admin
+      .from("email_messages")
+      .select("*")
+      .eq("contact_source", source)
+      .eq("contact_id", id);
+
+  if (context?.role === "staff") {
+    const staff = context.staff;
+    if (!staff) return [];
+    const [sentResult, receivedResult] = await Promise.all([
+      base().eq("direction", "outbound").order("created_at", { ascending: false }).limit(limit),
+      base()
+        .eq("direction", "inbound")
+        .eq("assigned_staff_id", staff.id)
+        .order("created_at", { ascending: false })
+        .limit(limit),
+    ]);
+    if (sentResult.error) console.error("Failed to load sent contact emails:", sentResult.error.message);
+    if (receivedResult.error) console.error("Failed to load received contact emails:", receivedResult.error.message);
+    return [...((sentResult.data ?? []) as EmailMessage[]), ...((receivedResult.data ?? []) as EmailMessage[])]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, limit);
+  }
+
+  const { data, error } = await base()
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) {
@@ -331,4 +426,64 @@ export async function getContactEmails(
     return [];
   }
   return (data ?? []) as EmailMessage[];
+}
+
+export interface ComposeContactOption {
+  value: string;
+  label: string;
+  source: EmailContactSource;
+  id: string;
+  name: string;
+  email: string;
+}
+
+export async function getComposeContacts(context: AdminContext): Promise<ComposeContactOption[]> {
+  const admin = createAdminClient();
+  let query = admin
+    .from("admin_contacts")
+    .select("source, id, contact_name, email, organization")
+    .not("email", "is", null)
+    .order("contact_name", { ascending: true })
+    .limit(1000);
+  if (context.role === "staff") query = applyScope(query, context);
+  const { data, error } = await query;
+  if (error) console.error("Failed to load compose contacts:", error.message);
+  const options: ComposeContactOption[] = ((data ?? []) as {
+    source: "enquiry" | "tester";
+    id: string;
+    contact_name: string;
+    email: string | null;
+    organization: string | null;
+  }[])
+    .filter((row) => row.email)
+    .map((row) => ({
+      value: `${row.source}:${row.id}`,
+      label: `${row.contact_name}${row.organization ? ` (${row.organization})` : ""} — ${row.email} · ${row.source === "tester" ? "Tester" : "Enquiry"}`,
+      source: row.source,
+      id: row.id,
+      name: row.contact_name,
+      email: row.email ?? "",
+    }));
+
+  if (context.role === "admin") {
+    const { data: brands, error: brandError } = await admin
+      .from("brands")
+      .select("id, name, contact_email")
+      .not("contact_email", "is", null)
+      .order("name", { ascending: true })
+      .limit(1000);
+    if (brandError) console.error("Failed to load brand compose contacts:", brandError.message);
+    for (const brand of (brands ?? []) as { id: string; name: string; contact_email: string | null }[]) {
+      if (!brand.contact_email) continue;
+      options.push({
+        value: `brand:${brand.id}`,
+        label: `${brand.name} — ${brand.contact_email} · Brand`,
+        source: "brand",
+        id: brand.id,
+        name: brand.name,
+        email: brand.contact_email,
+      });
+    }
+  }
+  return options.sort((a, b) => a.label.localeCompare(b.label));
 }

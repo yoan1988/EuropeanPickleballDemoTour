@@ -139,7 +139,7 @@ export default async function EditBrandPage({
         </section>
       </div>
 
-      <ContactEmails messages={emails} />
+      <ContactEmails messages={emails} composeHref={`/admin/emails/new?contact=brand:${brand.id}`} />
     </div>
   );
 }

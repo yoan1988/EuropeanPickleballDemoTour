@@ -30,7 +30,7 @@ export default async function AdminTesterDetailPage({
     getKnownTags(),
     getAdminBrands(),
     getEventOptions(),
-    getContactEmails("tester", id),
+    getContactEmails("tester", id, 20, context),
   ]);
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
   const eventTitle = events.find((event) => event.id === tester.event_id)?.title;
@@ -73,7 +73,7 @@ export default async function AdminTesterDetailPage({
             </dl>
           </section>
 
-          <ContactEmails messages={emails} />
+          <ContactEmails messages={emails} composeHref={`/admin/emails/new?contact=tester:${tester.id}`} />
 
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Internal notes</h2>

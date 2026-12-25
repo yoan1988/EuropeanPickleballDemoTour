@@ -1,11 +1,9 @@
 import type { AdminContext } from "@/lib/auth";
 
-export function scopeAllowed(
-  context: AdminContext,
+export function staffScopeAllows(
+  staff: { regions?: string[] | null; countries?: string[] | null } | null | undefined,
   record: { region?: string | null; country?: string | null },
 ): boolean {
-  if (context.role === "admin") return true;
-  const staff = context.staff;
   if (!staff) return false;
   const regions = staff.regions ?? [];
   const countries = staff.countries ?? [];
@@ -14,6 +12,14 @@ export function scopeAllowed(
     return false;
   }
   return true;
+}
+
+export function scopeAllowed(
+  context: AdminContext,
+  record: { region?: string | null; country?: string | null },
+): boolean {
+  if (context.role === "admin") return true;
+  return staffScopeAllows(context.staff, record);
 }
 
 export function filterScopedRows<T extends { region?: string | null; country?: string | null }>(

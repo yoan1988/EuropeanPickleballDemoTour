@@ -3,14 +3,25 @@ import { ArrowDownLeft, ArrowUpRight, Mail } from "lucide-react";
 import type { EmailMessage } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
 
-export default function ContactEmails({ messages }: { messages: EmailMessage[] }) {
+export default function ContactEmails({
+  messages,
+  composeHref,
+}: {
+  messages: EmailMessage[];
+  composeHref?: string;
+}) {
   return (
     <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-800 uppercase text-navy">Emails</h2>
-        <Link href="/admin/emails" className="text-xs font-600 text-brand hover:underline">
-          Open email inbox
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {composeHref && (
+            <Link href={composeHref} className="btn btn-secondary btn-sm">Send email</Link>
+          )}
+          <Link href="/admin/emails" className="text-xs font-600 text-brand hover:underline">
+            Open email inbox
+          </Link>
+        </div>
       </div>
       <p className="mt-1 text-xs text-muted">Messages received and sent from hello@pickleballdemotour.com for this contact.</p>
       {messages.length === 0 ? (

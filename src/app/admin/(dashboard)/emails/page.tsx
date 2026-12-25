@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, Mail } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Mail, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import {
@@ -10,6 +10,9 @@ import {
   type EmailContactDetails,
 } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
+import { getStaffList } from "@/lib/admin-crm";
+import { deleteEmailMessage } from "@/actions/emails";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Emails", robots: { index: false, follow: false } };
@@ -59,7 +62,11 @@ export default async function AdminEmailsPage({
     to,
     page,
   };
-  const result = await getEmailInbox(context, filters);
+  const [result, staffList] = await Promise.all([
+    getEmailInbox(context, filters),
+    context.role === "admin" ? getStaffList() : Promise.resolve([]),
+  ]);
+  const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
   const detailsByContact = new Map<string, EmailContactDetails | null>();
   await Promise.all(
     Array.from(
@@ -149,13 +156,19 @@ export default async function AdminEmailsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Mailbox</p>
-        <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Emails</h1>
-        <p className="mt-2 text-sm text-muted">
-          Messages sent and received from <strong className="text-navy">hello@pickleballdemotour.com</strong>, linked to their contact record.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Mailbox</p>
+          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Emails</h1>
+          <p className="mt-2 text-sm text-muted">
+            Messages sent and received from <strong className="text-navy">hello@pickleballdemotour.com</strong>, linked to their contact record.
+          </p>
+        </div>
+        <Link href="/admin/emails/new" className="btn btn-primary btn-sm">Compose email</Link>
       </div>
+
+      {params.sent && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email sent from hello@pickleballdemotour.com and attached to the contact.</p>}
+      {params.deleted && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email deleted from the admin inbox.</p>}
 
       <details open={activeFilterCount > 0} className="rounded-2xl border border-line bg-white shadow-soft">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
@@ -195,6 +208,15 @@ export default async function AdminEmailsPage({
                       {message.status !== "sent" && message.status !== "received" && (
                         <span className="rounded-full bg-red-100 px-2 py-0.5 text-[0.65rem] font-700 uppercase text-red-700">{message.status}</span>
                       )}
+                      {isInbound && (
+                        <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${message.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                          {message.assigned_staff_id
+                            ? context.role === "admin"
+                              ? `Assigned: ${staffEmails.get(message.assigned_staff_id) ?? "Staff"}`
+                              : "Assigned to you"
+                            : "Admin only"}
+                        </span>
+                      )}
                     </div>
                     <h2 className="mt-2 font-display text-xl font-800 uppercase leading-tight text-navy">
                       <Link href={`/admin/emails/${message.id}`} className="hover:text-brand">{message.subject || "(No subject)"}</Link>
@@ -212,7 +234,21 @@ export default async function AdminEmailsPage({
                     )}
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    <Link href={`/admin/emails/${message.id}`} className="btn btn-secondary btn-sm">Open message</Link>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <Link href={`/admin/emails/${message.id}`} className="btn btn-secondary btn-sm">Open message</Link>
+                      {context.role === "admin" && (
+                        <form action={deleteEmailMessage}>
+                          <input type="hidden" name="id" value={message.id} />
+                          <ConfirmSubmitButton
+                            message={`Delete "${message.subject || "(No subject)"}" from the admin inbox? This only removes it from the dashboard.`}
+                            ariaLabel="Delete email"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 size={14} /> Delete
+                          </ConfirmSubmitButton>
+                        </form>
+                      )}
+                    </div>
                     {contactDetails ? (
                       <Link href={contactDetails.href} className="text-xs font-600 text-brand hover:underline">
                         {contactDetails.label}: {contactDetails.name}

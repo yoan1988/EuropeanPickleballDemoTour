@@ -57,7 +57,7 @@ export default async function AdminEnquiryDetailPage({
     getContactNotes("enquiry", id),
     getRegions(),
     getKnownTags(),
-    getContactEmails("enquiry", id),
+    getContactEmails("enquiry", id, 20, context),
   ]);
   const isWebsiteSubmission = (enquiry.entry_source ?? "website") === "website";
   const location = [enquiry.city, enquiry.country].filter(Boolean).join(", ") || "—";
@@ -222,7 +222,7 @@ export default async function AdminEnquiryDetailPage({
             <button type="submit" className="btn btn-primary btn-sm mt-5">Save enquiry</button>
           </form>
 
-          <ContactEmails messages={emails} />
+          <ContactEmails messages={emails} composeHref={`/admin/emails/new?contact=enquiry:${enquiry.id}`} />
 
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Internal notes</h2>

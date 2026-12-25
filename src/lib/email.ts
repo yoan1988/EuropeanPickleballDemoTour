@@ -50,6 +50,7 @@ async function sendMail({
   replyTo,
   contact,
   createdByEmail,
+  assignedStaffId,
 }: {
   to: string;
   subject: string;
@@ -57,6 +58,7 @@ async function sendMail({
   replyTo?: string;
   contact?: EmailContact | null;
   createdByEmail?: string | null;
+  assignedStaffId?: string | null;
 }): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -84,7 +86,7 @@ async function sendMail({
       const text = await response.text();
       console.error("[email] Resend error:", response.status, text.slice(0, 300));
       const error = `Resend HTTP ${response.status}`;
-      await logOutboundEmail({ to, subject, html, status: "failed", error, contact, createdByEmail });
+      await logOutboundEmail({ to, subject, html, status: "failed", error, contact, createdByEmail, assignedStaffId });
       return { sent: false, error };
     }
     let resendId: string | null = null;
@@ -102,12 +104,13 @@ async function sendMail({
       resendId,
       contact,
       createdByEmail,
+      assignedStaffId,
     });
     return { sent: true, resendId };
   } catch (error) {
     console.error("[email] Failed to send:", error);
     const message = "Network error";
-    await logOutboundEmail({ to, subject, html, status: "failed", error: message, contact, createdByEmail });
+    await logOutboundEmail({ to, subject, html, status: "failed", error: message, contact, createdByEmail, assignedStaffId });
     return { sent: false, error: message };
   }
 }
@@ -612,12 +615,14 @@ export async function sendAdminReplyEmail({
   body,
   contact,
   createdByEmail,
+  assignedStaffId,
 }: {
   to: string;
   subject: string;
   body: string;
-  contact: EmailContact;
+  contact?: EmailContact | null;
   createdByEmail?: string | null;
+  assignedStaffId?: string | null;
 }): Promise<MailResult> {
   const paragraphs = body
     .split(/\n{2,}/)
@@ -636,5 +641,6 @@ export async function sendAdminReplyEmail({
     replyTo: CONTACT_EMAIL,
     contact,
     createdByEmail,
+    assignedStaffId,
   });
 }
