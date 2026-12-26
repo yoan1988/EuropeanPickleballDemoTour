@@ -609,6 +609,7 @@ export async function updateBrandLocale(formData: FormData): Promise<void> {
   if (error) console.error("Failed to update brand language:", error.message);
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal", "layout");
+  redirect("/brand-portal?saved=1");
 }
 
 

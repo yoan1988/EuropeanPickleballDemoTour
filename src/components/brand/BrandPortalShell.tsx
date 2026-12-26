@@ -106,11 +106,12 @@ export default function BrandPortalShell({
         </div>
 
         <div className="border-t border-line/70">
-          <div className="container-page no-scrollbar flex items-center gap-1.5 overflow-x-auto py-2">
-            <nav
-              className="flex items-center gap-1 sm:gap-1.5"
-              aria-label="Brand portal navigation"
-            >
+          <div className="container-page flex items-center gap-1.5 py-2">
+            <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
+              <nav
+                className="flex w-max items-center gap-1 sm:gap-1.5"
+                aria-label="Brand portal navigation"
+              >
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
@@ -135,9 +136,10 @@ export default function BrandPortalShell({
                   </Link>
                 );
               })}
-            </nav>
+              </nav>
+            </div>
 
-            <div className="relative ml-auto flex shrink-0 items-center gap-2 pl-1">
+            <div className="relative flex shrink-0 items-center gap-2 pl-1">
               <div className="relative" ref={contactRef}>
                 <button
                   type="button"

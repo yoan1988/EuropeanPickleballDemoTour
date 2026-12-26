@@ -13,8 +13,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function BrandPortalProfilePage() {
-  const { brand } = await requireBrand();
+export default async function BrandPortalProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string }>;
+}) {
+  const [{ brand }, query] = await Promise.all([requireBrand(), searchParams]);
   const [{ t, languages }, pending, rejected] = await Promise.all([
     getI18n("en"),
     getPendingSubmissions(brand.id),
@@ -36,6 +40,11 @@ export default async function BrandPortalProfilePage() {
           admin before it appears on your public brand page.
         </p>
       </div>
+      {query.saved && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          Email language saved.
+        </div>
+      )}
       <BrandRejectedNotice
         items={rejected.profile}
         actionNote="Update your brand page below and submit it again for admin approval."
