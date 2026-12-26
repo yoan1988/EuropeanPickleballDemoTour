@@ -39,6 +39,7 @@ const ERRORS: Record<string, string> = {
   preapproval_required: "Confirm admin pre-approval before approving an Other event expense.",
   event_not_cleared: "This event is not financially cleared yet. Approve only after admin clears the event budget.",
   event_cancelled: "This event is cancelled. Direct expenses cannot be approved.",
+  event_settled: "This event settlement is already paid. Expenses cannot be added, edited or approved after final settlement.",
   revenue_cap: "Approval blocked: this expense would exceed paid event revenue.",
   budget_cap: "Approval blocked: this expense would exceed the approved event budget.",
 };
@@ -244,7 +245,7 @@ export default async function AdminExpenseDetailPage({
                   </ConfirmSubmitButton>
                 </form>
               </div>
-              <p className="mt-3 text-xs text-muted">A receipt is mandatory for every expense. Approval requires a receipt. Accommodation needs a justification; Other event expenses need admin pre-approval. Staff-paid approved expenses are reimbursed through the event settlement.</p>
+              <p className="mt-3 text-xs text-muted">A receipt is mandatory for every expense. Approval requires a receipt. Accommodation needs a justification; Other event expenses need admin pre-approval. Staff-paid approved expenses are reimbursed when staff submits a reimbursement request in Accounting after the event is completed, and admin marks it paid.</p>
             </section>
           )}
           {!isAdmin && !locked && expense.status !== "approved" && expense.status !== "reimbursed" && (

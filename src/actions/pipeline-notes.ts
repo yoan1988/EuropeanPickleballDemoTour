@@ -7,9 +7,45 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getPipelineNoteThread } from "@/lib/pipeline-notes";
 import { isValidNextActionTime } from "@/lib/next-action";
 import { isValidDateString } from "@/lib/validation";
+import {
+  deleteStoredNoteAttachments,
+  stageNoteAttachments,
+  type StagedNoteAttachment,
+} from "@/lib/note-attachments";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
+}
+
+function filesFromForm(formData: FormData): File[] {
+  return formData
+    .getAll("attachments")
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+}
+
+async function linkNoteAttachments(
+  admin: ReturnType<typeof createAdminClient>,
+  noteId: string,
+  attachments: StagedNoteAttachment[],
+  uploadedByEmail: string | null,
+): Promise<{ error?: string }> {
+  if (attachments.length === 0) return {};
+  const { error } = await admin.from("note_attachments").insert(
+    attachments.map((attachment) => ({
+      note_kind: "pipeline_message",
+      note_id: noteId,
+      filename: attachment.filename,
+      content_type: attachment.contentType,
+      size_bytes: attachment.size,
+      storage_path: attachment.storagePath,
+      uploaded_by_email: uploadedByEmail,
+    })),
+  );
+  if (error) {
+    console.error("Failed to link note attachments:", error.message);
+    return { error: error.message };
+  }
+  return {};
 }
 
 function revalidateNotes() {
@@ -40,6 +76,10 @@ export async function createNoteThread(formData: FormData): Promise<void> {
   } else if (!context.staff?.id) {
     redirect("/admin/pipeline?note_error=recipient");
   }
+  const staged = await stageNoteAttachments(filesFromForm(formData));
+  if (staged.error) {
+    redirect(`/admin/pipeline?note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
+  }
   const now = new Date().toISOString();
   const { data: thread, error } = await admin
     .from("pipeline_note_threads")
@@ -59,18 +99,38 @@ export async function createNoteThread(formData: FormData): Promise<void> {
     .single();
   if (error || !thread) {
     console.error("Failed to create note thread:", error?.message);
+    await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
     redirect("/admin/pipeline?note_error=save");
   }
   const threadId = (thread as { id: string }).id;
-  const { error: messageError } = await admin.from("pipeline_note_messages").insert({
-    thread_id: threadId,
-    from_role: context.role,
-    from_email: context.user.email ?? null,
-    from_staff_id: context.role === "staff" ? context.staff?.id ?? null : null,
-    body: body.slice(0, 5000),
-  });
-  if (messageError) {
-    console.error("Failed to create note message:", messageError.message);
+  const { data: message, error: messageError } = await admin
+    .from("pipeline_note_messages")
+    .insert({
+      thread_id: threadId,
+      from_role: context.role,
+      from_email: context.user.email ?? null,
+      from_staff_id: context.role === "staff" ? context.staff?.id ?? null : null,
+      body: body.slice(0, 5000),
+    })
+    .select("id")
+    .single();
+  if (messageError || !message) {
+    console.error("Failed to create note message:", messageError?.message);
+    await admin.from("pipeline_note_threads").delete().eq("id", threadId);
+    await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
+    redirect("/admin/pipeline?note_error=save");
+  }
+  const messageId = (message as { id: string }).id;
+  const linked = await linkNoteAttachments(
+    admin,
+    messageId,
+    staged.attachments,
+    context.user.email ?? null,
+  );
+  if (linked.error) {
+    await admin.from("pipeline_note_messages").delete().eq("id", messageId);
+    await admin.from("pipeline_note_threads").delete().eq("id", threadId);
+    await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
     redirect("/admin/pipeline?note_error=save");
   }
   revalidateNotes();
@@ -86,17 +146,38 @@ export async function replyToNoteThread(formData: FormData): Promise<void> {
   if (body.length < 1 || body.length > 5000) {
     redirect(`/admin/pipeline/notes/${threadId}?note_error=body`);
   }
+  const staged = await stageNoteAttachments(filesFromForm(formData));
+  if (staged.error) {
+    redirect(`/admin/pipeline/notes/${threadId}?note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
+  }
   const admin = createAdminClient();
   const now = new Date().toISOString();
-  const { error } = await admin.from("pipeline_note_messages").insert({
-    thread_id: threadId,
-    from_role: context.role,
-    from_email: context.user.email ?? null,
-    from_staff_id: context.role === "staff" ? context.staff?.id ?? null : null,
-    body: body.slice(0, 5000),
-  });
-  if (error) {
-    console.error("Failed to reply to note:", error.message);
+  const { data: message, error } = await admin
+    .from("pipeline_note_messages")
+    .insert({
+      thread_id: threadId,
+      from_role: context.role,
+      from_email: context.user.email ?? null,
+      from_staff_id: context.role === "staff" ? context.staff?.id ?? null : null,
+      body: body.slice(0, 5000),
+    })
+    .select("id")
+    .single();
+  if (error || !message) {
+    console.error("Failed to reply to note:", error?.message);
+    await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
+    redirect(`/admin/pipeline/notes/${threadId}?note_error=save`);
+  }
+  const messageId = (message as { id: string }).id;
+  const linked = await linkNoteAttachments(
+    admin,
+    messageId,
+    staged.attachments,
+    context.user.email ?? null,
+  );
+  if (linked.error) {
+    await admin.from("pipeline_note_messages").delete().eq("id", messageId);
+    await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
     redirect(`/admin/pipeline/notes/${threadId}?note_error=save`);
   }
   await admin
@@ -151,6 +232,27 @@ export async function deleteNoteThread(formData: FormData): Promise<void> {
   await requireAdmin();
   const threadId = value(formData, "thread_id");
   const admin = createAdminClient();
+  const { data: messages } = await admin
+    .from("pipeline_note_messages")
+    .select("id")
+    .eq("thread_id", threadId);
+  const messageIds = ((messages ?? []) as { id: string }[]).map((message) => message.id);
+  if (messageIds.length > 0) {
+    const { data: attachments } = await admin
+      .from("note_attachments")
+      .select("id, storage_path")
+      .eq("note_kind", "pipeline_message")
+      .in("note_id", messageIds);
+    const rows = (attachments ?? []) as { id: string; storage_path: string }[];
+    if (rows.length > 0) {
+      await deleteStoredNoteAttachments(rows.map((row) => row.storage_path));
+      await admin
+        .from("note_attachments")
+        .delete()
+        .eq("note_kind", "pipeline_message")
+        .in("note_id", messageIds);
+    }
+  }
   await admin.from("pipeline_note_threads").delete().eq("id", threadId);
   revalidateNotes();
   redirect("/admin/pipeline?note_deleted=1");

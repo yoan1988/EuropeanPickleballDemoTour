@@ -24,7 +24,7 @@ export default function PayoutRulesPanel({ guideHref = "/admin/how-it-works" }: 
         </div>
         <div className="rounded-xl border border-line bg-white p-4">
           <p className="font-display text-sm font-800 uppercase text-navy">3. Hard cap, 50/50 split + reimbursement</p>
-          <p className="mt-1 text-muted">Direct expenses need financial clearance and can never exceed the approved budget or paid revenue. Net pool is split 50/50; approved staff-paid expenses within budget are reimbursed separately.</p>
+          <p className="mt-1 text-muted">Direct expenses need financial clearance and can never exceed the approved budget or paid revenue. Net pool is split 50/50; approved staff-paid expenses within budget are reimbursed separately. After completion, staff request reimbursement and commission in Accounting; admin pays offline and marks requests paid.</p>
         </div>
       </div>
       <p className="mt-3 text-xs text-muted">

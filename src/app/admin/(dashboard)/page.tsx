@@ -98,6 +98,12 @@ export default async function AdminOverviewPage() {
       tone: "amber",
     },
     {
+      label: "Staff payment requests to pay",
+      value: alerts.staffPaymentRequests,
+      href: "/admin/accounting#staff-payment-requests",
+      tone: "amber",
+    },
+    {
       label: "Setup to complete",
       value: alerts.eventSetupMissing + alerts.invoicingSetupMissing,
       href:

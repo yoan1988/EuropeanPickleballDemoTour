@@ -1,5 +1,9 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminContext } from "@/lib/auth";
+import {
+  getNoteAttachmentsForNotes,
+  type NoteAttachmentRow,
+} from "@/lib/note-attachments";
 
 export type NoteStatus = "new" | "in_progress" | "done";
 
@@ -11,6 +15,7 @@ export interface PipelineNoteMessage {
   from_staff_id: string | null;
   body: string;
   created_at: string;
+  attachments?: NoteAttachmentRow[];
 }
 
 export interface PipelineNoteThread {
@@ -52,8 +57,16 @@ async function attachMessages(threads: PipelineNoteThread[]): Promise<PipelineNo
     .in("thread_id", threads.map((thread) => thread.id))
     .order("created_at", { ascending: true });
   const messages = (data ?? []) as PipelineNoteMessage[];
+  const attachmentMap = await getNoteAttachmentsForNotes(
+    "pipeline_message",
+    messages.map((message) => message.id),
+  );
+  const withAttachments = messages.map((message) => ({
+    ...message,
+    attachments: attachmentMap.get(message.id) ?? [],
+  }));
   const byThread = new Map<string, PipelineNoteMessage[]>();
-  for (const message of messages) {
+  for (const message of withAttachments) {
     const list = byThread.get(message.thread_id) ?? [];
     list.push(message);
     byThread.set(message.thread_id, list);

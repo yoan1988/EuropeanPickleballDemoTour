@@ -2,6 +2,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminContext, StaffAccount } from "@/lib/auth";
 import { applyEnquiryScope, applyScope } from "@/lib/admin-scope";
 import type { Enquiry, EnquiryStatus, EnquiryType, Tester } from "@/lib/types";
+import {
+  getNoteAttachmentsForNotes,
+  type NoteAttachmentRow,
+} from "@/lib/note-attachments";
 
 export interface PipelineFilters {
   type?: EnquiryType | "all";
@@ -333,7 +337,7 @@ export async function getContactNotes(source: "enquiry" | "tester", id: string) 
     console.error("Failed to load notes:", error.message);
     return [];
   }
-  return (data ?? []) as {
+  const rows = (data ?? []) as {
     id: string;
     source: string;
     record_id: string;
@@ -341,6 +345,14 @@ export async function getContactNotes(source: "enquiry" | "tester", id: string) 
     body: string;
     created_at: string;
   }[];
+  const attachmentMap = await getNoteAttachmentsForNotes(
+    "contact_note",
+    rows.map((row) => row.id),
+  );
+  return rows.map((row) => ({
+    ...row,
+    attachments: attachmentMap.get(row.id) ?? [],
+  })) as (typeof rows[number] & { attachments: NoteAttachmentRow[] })[];
 }
 
 export async function getStaffList(): Promise<StaffAccount[]> {

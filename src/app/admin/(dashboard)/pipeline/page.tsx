@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, ExternalLink, MessageSquare, Plus, SlidersHorizontal, UserRound } from "lucide-react";
+import { CalendarCheck, ExternalLink, MessageSquare, Paperclip, Plus, SlidersHorizontal, UserRound } from "lucide-react";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireStaffContext } from "@/lib/auth";
 import {
@@ -52,8 +52,11 @@ const NOTE_ERRORS: Record<string, string> = {
   subject: "Add a subject (2–200 characters).",
   body: "Write a note message (max 5000 characters).",
   recipient: "Select an active staff recipient.",
+  attachment: "Attachments must be up to 5 files and 10 MB total. Allowed: PDF, images, Word, Excel, CSV, TXT or ZIP.",
   save: "Could not save the internal note. Please try again.",
 };
+
+const ATTACHMENT_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip";
 
 export default async function AdminPipelinePage({
   searchParams,
@@ -258,6 +261,11 @@ export default async function AdminPipelinePage({
           {unread ? " · Unread" : ""}
         </p>
         {last && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">{last.body}</p>}
+        {note.messages.some((message) => (message.attachments?.length ?? 0) > 0) && (
+          <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted">
+            <Paperclip size={12} /> {note.messages.reduce((sum, message) => sum + (message.attachments?.length ?? 0), 0)} attachment(s)
+          </p>
+        )}
         {note.next_action_date && (
           <p className="mt-2 text-xs font-600 text-navy">Due {formatNextAction(note.next_action_date, note.next_action_time)}</p>
         )}
@@ -296,7 +304,7 @@ export default async function AdminPipelinePage({
         openLabel="Add note"
         closeLabel="Close note"
       >
-        <form action={createNoteThread} className="grid gap-4 sm:grid-cols-2">
+        <form action={createNoteThread} encType="multipart/form-data" className="grid gap-4 sm:grid-cols-2">
           {context.role === "admin" ? (
             <div>
               <label className="admin-label" htmlFor="note-recipient">To staff member *</label>
@@ -320,6 +328,18 @@ export default async function AdminPipelinePage({
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="note-body">Message *</label>
             <textarea id="note-body" name="body" rows={4} required maxLength={5000} className="admin-input" placeholder="Write your internal note..." />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="note-attachments">Attachments (optional)</label>
+            <input
+              id="note-attachments"
+              name="attachments"
+              type="file"
+              multiple
+              accept={ATTACHMENT_ACCEPT}
+              className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700"
+            />
+            <p className="mt-1 text-xs text-muted">Up to 5 files per note, 10 MB total. PDF, images, Word, Excel, CSV, TXT or ZIP.</p>
           </div>
           <div className="sm:col-span-2">
             <button type="submit" className="btn btn-primary btn-sm">Add note to pipeline</button>

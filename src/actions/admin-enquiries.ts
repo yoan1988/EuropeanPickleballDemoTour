@@ -10,11 +10,22 @@ import { readContactFormValues, validateContactCore, validateParticipants } from
 import { isValidNextActionTime } from "@/lib/next-action";
 import { getRegions } from "@/lib/regions";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
+import {
+  deleteContactNoteAttachmentsForRecord,
+  deleteStoredNoteAttachments,
+  stageNoteAttachments,
+} from "@/lib/note-attachments";
 
 const STATUSES: EnquiryStatus[] = ["new", "in_progress", "done", "archived"];
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
+}
+
+function filesFromForm(formData: FormData): File[] {
+  return formData
+    .getAll("attachments")
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 }
 
 function revalidateContactPaths(source: "enquiry" | "tester", id: string) {
@@ -253,22 +264,57 @@ export async function addContactNote(formData: FormData): Promise<void> {
   const source = value(formData, "source") === "tester" ? "tester" : "enquiry";
   const id = value(formData, "id");
   const body = value(formData, "body");
-  if (!body || body.length > 2000) return;
+  const basePath = source === "tester" ? `/admin/testers/${id}` : `/admin/enquiries/${id}`;
+  if (!id) redirect("/admin/pipeline");
+  if (!body || body.length > 2000) redirect(`${basePath}?note_error=body`);
   const record =
     source === "tester"
       ? await getScopedTester(context, id)
       : await getScopedEnquiry(context, id);
-  if (!record) return;
+  if (!record) redirect("/admin/pipeline");
+  const staged = await stageNoteAttachments(filesFromForm(formData));
+  if (staged.error) {
+    redirect(`${basePath}?note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
+  }
   const admin = createAdminClient();
-  const { error } = await admin.from("contact_notes").insert({
-    source,
-    record_id: id,
-    author_id: context.user.id,
-    author_email: context.user.email ?? null,
-    body,
-  });
-  if (error) console.error("Failed to add note:", error.message);
+  const { data: note, error } = await admin
+    .from("contact_notes")
+    .insert({
+      source,
+      record_id: id,
+      author_id: context.user.id,
+      author_email: context.user.email ?? null,
+      body,
+    })
+    .select("id")
+    .single();
+  if (error || !note) {
+    console.error("Failed to add note:", error?.message);
+    await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
+    redirect(`${basePath}?note_error=save`);
+  }
+  const noteId = (note as { id: string }).id;
+  if (staged.attachments.length > 0) {
+    const { error: attachError } = await admin.from("note_attachments").insert(
+      staged.attachments.map((attachment) => ({
+        note_kind: "contact_note",
+        note_id: noteId,
+        filename: attachment.filename,
+        content_type: attachment.contentType,
+        size_bytes: attachment.size,
+        storage_path: attachment.storagePath,
+        uploaded_by_email: context.user.email ?? null,
+      })),
+    );
+    if (attachError) {
+      console.error("Failed to link contact note attachments:", attachError.message);
+      await admin.from("contact_notes").delete().eq("id", noteId);
+      await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
+      redirect(`${basePath}?note_error=save`);
+    }
+  }
   revalidateContactPaths(source, id);
+  redirect(`${basePath}?note_added=1`);
 }
 
 export async function deleteEnquiry(formData: FormData): Promise<void> {
@@ -276,6 +322,8 @@ export async function deleteEnquiry(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const supabase = createAdminClient();
+  await deleteContactNoteAttachmentsForRecord("enquiry", id);
+  await supabase.from("contact_notes").delete().eq("source", "enquiry").eq("record_id", id);
   const { error } = await supabase.from("enquiries").delete().eq("id", id);
   if (error) console.error("Failed to delete enquiry:", error.message);
   revalidatePath("/admin/enquiries");

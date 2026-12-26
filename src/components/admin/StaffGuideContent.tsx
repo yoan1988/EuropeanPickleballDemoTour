@@ -78,7 +78,11 @@ export default function StaffGuideContent() {
           </div>
           <div className="rounded-xl border border-line p-4 text-sm leading-relaxed">
             <p className="font-700">Step 5 – Reimburse staff expenses</p>
-            <p className="mt-1 text-muted">If you paid approved event expenses yourself, those expenses are reimbursed separately, on top of your 50% share. Only approved expenses within the approved budget and paid revenue are reimbursable.</p>
+            <p className="mt-1 text-muted">If you paid approved event expenses yourself, those expenses are reimbursed separately, on top of your 50% share. Only approved expenses within the approved budget and paid revenue are reimbursable. Reimbursement can be requested in Accounting only after admin marks the event <strong className="text-navy">completed</strong>.</p>
+          </div>
+          <div className="rounded-xl border border-line p-4 text-sm leading-relaxed">
+            <p className="font-700">Step 6 – Request your payment</p>
+            <p className="mt-1 text-muted">After the event is completed and settlement is ready, request your commission in Accounting and upload an invoice addressed to the company for the exact commission amount. Admin pays offline and marks each request paid with a payment reference. The event settlement is finalized automatically once all due staff requests are paid.</p>
           </div>
         </div>
 
@@ -179,9 +183,12 @@ export default function StaffGuideContent() {
           <li><strong className="text-navy">No loss events:</strong> An event that would run at a loss must not be confirmed or run. If paid revenue does not cover the approved budget, add paid brand revenue, reduce the budget, postpone or cancel the event. The company does not absorb event losses.</li>
           <li><strong className="text-navy">Only approved expenses count:</strong> Pending or rejected expenses cannot reduce the event pool.</li>
           <li><strong className="text-navy">Expenses are reimbursed separately:</strong> Approved expenses paid personally by staff within the approved budget are reimbursed on top of their 50% share.</li>
+          <li><strong className="text-navy">Reimbursement requests:</strong> Staff can request reimbursement in Accounting only after the event is marked completed. The request covers approved staff-paid expenses not yet reimbursed.</li>
+          <li><strong className="text-navy">Commission invoices:</strong> Staff request commission only when the event is completed and settlement is ready. The invoice must be addressed to the company details shown in Accounting and match the calculated commission amount.</li>
+          <li><strong className="text-navy">Offline payment:</strong> Admin pays staff requests offline, records the payment date and reference and marks the request paid. A rejected request can be corrected and resubmitted.</li>
           <li><strong className="text-navy">One assigned event manager:</strong> The 50% staff share belongs to the staff member officially assigned to manage the event. An event cannot be settled without an assigned manager.</li>
           <li><strong className="text-navy">Cancelled events:</strong> All brand participation fees paid for a cancelled event are refunded manually. A refund document is created in admin and in the brand’s Billing page, and the brand is notified by email. Cancelled events are never settled and have no staff share.</li>
-          <li><strong className="text-navy">Final settlement:</strong> An event is settled only when it is completed, financially cleared, all brand invoices are paid, all submitted direct expenses are reviewed and the net event pool is not negative.</li>
+          <li><strong className="text-navy">Final settlement:</strong> An event is settled only when it is completed, financially cleared, all brand invoices are paid, all submitted direct expenses are reviewed, the net event pool is not negative, and all due staff payment requests are paid.</li>
         </ul>
       </section>
 
@@ -196,6 +203,7 @@ export default function StaffGuideContent() {
             ["Event completed", "Admin marks the event as completed after it takes place."],
             ["Expenses reviewed", "All submitted direct expenses are approved or rejected, with no pending expenses and no approved expense above budget or paid revenue."],
             ["Manager assigned", "The responsible staff member is officially assigned as event manager."],
+            ["Staff payment requests", "Staff request reimbursement and commission in Accounting once eligible. Admin pays offline and marks requests paid; the settlement finalizes automatically when all due requests are paid."],
           ].map(([title, text], index) => (
             <li key={title} className="rounded-xl border border-line p-4">
               <p className="font-700"><span className="mr-2 text-brand">{index + 1}.</span>{title}</p>

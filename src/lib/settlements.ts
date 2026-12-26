@@ -9,6 +9,14 @@ import type { EventRow } from "@/lib/types";
 
 export type SettlementStatus = "pending" | "ready" | "paid";
 
+export interface ReimbursableExpenseSummary {
+  id: string;
+  description: string;
+  amount_cents: number;
+  expense_date: string;
+  created_by_email: string | null;
+}
+
 export interface EventSettlementSummary {
   event: EventRow;
   managerStaffId: string | null;
@@ -29,6 +37,8 @@ export interface EventSettlementSummary {
   staffShareCents: number;
   companyShareCents: number;
   staffReimbursementCents: number;
+  reimbursedStaffCents: number;
+  reimbursableExpenses: ReimbursableExpenseSummary[];
   staffTotalPayoutCents: number;
   computedStatus: SettlementStatus;
   storedStatus: SettlementStatus;
@@ -45,6 +55,9 @@ interface SettlementExpense {
   amount_cents: number;
   status: ExpenseStatus;
   created_by_staff_id: string | null;
+  description: string | null;
+  expense_date: string | null;
+  created_by_email: string | null;
 }
 
 export async function getEventSettlements(options?: {
@@ -69,7 +82,7 @@ export async function getEventSettlements(options?: {
     admin.from("brand_invoices").select("event_id, amount_cents, status").not("event_id", "is", null),
     admin
       .from("expenses")
-      .select("id, event_id, expense_type, category, amount_cents, status, created_by_staff_id"),
+      .select("id, event_id, expense_type, category, amount_cents, status, created_by_staff_id, description, expense_date, created_by_email"),
   ]);
   for (const [label, result] of [
     ["events", eventsRes],
@@ -115,15 +128,27 @@ export async function getEventSettlements(options?: {
     const approvedStaffPaidCents = approvedDirect
       .filter((expense) => Boolean(expense.created_by_staff_id))
       .reduce((sum, expense) => sum + expense.amount_cents, 0);
-    const staffReimbursementCents = approvedDirect
-      .filter((expense) => Boolean(expense.created_by_staff_id) && expense.status === "approved")
-      .reduce((sum, expense) => sum + expense.amount_cents, 0);
+    const outstandingStaffExpenses = approvedDirect.filter(
+      (expense) => Boolean(expense.created_by_staff_id) && expense.status === "approved",
+    );
+    const staffReimbursementCents = outstandingStaffExpenses.reduce(
+      (sum, expense) => sum + expense.amount_cents,
+      0,
+    );
+    const reimbursedStaffCents = approvedStaffPaidCents - staffReimbursementCents;
+    const reimbursableExpenses: ReimbursableExpenseSummary[] = outstandingStaffExpenses.map((expense) => ({
+      id: expense.id,
+      description: expense.description ?? "Approved event expense",
+      amount_cents: expense.amount_cents,
+      expense_date: expense.expense_date ?? "",
+      created_by_email: expense.created_by_email,
+    }));
     const approvedCompanyPaidCents = approvedDeductibleCents - approvedStaffPaidCents;
     const pendingDirectCents = pendingDirect.reduce((sum, expense) => sum + expense.amount_cents, 0);
     const netPoolCents = paidRevenueCents - approvedDeductibleCents;
     const staffShareCents = netPoolCents > 0 ? Math.floor(netPoolCents / 2) : 0;
     const companyShareCents = netPoolCents - staffShareCents;
-    const staffTotalPayoutCents = staffShareCents + staffReimbursementCents;
+    const staffTotalPayoutCents = staffShareCents + approvedStaffPaidCents;
     const storedStatus = (event.settlement_status ?? "pending") as SettlementStatus;
     const budgetCents = event.budget_cents ?? 0;
     const financialStatus = (event.financial_status ?? "pending") as "pending" | "cleared" | "blocked";
@@ -177,6 +202,8 @@ export async function getEventSettlements(options?: {
       staffShareCents,
       companyShareCents,
       staffReimbursementCents,
+      reimbursedStaffCents,
+      reimbursableExpenses,
       staffTotalPayoutCents,
       computedStatus,
       storedStatus,

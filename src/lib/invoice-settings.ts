@@ -95,3 +95,12 @@ export function missingInvoiceSettings(settings: InvoiceSettings): string[] {
   if (!settings.bic) missing.push("BIC / SWIFT");
   return missing;
 }
+
+export function missingCommissionRecipientSettings(settings: InvoiceSettings): string[] {
+  const missing: string[] = [];
+  if (!settings.legalName) missing.push("Legal entity name");
+  if (!settings.addressLine1) missing.push("Street address");
+  if (!settings.city) missing.push("City");
+  if (!settings.country) missing.push("Country");
+  return missing;
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Paperclip, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getScopedEnquiry,
@@ -49,12 +49,19 @@ const SOURCE_LABELS: Record<string, string> = {
   staff: "Added manually by staff",
 };
 
+const NOTE_ATTACHMENT_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip";
+const NOTE_ERRORS: Record<string, string> = {
+  body: "Write a note before saving.",
+  attachment: "Attachments must be up to 5 files and 10 MB total. Allowed: PDF, images, Word, Excel, CSV, TXT or ZIP.",
+  save: "Could not save the note. Please try again.",
+};
+
 export default async function AdminEnquiryDetailPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; assigned?: string; archived?: string; restored?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; assigned?: string; archived?: string; restored?: string; error?: string; note_added?: string; note_error?: string }>;
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -118,6 +125,8 @@ export default async function AdminEnquiryDetailPage({
       {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Assignment saved.</p>}
       {query.archived && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry archived.</p>}
       {query.restored && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Enquiry restored to Done.</p>}
+      {query.note_added && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Note added.</p>}
+      {query.note_error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{NOTE_ERRORS[query.note_error] ?? NOTE_ERRORS.save}</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {query.error === "participants" ? "Participant estimate must be between 10 and 100 (100 displays as 100+)." : "Could not save. Please check the fields and try again."}
@@ -273,10 +282,22 @@ export default async function AdminEnquiryDetailPage({
 
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Internal notes</h2>
-            <form action={addContactNote} className="mt-4">
+            <form action={addContactNote} encType="multipart/form-data" className="mt-4">
               <input type="hidden" name="source" value="enquiry" />
               <input type="hidden" name="id" value={enquiry.id} />
               <textarea name="body" rows={3} required maxLength={2000} placeholder="Add a note about this contact..." className="admin-input" />
+              <div className="mt-3">
+                <label className="admin-label" htmlFor="enquiry-note-attachments">Attachments (optional)</label>
+                <input
+                  id="enquiry-note-attachments"
+                  name="attachments"
+                  type="file"
+                  multiple
+                  accept={NOTE_ATTACHMENT_ACCEPT}
+                  className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700"
+                />
+                <p className="mt-1 text-xs text-muted">Up to 5 files per note, 10 MB total. PDF, images, Word, Excel, CSV, TXT or ZIP.</p>
+              </div>
               <button type="submit" className="btn btn-primary btn-sm mt-3">Add note</button>
             </form>
             <div className="mt-5 space-y-3">
@@ -285,6 +306,19 @@ export default async function AdminEnquiryDetailPage({
               ) : notes.map((note) => (
                 <article key={note.id} className="rounded-xl bg-ice p-4 text-sm">
                   <p className="whitespace-pre-wrap leading-relaxed text-navy">{note.body}</p>
+                  {note.attachments.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {note.attachments.map((attachment) => (
+                        <a
+                          key={attachment.id}
+                          href={`/api/note-attachments/${attachment.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-600 text-navy hover:bg-mist"
+                        >
+                          <Paperclip size={12} /> {attachment.filename}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   <p className="mt-2 text-xs text-muted">
                     {note.author_email ?? "Staff"} · {formatDateTime(note.created_at)}
                   </p>

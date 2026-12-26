@@ -18,6 +18,7 @@ import {
 import ExpenseForm from "@/components/admin/ExpenseForm";
 import AdminAlert from "@/components/admin/AdminAlert";
 import PayoutRulesPanel from "@/components/admin/PayoutRulesPanel";
+import StaffPaymentsPanel from "@/components/admin/StaffPaymentsPanel";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
@@ -25,7 +26,9 @@ import { getRegions } from "@/lib/regions";
 import { expenseFiltersToQuery, filterExpenses, parseExpenseFilters } from "@/lib/accounting-filters";
 import { isExpenseActionNeeded } from "@/lib/action-highlight";
 import { getEventSettlements } from "@/lib/settlements";
-import { markSettlementPaid, markSettlementReady } from "@/actions/settlements";
+import { getStaffPaymentRequests } from "@/lib/staff-payments";
+import { getInvoiceSettings } from "@/lib/invoice-settings";
+import { markSettlementReady } from "@/actions/settlements";
 import { markEventFinanciallyCleared } from "@/actions/refunds";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +47,34 @@ const SETTLEMENT_STATUS_LABEL: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
+const PAYMENT_ERRORS: Record<string, string> = {
+  staff_only: "Only staff accounts can submit payment requests.",
+  event: "Selected event was not found.",
+  not_manager: "You can only request payment for events you manage.",
+  not_completed: "This event must be marked completed before a reimbursement or commission request can be submitted.",
+  not_ready: "This event is not ready for settlement yet. Check the readiness reasons in the event settlement table.",
+  existing_pending: "There is already a pending reimbursement request for this event.",
+  existing_commission: "A commission invoice is already pending or paid for this event.",
+  no_expenses: "There are no approved staff-paid expenses waiting for reimbursement.",
+  no_commission: "No commission is due for this event.",
+  no_invoice_settings: "Admin must complete the company invoicing details in Settings → Invoicing before a commission invoice can be submitted.",
+  invoice_number: "Enter a valid invoice number.",
+  invoice_date: "Enter a valid invoice date.",
+  invoice_amount: "The invoice amount must match the calculated commission.",
+  invoice_file: "Upload a valid invoice file (PDF, JPG or PNG, max 10 MB).",
+  event_paid: "This event settlement is already paid.",
+  request: "Payment request was not found.",
+  reference: "Enter the offline payment reference.",
+  paid_date: "Enter a valid payment date.",
+  note: "Note is too long.",
+  invalid: "This payment request can no longer be updated.",
+  event_cancelled: "This event is cancelled and cannot be paid.",
+  commission_changed: "The commission amount changed. Reject this invoice and ask staff to submit a new request.",
+  rejection: "Enter a rejection reason for staff.",
+  mismatch: "The linked expenses or commission no longer match this request. Reject it or ask staff to resubmit.",
+  save: "Could not update the payment request. Please try again.",
+};
+
 export default async function AdminAccountingPage({
   searchParams,
 }: {
@@ -57,7 +88,7 @@ export default async function AdminAccountingPage({
   };
   const isAdmin = context.role === "admin";
   const guideHref = isAdmin ? "/admin/staff?guide=open#staff-guide" : "/admin/how-it-works";
-  const [expenses, eventsForForm, settlements, regions] = await Promise.all([
+  const [expenses, eventsForForm, settlements, regions, paymentRequests, invoiceSettings] = await Promise.all([
     getScopedExpenses(context),
     isAdmin
       ? getAllEventsForExpenses()
@@ -70,6 +101,8 @@ export default async function AdminAccountingPage({
         ? getEventSettlements({ managerStaffId: context.staff.id })
         : Promise.resolve([]),
     getRegions(),
+    getStaffPaymentRequests(isAdmin ? undefined : { staffId: context.staff?.id }),
+    getInvoiceSettings(),
   ]);
 
   const paymentsByEvent = await getEventBrandPayments(eventsForForm.map((event) => event.id));
@@ -131,7 +164,7 @@ export default async function AdminAccountingPage({
           <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Operations</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Accounting</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            Event expenses, receipts, payout calculation and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, mark settlements and export ZIP archives." : "You see expenses and settlements for events you manage."}
+            Event expenses, receipts, payout calculation, staff payment requests and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, clear events, pay staff requests and export ZIP archives." : "You see expenses, settlements and payment requests for events you manage."}
           </p>
         </div>
         <Link href={guideHref} className="btn btn-secondary btn-sm">
@@ -142,8 +175,17 @@ export default async function AdminAccountingPage({
       {pick("created") && <AdminAlert tone="success">Expense recorded.</AdminAlert>}
       {pick("deleted") && <AdminAlert tone="success">Expense deleted.</AdminAlert>}
       {pick("updated") && <AdminAlert tone="success">Expense updated.</AdminAlert>}
-      {pick("settlement_ready") && <AdminAlert tone="success">Settlement marked ready for payout.</AdminAlert>}
-      {pick("settlement_paid") && <AdminAlert tone="success">Settlement marked paid. Staff payout and company share were saved.</AdminAlert>}
+      {pick("settlement_ready") && <AdminAlert tone="success">Settlement marked ready for payout. Staff can now submit due payment requests.</AdminAlert>}
+      {pick("payment_requested") && (
+        <AdminAlert tone="success">
+          {pick("payment_requested") === "commission"
+            ? "Commission invoice submitted to admin for payment."
+            : "Reimbursement request submitted to admin for payment."}
+        </AdminAlert>
+      )}
+      {pick("payment_paid") && <AdminAlert tone="success">Payment request marked paid. Linked expenses were updated and the event settlement was checked for final payment.</AdminAlert>}
+      {pick("payment_rejected") && <AdminAlert tone="success">Payment request rejected and the staff member was notified.</AdminAlert>}
+      {pick("payment_error") && <AdminAlert tone="error">{PAYMENT_ERRORS[pick("payment_error")] ?? "Could not process the payment request. Please try again."}</AdminAlert>}
       {pick("cleared") && <AdminAlert tone="success">Event marked financially cleared. Direct expenses can now be submitted and approved within the approved budget.</AdminAlert>}
       {pick("settlement_error") && (
         <AdminAlert tone="error">
@@ -163,7 +205,7 @@ export default async function AdminAccountingPage({
           <div>
             <h2 className="font-display text-xl font-800 uppercase text-navy">Event settlement</h2>
             <p className="mt-1 text-sm text-muted">
-              Paid brand fees − approved deductible direct expenses = net event pool. Remaining pool is split 50/50 between company and event manager.
+              Paid brand fees − approved deductible direct expenses = net event pool. Remaining pool is split 50/50 between company and event manager. Staff payouts are requested after the event is completed and finalized automatically when all due requests are paid.
             </p>
           </div>
         </div>
@@ -183,7 +225,7 @@ export default async function AdminAccountingPage({
                   <th className="py-2 pr-3 text-right">Net pool</th>
                   <th className="py-2 pr-3 text-right">Company 50%</th>
                   <th className="py-2 pr-3 text-right">Staff 50%</th>
-                  <th className="py-2 pr-3 text-right">Reimburse staff</th>
+                  <th className="py-2 pr-3 text-right">Reimburse due</th>
                   <th className="py-2 pr-3 text-right">Staff total</th>
                   <th className="py-2">Status / action</th>
                 </tr>
@@ -251,10 +293,7 @@ export default async function AdminAccountingPage({
                           </form>
                         )}
                         {isAdmin && !paid && item.ready && item.storedStatus === "ready" && (
-                          <form action={markSettlementPaid} className="mt-2">
-                            <input type="hidden" name="event_id" value={item.event.id} />
-                            <button type="submit" className="btn btn-primary btn-sm">Mark payout paid</button>
-                          </form>
+                          <p className="mt-2 text-xs text-muted">Payable via staff payment requests below; settlement finalizes automatically when all due requests are paid.</p>
                         )}
                         {isAdmin && !item.managerStaffId && (
                           <Link href={`/admin/events/${item.event.id}`} className="mt-2 inline-block text-xs font-600 text-brand underline">
@@ -270,6 +309,14 @@ export default async function AdminAccountingPage({
           </div>
         )}
       </section>
+
+      <StaffPaymentsPanel
+        role={isAdmin ? "admin" : "staff"}
+        staffId={context.staff?.id}
+        settlements={settlements}
+        requests={paymentRequests}
+        invoiceSettings={invoiceSettings}
+      />
 
       {eventPaymentRows.length > 0 && (
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">

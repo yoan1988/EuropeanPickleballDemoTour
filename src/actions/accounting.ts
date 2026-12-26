@@ -34,7 +34,7 @@ async function getEventDirectFinance(eventId: string, excludeExpenseId?: string)
   const [eventRes, invoicesRes, expensesRes] = await Promise.all([
     admin
       .from("events")
-      .select("id, status, financial_status, budget_cents")
+      .select("id, status, financial_status, settlement_status, budget_cents")
       .eq("id", eventId)
       .maybeSingle(),
     admin.from("brand_invoices").select("amount_cents, status").eq("event_id", eventId),
@@ -48,6 +48,7 @@ async function getEventDirectFinance(eventId: string, excludeExpenseId?: string)
     id: string;
     status: string;
     financial_status: string | null;
+    settlement_status: string | null;
     budget_cents: number | null;
   } | null;
   const paidRevenueCents = ((invoicesRes.data ?? []) as { amount_cents: number; status: string }[])
@@ -126,7 +127,7 @@ export async function createExpense(
   if (eventId) {
     const { data: event } = await admin
       .from("events")
-      .select("id, country, manager_staff_id, status, financial_status, budget_cents")
+      .select("id, country, manager_staff_id, status, financial_status, settlement_status, budget_cents")
       .eq("id", eventId)
       .maybeSingle();
     if (!event) return { error: "Selected event was not found." };
@@ -135,12 +136,14 @@ export async function createExpense(
       manager_staff_id: string | null;
       status: string;
       financial_status: string | null;
+      settlement_status: string | null;
       budget_cents: number | null;
     };
     if (context.role === "staff" && row.manager_staff_id !== context.staff?.id) {
       return { error: "You can only add expenses to events you manage." };
     }
     if (row.status === "cancelled") return { error: "This event is cancelled. Direct expenses cannot be added." };
+    if (row.settlement_status === "paid") return { error: "This event settlement is already paid. Direct expenses cannot be added." };
     if ((row.financial_status ?? "pending") !== "cleared") {
       return { error: "This event is not financially cleared yet. Direct expenses can only be added after admin clears the event budget and paid revenue." };
     }
@@ -291,6 +294,9 @@ export async function updateExpense(formData: FormData): Promise<void> {
   }
   if (expense.event_id && expense.expense_type === "direct_event") {
     const finance = await getEventDirectFinance(expense.event_id, expense.id);
+    if (finance.event?.settlement_status === "paid") {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=event_settled`);
+    }
     if (amountCents > finance.remainingByRevenue) {
       redirect(`/admin/accounting/expenses/${expenseId}?error=revenue_cap`);
     }
@@ -359,6 +365,9 @@ export async function approveExpense(formData: FormData): Promise<void> {
     if (!finance.event || finance.event.status === "cancelled") {
       redirect(`/admin/accounting/expenses/${expenseId}?error=event_cancelled`);
     }
+    if (finance.event.settlement_status === "paid") {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=event_settled`);
+    }
     if ((finance.event.financial_status ?? "pending") !== "cleared") {
       redirect(`/admin/accounting/expenses/${expenseId}?error=event_not_cleared`);
     }
@@ -400,38 +409,6 @@ export async function rejectExpense(formData: FormData): Promise<void> {
     })
     .eq("id", expenseId);
   if (error) console.error("Failed to reject expense:", error.message);
-  revalidatePath("/admin/accounting");
-  revalidatePath("/admin", "layout");
-  revalidatePath(`/admin/accounting/expenses/${expenseId}`);
-  redirect(`/admin/accounting/expenses/${expenseId}?updated=1`);
-}
-
-export async function markExpenseReimbursed(formData: FormData): Promise<void> {
-  await requireAdmin();
-  const expenseId = value(formData, "expense_id");
-  const admin = createAdminClient();
-  const { data: existing } = await admin
-    .from("expenses")
-    .select("id, status, expense_attachments(id)")
-    .eq("id", expenseId)
-    .maybeSingle();
-  if (!existing) redirect("/admin/accounting");
-  const row = existing as { status: string; expense_attachments?: { id: string }[] };
-  if (!row.expense_attachments || row.expense_attachments.length === 0) {
-    redirect(`/admin/accounting/expenses/${expenseId}?error=receipt_required`);
-  }
-  if (row.status !== "approved" && row.status !== "submitted" && row.status !== "recorded") {
-    redirect(`/admin/accounting/expenses/${expenseId}?error=invalid`);
-  }
-  const { error } = await admin
-    .from("expenses")
-    .update({
-      status: "reimbursed",
-      reimbursed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", expenseId);
-  if (error) console.error("Failed to mark expense reimbursed:", error.message);
   revalidatePath("/admin/accounting");
   revalidatePath("/admin", "layout");
   revalidatePath(`/admin/accounting/expenses/${expenseId}`);

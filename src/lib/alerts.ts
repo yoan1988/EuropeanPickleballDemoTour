@@ -15,6 +15,7 @@ export interface AdminAlertCounts {
   failedEmails: number;
   documentsToSend: number;
   expensesToReview: number;
+  staffPaymentRequests: number;
   eventSetupMissing: number;
   invoicingSetupMissing: number;
 }
@@ -43,7 +44,7 @@ export function eventNeedsSetup(
 export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
   const admin = createAdminClient();
   const today = todayString();
-  const [approvalsRes, newEnquiriesRes, overdueRes, dueTodayRes, notesRes, inboxRes, failedRes, documentsRes, expensesRes, eventSetupMissing, invoiceSettings] = await Promise.all([
+  const [approvalsRes, newEnquiriesRes, overdueRes, dueTodayRes, notesRes, inboxRes, failedRes, documentsRes, expensesRes, paymentRequestsRes, eventSetupMissing, invoiceSettings] = await Promise.all([
     admin.from("brand_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
     admin.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "done").neq("status", "archived").not("next_action_date", "is", null).lt("next_action_date", today),
@@ -53,6 +54,7 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     admin.from("email_messages").select("id", { count: "exact", head: true }).eq("direction", "outbound").eq("status", "failed"),
     admin.from("brand_invoices").select("id", { count: "exact", head: true }).eq("status", "requested"),
     admin.from("expenses").select("id", { count: "exact", head: true }).in("status", ["recorded", "submitted"]),
+    admin.from("staff_payment_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     (async () => {
       const [eventsResult, locations] = await Promise.all([
         admin.from("events").select("region, country, price_cents").eq("status", "upcoming"),
@@ -74,6 +76,7 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     ["failed emails", failedRes],
     ["documents to send", documentsRes],
     ["expenses to review", expensesRes],
+    ["staff payment requests", paymentRequestsRes],
   ] as const) {
     if (result.error) console.error(`Failed to count ${label}:`, result.error.message);
   }
@@ -87,6 +90,7 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     failedEmails: failedRes.count ?? 0,
     documentsToSend: documentsRes.count ?? 0,
     expensesToReview: expensesRes.count ?? 0,
+    staffPaymentRequests: paymentRequestsRes.count ?? 0,
     eventSetupMissing,
     invoicingSetupMissing: missingInvoiceSettings(invoiceSettings).length > 0 ? 1 : 0,
   };

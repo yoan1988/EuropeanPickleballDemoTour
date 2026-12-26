@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { deleteContactNoteAttachmentsForRecord } from "@/lib/note-attachments";
 import { isEmail } from "@/lib/validation";
 import type { TesterFormState } from "@/lib/types";
 import { getTranslator, resolveLocale } from "@/lib/i18n";
@@ -262,6 +263,8 @@ export async function deleteTester(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const admin = createAdminClient();
+  await deleteContactNoteAttachmentsForRecord("tester", id);
+  await admin.from("contact_notes").delete().eq("source", "tester").eq("record_id", id);
   const { error } = await admin.from("testers").delete().eq("id", id);
   if (error) console.error("Failed to delete tester:", error.message);
   revalidatePath("/admin/contacts");

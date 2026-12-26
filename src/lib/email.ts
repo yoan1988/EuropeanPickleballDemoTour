@@ -347,6 +347,90 @@ export async function sendAdminInvoiceRequest({
   });
 }
 
+function euros(cents: number): string {
+  return `EUR ${(cents / 100).toFixed(2)}`;
+}
+
+export async function sendAdminStaffPaymentRequest({
+  recipient,
+  staffEmail,
+  eventTitle,
+  requestType,
+  amountCents,
+  invoiceNumber,
+  invoiceDate,
+  requestNote,
+}: {
+  recipient: string;
+  staffEmail: string;
+  eventTitle: string;
+  requestType: "reimbursement" | "commission";
+  amountCents: number;
+  invoiceNumber?: string | null;
+  invoiceDate?: string | null;
+  requestNote?: string | null;
+}): Promise<MailResult> {
+  const typeLabel = requestType === "commission" ? "Commission invoice" : "Expense reimbursement";
+  const content = `${rows([
+    ["Staff", staffEmail],
+    ["Event", eventTitle],
+    ["Request type", typeLabel],
+    ["Amount", euros(amountCents)],
+    ["Invoice number", invoiceNumber],
+    ["Invoice date", invoiceDate],
+    ["Staff note", requestNote],
+  ])}${button("Open staff payment requests", `${SITE_URL}/admin/accounting#staff-payment-requests`)}`;
+  return sendMail({
+    to: recipient,
+    replyTo: staffEmail,
+    subject: `New ${typeLabel.toLowerCase()} request — ${eventTitle}`,
+    html: layout({ title: "Staff payment request", content }),
+  });
+}
+
+export async function sendStaffPaymentRequestStatus({
+  to,
+  staffEmail,
+  eventTitle,
+  requestType,
+  amountCents,
+  status,
+  paymentReference,
+  paidDate,
+  rejectionReason,
+}: {
+  to: string;
+  staffEmail: string;
+  eventTitle: string;
+  requestType: "reimbursement" | "commission";
+  amountCents: number;
+  status: "paid" | "rejected";
+  paymentReference?: string | null;
+  paidDate?: string | null;
+  rejectionReason?: string | null;
+}): Promise<MailResult> {
+  const typeLabel = requestType === "commission" ? "Commission invoice" : "Expense reimbursement";
+  const content = `${p(
+    status === "paid"
+      ? "Your payment request has been paid offline by the admin team."
+      : "Your payment request was not approved. Review the reason below and submit a corrected request if appropriate.",
+  )}${rows([
+    ["Staff", staffEmail],
+    ["Event", eventTitle],
+    ["Request type", typeLabel],
+    ["Amount", euros(amountCents)],
+    ["Status", status === "paid" ? "Paid" : "Rejected"],
+    ["Payment date", paidDate],
+    ["Payment reference", paymentReference],
+    ["Reason", rejectionReason],
+  ])}${button("Open accounting", `${SITE_URL}/admin/accounting#payments`)}`;
+  return sendMail({
+    to,
+    subject: `${status === "paid" ? "Payment request paid" : "Payment request rejected"} — ${eventTitle}`,
+    html: layout({ title: status === "paid" ? "Payment request paid" : "Payment request rejected", content }),
+  });
+}
+
 export async function sendAdminBrandPortalCreated({
   brandName,
   brandId,
