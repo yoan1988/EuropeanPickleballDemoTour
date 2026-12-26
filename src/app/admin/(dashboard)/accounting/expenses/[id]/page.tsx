@@ -122,11 +122,6 @@ export default async function AdminExpenseDetailPage({
                 {expense.justification}
               </p>
             )}
-            {expense.missing_receipt_reason && (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Missing receipt reason: {expense.missing_receipt_reason}
-              </p>
-            )}
             {isAdmin && expense.approved_at && (
               <p className="mt-2 text-xs text-muted">Reviewed by {expense.approved_by_email ?? "Admin"} · {formatDateTime(expense.approved_at)}</p>
             )}
@@ -175,10 +170,6 @@ export default async function AdminExpenseDetailPage({
                 <div className="sm:col-span-2">
                   <label className="admin-label" htmlFor="edit-exp-justification">Justification / pre-approval reference</label>
                   <input id="edit-exp-justification" name="justification" maxLength={1000} defaultValue={expense.justification ?? ""} className="admin-input" placeholder="Required for accommodation and Other pre-approved event expense" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="admin-label" htmlFor="edit-exp-missing">Missing receipt reason</label>
-                  <input id="edit-exp-missing" name="missing_receipt_reason" maxLength={500} defaultValue={expense.missing_receipt_reason ?? ""} className="admin-input" />
                 </div>
                 <div className="sm:col-span-2">
                   <button type="submit" className="btn btn-primary btn-sm">Save changes</button>
@@ -249,7 +240,7 @@ export default async function AdminExpenseDetailPage({
                   </ConfirmSubmitButton>
                 </form>
               </div>
-              <p className="mt-3 text-xs text-muted">Approval requires a receipt. Accommodation needs a justification; Other event expenses need admin pre-approval. Staff-paid approved expenses are reimbursed through the event settlement.</p>
+              <p className="mt-3 text-xs text-muted">A receipt is mandatory for every expense. Approval requires a receipt. Accommodation needs a justification; Other event expenses need admin pre-approval. Staff-paid approved expenses are reimbursed through the event settlement.</p>
             </section>
           )}
           {!isAdmin && !locked && expense.status !== "approved" && expense.status !== "reimbursed" && (

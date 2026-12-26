@@ -47,7 +47,7 @@ export async function GET(request: Request) {
 
   const zip = new JSZip();
   const manifest = [
-    ["expense_id", "date", "event", "country", "expense_type", "category", "vendor", "description", "amount_eur", "status", "paid_by", "justification", "pre_approved", "created_by", "missing_receipt_reason", "receipt_files"],
+    ["expense_id", "date", "event", "country", "expense_type", "category", "vendor", "description", "amount_eur", "status", "paid_by", "justification", "pre_approved", "created_by", "receipt_files"],
   ];
   const folder = new JSZip();
   for (const expense of rows) {
@@ -84,7 +84,6 @@ export async function GET(request: Request) {
       expense.justification ?? "",
       expense.pre_approved ? "Yes" : "No",
       expense.created_by_email ?? "",
-      expense.missing_receipt_reason ?? "",
       files.join(" | "),
     ]);
   }

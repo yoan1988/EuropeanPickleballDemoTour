@@ -40,8 +40,8 @@ export default function ExpenseForm({
         <h2 className="font-display text-xl font-800 uppercase text-navy">Add expense</h2>
         <p className="mt-1 text-sm text-muted">
           {isStaff
-            ? "Add only direct event expenses for events you manage. Attach the receipt/justificatif; if missing, explain why."
-            : "Add a deductible direct event expense or a non-deductible company expense. Attach receipts or flag a missing receipt."}
+            ? "Add only direct event expenses for events you manage. A receipt is required for every expense."
+            : "Add a deductible direct event expense or a non-deductible company expense. A receipt is required for every expense."}
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -153,13 +153,9 @@ export default function ExpenseForm({
           <input id="exp-description" name="description" required maxLength={2000} className="admin-input" placeholder="What was this cost for?" />
         </div>
         <div className="sm:col-span-2">
-          <label className="admin-label" htmlFor="exp-receipts">Receipts / justificatifs</label>
-          <input id="exp-receipts" name="receipts" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
-          <p className="mt-1 text-xs text-muted">Up to 8 files, max 15 MB total.</p>
-        </div>
-        <div className="sm:col-span-2">
-          <label className="admin-label" htmlFor="exp-missing">Missing receipt reason (if no receipt yet)</label>
-          <input id="exp-missing" name="missing_receipt_reason" maxLength={500} className="admin-input" placeholder="e.g. Paper receipt to be collected after event" />
+          <label className="admin-label" htmlFor="exp-receipts">Receipts / justificatifs *</label>
+          <input id="exp-receipts" name="receipts" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+          <p className="mt-1 text-xs text-muted">Required. Up to 8 files, max 15 MB total. Expenses cannot be saved without a receipt.</p>
         </div>
       </div>
       <button type="submit" className="btn btn-primary btn-sm" disabled={pending}>

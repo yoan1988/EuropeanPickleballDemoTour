@@ -292,7 +292,7 @@ export default async function AdminAccountingPage({
 
       {isAdmin && missingReceipts.length > 0 && (
         <AdminAlert tone="warning">
-          {missingReceipts.length} expense(s) still have no receipt attached. Add the receipts or keep the missing reason documented before approval.
+          {missingReceipts.length} legacy expense(s) have no receipt attached. Upload a receipt before approval
         </AdminAlert>
       )}
 
@@ -399,7 +399,7 @@ export default async function AdminAccountingPage({
                           {EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type}
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] ${EXPENSE_STATUS_STYLES[expense.status]}`}>{EXPENSE_STATUS_LABELS[expense.status]}</span>
-                        {attachments.length === 0 && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] text-amber-800">Missing receipt</span>}
+                        {attachments.length === 0 && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] text-amber-800">Receipt required</span>}
                       </div>
                       <h3 className="mt-2 font-display text-xl font-800 uppercase text-navy">{expense.description}</h3>
                       <p className="mt-1 text-xs text-muted">
@@ -429,9 +429,6 @@ export default async function AdminAccountingPage({
                         </a>
                       ))}
                     </div>
-                  )}
-                  {attachments.length === 0 && expense.missing_receipt_reason && (
-                    <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Reason: {expense.missing_receipt_reason}</p>
                   )}
                 </article>
               );

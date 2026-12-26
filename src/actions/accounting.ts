@@ -6,6 +6,7 @@ import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidDateString } from "@/lib/validation";
 import {
+  expenseAttachments,
   getScopedExpense,
   isCompanyCategory,
   isDirectEventCategory,
@@ -48,7 +49,6 @@ export async function createExpense(
   const expenseDate = value(formData, "expense_date");
   const amountCents = amountToCents(value(formData, "amount"));
   const paymentMethod = value(formData, "payment_method");
-  const missingReason = value(formData, "missing_receipt_reason");
   const justification = value(formData, "justification");
 
   if (expenseType !== "direct_event" && expenseType !== "company_non_deductible") {
@@ -90,11 +90,14 @@ export async function createExpense(
   }
 
   const files = filesFromForm(formData);
-  if (files.length === 0 && !missingReason) {
-    return { error: "Upload at least one receipt or add a reason why the receipt is missing." };
+  if (files.length === 0) {
+    return { error: "A receipt is required. Upload at least one receipt to save this expense." };
   }
   const staged = await stageExpenseReceipts(files);
   if (staged.error) return { error: staged.error };
+  if (staged.receipts.length === 0) {
+    return { error: "A valid receipt is required. Upload at least one receipt to save this expense." };
+  }
 
   const now = new Date().toISOString();
   const status = context.role === "staff" ? "submitted" : "recorded";
@@ -114,7 +117,6 @@ export async function createExpense(
       status,
       created_by_email: context.user.email ?? null,
       created_by_staff_id: context.role === "staff" ? context.staff?.id ?? null : null,
-      missing_receipt_reason: missingReason ? missingReason.slice(0, 500) : null,
       justification: justification ? justification.slice(0, 1000) : null,
       pre_approved: false,
       created_at: now,
@@ -126,18 +128,21 @@ export async function createExpense(
     console.error("Failed to create expense:", error?.message);
     return { error: "Could not save the expense. Please try again." };
   }
-  if (staged.receipts.length > 0) {
-    const { error: attachError } = await admin.from("expense_attachments").insert(
-      staged.receipts.map((receipt) => ({
-        expense_id: (inserted as { id: string }).id,
-        storage_path: receipt.storagePath,
-        filename: receipt.filename,
-        content_type: receipt.contentType,
-        size_bytes: receipt.size,
-        uploaded_by_email: context.user.email ?? null,
-      })),
-    );
-    if (attachError) console.error("Failed to link expense receipts:", attachError.message);
+  const expenseId = (inserted as { id: string }).id;
+  const { error: attachError } = await admin.from("expense_attachments").insert(
+    staged.receipts.map((receipt) => ({
+      expense_id: expenseId,
+      storage_path: receipt.storagePath,
+      filename: receipt.filename,
+      content_type: receipt.contentType,
+      size_bytes: receipt.size,
+      uploaded_by_email: context.user.email ?? null,
+    })),
+  );
+  if (attachError) {
+    console.error("Failed to link expense receipts:", attachError.message);
+    await admin.from("expenses").delete().eq("id", expenseId);
+    return { error: "Could not attach the receipt. The expense was not saved. Please try again." };
   }
   revalidatePath("/admin/accounting");
   revalidatePath("/admin", "layout");
@@ -195,6 +200,9 @@ export async function updateExpense(formData: FormData): Promise<void> {
   ) {
     redirect(`/admin/accounting/expenses/${expenseId}?error=locked`);
   }
+  if (expenseAttachments(expense).length === 0) {
+    redirect(`/admin/accounting/expenses/${expenseId}?error=receipt_required`);
+  }
   const category = value(formData, "category");
   const description = value(formData, "description");
   const expenseDate = value(formData, "expense_date");
@@ -224,7 +232,6 @@ export async function updateExpense(formData: FormData): Promise<void> {
       expense_date: expenseDate,
       amount_cents: amountCents,
       payment_method: value(formData, "payment_method").slice(0, 80) || null,
-      missing_receipt_reason: value(formData, "missing_receipt_reason").slice(0, 500) || null,
       justification: justification ? justification.slice(0, 1000) : null,
       country: context.role === "admin" && !expense.event_id ? value(formData, "country").slice(0, 120) || null : expense.country,
       updated_at: new Date().toISOString(),
@@ -308,6 +315,19 @@ export async function markExpenseReimbursed(formData: FormData): Promise<void> {
   await requireAdmin();
   const expenseId = value(formData, "expense_id");
   const admin = createAdminClient();
+  const { data: existing } = await admin
+    .from("expenses")
+    .select("id, status, expense_attachments(id)")
+    .eq("id", expenseId)
+    .maybeSingle();
+  if (!existing) redirect("/admin/accounting");
+  const row = existing as { status: string; expense_attachments?: { id: string }[] };
+  if (!row.expense_attachments || row.expense_attachments.length === 0) {
+    redirect(`/admin/accounting/expenses/${expenseId}?error=receipt_required`);
+  }
+  if (row.status !== "approved" && row.status !== "submitted" && row.status !== "recorded") {
+    redirect(`/admin/accounting/expenses/${expenseId}?error=invalid`);
+  }
   const { error } = await admin
     .from("expenses")
     .update({

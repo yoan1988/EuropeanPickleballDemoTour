@@ -114,7 +114,6 @@ export interface ExpenseRow {
   approved_by_email: string | null;
   approved_at: string | null;
   reimbursed_at: string | null;
-  missing_receipt_reason: string | null;
   justification: string | null;
   pre_approved: boolean;
   created_at: string;
