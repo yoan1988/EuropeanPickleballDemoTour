@@ -377,14 +377,6 @@ export async function getStaffList(): Promise<StaffAccount[]> {
 
 export async function getStaffCountryOptions(): Promise<string[]> {
   const admin = createAdminClient();
-  const [{ data: markets }, { data: contacts }] = await Promise.all([
-    admin.from("market_countries").select("name").order("name"),
-    admin.from("admin_contacts").select("country").not("country", "is", null),
-  ]);
-  const set = new Set<string>();
-  for (const row of (markets ?? []) as { name: string }[]) set.add(row.name);
-  for (const row of (contacts ?? []) as { country: string | null }[]) {
-    if (row.country) set.add(row.country);
-  }
-  return Array.from(set).sort((a, b) => a.localeCompare(b));
+  const { data: markets } = await admin.from("market_countries").select("name").order("name");
+  return ((markets ?? []) as { name: string }[]).map((row) => row.name);
 }

@@ -51,7 +51,13 @@ export default async function AdminStaffPage({
               ? "Country overrides must use known countries from the selected regions."
               : params.error === "conflict"
                 ? "One of the selected country overrides is already assigned to another active staff member. Country overrides are exclusive."
-                : "Could not save staff scope. Please try again."}
+                : params.error === "region"
+                  ? "Select valid regions from the list."
+                  : params.error === "assigned"
+                    ? "This staff member still has assigned enquiries, emails, events, proposals or payment requests. Reassign or resolve them before deactivating/deleting."
+                    : params.error === "signature_email"
+                      ? "Enter a valid signature email address."
+                      : "Could not save staff scope. Please try again."}
         </p>
       )}
       <div id="staff-guide">

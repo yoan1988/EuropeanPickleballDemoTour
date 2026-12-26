@@ -11,15 +11,18 @@ import {
   generateInvoiceDocument,
   sendInvoiceDocument,
 } from "@/actions/admin-invoicing";
+import { cancelInvoice } from "@/actions/invoices";
 
 export default function InvoiceActionsDropdown({
   invoiceId,
   quoteUrl,
   invoiceUrl,
+  status,
 }: {
   invoiceId: string;
   quoteUrl?: string | null;
   invoiceUrl?: string | null;
+  status: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -117,6 +120,21 @@ export default function InvoiceActionsDropdown({
               Send invoice to brand
             </button>
           </form>
+          {(status === "requested" || status === "sent") && (
+            <form
+              action={cancelInvoice}
+              onSubmit={(event) => {
+                if (!window.confirm("Cancel this invoice/quote? The brand will no longer see it as payable.")) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <input type="hidden" name="invoice_id" value={invoiceId} />
+              <button type="submit" role="menuitem" className={`${itemClass} text-red-700`}>
+                Cancel invoice / quote
+              </button>
+            </form>
+          )}
         </div>
       )}
     </div>

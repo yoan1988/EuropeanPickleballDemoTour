@@ -20,6 +20,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getRegions } from "@/lib/regions";
 import { isEmail } from "@/lib/validation";
 import { readContactFormValues, validateContactCore } from "@/lib/contact-fields";
+import { resolveContactLocation } from "@/lib/contact-location";
+import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
+import { EMAIL_ATTACHMENT_BUCKET } from "@/lib/email-attachments";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -57,6 +60,9 @@ export async function replyToEmail(formData: FormData): Promise<void> {
       : null;
   let to = "";
   let contactHref = "/admin/emails";
+  if (contact && context.role === "staff" && !(await staffCanUseContact(context, contact))) {
+    redirect(`/admin/emails/${id}?error=contact`);
+  }
 
   if (message.direction === "inbound") {
     // Replying to an assigned incoming email goes to its sender.
@@ -264,8 +270,21 @@ export async function deleteEmailMessage(formData: FormData): Promise<void> {
   const id = value(formData, "id");
   if (!id) return;
   const admin = createAdminClient();
+  const { data: attachments } = await admin
+    .from("email_attachments")
+    .select("storage_path")
+    .eq("email_message_id", id);
   const { error } = await admin.from("email_messages").delete().eq("id", id);
-  if (error) console.error("Failed to delete email message:", error.message);
+  if (error) {
+    console.error("Failed to delete email message:", error.message);
+    redirect("/admin/emails?error=delete");
+  }
+  const paths = ((attachments ?? []) as { storage_path: string | null }[])
+    .map((row) => row.storage_path)
+    .filter((path): path is string => Boolean(path));
+  if (paths.length > 0) {
+    await admin.storage.from(EMAIL_ATTACHMENT_BUCKET).remove(paths).catch(() => undefined);
+  }
   revalidatePath("/admin/emails");
   revalidatePath("/admin", "layout");
   redirect("/admin/emails?deleted=1");
@@ -296,6 +315,12 @@ export async function attachEmailToContact(formData: FormData): Promise<void> {
   }
   const details = await getEmailContactDetails(contact);
   if (!details) redirect(`/admin/emails/${emailId}?error=contact`);
+  if (context.role !== "admin") {
+    const addresses = [message.from_email, ...(message.to_emails ?? [])].map((item) => item.trim().toLowerCase());
+    if (!addresses.includes(details.email.trim().toLowerCase())) {
+      redirect(`/admin/emails/${emailId}?error=contact_mismatch`);
+    }
+  }
 
   const admin = createAdminClient();
   const { error } = await admin
@@ -325,14 +350,18 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
   if (Object.keys(validateContactCore(values, regions)).length > 0) {
     redirect(`/admin/emails/${emailId}?error=contact_invalid`);
   }
+  const location = await resolveContactLocation({
+    region: values.region,
+    country: values.country,
+    requireCountry: context.role === "staff",
+  });
+  if (location.error) redirect(`/admin/emails/${emailId}?error=contact_invalid`);
+  values.region = location.region ?? "";
+  values.country = location.country ?? "";
   if (context.role === "staff") {
     const staff = context.staff;
-    if (
-      (values.region && !(staff?.regions ?? []).includes(values.region)) ||
-      (values.country &&
-        (staff?.countries ?? []).length > 0 &&
-        !(staff?.countries ?? []).includes(values.country))
-    ) {
+    const scope = await getStaffEffectiveScope(staff);
+    if (!values.region || !values.country || !staffScopeAllowsWithScope(scope, { region: values.region, country: values.country })) {
       redirect(`/admin/emails/${emailId}?error=contact_scope`);
     }
   }
@@ -399,6 +428,7 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
     .eq("id", emailId);
   if (attachError) {
     console.error("Failed to attach new contact to email:", attachError.message);
+    await admin.from("enquiries").delete().eq("id", newId);
     redirect(`/admin/emails/${emailId}?error=attach`);
   }
   revalidatePath("/admin/emails");

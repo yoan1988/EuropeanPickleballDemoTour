@@ -18,6 +18,7 @@ const STATUS_LABELS = {
   requested: "Requested - invoice pending",
   invoiced: "Invoiced",
   paid: "Paid",
+  cancelled: "Cancelled",
 } as const;
 
 type CategoryFilter = "all" | "tournaments" | "club";
@@ -360,7 +361,11 @@ export default function BrandScheduleEvents({
               <p className="text-xs leading-relaxed text-muted">
                 Shipping destination is not configured for this event yet. Contact the tour team before sending paddles.
               </p>
-            ) : !event.stock_received ? null : (
+            ) : !event.stock_received ? (
+              <p className="text-xs leading-relaxed text-muted">
+                Demo paddles for your brand have not been received at the shipping destination for this event yet. Send them to the shipping address shown in the event details to unlock participation.
+              </p>
+            ) : (
               <form action={requestEventParticipation}>
                 <input type="hidden" name="event_id" value={event.id} />
                 <button

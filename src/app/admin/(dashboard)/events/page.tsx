@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; month?: string; category?: string; status?: string; region?: string; needs_setup?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; error?: string; month?: string; category?: string; status?: string; region?: string; needs_setup?: string }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -124,6 +124,13 @@ export default async function AdminEventsPage({
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
           Event deleted.
+        </div>
+      )}
+      {params.error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {params.error === "in_use"
+            ? "This event has linked invoices, refunds, expenses, selections or proposals. Remove those dependencies before deleting."
+            : "Could not delete this event. Please try again."}
         </div>
       )}
 

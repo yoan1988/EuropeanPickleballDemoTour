@@ -13,7 +13,8 @@ import { getTranslator, resolveLocale } from "@/lib/i18n";
 import { sendAdminNewTester, sendTesterConfirmation } from "@/lib/email";
 import { getSettings } from "@/lib/data";
 import { getScopedTester } from "@/lib/admin-crm";
-import { getRegions, isValidRegion } from "@/lib/regions";
+import { resolveContactLocation } from "@/lib/contact-location";
+import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -56,13 +57,9 @@ export async function submitTester(
   if (fullName.length < 2) fieldErrors.full_name = t("form.error.fullNameRequired");
   if (!isEmail(email)) fieldErrors.email = t("form.error.emailInvalid");
   if (phone && phone.length > 40) fieldErrors.phone = t("form.error.phoneTooLong");
-  if (!country) fieldErrors.country = t("form.error.countryRequired");
-  if (rawRegion) {
-    const regions = await getRegions();
-    if (!isValidRegion(rawRegion, regions)) {
-      fieldErrors.region = t("form.error.regionInvalid");
-    }
-  }
+  const location = await resolveContactLocation({ region: rawRegion, country, requireCountry: true });
+  if (location.error === "country") fieldErrors.country = t("form.error.countryRequired");
+  if (location.error === "region") fieldErrors.region = t("form.error.regionInvalid");
   if (!city) fieldErrors.city = t("form.error.cityRequired");
   if (brandIds.length === 0) fieldErrors.brand_ids = t("form.error.brandRequired");
   if (!consent) {
@@ -73,10 +70,10 @@ export async function submitTester(
     const adminEventCheck = createAdminClient();
     const { data: event } = await adminEventCheck
       .from("events")
-      .select("id")
+      .select("id, status")
       .eq("id", eventId)
       .maybeSingle();
-    if (!event) {
+    if (!event || (event as { status: string }).status !== "upcoming") {
       fieldErrors.event_id = t("form.error.invalidEvent");
     } else {
       validEventId = eventId;
@@ -129,8 +126,8 @@ export async function submitTester(
     full_name: fullName.slice(0, 200),
     email: email.slice(0, 254),
     phone: phone ? phone.slice(0, 40) : null,
-    country: country.slice(0, 120),
-    region: rawRegion || null,
+    country: (location.country ?? country).slice(0, 120),
+    region: location.region ?? null,
     city: city.slice(0, 120),
     locale,
     brand_ids: brandIds,
@@ -217,19 +214,25 @@ export async function updateTester(formData: FormData): Promise<void> {
   if (!isEmail(email)) redirect(`${back}?error=email`);
   if (phone.length > 40) redirect(`${back}?error=phone`);
   if (brandIds.length === 0) redirect(`${back}?error=brands`);
-  let region: string | null = null;
-  if (rawRegion) {
-    const regions = await getRegions();
-    if (!isValidRegion(rawRegion, regions)) redirect(`${back}?error=invalid`);
-    region = rawRegion;
+  const location = await resolveContactLocation({ region: rawRegion, country });
+  if (location.error) redirect(`${back}?error=${location.error === "country" ? "invalid" : "region"}`);
+  const region = location.region;
+  const canonicalCountry = location.country ?? country;
+  if (context.role === "staff") {
+    const scope = await getStaffEffectiveScope(context.staff);
+    if (!region || !staffScopeAllowsWithScope(scope, { region, country: canonicalCountry })) {
+      redirect(`${back}?error=scope`);
+    }
   }
   const admin = createAdminClient();
   const { data: brands } = await admin.from("brands").select("id").in("id", brandIds);
   if ((brands ?? []).length !== brandIds.length) redirect(`${back}?error=brands`);
   let validEventId: string | null = null;
   if (eventId) {
-    const { data: event } = await admin.from("events").select("id").eq("id", eventId).maybeSingle();
-    if (!event) redirect(`${back}?error=event`);
+    const { data: event } = await admin.from("events").select("id, status").eq("id", eventId).maybeSingle();
+    const eventRow = event as { id: string; status: string } | null;
+    if (!eventRow) redirect(`${back}?error=event`);
+    if (eventRow.status !== "upcoming" && eventId !== existing.event_id) redirect(`${back}?error=event`);
     validEventId = eventId;
   }
   const { error } = await admin
@@ -238,7 +241,7 @@ export async function updateTester(formData: FormData): Promise<void> {
       full_name: fullName.slice(0, 200),
       email: email.slice(0, 254),
       phone: phone ? phone.slice(0, 40) : null,
-      country: country.slice(0, 120),
+      country: canonicalCountry.slice(0, 120),
       region,
       city: city.slice(0, 120),
       brand_ids: brandIds,
@@ -266,7 +269,15 @@ export async function deleteTester(formData: FormData): Promise<void> {
   await deleteContactNoteAttachmentsForRecord("tester", id);
   await admin.from("contact_notes").delete().eq("source", "tester").eq("record_id", id);
   const { error } = await admin.from("testers").delete().eq("id", id);
-  if (error) console.error("Failed to delete tester:", error.message);
+  if (error) {
+    console.error("Failed to delete tester:", error.message);
+    redirect("/admin/contacts?tab=tester&error=delete");
+  }
+  await admin
+    .from("email_messages")
+    .update({ contact_source: null, contact_id: null })
+    .eq("contact_source", "tester")
+    .eq("contact_id", id);
   revalidatePath("/admin/contacts");
   revalidatePath("/admin/contacts");
   revalidatePath("/admin", "layout");

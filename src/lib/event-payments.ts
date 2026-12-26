@@ -40,6 +40,8 @@ export async function getEventBrandPayments(
     return (row as { name?: string } | null)?.name ?? "Brand";
   };
   const map = new Map<string, Map<string, EventBrandPayment>>();
+  const innerHasPaid = (target: Map<string, Map<string, EventBrandPayment>>, eventId: string, brandId: string) =>
+    target.get(eventId)?.get(brandId)?.status === "paid";
   const upsert = (eventId: string, brandId: string, row: Partial<EventBrandPayment> & { brandName: string }) => {
     if (!map.has(eventId)) map.set(eventId, new Map());
     const inner = map.get(eventId)!;
@@ -84,7 +86,9 @@ export async function getEventBrandPayments(
     status: string;
     brands?: unknown;
   }[]) {
+    if (row.status === "cancelled") continue;
     const status: BrandPaymentStatus = row.status === "paid" ? "paid" : row.status === "invoiced" ? "invoiced" : "requested";
+    if (innerHasPaid(map, row.event_id, row.brand_id)) continue;
     upsert(row.event_id, row.brand_id, { brandName: brandName(row.brands), status });
   }
   return new Map(

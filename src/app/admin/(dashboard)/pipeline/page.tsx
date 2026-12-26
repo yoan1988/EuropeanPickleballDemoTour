@@ -137,7 +137,6 @@ export default async function AdminPipelinePage({
             return false;
           }
         }
-        if (regionFilter || countryFilter) return false;
         const createdDate = note.created_at.slice(0, 10);
         if (from && createdDate < from) return false;
         if (to && createdDate > to) return false;

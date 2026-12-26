@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireBrand } from "@/lib/brand-auth";
+import { createSupabaseAuthClient } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminDemoPaddles, getPendingSubmissions } from "@/lib/brand-portal";
-import { uploadImage } from "@/lib/uploads";
+import { deleteMediaUrls, mediaPathFromUrl, uploadImage } from "@/lib/uploads";
 import { getSettings } from "@/lib/data";
 import { getLanguages } from "@/lib/i18n";
 import {
@@ -21,7 +22,7 @@ import {
   richTextToPlain,
   sanitizeRichText,
 } from "@/lib/rich-text";
-import type { BrandOffer, BrandProduct, BrandPortalState } from "@/lib/types";
+import type { BrandOffer, BrandPasswordState, BrandProduct, BrandPortalState } from "@/lib/types";
 import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 
 function value(formData: FormData, key: string): string {
@@ -306,6 +307,9 @@ export async function submitBrandProduct(
   if (keptImages.length + newImageFiles.length > 8) {
     fieldErrors.images = "You can upload up to 8 images per paddle.";
   }
+  if (keptImages.some((url) => !mediaPathFromUrl(url))) {
+    fieldErrors.images = "One or more kept images are invalid. Re-upload the paddle images.";
+  }
 
   let existingProduct: BrandProduct | null = null;
   if (productId) {
@@ -317,6 +321,18 @@ export async function submitBrandProduct(
       .maybeSingle();
     existingProduct = (data as BrandProduct | null) ?? null;
     if (!existingProduct) return { error: "Paddle not found." };
+    const { data: pendingDelete } = await admin
+      .from("brand_submissions")
+      .select("id")
+      .eq("brand_id", brand.id)
+      .eq("type", "product_delete")
+      .eq("status", "pending")
+      .eq("target_id", productId)
+      .limit(1)
+      .maybeSingle();
+    if (pendingDelete) {
+      return { error: "A deletion/revocation is already pending for this paddle. Wait for admin review." };
+    }
   } else {
     if (!demoPaddleId) {
       fieldErrors.demo_paddle_id = "Select one of the demo paddles you sent.";
@@ -350,7 +366,10 @@ export async function submitBrandProduct(
   const uploadedImages: string[] = [];
   for (const file of newImageFiles) {
     const upload = await uploadImage(file, "brands");
-    if (upload.error) return { error: upload.error };
+    if (upload.error) {
+      await deleteMediaUrls(uploadedImages).catch(() => undefined);
+      return { error: upload.error };
+    }
     if (upload.url) uploadedImages.push(upload.url);
   }
   const imageUrls = [...keptImages, ...uploadedImages].slice(0, 8);
@@ -375,7 +394,7 @@ export async function submitBrandProduct(
         demo_model: demoModel,
       });
     } else {
-      await upsertPending(brand.id, "product_create", null, {
+      await upsertPending(brand.id, "product_create", demoPaddleId ?? null, {
         brand_id: brand.id,
         demo_paddle_id: demoPaddleId,
         demo_model: demoModel,
@@ -392,6 +411,7 @@ export async function submitBrandProduct(
     }
   } catch (error) {
     console.error("Product submission error:", error);
+    await deleteMediaUrls(uploadedImages).catch(() => undefined);
     return { error: "Could not submit this paddle. Please try again." };
   }
 
@@ -601,8 +621,14 @@ export async function revokeBrandDemoPaddle(formData: FormData): Promise<void> {
     .eq("brand_id", brand.id)
     .maybeSingle();
   const productRow = product as { id: string; name: string } | null;
+  const conflicting = pending.some(
+    (item) =>
+      (item.type === "product_create" && item.payload?.demo_paddle_id === demoPaddleId) ||
+      (item.type === "product_update" && productRow && item.target_id === productRow.id),
+  );
+  if (conflicting) redirect("/brand-portal/products?pending=1");
 
-  await admin.from("brand_submissions").insert({
+  const { error: deleteRequestError } = await admin.from("brand_submissions").insert({
     brand_id: brand.id,
     type: "product_delete",
     target_id: productRow?.id ?? null,
@@ -612,6 +638,7 @@ export async function revokeBrandDemoPaddle(formData: FormData): Promise<void> {
       product_name: productRow?.name ?? null,
     },
   });
+  if (deleteRequestError) redirect("/brand-portal/products?error=submit");
   await notifySubmission(brand, "product_delete");
   revalidatePath("/brand-portal/products");
   revalidatePath("/brand-portal", "layout");
@@ -627,13 +654,16 @@ export async function requestEventParticipation(
   const admin = createAdminClient();
   const { data: event } = await admin
     .from("events")
-    .select("id, status, title, region, country")
+    .select("id, status, title, region, country, price_cents")
     .eq("id", eventId)
     .maybeSingle();
   if (!event || (event as { status: string }).status !== "upcoming") {
     redirect("/brand-portal/schedule?error=unavailable");
   }
-  const eventRowBase = event as { status: string; title: string; region: string; country: string };
+  const eventRowBase = event as { status: string; title: string; region: string; country: string; price_cents: number | null };
+  if (typeof eventRowBase.price_cents !== "number" || eventRowBase.price_cents <= 0) {
+    redirect("/brand-portal/schedule?error=unavailable");
+  }
   const locations = await getShippingLocations(true);
   const location = resolveShippingLocation(locations, eventRowBase.region, eventRowBase.country);
   if (!location) redirect("/brand-portal/schedule?error=shipping");
@@ -686,7 +716,10 @@ export async function updateBrandLocale(formData: FormData): Promise<void> {
     .from("brands")
     .update({ locale, updated_at: new Date().toISOString() })
     .eq("id", brand.id);
-  if (error) console.error("Failed to update brand language:", error.message);
+  if (error) {
+    console.error("Failed to update brand language:", error.message);
+    redirect("/brand-portal?language_error=1");
+  }
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal", "layout");
   redirect("/brand-portal?saved=1");
@@ -719,4 +752,26 @@ export async function saveBrandScheduleFilters(filters: {
   revalidatePath("/brand-portal/schedule");
   revalidatePath("/brand-portal", "layout");
   return { ok: true };
+}
+
+
+export async function updateBrandPassword(
+  _prevState: BrandPasswordState,
+  formData: FormData,
+): Promise<BrandPasswordState> {
+  await requireBrand();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("password_confirm") ?? "");
+  if (password.length < 8) {
+    return { error: "Password must be at least 8 characters." };
+  }
+  if (password !== confirm) {
+    return { error: "Passwords do not match." };
+  }
+  const supabase = await createSupabaseAuthClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { error: "Could not update your password. Please try again." };
+  }
+  return { success: true, message: "Password updated." };
 }

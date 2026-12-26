@@ -29,6 +29,13 @@ async function parseScope(formData: FormData, excludeStaffId?: string) {
   const validRegions = await getRegions();
   const validCodes = new Set(validRegions.map((region) => region.code));
   const filteredRegions = regions.filter((code) => validCodes.has(code));
+  if (filteredRegions.length !== regions.length) {
+    return {
+      regions: filteredRegions,
+      countries: [] as string[],
+      error: { code: "region" as const, message: "Select valid regions from the list." },
+    };
+  }
   const rawCountries = Array.from(
     new Set(
       value(formData, "countries")
@@ -242,6 +249,17 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
   if (scopeError) redirect(`/admin/staff?error=${scopeError.code}`);
   const active = formData.get("active") === "on";
   const admin = createAdminClient();
+  if (!active) {
+    const [enq, mails, events, proposals, payments] = await Promise.all([
+      admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", id).in("status", ["new", "in_progress"]),
+      admin.from("email_messages").select("id", { count: "exact", head: true }).eq("assigned_staff_id", id).eq("direction", "inbound").is("handled_at", null),
+      admin.from("events").select("id", { count: "exact", head: true }).eq("manager_staff_id", id).eq("status", "upcoming"),
+      admin.from("event_proposals").select("id", { count: "exact", head: true }).eq("staff_id", id).eq("status", "pending"),
+      admin.from("staff_payment_requests").select("id", { count: "exact", head: true }).eq("staff_id", id).eq("status", "pending"),
+    ]);
+    const open = (enq.count ?? 0) + (mails.count ?? 0) + (events.count ?? 0) + (proposals.count ?? 0) + (payments.count ?? 0);
+    if (open > 0) redirect("/admin/staff?error=assigned");
+  }
   const { error } = await admin
     .from("staff_users")
     .update({ regions, countries, active })
@@ -255,16 +273,19 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
     const row = staffRow as { id: string; email: string };
     const sigInput = signatureFields(formData);
     const current = await getStaffSignature(row.id, row.email);
+    if (sigInput.email && !isEmail(sigInput.email)) {
+      redirect("/admin/staff?error=signature_email");
+    }
     await upsertSignature({
       ownerType: "staff",
       ownerId: row.id,
-      displayName: sigInput.displayName || current.displayName,
-      roleTitle: sigInput.roleTitle || current.roleTitle,
-      email: sigInput.email || current.email,
-      whatsapp: sigInput.whatsapp || current.whatsapp,
-      zalo: sigInput.zalo || current.zalo,
-      wechat: sigInput.wechat || current.wechat,
-      enabled: formData.has("signature_enabled") ? formData.get("signature_enabled") === "on" : current.enabled,
+      displayName: sigInput.displayName || row.email.split("@")[0] || current.displayName,
+      roleTitle: sigInput.roleTitle,
+      email: sigInput.email,
+      whatsapp: sigInput.whatsapp,
+      zalo: sigInput.zalo,
+      wechat: sigInput.wechat,
+      enabled: formData.getAll("signature_enabled").includes("on"),
     });
   }
   revalidatePath("/admin/staff");
@@ -276,13 +297,25 @@ export async function deleteStaff(formData: FormData): Promise<void> {
   const id = value(formData, "id");
   if (!id) return;
   const admin = createAdminClient();
+  const [enq, mails, events, proposals, payments] = await Promise.all([
+    admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", id),
+    admin.from("email_messages").select("id", { count: "exact", head: true }).eq("assigned_staff_id", id),
+    admin.from("events").select("id", { count: "exact", head: true }).eq("manager_staff_id", id),
+    admin.from("event_proposals").select("id", { count: "exact", head: true }).eq("staff_id", id),
+    admin.from("staff_payment_requests").select("id", { count: "exact", head: true }).eq("staff_id", id),
+  ]);
+  const open = (enq.count ?? 0) + (mails.count ?? 0) + (events.count ?? 0) + (proposals.count ?? 0) + (payments.count ?? 0);
+  if (open > 0) redirect("/admin/staff?error=assigned");
   const { data: staff } = await admin
     .from("staff_users")
     .select("user_id")
     .eq("id", id)
     .maybeSingle();
   const { error } = await admin.from("staff_users").delete().eq("id", id);
-  if (error) console.error("Failed to delete staff:", error.message);
+  if (error) {
+    console.error("Failed to delete staff:", error.message);
+    redirect("/admin/staff?error=save");
+  }
   await admin.from("email_signatures").delete().eq("owner_type", "staff").eq("owner_id", id);
   const userId = (staff as { user_id?: string } | null)?.user_id;
   if (userId) {

@@ -88,10 +88,16 @@ export default async function AdminSettingsPage({
               {params.error === "duplicate"
                 ? "A location already exists for that region/country combination."
                 : params.error === "in_use"
-                  ? "This location is used by stock receipts and cannot be deleted. Deactivate it instead."
-                  : params.error === "email"
-                    ? "Enter a valid contact email."
-                    : "Could not save the shipping location. Check required fields."}
+                  ? "This location is used by stock receipts or events and cannot be deleted."
+                  : params.error === "country"
+                    ? "Select a country override from the market country list."
+                    : params.error === "country_region"
+                      ? "The country override must belong to the selected region."
+                      : params.error === "region"
+                        ? "Select a valid region."
+                        : params.error === "email"
+                          ? "Enter a valid contact email."
+                          : "Could not save the shipping location. Check required fields."}
             </AdminAlert>
           )}
           <ShippingLocationsManager locations={shippingLocations} regions={regions} />

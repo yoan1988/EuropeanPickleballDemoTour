@@ -46,7 +46,7 @@ export default async function AdminTranslationsPage({
     for (const row of (productsData.data ?? []) as { id: string; name: string }[]) entityOptions.push({ value: row.id, label: `product — ${row.name}` });
     for (const row of (offersData.data ?? []) as { id: string; title: string }[]) entityOptions.push({ value: row.id, label: `offer — ${row.title}` });
     for (const row of (testersData.data ?? []) as { id: string; full_name: string }[]) entityOptions.push({ value: row.id, label: `tester — ${row.full_name}` });
-    for (const key of ["whatsappNumber","contactEmail","notificationEmail","instagramTourUrl","tiktokUrl","heroTitle","heroSubtitle","footerDescription","footerCopyright"]) {
+    for (const key of ["heroTitle","heroSubtitle","footerDescription","footerCopyright"]) {
       entityOptions.push({ value: key, label: `setting — ${key}` });
     }
   }
@@ -58,7 +58,8 @@ export default async function AdminTranslationsPage({
       .eq("locale", locale)
       .order("key", { ascending: true })
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-    if (query) request = request.or(`key.ilike.%${query}%,value.ilike.%${query}%`);
+    const safeQuery = query.replace(/[,()%]/g, " ").trim().slice(0, 80);
+    if (safeQuery) request = request.or(`key.ilike.%${safeQuery}%,value.ilike.%${safeQuery}%`);
     const { data, count } = await request;
     uiRows = (data ?? []) as { key: string; value: string }[];
     total = count ?? 0;
@@ -78,9 +79,10 @@ export default async function AdminTranslationsPage({
       .order("entity_id", { ascending: true })
       .order("field", { ascending: true })
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-    if (query) {
+    const safeQuery = query.replace(/[,()%]/g, " ").trim().slice(0, 80);
+    if (safeQuery) {
       request = request.or(
-        `entity_type.ilike.%${query}%,entity_id.ilike.%${query}%,field.ilike.%${query}%,value.ilike.%${query}%`,
+        `entity_type.ilike.%${safeQuery}%,entity_id.ilike.%${safeQuery}%,field.ilike.%${safeQuery}%,value.ilike.%${safeQuery}%`,
       );
     }
     const { data, count } = await request;

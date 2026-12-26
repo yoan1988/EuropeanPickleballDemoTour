@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import LoginForm from "@/components/admin/LoginForm";
-import { getCurrentUser, isAdminEmail } from "@/lib/auth";
+import { getCurrentAdminContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLoginPage() {
-  const user = await getCurrentUser();
-  if (user && isAdminEmail(user.email)) redirect("/admin");
+  const context = await getCurrentAdminContext();
+  if (context) redirect("/admin");
 
   return (
     <AuthLayout

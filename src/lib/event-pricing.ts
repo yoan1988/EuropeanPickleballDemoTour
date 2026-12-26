@@ -115,3 +115,10 @@ export async function getEventPriceFor(
 export function availablePricingTracks(track: string): boolean {
   return PRICING_TRACKS.includes(track as PricingTrack);
 }
+
+export async function resolveMarketCountry(value: string): Promise<MarketCountry | null> {
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return null;
+  const countries = await getMarketCountries();
+  return countries.find((country) => country.name.trim().toLowerCase() === normalized) ?? null;
+}

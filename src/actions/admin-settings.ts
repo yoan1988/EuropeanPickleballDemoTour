@@ -20,7 +20,6 @@ export async function saveSettings(
   const whatsappNumber = value(formData, "whatsappNumber");
   const contactEmail = value(formData, "contactEmail").toLowerCase();
   const notificationEmail = value(formData, "notificationEmail").toLowerCase();
-  const instagramPersonalUrl = "";
   const rawInstagramTour = value(formData, "instagramTourUrl");
   const rawTiktok = value(formData, "tiktokUrl");
 
@@ -60,7 +59,6 @@ export async function saveSettings(
     whatsappNumber,
     contactEmail,
     notificationEmail,
-    instagramPersonalUrl,
     instagramTourUrl,
     tiktokUrl,
   };

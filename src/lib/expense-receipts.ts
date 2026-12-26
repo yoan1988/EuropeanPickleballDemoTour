@@ -49,6 +49,11 @@ export async function stageExpenseReceipts(files: File[]): Promise<{ receipts: S
       .upload(storagePath, item.buffer, { contentType: item.contentType, upsert: false });
     if (error) {
       console.error("Failed to upload expense receipt:", error.message);
+      if (receipts.length > 0) {
+        await admin.storage
+          .from(EXPENSE_RECEIPT_BUCKET)
+          .remove(receipts.map((receipt) => receipt.storagePath));
+      }
       return { receipts: [], error: "Could not store the receipt. Please try again." };
     }
     receipts.push({ storagePath, filename: item.filename, contentType: item.contentType, size: item.buffer.length });

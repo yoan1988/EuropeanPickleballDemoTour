@@ -459,9 +459,18 @@ export async function generateInvoicePdfForRecord(
 
   const issueDate = invoice.issue_date || todayString();
   const year = Number(issueDate.slice(0, 4)) || new Date().getFullYear();
+  const missingParts = [
+    ...(missingSeller.length ? [`Settings → Invoicing: ${missingSeller.join(", ")}`] : []),
+    ...(missingBuyerFields.length ? [`Brand billing details: ${missingBuyerFields.join(", ")}`] : []),
+  ];
+  if (missingParts.length > 0) {
+    const message = `Complete invoicing details before generating the PDF — ${missingParts.join("; ")}.`;
+    await admin.from("brand_invoices").update({ document_error: message }).eq("id", invoice.id);
+    return { error: message };
+  }
+
   let quoteNumber = invoice.quote_number;
   let invoiceNumber = invoice.invoice_number;
-
   if (!quoteNumber) {
     const allocated = await nextDocumentNumber("quote", year);
     if (allocated.error) return { error: allocated.error };
@@ -472,29 +481,17 @@ export async function generateInvoicePdfForRecord(
     if (allocated.error) return { error: allocated.error };
     invoiceNumber = allocated.number ?? null;
   }
-
-  const missingParts = [
-    ...(missingSeller.length ? [`Settings → Invoicing: ${missingSeller.join(", ")}`] : []),
-    ...(missingBuyerFields.length ? [`Brand billing details: ${missingBuyerFields.join(", ")}`] : []),
-  ];
-  if (missingParts.length > 0 || !quoteNumber) {
-    const message = `Complete invoicing details before generating the PDF — ${missingParts.join("; ") || "number missing"}.`;
-    await admin
-      .from("brand_invoices")
-      .update({
-        quote_number: quoteNumber,
-        invoice_number: documentType === "invoice" ? invoiceNumber : invoice.invoice_number,
-        document_error: message,
-      })
-      .eq("id", invoice.id);
+  if (!quoteNumber) {
+    const message = "Could not allocate a document number.";
+    await admin.from("brand_invoices").update({ document_error: message }).eq("id", invoice.id);
     return { error: message };
   }
 
-  const seller = documentType === "invoice" && invoice.seller_snapshot
+  const seller = invoice.seller_snapshot
     ? { ...invoice.seller_snapshot, whatsapp: invoice.seller_snapshot.whatsapp || whatsappNumber }
     : sellerFromSettings(settings, whatsappNumber);
-  const buyer = documentType === "invoice" && invoice.buyer_snapshot ? invoice.buyer_snapshot : buyerFromBrand(brand);
-  const bank = documentType === "invoice" && invoice.bank_snapshot ? invoice.bank_snapshot : bankFromSettings(settings);
+  const buyer = invoice.buyer_snapshot ?? buyerFromBrand(brand);
+  const bank = invoice.bank_snapshot ?? bankFromSettings(settings);
   const lineItems = buildLineItems(invoice, event);
   const dueDate = documentType === "invoice"
     ? invoice.paid_at?.slice(0, 10) || issueDate
@@ -557,6 +554,12 @@ export async function sendInvoicePdfToBrand(
   invoiceId: string,
   context: AdminContext,
 ): Promise<{ error?: string }> {
+  const adminCheck = createAdminClient();
+  const { data: current } = await adminCheck.from("brand_invoices").select("status").eq("id", invoiceId).maybeSingle();
+  if (!current) return { error: "Invoice not found." };
+  if ((current as { status: string }).status === "cancelled") {
+    return { error: "Cancelled or refunded invoices cannot be sent." };
+  }
   const generated = await generateInvoicePdfForRecord(invoiceId, context.user.email ?? null);
   if (generated.error) return { error: generated.error };
   const admin = createAdminClient();

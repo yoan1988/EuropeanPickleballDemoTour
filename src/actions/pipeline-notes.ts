@@ -253,7 +253,11 @@ export async function deleteNoteThread(formData: FormData): Promise<void> {
         .in("note_id", messageIds);
     }
   }
-  await admin.from("pipeline_note_threads").delete().eq("id", threadId);
+  const { error: deleteError } = await admin.from("pipeline_note_threads").delete().eq("id", threadId);
+  if (deleteError) {
+    console.error("Failed to delete note thread:", deleteError.message);
+    redirect("/admin/pipeline?note_error=save");
+  }
   revalidateNotes();
   redirect("/admin/pipeline?note_deleted=1");
 }

@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 import { normalizeSpecs } from "@/lib/specs";
 import { getBrandEmailContext, sendSubmissionDecision } from "@/lib/email";
+import { deleteMediaUrls } from "@/lib/uploads";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -46,7 +47,7 @@ function revalidateAll() {
 }
 
 export async function reviewSubmission(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const adminUser = await requireAdmin();
   const id = value(formData, "submission_id");
   const decision = value(formData, "decision");
   const adminNote = value(formData, "admin_note");
@@ -57,8 +58,9 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
     .from("brand_submissions")
     .select("*, brands(name)")
     .eq("id", id)
+    .eq("status", "pending")
     .maybeSingle();
-  if (!data) fail("Submission not found.");
+  if (!data) fail("Submission not found or already reviewed.");
 
   const submission = data as BrandSubmission;
   const brand = Array.isArray(submission.brands)
@@ -67,14 +69,29 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
   const brandName = brand?.name ?? "Brand";
 
   if (decision === "reject") {
-    await admin
+    const { data: rejectedRows, error: rejectError } = await admin
       .from("brand_submissions")
       .update({
         status: "rejected",
         admin_note: adminNote || null,
+        reviewed_by_email: adminUser.email ?? null,
         reviewed_at: new Date().toISOString(),
       })
-      .eq("id", submission.id);
+      .eq("id", submission.id)
+      .eq("status", "pending")
+      .select("id");
+    if (rejectError || !rejectedRows || rejectedRows.length === 0) {
+      fail("This submission was already reviewed or could not be updated.");
+    }
+    if (submission.type === "profile") {
+      const currentLogo = text(submission.payload ?? {}, "logo_url");
+      if (currentLogo) {
+        const { data: brandRow } = await admin.from("brands").select("logo_url").eq("id", submission.brand_id).maybeSingle();
+        if ((brandRow as { logo_url: string | null } | null)?.logo_url !== currentLogo) {
+          await deleteMediaUrls([currentLogo]).catch(() => undefined);
+        }
+      }
+    }
     revalidateAll();
     try {
       const ctx = await getBrandEmailContext(submission.brand_id);
@@ -99,26 +116,42 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
   const now = new Date().toISOString();
 
   if (type === "profile") {
+    const { data: currentBrand } = await admin
+      .from("brands")
+      .select("visible, logo_url")
+      .eq("id", brandId)
+      .maybeSingle();
+    const brandState = currentBrand as { visible: boolean; logo_url: string | null } | null;
+    const nextLogo = text(payload, "logo_url");
+    if (brandState?.visible && !nextLogo) {
+      fail("A logo is required for a visible brand. Hide the brand before approving logo removal.");
+    }
     const { error } = await admin
       .from("brands")
       .update({
         description: text(payload, "description"),
         website_url: text(payload, "website_url"),
-        logo_url: text(payload, "logo_url"),
+        logo_url: nextLogo,
         updated_at: now,
       })
       .eq("id", brandId);
     if (error) fail(`Could not update brand: ${error.message}`);
+    if (brandState?.logo_url && brandState.logo_url !== nextLogo) {
+      await deleteMediaUrls([brandState.logo_url]).catch(() => undefined);
+    }
   } else if (type === "product_create") {
     const demoPaddleId = text(payload, "demo_paddle_id");
     if (!demoPaddleId) fail("Missing demo paddle reference.");
     const { data: demo } = await admin
       .from("demo_paddles")
-      .select("id")
+      .select("id, revoked_at")
       .eq("id", demoPaddleId)
       .eq("brand_id", brandId)
       .maybeSingle();
     if (!demo) fail("The demo paddle for this brand was not found.");
+    if ((demo as { revoked_at?: string | null }).revoked_at) {
+      fail("This demo paddle has been revoked and cannot be published.");
+    }
     const { data: existingProduct } = await admin
       .from("brand_products")
       .select("id")
@@ -265,17 +298,24 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .eq("id", submission.target_id)
       .eq("brand_id", brandId);
     if (error) fail(`Could not delete offer: ${error.message}`);
+  } else {
+    fail("Unsupported submission type.");
   }
 
-  const { error: statusError } = await admin
+  const { data: approvedRows, error: statusError } = await admin
     .from("brand_submissions")
     .update({
       status: "approved",
       admin_note: adminNote || null,
+      reviewed_by_email: adminUser.email ?? null,
       reviewed_at: now,
     })
-    .eq("id", submission.id);
-  if (statusError) fail(`Could not mark submission approved: ${statusError.message}`);
+    .eq("id", submission.id)
+    .eq("status", "pending")
+    .select("id");
+  if (statusError || !approvedRows || approvedRows.length === 0) {
+    fail(`Could not mark submission approved: ${statusError?.message ?? "submission changed"}`);
+  }
 
   revalidateAll();
   try {

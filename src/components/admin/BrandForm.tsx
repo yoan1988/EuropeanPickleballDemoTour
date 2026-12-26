@@ -252,7 +252,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
           Brand logo
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Upload a logo (JPG, PNG, WebP, GIF or SVG - max 5 MB). A logo is
+          Upload a logo (JPG, PNG, WebP or GIF - max 5 MB). A logo is
           required for the brand to appear on the website; otherwise &ldquo;Coming
           soon&rdquo; is shown.
         </p>
@@ -288,7 +288,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
             id="brand-logo"
             name="logo"
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-display file:text-sm file:font-700 file:uppercase file:tracking-[0.08em] file:text-white hover:file:bg-navy-700"
           />
           <FieldError errors={state.fieldErrors} name="logo" />

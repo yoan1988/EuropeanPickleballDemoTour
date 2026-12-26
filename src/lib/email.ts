@@ -500,7 +500,7 @@ export async function sendStaffEventProposalStatus({
     ["Admin note", adminNote],
   ])}${
     status === "approved" && eventId
-      ? button("Open event in admin", `${SITE_URL}/admin/events/${eventId}`)
+      ? button("Open my events", `${SITE_URL}/admin/events/propose`)
       : button("Open event proposals", `${SITE_URL}/admin/events/propose`)
   }`;
   return sendMail({
@@ -788,7 +788,7 @@ export async function sendInvoiceAvailable({
   invoiceTitle: string;
 }) {
   const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
-  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.invoiceAvailable.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}${button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/schedule"))}`;
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.invoiceAvailable.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}${button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/billing"))}`;
   return sendMail({
     to,
     subject: t("email.invoiceAvailable.subject"),
@@ -808,7 +808,7 @@ export async function sendPaymentConfirmed({
   invoiceTitle: string;
 }) {
   const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
-  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.paymentConfirmed.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}${button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/schedule"))}`;
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(t("email.paymentConfirmed.intro"))}${rows([[t("email.label.invoice"), invoiceTitle]])}${button(t("email.invoiceAvailable.cta"), portalLink(valid, "/brand-portal/billing"))}`;
   return sendMail({
     to,
     subject: t("email.paymentConfirmed.subject"),

@@ -150,6 +150,7 @@ export async function syncEventSettlementPaid(eventId: string): Promise<void> {
     status: StaffPaymentRequestStatus;
     amount_cents: number;
   }[];
+  if (requests.some((request) => request.status === "pending")) return;
   const commissionSettled =
     settlement.staffShareCents <= 0 ||
     requests.some(

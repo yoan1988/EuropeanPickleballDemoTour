@@ -76,42 +76,59 @@ export async function getEventSettlements(options?: {
     if (options.eventIds.length === 0) return [];
     eventsQuery = eventsQuery.in("id", options.eventIds);
   }
-  const [eventsRes, staffRes, invoicesRes, expensesRes] = await Promise.all([
+  const [eventsRes, staffRes, invoicesRes, expensesRes, requestsRes] = await Promise.all([
     eventsQuery,
-    admin.from("staff_users").select("id, email"),
-    admin.from("brand_invoices").select("event_id, amount_cents, status").not("event_id", "is", null),
+    admin.from("staff_users").select("id, email, active"),
+    admin.from("brand_invoices").select("event_id, brand_id, amount_cents, status").not("event_id", "is", null),
     admin
       .from("expenses")
       .select("id, event_id, expense_type, category, amount_cents, status, created_by_staff_id, description, expense_date, created_by_email"),
+    admin.from("brand_event_requests").select("event_id, brand_id, status"),
   ]);
   for (const [label, result] of [
     ["events", eventsRes],
     ["staff", staffRes],
     ["invoices", invoicesRes],
     ["expenses", expensesRes],
+    ["requests", requestsRes],
   ] as const) {
     if (result.error) console.error(`Failed to load settlement ${label}:`, result.error.message);
   }
   const events = (eventsRes.data ?? []) as EventRow[];
-  const staffEmails = new Map(
-    ((staffRes.data ?? []) as { id: string; email: string }[]).map((row) => [row.id, row.email]),
-  );
+  const staffRows = (staffRes.data ?? []) as { id: string; email: string; active: boolean }[];
+  const staffEmails = new Map(staffRows.map((row) => [row.id, row.email]));
+  const staffActive = new Map(staffRows.map((row) => [row.id, row.active]));
   const invoices = (invoicesRes.data ?? []) as {
     event_id: string;
+    brand_id: string;
     amount_cents: number;
     status: string;
   }[];
   const expenses = (expensesRes.data ?? []) as SettlementExpense[];
+  const requests = (requestsRes.data ?? []) as {
+    event_id: string;
+    brand_id: string;
+    status: string;
+  }[];
 
   return events.map((event) => {
     const eventInvoices = invoices.filter((invoice) => invoice.event_id === event.id);
     const paidRevenueCents = eventInvoices
-      .filter((invoice) => invoice.status === "paid")
+      .filter((invoice) => event.status !== "cancelled" && invoice.status === "paid")
       .reduce((sum, invoice) => sum + invoice.amount_cents, 0);
     const openInvoices = eventInvoices.filter(
       (invoice) => invoice.status === "requested" || invoice.status === "sent",
     );
     const openInvoiceCents = openInvoices.reduce((sum, invoice) => sum + invoice.amount_cents, 0);
+    const invoicedPairs = new Set(
+      eventInvoices.map((invoice) => `${invoice.brand_id}:${invoice.event_id}`),
+    );
+    const unbilledSelections = requests.filter(
+      (request) =>
+        request.event_id === event.id &&
+        request.status === "requested" &&
+        !invoicedPairs.has(`${request.brand_id}:${request.event_id}`),
+    );
     const directExpenses = expenses.filter(
       (expense) =>
         expense.event_id === event.id &&
@@ -160,10 +177,15 @@ export async function getEventSettlements(options?: {
     }
     if (financialStatus !== "cleared") readinessReasons.push("Event is not financially cleared.");
     if (!event.manager_staff_id) readinessReasons.push("No staff manager assigned to this event.");
+    else if (staffActive.get(event.manager_staff_id) === false) {
+      readinessReasons.push("The assigned staff manager is inactive.");
+    }
     if (openInvoices.length > 0) {
       readinessReasons.push(`${openInvoices.length} brand invoice(s) still awaiting payment.`);
     }
-    if (paidRevenueCents <= 0) readinessReasons.push("No paid brand participation fees yet.");
+    if (unbilledSelections.length > 0) {
+      readinessReasons.push(`${unbilledSelections.length} selected brand(s) have not requested an invoice yet.`);
+    }
     if (pendingDirect.length > 0) {
       readinessReasons.push(`${pendingDirect.length} direct expense(s) still awaiting review.`);
     }
@@ -177,7 +199,13 @@ export async function getEventSettlements(options?: {
     const clearanceReasons: string[] = [];
     if (event.status !== "upcoming") clearanceReasons.push("Only upcoming events can be financially cleared.");
     if (!managerStaffId) clearanceReasons.push("Assign a staff event manager first.");
+    else if (staffActive.get(managerStaffId) === false) {
+      clearanceReasons.push("The assigned staff manager is inactive.");
+    }
     if (openInvoices.length > 0) clearanceReasons.push(`${openInvoices.length} brand invoice(s) are still unpaid.`);
+    if (unbilledSelections.length > 0) {
+      clearanceReasons.push(`${unbilledSelections.length} selected brand(s) have not requested an invoice yet.`);
+    }
     if (paidRevenueCents < budgetCents) clearanceReasons.push("Paid brand fees do not cover the approved event budget.");
     if (netPoolCents < 0) clearanceReasons.push("Approved direct expenses exceed paid event revenue.");
     const clearanceReady =

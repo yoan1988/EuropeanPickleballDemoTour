@@ -19,6 +19,8 @@ import {
   PROPOSAL_STATUS_STYLES,
 } from "@/lib/event-proposals";
 import StaffEventProposalPanel from "@/components/admin/StaffEventProposalPanel";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { withdrawEventProposal } from "@/actions/event-proposals";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { formatCategory, formatDateTime, formatEventDate } from "@/lib/format";
 import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
@@ -134,7 +136,7 @@ function EventDetails({ event }: { event: EventRow }) {
 export default async function StaffEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ submitted?: string; error?: string }>;
+  searchParams: Promise<{ submitted?: string; withdrawn?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   if (context.role !== "staff" || !context.staff) {
@@ -185,6 +187,11 @@ export default async function StaffEventsPage({
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
           Event proposal submitted for admin review.
+        </div>
+      )}
+      {params.withdrawn && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Event proposal withdrawn.
         </div>
       )}
       {params.error && (
@@ -322,6 +329,18 @@ export default async function StaffEventsPage({
                     <Link href={`/admin/accounting?tab=settlements&event=${proposal.created_event_id}`} className="btn btn-secondary btn-sm">
                       Open approved event in Accounting
                     </Link>
+                  )}
+                  {proposal.status !== "approved" && (
+                    <form action={withdrawEventProposal}>
+                      <input type="hidden" name="proposal_id" value={proposal.id} />
+                      <ConfirmSubmitButton
+                        message="Withdraw this event proposal? You can submit a new proposal afterwards."
+                        ariaLabel="Withdraw event proposal"
+                        className="btn btn-secondary btn-sm text-red-700"
+                      >
+                        Withdraw proposal
+                      </ConfirmSubmitButton>
+                    </form>
                   )}
                 </div>
               </CollapsibleCard>

@@ -26,10 +26,16 @@ export async function GET(request: Request) {
   if (!context) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (context.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const url = new URL(request.url);
   const filters = expenseFiltersFromURLSearchParams(url.searchParams);
   const scopedExpenses = await getScopedExpenses(context);
   const rows = filterExpenses(scopedExpenses, filters);
+  if (rows.length > 1000) {
+    return NextResponse.json({ error: "Too many rows to export. Apply filters to narrow the export to 1000 expenses or fewer." }, { status: 400 });
+  }
 
   const admin = createAdminClient();
   const zip = new JSZip();
@@ -43,7 +49,7 @@ export async function GET(request: Request) {
     const files: string[] = [];
     for (const attachment of attachments) {
       if (!attachment.storage_path) continue;
-      const path = `receipts/${expense.expense_date}-${expense.category}-${expense.id.slice(0, 8)}/${attachment.filename}`;
+      const path = `receipts/${expense.expense_date}-${expense.category}-${expense.id.slice(0, 8)}-${attachment.id.slice(0, 8)}/${attachment.filename}`;
       try {
         const { data: blob, error: downloadError } = await admin.storage
           .from(EXPENSE_RECEIPT_BUCKET)

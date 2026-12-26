@@ -17,6 +17,7 @@ import {
 import { getSettings } from "@/lib/data";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { getEventProposal } from "@/lib/event-proposals";
+import { deleteMediaUrls } from "@/lib/uploads";
 import {
   sendAdminEventProposal,
   sendStaffEventProposalStatus,
@@ -346,4 +347,28 @@ export async function rejectEventProposal(formData: FormData): Promise<void> {
   }
   revalidateProposalPaths();
   redirect("/admin/event-proposals?rejected=1");
+}
+
+
+export async function withdrawEventProposal(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  if (context.role !== "staff" || !context.staff?.id) redirect("/admin/events/propose");
+  const id = value(formData, "proposal_id");
+  if (!id) redirect("/admin/events/propose");
+  const proposal = await getEventProposal(id);
+  if (!proposal || proposal.staff_id !== context.staff.id) {
+    redirect("/admin/events/propose?error=missing");
+  }
+  if (proposal.status === "approved") {
+    redirect("/admin/events/propose?error=invalid");
+  }
+  const admin = createAdminClient();
+  const { error } = await admin.from("event_proposals").delete().eq("id", id).eq("staff_id", context.staff.id);
+  if (error) {
+    console.error("Failed to withdraw event proposal:", error.message);
+    redirect("/admin/events/propose?error=save");
+  }
+  await deleteMediaUrls([proposal.image_url]).catch(() => undefined);
+  revalidateProposalPaths();
+  redirect("/admin/events/propose?withdrawn=1");
 }

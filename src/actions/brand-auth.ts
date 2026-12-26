@@ -28,12 +28,26 @@ export async function brandSignInAction(
   const admin = createAdminClient();
   const { data: link } = await admin
     .from("brand_users")
-    .select("brand_id")
+    .select("brand_id, email")
     .eq("user_id", data.user.id)
     .maybeSingle();
   if (!link) {
     await supabase.auth.signOut();
     return { error: "This account is not linked to a brand portal." };
+  }
+  const linkRow = link as { brand_id: string; email: string };
+  if (linkRow.email.trim().toLowerCase() !== email) {
+    await supabase.auth.signOut();
+    return { error: "This account is not linked to a brand portal." };
+  }
+  const { data: brand } = await admin
+    .from("brands")
+    .select("id")
+    .eq("id", linkRow.brand_id)
+    .maybeSingle();
+  if (!brand) {
+    await supabase.auth.signOut();
+    return { error: "This brand portal no longer exists." };
   }
 
   redirect("/brand-portal");

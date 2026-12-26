@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export default async function AdminBrandsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -67,6 +67,17 @@ export default async function AdminBrandsPage({
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
           Brand deleted.
+        </div>
+      )}
+      {params.error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {params.error === "logo"
+            ? "A logo is required before this brand can be shown on the website."
+            : params.error === "in_use"
+              ? "This brand has invoices, refunds, stock receipts or pending submissions and cannot be deleted."
+              : params.error === "delete"
+                ? "Could not delete this brand. Check linked records and try again."
+              : "Could not update brand visibility. Please try again."}
         </div>
       )}
 

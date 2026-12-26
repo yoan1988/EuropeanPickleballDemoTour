@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,7 +10,7 @@ import {
   generateTempPassword,
   getBrandPortalAccount,
 } from "@/lib/brand-portal";
-import { uploadImage } from "@/lib/uploads";
+import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
 import { getSettings } from "@/lib/data";
 import {
   sendAdminBrandPortalCreated,
@@ -144,6 +145,9 @@ export async function saveBrand(
       console.error("Failed to update brand:", error.message);
       return { error: "Could not save the brand. Please try again." };
     }
+    if (existing?.logo_url && existing.logo_url !== logoUrl) {
+      await deleteMediaUrls([existing.logo_url]).catch(() => undefined);
+    }
   } else {
     const { data: maxRow } = await supabase
       .from("brands")
@@ -222,17 +226,41 @@ export async function saveBrand(
 export async function deleteBrand(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  if (!id) return;
-
+  if (!id) redirect("/admin/brands");
   const supabase = createAdminClient();
+  const [{ data: brandData }, { data: linkData }, { data: productsData }, invoices, refunds, stock, submissions] = await Promise.all([
+    supabase.from("brands").select("logo_url").eq("id", id).maybeSingle(),
+    supabase.from("brand_users").select("user_id").eq("brand_id", id),
+    supabase.from("brand_products").select("image_url, image_urls").eq("brand_id", id),
+    supabase.from("brand_invoices").select("id", { count: "exact", head: true }).eq("brand_id", id),
+    supabase.from("brand_refunds").select("id", { count: "exact", head: true }).eq("brand_id", id),
+    supabase.from("brand_stock_receipts").select("id", { count: "exact", head: true }).eq("brand_id", id),
+    supabase.from("brand_submissions").select("id", { count: "exact", head: true }).eq("brand_id", id).eq("status", "pending"),
+  ]);
+  if ((invoices.count ?? 0) + (refunds.count ?? 0) + (stock.count ?? 0) + (submissions.count ?? 0) > 0) {
+    redirect("/admin/brands?error=in_use");
+  }
   const { error } = await supabase.from("brands").delete().eq("id", id);
-  if (error) console.error("Failed to delete brand:", error.message);
-
+  if (error) {
+    console.error("Failed to delete brand:", error.message);
+    redirect("/admin/brands?error=delete");
+  }
+  const mediaUrls: Array<string | null | undefined> = [
+    (brandData as { logo_url?: string | null } | null)?.logo_url,
+  ];
+  for (const product of (productsData ?? []) as { image_url: string | null; image_urls: string[] | null }[]) {
+    mediaUrls.push(product.image_url, ...(product.image_urls ?? []));
+  }
+  await deleteMediaUrls(mediaUrls).catch(() => undefined);
+  for (const link of (linkData ?? []) as { user_id: string }[]) {
+    await supabase.auth.admin.deleteUser(link.user_id).catch(() => undefined);
+  }
   revalidatePath("/");
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath("/admin/approvals");
   await notifyIndexNowPaths(["/", "/brands"]);
+  redirect("/admin/brands?deleted=1");
 }
 
 export async function toggleBrandVisibility(formData: FormData): Promise<void> {
@@ -249,14 +277,23 @@ export async function toggleBrandVisibility(formData: FormData): Promise<void> {
   if (!data) return;
 
   const row = data as { visible: boolean };
-
-  await supabase
+  if (!row.visible) {
+    const { data: brand } = await supabase.from("brands").select("logo_url").eq("id", id).maybeSingle();
+    if (!brand || !(brand as { logo_url: string | null }).logo_url) {
+      redirect("/admin/brands?error=logo");
+    }
+  }
+  const { error } = await supabase
     .from("brands")
     .update({
       visible: !row.visible,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
+  if (error) {
+    console.error("Failed to update brand visibility:", error.message);
+    redirect("/admin/brands?error=save");
+  }
 
   revalidatePath("/");
   revalidatePath("/brands");

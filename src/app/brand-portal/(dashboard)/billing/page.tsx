@@ -59,7 +59,7 @@ export default async function BrandPortalBillingPage({
     invoices.map((invoice) =>
       getInvoiceSignedUrl(
         invoice.status === "paid"
-          ? invoice.invoice_pdf_path ?? invoice.quote_pdf_path
+          ? invoice.invoice_pdf_path
           : invoice.quote_pdf_path ?? invoice.invoice_pdf_path,
       ),
     ),
@@ -68,10 +68,15 @@ export default async function BrandPortalBillingPage({
   const eventById = new Map(events.map((event) => [event.id, event]));
   const invoicedEventIds = new Set(
     invoices
-      .filter((invoice) => invoice.event_id)
+      .filter((invoice) => invoice.status !== "cancelled" && invoice.event_id)
       .map((invoice) => invoice.event_id as string),
   );
-  const upcomingRequests = requests.filter((request) => eventById.has(request.event_id));
+  const upcomingRequests = requests.filter(
+    (request) =>
+      eventById.has(request.event_id) &&
+      request.status !== "cancelled" &&
+      request.status !== "paid",
+  );
   const eventsWithoutInvoice = upcomingRequests.filter(
     (request) => !invoicedEventIds.has(request.event_id),
   );

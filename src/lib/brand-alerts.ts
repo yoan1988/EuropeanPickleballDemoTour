@@ -109,7 +109,7 @@ export async function getBrandBillingActionCounts(
   const admin = createAdminClient();
   const [invoicesRes, requestsRes, eventsRes] = await Promise.all([
     admin.from("brand_invoices").select("status, event_id").eq("brand_id", brandId),
-    admin.from("brand_event_requests").select("event_id").eq("brand_id", brandId),
+    admin.from("brand_event_requests").select("event_id, status").eq("brand_id", brandId).eq("status", "requested"),
     admin.from("events").select("id").eq("status", "upcoming"),
   ]);
   if (invoicesRes.error) console.error("Failed to load brand invoices for billing alerts:", invoicesRes.error.message);
@@ -120,7 +120,10 @@ export async function getBrandBillingActionCounts(
     (invoice) => invoice.status === "requested" || invoice.status === "sent",
   ).length;
   const invoicedEventIds = new Set(
-    invoices.map((invoice) => invoice.event_id).filter((id): id is string => Boolean(id)),
+    invoices
+      .filter((invoice) => invoice.status !== "cancelled")
+      .map((invoice) => invoice.event_id)
+      .filter((id): id is string => Boolean(id)),
   );
   const upcomingIds = new Set(((eventsRes.data ?? []) as { id: string }[]).map((event) => event.id));
   const selectedWithoutInvoice = new Set(

@@ -12,7 +12,7 @@ let languageCache: { expires: number; rows: LangRow[] } | null = null;
 async function getLanguages(): Promise<LangRow[]> {
   if (languageCache && languageCache.expires > Date.now()) return languageCache.rows;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return [{ code: "en", aliases: ["en"], is_default: true }];
   try {
     const response = await fetch(

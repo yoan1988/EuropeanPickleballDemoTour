@@ -26,8 +26,8 @@ export default async function AdminDashboardLayout({
     badges["/admin/emails"] = counts.inboxAwaitingOwner + counts.failedEmails;
     badges["/admin/pipeline"] =
       counts.overdueFollowups + counts.dueToday + counts.unreadNotes;
-    badges["/admin/invoices"] = counts.documentsToSend;
-    badges["/admin/accounting"] = counts.expensesToReview + counts.staffPaymentRequests;
+    badges["/admin/invoices"] = counts.documentsToSend + counts.unpaidInvoices + counts.pendingRefunds;
+    badges["/admin/accounting"] = counts.expensesToReview + counts.staffPaymentRequests + counts.readySettlements;
     badges["/admin/events"] = counts.eventSetupMissing;
     badges["/admin/event-proposals"] = counts.eventProposals;
     badges["/admin/settings"] = counts.invoicingSetupMissing;

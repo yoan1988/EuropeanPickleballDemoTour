@@ -2,10 +2,8 @@ import { redirect } from "next/navigation";
 import { createSupabaseAuthClient } from "./supabase/auth";
 import { createAdminClient } from "./supabase/admin";
 
-const DEFAULT_ADMIN_EMAIL = "yoansimons@gmail.com";
-
 export function getAdminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL)
+  return (process.env.ADMIN_EMAILS || "")
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
@@ -45,13 +43,23 @@ export async function getCurrentAdminContext(): Promise<AdminContext | null> {
   if (!user) return null;
   if (isAdminEmail(user.email)) return { user, role: "admin" };
   const admin = createAdminClient();
-  const { data } = await admin
+  const columns = "id, user_id, email, regions, countries, active, created_at";
+  const { data: byUser } = await admin
     .from("staff_users")
-    .select("id, user_id, email, regions, countries, active, created_at")
+    .select(columns)
+    .eq("user_id", user.id)
     .eq("active", true)
-    .or(`user_id.eq.${user.id},email.eq.${(user.email ?? "").toLowerCase()}`)
     .maybeSingle();
-  const staff = data as StaffAccount | null;
+  let staff = byUser as StaffAccount | null;
+  if (!staff && user.email) {
+    const { data: byEmail } = await admin
+      .from("staff_users")
+      .select(columns)
+      .eq("email", user.email.trim().toLowerCase())
+      .eq("active", true)
+      .maybeSingle();
+    staff = byEmail as StaffAccount | null;
+  }
   if (!staff) return null;
   return { user, role: "staff", staff };
 }

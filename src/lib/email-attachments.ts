@@ -77,6 +77,11 @@ export async function stageOutboundEmailAttachments(
       .upload(storagePath, item.buffer, { contentType: item.contentType, upsert: false });
     if (error) {
       console.error("Failed to store outbound attachment:", error.message);
+      if (attachments.length > 0) {
+        await admin.storage
+          .from(EMAIL_ATTACHMENT_BUCKET)
+          .remove(attachments.map((item) => item.storagePath));
+      }
       return { attachments: [], error: "Could not store an attachment. Please try again." };
     }
     attachments.push({
@@ -136,11 +141,20 @@ export async function storeInboundEmailAttachments({
   for (const item of processable) {
     const { data: existing } = await admin
       .from("email_attachments")
-      .select("id")
+      .select("id, storage_path")
       .eq("email_message_id", messageId)
       .eq("resend_attachment_id", item.id)
       .maybeSingle();
-    if (existing) continue;
+    const existingRow = existing as { id: string; storage_path: string | null } | null;
+    if (existingRow?.storage_path) continue;
+    const existingId = existingRow?.id ?? null;
+    const saveRow = async (values: Record<string, unknown>) => {
+      if (existingId) {
+        await admin.from("email_attachments").update(values).eq("id", existingId);
+      } else {
+        await admin.from("email_attachments").insert(values);
+      }
+    };
 
     const filename = sanitizeFilename(item.filename || "attachment");
     const size = typeof item.size === "number" ? item.size : null;
@@ -154,7 +168,7 @@ export async function storeInboundEmailAttachments({
     };
 
     if (size !== null && size > EMAIL_ATTACHMENT_MAX_SINGLE_BYTES) {
-      await admin.from("email_attachments").insert({
+      await saveRow({
         ...rowBase,
         storage_path: null,
         fetch_error: "Attachment exceeds the 20 MB download limit.",
@@ -162,7 +176,7 @@ export async function storeInboundEmailAttachments({
       continue;
     }
     if (!apiKey) {
-      await admin.from("email_attachments").insert({
+      await saveRow({
         ...rowBase,
         storage_path: null,
         fetch_error: "Email content access is not configured.",
@@ -203,7 +217,7 @@ export async function storeInboundEmailAttachments({
           upsert: false,
         });
       if (uploadError) throw new Error(uploadError.message);
-      await admin.from("email_attachments").insert({
+      await saveRow({
         ...rowBase,
         filename: filenameFinal,
         size_bytes: buffer.length,
@@ -213,7 +227,7 @@ export async function storeInboundEmailAttachments({
       });
     } catch (error) {
       console.error("Failed to store inbound attachment:", error);
-      await admin.from("email_attachments").insert({
+      await saveRow({
         ...rowBase,
         storage_path: null,
         fetch_error: error instanceof Error ? error.message.slice(0, 300) : "Attachment download failed",

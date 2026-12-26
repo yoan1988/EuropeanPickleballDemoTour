@@ -421,9 +421,11 @@ export default async function AdminAccountingPage({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Expenses ({filtered.length})</h2>
-            <Link href={exportHref} className="btn btn-navy btn-sm" download>
-              <Download size={14} /> Export ZIP ({filtered.length})
-            </Link>
+            {isAdmin && (
+              <Link href={exportHref} className="btn btn-navy btn-sm" download>
+                <Download size={14} /> Export ZIP ({filtered.length})
+              </Link>
+            )}
           </div>
           <form method="get" className="flex flex-wrap items-end gap-2">
             <div>

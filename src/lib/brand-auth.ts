@@ -16,15 +16,19 @@ export async function getCurrentBrandContext(): Promise<{
   const admin = createAdminClient();
   const { data: link } = await admin
     .from("brand_users")
-    .select("brand_id")
+    .select("brand_id, email")
     .eq("user_id", user.id)
     .maybeSingle();
   if (!link) return null;
+  const row = link as { brand_id: string; email: string };
+  if (user.email && row.email.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
+    return null;
+  }
 
   const { data: brand } = await admin
     .from("brands")
     .select("*")
-    .eq("id", (link as { brand_id: string }).brand_id)
+    .eq("id", row.brand_id)
     .maybeSingle();
   if (!brand) return null;
 

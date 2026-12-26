@@ -14,6 +14,9 @@ export interface AdminAlertCounts {
   inboxAwaitingOwner: number;
   failedEmails: number;
   documentsToSend: number;
+  unpaidInvoices: number;
+  pendingRefunds: number;
+  readySettlements: number;
   expensesToReview: number;
   staffPaymentRequests: number;
   eventProposals: number;
@@ -45,9 +48,9 @@ export function eventNeedsSetup(
 export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
   const admin = createAdminClient();
   const today = todayString();
-  const [approvalsRes, newEnquiriesRes, overdueRes, dueTodayRes, notesRes, inboxRes, failedRes, documentsRes, expensesRes, paymentRequestsRes, proposalsRes, eventSetupMissing, invoiceSettings] = await Promise.all([
+  const [approvalsRes, newEnquiriesRes, overdueRes, dueTodayRes, notesRes, inboxRes, failedRes, documentsRes, expensesRes, paymentRequestsRes, proposalsRes, unpaidInvoicesRes, pendingRefundsRes, readySettlementsRes, eventSetupMissing, invoiceSettings] = await Promise.all([
     admin.from("brand_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    admin.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    admin.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new").is("assigned_staff_id", null),
     admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "done").neq("status", "archived").not("next_action_date", "is", null).lt("next_action_date", today),
     admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "done").neq("status", "archived").eq("next_action_date", today),
     admin.from("pipeline_note_threads").select("id", { count: "exact", head: true }).eq("admin_unread", true),
@@ -57,6 +60,9 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     admin.from("expenses").select("id", { count: "exact", head: true }).in("status", ["recorded", "submitted"]),
     admin.from("staff_payment_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     admin.from("event_proposals").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    admin.from("brand_invoices").select("id", { count: "exact", head: true }).eq("status", "sent"),
+    admin.from("brand_refunds").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    admin.from("events").select("id", { count: "exact", head: true }).eq("status", "completed").eq("financial_status", "cleared").neq("settlement_status", "paid"),
     (async () => {
       const [eventsResult, locations] = await Promise.all([
         admin.from("events").select("region, country, price_cents").eq("status", "upcoming"),
@@ -80,6 +86,9 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     ["expenses to review", expensesRes],
     ["staff payment requests", paymentRequestsRes],
     ["event proposals", proposalsRes],
+    ["unpaid invoices", unpaidInvoicesRes],
+    ["pending refunds", pendingRefundsRes],
+    ["ready settlements", readySettlementsRes],
   ] as const) {
     if (result.error) console.error(`Failed to count ${label}:`, result.error.message);
   }
@@ -92,6 +101,9 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     inboxAwaitingOwner: inboxRes.count ?? 0,
     failedEmails: failedRes.count ?? 0,
     documentsToSend: documentsRes.count ?? 0,
+    unpaidInvoices: unpaidInvoicesRes.count ?? 0,
+    pendingRefunds: pendingRefundsRes.count ?? 0,
+    readySettlements: readySettlementsRes.count ?? 0,
     expensesToReview: expensesRes.count ?? 0,
     staffPaymentRequests: paymentRequestsRes.count ?? 0,
     eventProposals: proposalsRes.count ?? 0,
@@ -118,7 +130,11 @@ export async function getStaffAlertCounts(context: AdminContext): Promise<StaffA
     admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", staff.id).eq("status", "new"),
     admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", staff.id).neq("status", "done").neq("status", "archived").not("next_action_date", "is", null).lt("next_action_date", today),
     admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", staff.id).neq("status", "done").neq("status", "archived").eq("next_action_date", today),
-    admin.from("pipeline_note_threads").select("id", { count: "exact", head: true }).eq("to_staff_id", staff.id).eq("staff_unread", true),
+    admin
+      .from("pipeline_note_threads")
+      .select("id", { count: "exact", head: true })
+      .eq("staff_unread", true)
+      .or(`to_staff_id.eq.${staff.id},created_by_staff_id.eq.${staff.id}`),
     admin.from("email_messages").select("id", { count: "exact", head: true }).eq("direction", "inbound").eq("assigned_staff_id", staff.id).is("handled_at", null),
     getScopedExpenses(context),
   ]);

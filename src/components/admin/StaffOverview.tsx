@@ -18,13 +18,14 @@ export default async function StaffOverview({
 }) {
   const settlements = await getEventSettlements({ managerStaffId: staff.id });
   const paymentRequests = await getStaffPaymentRequests({ staffId: staff.id });
-  const totalPaidRevenue = settlements.reduce((sum, item) => sum + item.paidRevenueCents, 0);
-  const totalExpenses = settlements.reduce((sum, item) => sum + item.approvedDeductibleCents, 0);
-  const totalPendingExpenses = settlements.reduce((sum, item) => sum + item.pendingDirectCents, 0);
-  const totalStaffShare = settlements.reduce((sum, item) => sum + item.staffShareCents, 0);
-  const totalStaffPaidExpenses = settlements.reduce((sum, item) => sum + item.approvedStaffPaidCents, 0);
-  const totalReimbursementDue = settlements.reduce((sum, item) => sum + item.staffReimbursementCents, 0);
-  const totalPayout = settlements.reduce(
+  const activeSettlements = settlements.filter((item) => item.event.status !== "cancelled");
+  const totalPaidRevenue = activeSettlements.reduce((sum, item) => sum + item.paidRevenueCents, 0);
+  const totalExpenses = activeSettlements.reduce((sum, item) => sum + item.approvedDeductibleCents, 0);
+  const totalPendingExpenses = activeSettlements.reduce((sum, item) => sum + item.pendingDirectCents, 0);
+  const totalStaffShare = activeSettlements.reduce((sum, item) => sum + item.staffShareCents, 0);
+  const totalStaffPaidExpenses = activeSettlements.reduce((sum, item) => sum + item.approvedStaffPaidCents, 0);
+  const totalReimbursementDue = activeSettlements.reduce((sum, item) => sum + item.staffReimbursementCents, 0);
+  const totalPayout = activeSettlements.reduce(
     (sum, item) =>
       sum +
       (item.storedStatus === "paid" && typeof item.event.staff_payout_amount_cents === "number"
@@ -38,7 +39,7 @@ export default async function StaffOverview({
   const paidOut =
     paidRequestTotal > 0
       ? paidRequestTotal
-      : settlements.reduce(
+      : activeSettlements.reduce(
           (sum, item) =>
             sum + (item.storedStatus === "paid" ? item.event.staff_payout_amount_cents ?? item.staffTotalPayoutCents : 0),
           0,

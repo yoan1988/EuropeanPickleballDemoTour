@@ -65,7 +65,7 @@ async function notifyRefund(
 }
 
 export async function markEventFinanciallyCleared(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const adminUser = await requireAdmin();
   const eventId = value(formData, "event_id");
   const returnTo = value(formData, "return");
   if (!eventId) redirect("/admin/events");
@@ -78,9 +78,15 @@ export async function markEventFinanciallyCleared(formData: FormData): Promise<v
     redirect(`${back}${back.includes("?") ? "&" : "?"}settlement_error=not_clearable`);
   }
   const admin = createAdminClient();
+  const now = new Date().toISOString();
   const { error } = await admin
     .from("events")
-    .update({ financial_status: "cleared", updated_at: new Date().toISOString() })
+    .update({
+      financial_status: "cleared",
+      cleared_by_email: adminUser.email ?? null,
+      cleared_at: now,
+      updated_at: now,
+    })
     .eq("id", eventId);
   if (error) {
     console.error("Failed to clear event financially:", error.message);
@@ -95,7 +101,7 @@ export async function markEventFinanciallyCleared(formData: FormData): Promise<v
 }
 
 export async function cancelEventWithRefunds(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const adminUser = await requireAdmin();
   const eventId = value(formData, "event_id");
   const reason = value(formData, "reason");
   if (!eventId) redirect("/admin/events");
@@ -109,21 +115,39 @@ export async function cancelEventWithRefunds(formData: FormData): Promise<void> 
     .maybeSingle();
   const event = eventRow as { id: string; title: string; status: string; settlement_status: string | null } | null;
   if (!event) redirect("/admin/events");
-  if (event.status === "cancelled") redirect(`${back}?cancelled=1`);
   if (event.status === "completed") redirect(`${back}?error=completed`);
   if (event.settlement_status === "paid") redirect(`${back}?error=settled`);
 
   const now = new Date().toISOString();
-  const { error: cancelError } = await admin
-    .from("events")
+  if (event.status !== "cancelled") {
+    const { error: cancelError } = await admin
+      .from("events")
+      .update({
+        status: "cancelled",
+        financial_status: "blocked",
+        settlement_status: "pending",
+        cancellation_reason: reason.slice(0, 1000),
+        cancelled_at: now,
+        cancelled_by_email: adminUser.email ?? null,
+        updated_at: now,
+      })
+      .eq("id", eventId);
+    if (cancelError) redirect(`${back}?error=save`);
+  }
+  await admin
+    .from("brand_event_requests")
+    .update({ status: "cancelled", updated_at: now })
+    .eq("event_id", eventId)
+    .in("status", ["requested", "invoiced"]);
+  await admin
+    .from("staff_payment_requests")
     .update({
-      status: "cancelled",
-      financial_status: "blocked",
-      settlement_status: "pending",
+      status: "rejected",
+      rejection_reason: "Event cancelled by admin.",
       updated_at: now,
     })
-    .eq("id", eventId);
-  if (cancelError) redirect(`${back}?error=save`);
+    .eq("event_id", eventId)
+    .eq("status", "pending");
 
   await admin
     .from("expenses")
@@ -144,13 +168,17 @@ export async function cancelEventWithRefunds(formData: FormData): Promise<void> 
     .eq("status", "paid");
   const year = new Date().getFullYear();
   let failures = 0;
+  const cancelledPaidInvoiceIds: string[] = [];
   for (const invoice of (paidInvoices ?? []) as { id: string; brand_id: string; amount_cents: number }[]) {
     const { data: existing } = await admin
       .from("brand_refunds")
       .select("id")
       .eq("invoice_id", invoice.id)
       .maybeSingle();
-    if (existing) continue;
+    if (existing) {
+      cancelledPaidInvoiceIds.push(invoice.id);
+      continue;
+    }
     const { data: seq, error: seqError } = await admin.rpc("next_document_number", {
       p_series: "refund",
       p_year: year,
@@ -190,6 +218,14 @@ export async function cancelEventWithRefunds(formData: FormData): Promise<void> 
       failures += 1;
     }
     await notifyRefund(refundId, false);
+    cancelledPaidInvoiceIds.push(invoice.id);
+  }
+  if (cancelledPaidInvoiceIds.length > 0) {
+    await admin
+      .from("brand_invoices")
+      .update({ status: "cancelled", updated_at: now })
+      .in("id", cancelledPaidInvoiceIds)
+      .eq("status", "paid");
   }
 
   revalidateRefundFlow(eventId);
@@ -208,17 +244,26 @@ export async function markRefundRefunded(formData: FormData): Promise<void> {
     .maybeSingle();
   const refund = data as { id: string; status: string; pdf_path: string | null } | null;
   if (!refund) redirect("/admin/invoices?tab=refunds");
-  if (refund.status === "refunded") redirect("/admin/invoices?tab=refunds");
-  const { error } = await admin
+  if (refund.status !== "pending") redirect("/admin/invoices?tab=refunds");
+  const now = new Date().toISOString();
+  const { data: updatedRows, error } = await admin
     .from("brand_refunds")
-    .update({ status: "refunded", refunded_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .eq("id", refundId);
-  if (error) {
-    console.error("Failed to mark refund refunded:", error.message);
+    .update({ status: "refunded", refunded_at: now, updated_at: now })
+    .eq("id", refundId)
+    .eq("status", "pending")
+    .select("id");
+  if (error || !updatedRows || updatedRows.length === 0) {
+    console.error("Failed to mark refund refunded:", error?.message);
     redirect("/admin/invoices?tab=refunds&error=refund_save");
   }
   const generated = await generateRefundPdfForRecord(refundId);
-  if (generated.error) redirect("/admin/invoices?tab=refunds&error=refund_pdf");
+  if (generated.error) {
+    await admin
+      .from("brand_refunds")
+      .update({ status: "pending", refunded_at: null, updated_at: new Date().toISOString() })
+      .eq("id", refundId);
+    redirect("/admin/invoices?tab=refunds&error=refund_pdf");
+  }
   await notifyRefund(refundId, true);
   revalidateRefundFlow();
   redirect("/admin/invoices?tab=refunds&refunded=1");

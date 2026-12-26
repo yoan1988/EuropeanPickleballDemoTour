@@ -406,37 +406,18 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
     redirect("/admin/accounting?tab=payments&payment_error=mismatch#staff-payment-requests");
   }
 
-  const { data: paidRows, error: paidError } = await admin
-    .from("staff_payment_requests")
-    .update(paymentUpdate)
-    .eq("id", request.id)
-    .eq("status", "pending")
-    .select("id");
-  if (paidError || !paidRows || paidRows.length === 0) {
-    console.error("Failed to mark reimbursement request paid:", paidError?.message);
-    redirect("/admin/accounting?tab=payments&payment_error=save#staff-payment-requests");
-  }
-  const { data: reimbursedRows, error: reimbursedError } = await admin
-    .from("expenses")
-    .update({ status: "reimbursed", reimbursed_at: now, updated_at: now })
-    .in("id", expenseIds)
-    .eq("status", "approved")
-    .select("id");
-  if (reimbursedError || !reimbursedRows || reimbursedRows.length !== expenseIds.length) {
-    console.error("Failed to mark expenses reimbursed:", reimbursedError?.message);
-    await admin
-      .from("staff_payment_requests")
-      .update({
-        status: "pending",
-        payment_reference: null,
-        paid_date: null,
-        paid_at: null,
-        paid_by_email: null,
-        admin_note: null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", request.id);
-    redirect("/admin/accounting?tab=payments&payment_error=mismatch#staff-payment-requests");
+  const { error: rpcError } = await admin.rpc("mark_reimbursement_request_paid", {
+    p_request_id: request.id,
+    p_expense_ids: expenseIds,
+    p_amount_cents: request.amount_cents,
+    p_payment_reference: paymentUpdate.payment_reference,
+    p_paid_date: paymentUpdate.paid_date,
+    p_paid_by_email: paymentUpdate.paid_by_email,
+    p_admin_note: paymentUpdate.admin_note,
+  });
+  if (rpcError) {
+    console.error("Failed to mark reimbursement request paid:", rpcError.message);
+    redirect(`/admin/accounting?tab=payments&payment_error=${rpcError.message.toLowerCase().includes("match") ? "mismatch" : "save"}#staff-payment-requests`);
   }
   const [settlement] = await getEventSettlements({ eventIds: [request.event_id] });
   if (settlement?.ready && settlement.storedStatus === "pending") {

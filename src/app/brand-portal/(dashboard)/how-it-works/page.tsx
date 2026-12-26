@@ -153,14 +153,15 @@ export default async function BrandHowItWorksPage() {
             Select events in Schedule, then request the invoice in Billing.
           </li>
           <li className="rounded-xl bg-ice p-4">
-            <strong className="block font-600 text-navy">2. Admin uploads PDF</strong>
-            The tour admin adds your PDF invoice. It becomes downloadable from
-            your Billing tab.
+            <strong className="block font-600 text-navy">2. Quote generated</strong>
+            The tour team generates your quote PDF from your billing details. It
+            becomes downloadable from your Billing tab.
           </li>
           <li className="rounded-xl bg-ice p-4">
             <strong className="block font-600 text-navy">3. Payment</strong>
-            Pay the invoice according to the details on the PDF and follow the
-            invoice status in your portal.
+            Pay the quote according to the details on the PDF and follow the
+            invoice status in your portal. The final invoice is issued once the
+            tour team confirms payment.
           </li>
           <li className="rounded-xl bg-ice p-4">
             <strong className="block font-600 text-navy">4. Confirmed</strong>

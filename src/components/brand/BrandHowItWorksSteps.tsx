@@ -45,14 +45,14 @@ const steps = [
   {
     icon: Receipt,
     title: "5. Request your invoice",
-    text: "Request an invoice for your selected events. Each event uses the participation fee for its region and category (Tournament or Club Demo). The tour team uploads the PDF invoice and confirms payment in your portal.",
+    text: "Request an invoice for your selected events. Each event uses the participation fee for its region and category (Tournament or Club Demo). The tour team generates your quote PDF and confirms payment in your portal.",
     image: "/images/brand-how-it-works-invoice-payment.webp",
     alt: "Brand managing invoice payment online",
   },
   {
     icon: FileText,
     title: "6. Confirm payment & attend",
-    text: "Download your invoice PDF from the Billing section. Once payment is confirmed, your participation is validated and your paddles join the event demo collection.",
+    text: "Download your quote and final invoice PDF from the Billing section. Once payment is confirmed, your participation is validated and your paddles join the event demo collection.",
     image: "/images/brand-how-it-works-attend-event.webp",
     alt: "Players sharing pickleball paddles at a demo event",
   },

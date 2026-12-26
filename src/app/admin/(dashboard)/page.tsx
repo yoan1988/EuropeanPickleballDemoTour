@@ -62,6 +62,24 @@ export default async function AdminOverviewPage() {
       tone: "amber",
     },
     {
+      label: "Sent invoices awaiting payment",
+      value: alerts.unpaidInvoices,
+      href: "/admin/invoices?status=sent",
+      tone: "amber",
+    },
+    {
+      label: "Refunds to process",
+      value: alerts.pendingRefunds,
+      href: "/admin/invoices?tab=refunds",
+      tone: "amber",
+    },
+    {
+      label: "Settlements to finalize",
+      value: alerts.readySettlements,
+      href: "/admin/accounting?tab=settlements",
+      tone: "blue",
+    },
+    {
       label: "Overdue follow-ups",
       value: alerts.overdueFollowups,
       href: "/admin/pipeline?next_action=overdue",

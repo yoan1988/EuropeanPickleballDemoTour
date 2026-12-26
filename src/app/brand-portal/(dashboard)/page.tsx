@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Receipt } from "lucide-react";
 import BrandProfileForm from "@/components/brand/BrandProfileForm";
 import BrandBillingForm from "@/components/brand/BrandBillingForm";
+import BrandPasswordForm from "@/components/brand/BrandPasswordForm";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireBrand } from "@/lib/brand-auth";
 import { getPendingSubmissions } from "@/lib/brand-portal";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default async function BrandPortalProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; language_error?: string }>;
 }) {
   const [{ brand }, query] = await Promise.all([requireBrand(), searchParams]);
   const [{ t, languages }, pending, rejected] = await Promise.all([
@@ -46,6 +47,11 @@ export default async function BrandPortalProfilePage({
       {query.saved && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           Email language saved.
+        </div>
+      )}
+      {query.language_error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          Could not save the email language. Please try again.
         </div>
       )}
       <BrandRejectedNotice
@@ -93,6 +99,11 @@ export default async function BrandPortalProfilePage({
             {t("brandPortal.saveLanguage")}
           </button>
         </form>
+      </section>
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">Portal password</h2>
+        <p className="mt-1 text-sm text-muted">Change the password used to sign in to this brand portal.</p>
+        <BrandPasswordForm />
       </section>
     </div>
   );

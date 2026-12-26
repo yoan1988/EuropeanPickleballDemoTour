@@ -180,7 +180,9 @@ export function filterContactRows(
     } else if (filters.region && row.region !== filters.region) {
       return false;
     }
-    if (filters.country && row.country !== filters.country) return false;
+    if (filters.country === "__none__") {
+      if (present(row.country)) return false;
+    } else if (filters.country && row.country !== filters.country) return false;
     const createdDate = row.created_at.slice(0, 10);
     if (filters.from && createdDate < filters.from) return false;
     if (filters.to && createdDate > filters.to) return false;

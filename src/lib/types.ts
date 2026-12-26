@@ -86,6 +86,7 @@ export interface BrandSubmission {
   payload: Record<string, unknown>;
   status: "pending" | "approved" | "rejected";
   admin_note: string | null;
+  reviewed_by_email?: string | null;
   created_at: string;
   reviewed_at: string | null;
   brands?: { name: string } | null;
@@ -283,6 +284,7 @@ export interface TesterFormState {
 export interface BrandPasswordState {
   error?: string;
   success?: boolean;
+  message?: string;
   email?: string;
   password?: string;
 }
@@ -316,7 +318,7 @@ export interface BrandEventRequest {
   id: string;
   brand_id: string;
   event_id: string;
-  status: "requested" | "invoiced" | "paid";
+  status: "requested" | "invoiced" | "paid" | "cancelled";
   created_at: string;
   brands?: { name: string; contact_email: string | null } | null;
   events?: {

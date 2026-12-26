@@ -1,5 +1,5 @@
 import { randomBytes } from "crypto";
-import { createAdminClient, createPublicClient } from "./supabase/admin";
+import { createAdminClient } from "./supabase/admin";
 import { getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
 import { getRegions } from "@/lib/regions";
@@ -70,6 +70,15 @@ export async function ensureBrandPortalAccount({
   if (existing) {
     userId = existing.user_id;
     if (existing.email.toLowerCase() !== normalized) {
+      const { data: conflict } = await admin
+        .from("brand_users")
+        .select("id")
+        .eq("email", normalized)
+        .neq("id", existing.id)
+        .maybeSingle();
+      if (conflict) {
+        return { error: "This email is already used by another brand portal account." };
+      }
       password = generateTempPassword();
       const { error } = await admin.auth.admin.updateUserById(userId, {
         email: normalized,
@@ -291,7 +300,7 @@ export function payloadStringArray(payload: Record<string, unknown>, key: string
 }
 
 export async function getPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[]> {
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("brand_products")
     .select(
@@ -385,7 +394,7 @@ export async function getEventOptions(): Promise<TesterEventOption[]> {
 }
 
 export async function getPublicCatalogOffers(locale = "en"): Promise<CatalogOffer[]> {
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("brand_offers")
     .select("id, brand_id, title, code, description, expires_at, active")
@@ -431,7 +440,7 @@ export async function getBrandSchedule(brandId: string): Promise<{
   const [eventsRes, requestsRes, locations, receivedLocationIds, regions] = await Promise.all([
     admin
       .from("events")
-      .select("*")
+      .select("id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at")
       .eq("status", "upcoming")
       .order("start_date", { ascending: true }),
     admin
@@ -439,7 +448,7 @@ export async function getBrandSchedule(brandId: string): Promise<{
       .select("*")
       .eq("brand_id", brandId)
       .order("created_at", { ascending: false }),
-    getShippingLocations(false),
+    getShippingLocations(true),
     getBrandReceivedLocationIds(brandId),
     getRegions(),
   ]);
@@ -522,7 +531,7 @@ export async function getAllInvoices(): Promise<BrandInvoice[]> {
 }
 
 export async function getPublicBrandBySlug(slug: string, locale = "en") {
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("brands")
     .select(
@@ -575,7 +584,7 @@ export async function getPublicBrandBySlug(slug: string, locale = "en") {
   if (paidEventIds.length > 0) {
     const { data: eventRows, error: eventsError } = await admin
       .from("events")
-      .select("*")
+      .select("id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at")
       .in("id", paidEventIds)
       .eq("status", "upcoming")
       .order("start_date", { ascending: true })
@@ -624,7 +633,7 @@ export async function getPublicUpcomingEventsByBrand(
       .not("event_id", "is", null),
     admin
       .from("events")
-      .select("*")
+      .select("id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at")
       .eq("status", "upcoming")
       .order("start_date", { ascending: true })
       .order("sort_order", { ascending: true }),

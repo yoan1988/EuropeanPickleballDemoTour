@@ -213,12 +213,11 @@ export async function getScopedExpense(
   const row = data as ExpenseRow;
   if (context.role === "admin") return row;
   const staffId = context.staff?.id;
-  if (!staffId || !row.event_id) return null;
+  if (!staffId) return null;
+  if (row.created_by_staff_id === staffId) return row;
+  if (!row.event_id) return null;
   const event = expenseEvent(row);
-  if (event?.manager_staff_id === staffId) return row;
-  if (row.created_by_staff_id !== staffId) return null;
-  if (!event || event.manager_staff_id !== staffId) return null;
-  return row;
+  return event?.manager_staff_id === staffId ? row : null;
 }
 
 export async function getExpenseAttachmentForDownload(

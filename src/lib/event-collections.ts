@@ -27,7 +27,11 @@ export async function attachAutoEventCollections<T extends Pick<EventRow, "id" |
     return events.map((event) => ({ ...event, brands: [], demoProducts: [] }));
   }
   const [brandsRes, productsRes, receiptsRes, locations] = await Promise.all([
-    admin.from("brands").select("*").in("id", paidBrandIds).order("sort_order", { ascending: true }),
+    admin
+      .from("brands")
+      .select("id, slug, name, description, website_url, logo_url, visible, sort_order, created_at, updated_at")
+      .in("id", paidBrandIds)
+      .order("sort_order", { ascending: true }),
     admin
       .from("brand_products")
       .select("id, name, brand_id, demo_paddle_id")
@@ -39,7 +43,7 @@ export async function attachAutoEventCollections<T extends Pick<EventRow, "id" |
       .in("brand_id", paidBrandIds)
       .gt("quantity", 0)
       .not("demo_paddle_id", "is", null),
-    getShippingLocations(false),
+    getShippingLocations(true),
   ]);
   if (brandsRes.error) console.error("Failed to load paid brands:", brandsRes.error.message);
   if (productsRes.error) console.error("Failed to load event products:", productsRes.error.message);

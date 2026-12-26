@@ -179,13 +179,13 @@ export async function generateRefundPdfForRecord(
     doc.fillColor(MUTED).font("Helvetica").fontSize(7.8).text(detail, 54, y + 8 + descHeight + 2, { width: 290 });
     doc.fillColor(NAVY).font("Helvetica-Bold").fontSize(9);
     doc.text("1", 360, y + 8, { width: 40, align: "right" });
-    doc.text(money(refund.amount_cents), 420, y + 8, { width: 120, align: "right" });
+    doc.text(money(refund.amount_cents, refund.currency || "EUR"), 420, y + 8, { width: 120, align: "right" });
     y += rowHeight;
     doc.moveTo(46, y).lineTo(pageWidth - 46, y).strokeColor(LINE).lineWidth(0.6).stroke();
     y += 14;
 
     doc.fillColor(MUTED).font("Helvetica").fontSize(9).text("TOTAL REFUND", 320, y, { width: 110 });
-    doc.fillColor(BRAND).font("Helvetica-Bold").fontSize(15).text(money(refund.amount_cents), 420, y - 3, { width: 120, align: "right" });
+    doc.fillColor(BRAND).font("Helvetica-Bold").fontSize(15).text(money(refund.amount_cents, refund.currency || "EUR"), 420, y - 3, { width: 120, align: "right" });
     y += 34;
 
     const reasonLines = [

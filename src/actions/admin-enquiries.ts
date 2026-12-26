@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
-import { getStaffEffectiveScope } from "@/lib/admin-scope";
+import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
+import { resolveContactLocation } from "@/lib/contact-location";
 import { isValidDateString } from "@/lib/validation";
 import { readContactFormValues, validateContactCore, validateParticipants } from "@/lib/contact-fields";
 import { isValidNextActionTime } from "@/lib/next-action";
@@ -64,6 +65,9 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   ) {
     redirect(`/admin/enquiries/${id}?error=invalid`);
   }
+  if (status === "archived" && existing.status !== "archived") {
+    redirect(`/admin/enquiries/${id}?error=archive`);
+  }
 
   const admin = createAdminClient();
 
@@ -121,8 +125,19 @@ export async function updateEnquiry(formData: FormData): Promise<void> {
   const wechat = values.wechat;
   const zalo = values.zalo;
   const organization = values.organization;
-  const region = values.region;
-  const country = values.country;
+  const location = await resolveContactLocation({ region: values.region, country: values.country });
+  if (location.error) redirect(`/admin/enquiries/${id}?error=invalid`);
+  const region = location.region;
+  const country = location.country;
+  if (context.role === "staff") {
+    const scope = await getStaffEffectiveScope(context.staff);
+    const locationChanged = region !== (existing.region ?? null) || country !== (existing.country ?? null);
+    if (locationChanged) {
+      if (!region || !country || !staffScopeAllowsWithScope(scope, { region, country })) {
+        redirect(`/admin/enquiries/${id}?error=scope`);
+      }
+    }
+  }
   const city = values.city;
   const website = values.website;
   const instagram = values.instagram;
@@ -177,11 +192,23 @@ export async function assignEnquiry(formData: FormData): Promise<void> {
   if (staffId) {
     const { data: staff } = await admin
       .from("staff_users")
-      .select("id")
+      .select("id, regions, countries")
       .eq("id", staffId)
       .eq("active", true)
       .maybeSingle();
     if (!staff) redirect(`/admin/enquiries/${id}?error=assign`);
+    const { data: enquiryLocation } = await admin
+      .from("enquiries")
+      .select("region, country")
+      .eq("id", id)
+      .maybeSingle();
+    const loc = enquiryLocation as { region: string | null; country: string | null } | null;
+    if (loc?.region && loc?.country) {
+      const scope = await getStaffEffectiveScope(staff as { id: string; regions: string[]; countries: string[] });
+      if (!staffScopeAllowsWithScope(scope, { region: loc.region, country: loc.country })) {
+        redirect(`/admin/enquiries/${id}?error=assign_scope`);
+      }
+    }
   }
   const { error } = await admin
     .from("enquiries")
@@ -250,6 +277,7 @@ export async function updateEnquiryStatus(formData: FormData): Promise<void> {
   if (!id || !STATUSES.includes(status)) return;
   const existing = await getScopedEnquiry(context, id);
   if (!existing) return;
+  if (status === "archived" && existing.status !== "archived") return;
   const admin = createAdminClient();
   const { error } = await admin.from("enquiries").update({ status }).eq("id", id);
   if (error) console.error("Failed to update enquiry status:", error.message);
@@ -326,7 +354,15 @@ export async function deleteEnquiry(formData: FormData): Promise<void> {
   await deleteContactNoteAttachmentsForRecord("enquiry", id);
   await supabase.from("contact_notes").delete().eq("source", "enquiry").eq("record_id", id);
   const { error } = await supabase.from("enquiries").delete().eq("id", id);
-  if (error) console.error("Failed to delete enquiry:", error.message);
+  if (error) {
+    console.error("Failed to delete enquiry:", error.message);
+    redirect("/admin/enquiries?error=delete");
+  }
+  await supabase
+    .from("email_messages")
+    .update({ contact_source: null, contact_id: null })
+    .eq("contact_source", "enquiry")
+    .eq("contact_id", id);
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin/pipeline");
   revalidatePath("/admin/contacts");
@@ -375,22 +411,27 @@ export async function createContact(
   if (participantResult.error) {
     return { error: participantResult.error, fieldErrors: { estimated_participants: participantResult.error } };
   }
+  const location = await resolveContactLocation({
+    region: values.region,
+    country: values.country,
+    requireCountry: context.role === "staff",
+  });
+  if (location.error) {
+    return {
+      error: "Select a valid country and matching region.",
+      fieldErrors: {
+        [location.error]: location.error === "country" ? "Select a valid country." : "Select the matching region.",
+      },
+    };
+  }
+  values.region = location.region ?? "";
+  values.country = location.country ?? "";
   if (context.role === "staff") {
     const staff = context.staff;
     if (!staff) return { error: "Staff account could not be resolved." };
     const staffScope = await getStaffEffectiveScope(staff);
-    if (values.region && !staffScope.regions.includes(values.region)) {
-      return { error: "This region is outside your assigned scope.", fieldErrors: { region: "Outside your assigned scope." } };
-    }
-    if (values.country) {
-      const countryKey = values.country.trim().toLowerCase();
-      const allowed =
-        staffScope.countries.length > 0
-          ? staffScope.countries.some((country) => country.trim().toLowerCase() === countryKey)
-          : !staffScope.excludedCountries.some((country) => country.trim().toLowerCase() === countryKey);
-      if (!allowed) {
-        return { error: "This country is outside your assigned scope.", fieldErrors: { country: "Outside your assigned scope." } };
-      }
+    if (!values.region || !values.country || !staffScopeAllowsWithScope(staffScope, { region: values.region, country: values.country })) {
+      return { error: "This location is outside your assigned scope.", fieldErrors: { country: "Outside your assigned scope." } };
     }
   }
   const admin = createAdminClient();

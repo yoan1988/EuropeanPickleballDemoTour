@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRegions } from "@/lib/regions";
+import { getMarketCountries } from "@/lib/event-pricing";
+import { resolveShippingLocation } from "@/lib/shipping";
 import { isEmail, isValidDateString } from "@/lib/validation";
 
 function value(formData: FormData, key: string): string {
@@ -36,11 +38,23 @@ export async function saveShippingLocation(formData: FormData): Promise<void> {
   if (!regions.some((region) => region.code === regionCode)) {
     redirect("/admin/settings?tab=shipping&error=region");
   }
+  let normalizedCountry: string | null = null;
+  if (appliesToCountry) {
+    const marketCountries = await getMarketCountries();
+    const matched = marketCountries.find(
+      (country) => country.name.trim().toLowerCase() === appliesToCountry.trim().toLowerCase(),
+    );
+    if (!matched) redirect("/admin/settings?tab=shipping&error=country");
+    if (matched.region_code !== regionCode) {
+      redirect("/admin/settings?tab=shipping&error=country_region");
+    }
+    normalizedCountry = matched.name;
+  }
   const admin = createAdminClient();
   const payload = {
     label: label.slice(0, 160),
     region_code: regionCode,
-    applies_to_country: appliesToCountry ? appliesToCountry.slice(0, 120) : null,
+    applies_to_country: normalizedCountry,
     recipient_name: recipientName ? recipientName.slice(0, 160) : null,
     phone: phone ? phone.slice(0, 60) : null,
     email: email || null,
@@ -73,10 +87,19 @@ export async function deleteShippingLocation(formData: FormData): Promise<void> 
   const id = value(formData, "id");
   if (!id) redirect("/admin/settings?tab=shipping");
   const admin = createAdminClient();
+  const [locationsRes, eventsRes] = await Promise.all([
+    admin.from("shipping_locations").select("*"),
+    admin.from("events").select("region, country").order("start_date", { ascending: false }),
+  ]);
+  const locations = (locationsRes.data ?? []) as Parameters<typeof resolveShippingLocation>[0];
+  const events = (eventsRes.data ?? []) as { region: string; country: string }[];
+  if (events.some((event) => resolveShippingLocation(locations, event.region, event.country)?.id === id)) {
+    redirect("/admin/settings?tab=shipping&error=in_use");
+  }
   const { error } = await admin.from("shipping_locations").delete().eq("id", id);
   if (error) {
     console.error("Failed to delete shipping location:", error.message);
-    redirect("/admin/settings?tab=shipping&error=in_use");
+    redirect(`/admin/settings?tab=shipping&error=${error.code === "23503" ? "in_use" : "save"}`);
   }
   revalidatePath("/admin/settings");
   revalidatePath("/admin/events");

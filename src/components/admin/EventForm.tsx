@@ -376,7 +376,7 @@ export default function EventForm({
           Event image
         </h2>
         <p className="mt-1 text-sm text-muted">
-          JPG, PNG, WebP, GIF or SVG-max 5 MB. Leave empty to use the
+          JPG, PNG, WebP or GIF - max 5 MB. Leave empty to use the
           placeholder image.
         </p>
 
@@ -411,7 +411,7 @@ export default function EventForm({
             id="event-image"
             name="image"
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-display file:text-sm file:font-700 file:uppercase file:tracking-[0.08em] file:text-white hover:file:bg-navy-700"
           />
         </div>

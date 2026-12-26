@@ -7,7 +7,7 @@ import type {
   SiteSettings,
 } from "./types";
 import { DEFAULT_SETTINGS } from "./settings";
-import { createAdminClient, createPublicClient } from "./supabase/admin";
+import { createAdminClient } from "./supabase/admin";
 import { contentKey, getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
 
@@ -25,7 +25,7 @@ export const ENQUIRY_TYPE_LABELS = {
 
 
 export async function getSettings(locale = "en"): Promise<SiteSettings> {
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("site_settings")
     .select("key, value");
@@ -42,9 +42,10 @@ export async function getSettings(locale = "en"): Promise<SiteSettings> {
     }
   }
   const lookup = await getContentTranslations(locale);
-  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+  const translatableSettingKeys = ["heroTitle", "heroSubtitle", "footerDescription", "footerCopyright"];
+  for (const key of translatableSettingKeys) {
     const translated = lookup.get(contentKey("setting", key, "value"));
-    if (translated !== undefined) settings[key] = translated;
+    if (translated !== undefined && translated.trim()) settings[key] = translated;
   }
   return settings as unknown as SiteSettings;
 }
@@ -53,7 +54,7 @@ export async function getBrands(options?: {
   includeHidden?: boolean;
   locale?: string;
 }): Promise<Brand[]> {
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   let query = supabase
     .from("brands")
     .select(
@@ -75,10 +76,12 @@ export async function getBrands(options?: {
 }
 
 export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("events")
-    .select("*")
+    .select(
+      "id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at",
+    )
     .order("start_date", { ascending: true })
     .order("sort_order", { ascending: true });
 

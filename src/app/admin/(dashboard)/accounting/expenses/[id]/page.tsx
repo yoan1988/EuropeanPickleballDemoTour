@@ -42,6 +42,7 @@ const ERRORS: Record<string, string> = {
   event_settled: "This event settlement is already paid. Expenses cannot be added, edited or approved after final settlement.",
   revenue_cap: "Approval blocked: this expense would exceed paid event revenue.",
   budget_cap: "Approval blocked: this expense would exceed the approved event budget.",
+  commission_locked: "Commission has already been requested for this event. Direct expenses are locked.",
 };
 
 export default async function AdminExpenseDetailPage({
@@ -59,7 +60,10 @@ export default async function AdminExpenseDetailPage({
   const attachments = expenseAttachments(expense);
   const isAdmin = context.role === "admin";
   const needsAction = isExpenseActionNeeded(expense, isAdmin ? "admin" : "staff");
-  const locked = !isAdmin && ["approved", "rejected", "reimbursed"].includes(expense.status);
+  const locked =
+    ["approved", "reimbursed"].includes(expense.status) ||
+    (!isAdmin &&
+      (expense.status === "rejected" || expense.created_by_staff_id !== context.staff?.id));
   const pick = (key: string) => {
     const value = query[key];
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
@@ -131,6 +135,11 @@ export default async function AdminExpenseDetailPage({
               <p className="mt-2 text-xs text-muted">Reviewed by {expense.approved_by_email ?? "Admin"} · {formatDateTime(expense.approved_at)}</p>
             )}
             {expense.reimbursed_at && <p className="mt-1 text-xs text-muted">Reimbursed {formatDateTime(expense.reimbursed_at)}</p>}
+            {expense.status === "rejected" && (expense as { rejection_reason?: string | null }).rejection_reason && (
+              <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                Rejection reason: {(expense as { rejection_reason?: string | null }).rejection_reason}
+              </p>
+            )}
 
             {!locked && (
               <form action={updateExpense} className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
@@ -202,7 +211,7 @@ export default async function AdminExpenseDetailPage({
                 ))}
               </ul>
             )}
-            {(!locked || isAdmin) && (
+            {!locked && (
               <form action={addExpenseReceipts} encType="multipart/form-data" className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                 <input type="hidden" name="expense_id" value={expense.id} />
                 <div>
@@ -220,7 +229,7 @@ export default async function AdminExpenseDetailPage({
             <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
               <h2 className="font-display text-xl font-800 uppercase text-navy">Admin review</h2>
               <div className="mt-4 flex flex-col gap-2">
-                {expense.status !== "approved" && expense.status !== "reimbursed" && (
+                {(expense.status === "recorded" || expense.status === "submitted") && (
                   <form action={approveExpense} className="space-y-2">
                     <input type="hidden" name="expense_id" value={expense.id} />
                     {expense.category === "other_event" && (
@@ -232,18 +241,27 @@ export default async function AdminExpenseDetailPage({
                     <button type="submit" className="btn btn-primary btn-sm w-full justify-center"><CheckCircle2 size={15} /> Approve expense</button>
                   </form>
                 )}
-                {expense.status !== "rejected" && (
-                  <form action={rejectExpense}>
+                {(expense.status === "recorded" || expense.status === "submitted") && (
+                  <form action={rejectExpense} className="space-y-2">
                     <input type="hidden" name="expense_id" value={expense.id} />
+                    <textarea
+                      name="rejection_reason"
+                      rows={2}
+                      maxLength={1000}
+                      className="admin-input"
+                      placeholder="Reason for staff (optional)"
+                    />
                     <button type="submit" className="btn btn-secondary btn-sm w-full justify-center"><XCircle size={15} /> Reject expense</button>
                   </form>
                 )}
+                {!["approved", "reimbursed"].includes(expense.status) && (
                 <form action={deleteExpense}>
                   <input type="hidden" name="expense_id" value={expense.id} />
                   <ConfirmSubmitButton message="Delete this expense and its receipts? This cannot be undone." ariaLabel="Delete expense" className="btn btn-secondary btn-sm w-full justify-center text-red-600">
                     <Trash2 size={14} /> Delete expense
                   </ConfirmSubmitButton>
                 </form>
+                )}
               </div>
               <p className="mt-3 text-xs text-muted">A receipt is mandatory for every expense. Approval requires a receipt. Accommodation needs a justification; Other event expenses need admin pre-approval. Staff-paid approved expenses are reimbursed when staff submits a reimbursement request in Accounting after the event is completed, and admin marks it paid.</p>
             </section>

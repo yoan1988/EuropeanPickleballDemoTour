@@ -29,7 +29,12 @@ export default function InvoicePaidCheckbox({
           defaultChecked={paid}
           disabled={paid || disabled}
           onChange={(event) => {
-            if (event.target.checked) event.currentTarget.form?.requestSubmit();
+            if (!event.target.checked) return;
+            if (!window.confirm("Confirm this payment? This converts the quote into a final paid invoice.")) {
+              event.target.checked = false;
+              return;
+            }
+            event.currentTarget.form?.requestSubmit();
           }}
           className="h-5 w-5 accent-[#285fbf]"
         />

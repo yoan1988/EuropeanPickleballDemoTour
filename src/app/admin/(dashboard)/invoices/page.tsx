@@ -13,6 +13,7 @@ import InvoicePaidCheckbox from "@/components/admin/InvoicePaidCheckbox";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { getInvoiceSettings, missingInvoiceSettings } from "@/lib/invoice-settings";
 import AdminAlert from "@/components/admin/AdminAlert";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { generateRefundDocument, markRefundRefunded } from "@/actions/refunds";
 import { getAllInvoices, getAdminEventRequests } from "@/lib/brand-portal";
 import { getAllRefunds } from "@/lib/refunds";
@@ -44,6 +45,7 @@ const REQUEST_STATUS_META = {
   requested: { label: "Requested", className: "bg-amber-100 text-amber-800" },
   invoiced: { label: "Invoiced", className: "bg-blue-100 text-blue-800" },
   paid: { label: "Paid", className: "bg-emerald-100 text-emerald-700" },
+  cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
 } as const;
 
 const STATUS_ORDER: Record<BrandInvoice["status"], number> = {
@@ -69,6 +71,7 @@ export default async function AdminInvoicesPage({
 }: {
   searchParams: Promise<{
     uploaded?: string;
+    cancelled?: string;
     paid?: string;
     error?: string;
     generated?: string;
@@ -93,7 +96,7 @@ export default async function AdminInvoicesPage({
   const allRefunds = tab === "refunds" ? await getAllRefunds() : [];
   const refundLinks = await Promise.all(allRefunds.map((refund) => getInvoiceSignedUrl(refund.pdf_path)));
   const invoiceStatuses = ["requested", "sent", "paid", "cancelled"] as const;
-  const requestStatuses = ["requested", "invoiced", "paid"] as const;
+  const requestStatuses = ["requested", "invoiced", "paid", "cancelled"] as const;
   const invoiceStatus = invoiceStatuses.includes(params.status as (typeof invoiceStatuses)[number])
     ? (params.status as (typeof invoiceStatuses)[number])
     : "all";
@@ -242,6 +245,9 @@ export default async function AdminInvoicesPage({
           Invoice PDF uploaded and available to the brand.
         </div>
       )}
+      {params.cancelled && (
+        <AdminAlert tone="success">Invoice cancelled. The brand can no longer pay this quote.</AdminAlert>
+      )}
       {params.paid && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
@@ -325,7 +331,13 @@ export default async function AdminInvoicesPage({
                     {refund.status === "pending" && (
                       <form action={markRefundRefunded}>
                         <input type="hidden" name="refund_id" value={refund.id} />
-                        <button type="submit" className="btn btn-primary btn-sm">Mark refund processed</button>
+                        <ConfirmSubmitButton
+                          message="Mark this refund as processed? This confirms the offline refund was sent and notifies the brand."
+                          ariaLabel="Mark refund processed"
+                          className="btn btn-primary btn-sm"
+                        >
+                          Mark refund processed
+                        </ConfirmSubmitButton>
                       </form>
                     )}
                   </div>
@@ -396,6 +408,7 @@ export default async function AdminInvoicesPage({
                         invoiceId={invoice.id}
                         quoteUrl={pdfLinks[index]?.quote}
                         invoiceUrl={pdfLinks[index]?.invoice}
+                        status={invoice.status}
                       />
                       {invoice.document_error && (
                         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{invoice.document_error}</p>

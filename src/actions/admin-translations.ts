@@ -14,7 +14,7 @@ export async function saveUiTranslation(formData: FormData): Promise<void> {
   const key = text(formData, "key");
   const locale = text(formData, "locale");
   const value = String(formData.get("value") ?? "");
-  if (!key || !locale) return;
+  if (!key || !locale || !value.trim()) return;
   const admin = createAdminClient();
   const { error } = await admin
     .from("ui_translations")
@@ -34,7 +34,7 @@ export async function saveContentTranslation(formData: FormData): Promise<void> 
   const field = text(formData, "field");
   const locale = text(formData, "locale");
   const value = String(formData.get("value") ?? "");
-  if (!entityType || !entityId || !field || !locale) return;
+  if (!entityType || !entityId || !field || !locale || !value.trim()) return;
   const admin = createAdminClient();
   const { error } = await admin
     .from("content_translations")
