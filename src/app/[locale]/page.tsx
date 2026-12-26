@@ -18,6 +18,14 @@ import { localePath } from "@/lib/i18n-shared";
 
 export const dynamic = "force-dynamic";
 
+function SectionSeparator() {
+  return (
+    <div className="container-page" aria-hidden="true">
+      <div className="border-t border-line" />
+    </div>
+  );
+}
+
 export default async function HomePage({
   params,
 }: {
@@ -277,6 +285,8 @@ export default async function HomePage({
           </div>
         </section>
 
+        <SectionSeparator />
+
         {/* SCHEDULE */}
         <section id="schedule" className="section bg-white">
           <div className="container-page">
@@ -294,6 +304,8 @@ export default async function HomePage({
             </div>
           </div>
         </section>
+
+        <SectionSeparator />
 
         {/* BRANDS */}
         <section className="section bg-white">
@@ -398,6 +410,8 @@ export default async function HomePage({
           </div>
         </section>
 
+        <SectionSeparator />
+
         {/* FAQ */}
         <FaqSection
           eyebrow={t("faq.eyebrow")}
@@ -406,6 +420,8 @@ export default async function HomePage({
           showLabel={t("faq.showAnswer")}
           hideLabel={t("faq.hideAnswer")}
         />
+
+        <SectionSeparator />
 
         {/* CONTACT */}
         <section id="contact" className="section bg-white">
