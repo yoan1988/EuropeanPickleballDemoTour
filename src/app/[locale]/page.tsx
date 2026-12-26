@@ -5,7 +5,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
 import StepsSlider from "@/components/StepsSlider";
-import HeroPaddleSpinner from "@/components/HeroPaddleSpinner";
 import TypingHeroTitle from "@/components/TypingHeroTitle";
 import ScheduleSection from "@/components/ScheduleSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
@@ -252,7 +251,16 @@ export default async function HomePage({
               </div>
 
               <div className="flex justify-center lg:col-span-5">
-                <HeroPaddleSpinner />
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-ice shadow-soft">
+                  <Image
+                    src="/images/match-de-pickleball-sous-le-soleil.png"
+                    alt={t("home.hero.heroAlt")}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    priority
+                    className="object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>
