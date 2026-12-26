@@ -2,14 +2,11 @@ import { NextResponse } from "next/server";
 import JSZip from "jszip";
 import { getCurrentAdminContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { EXPENSE_CATEGORY_LABELS, EXPENSE_STATUS_LABELS, expenseEvent, type ExpenseCategory, type ExpenseRow, type ExpenseStatus } from "@/lib/accounting";
+import { EXPENSE_CATEGORY_LABELS, EXPENSE_STATUS_LABELS, EXPENSE_TYPE_LABELS, expenseEvent, type ExpenseCategory, type ExpenseRow, type ExpenseStatus } from "@/lib/accounting";
 import { EXPENSE_RECEIPT_BUCKET } from "@/lib/expense-receipts";
+import { csvCell } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
-
-function csvCell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-}
 
 function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "export";
@@ -50,7 +47,7 @@ export async function GET(request: Request) {
 
   const zip = new JSZip();
   const manifest = [
-    ["expense_id", "date", "event", "country", "category", "vendor", "description", "amount_eur", "status", "created_by", "missing_receipt_reason", "receipt_files"],
+    ["expense_id", "date", "event", "country", "expense_type", "category", "vendor", "description", "amount_eur", "status", "paid_by", "justification", "pre_approved", "created_by", "missing_receipt_reason", "receipt_files"],
   ];
   const folder = new JSZip();
   for (const expense of rows) {
@@ -77,11 +74,15 @@ export async function GET(request: Request) {
       expense.expense_date,
       event?.title ?? "General",
       event?.country ?? expense.country ?? "",
+      EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type,
       EXPENSE_CATEGORY_LABELS[expense.category as ExpenseCategory] ?? expense.category,
       expense.vendor ?? "",
       expense.description,
       (expense.amount_cents / 100).toFixed(2),
       EXPENSE_STATUS_LABELS[expense.status as ExpenseStatus] ?? expense.status,
+      expense.created_by_staff_id ? "Staff (reimbursable)" : "Company",
+      expense.justification ?? "",
+      expense.pre_approved ? "Yes" : "No",
       expense.created_by_email ?? "",
       expense.missing_receipt_reason ?? "",
       files.join(" | "),

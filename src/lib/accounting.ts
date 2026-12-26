@@ -1,17 +1,64 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminContext } from "@/lib/auth";
 
-export type ExpenseCategory = "travel" | "transport" | "food" | "hotel" | "equipment" | "other";
+export type ExpenseType = "direct_event" | "company_non_deductible";
+export type ExpenseCategory =
+  | "local_transport"
+  | "accommodation"
+  | "paddle_shipping"
+  | "event_equipment"
+  | "food"
+  | "other_event"
+  | "company_marketing"
+  | "company_website_software"
+  | "company_admin"
+  | "company_management"
+  | "company_business_dev";
 export type ExpenseStatus = "recorded" | "submitted" | "approved" | "rejected" | "reimbursed";
 
 export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  travel: "Travel",
-  transport: "Transport",
-  food: "Food",
-  hotel: "Hotel",
-  equipment: "Equipment / Booth",
-  other: "Other",
+  local_transport: "Local transportation",
+  accommodation: "Accommodation",
+  paddle_shipping: "Demo paddle shipping / transport",
+  event_equipment: "Event-specific equipment rental",
+  food: "Food / meals",
+  other_event: "Other pre-approved event expense",
+  company_marketing: "Company marketing",
+  company_website_software: "Website & software",
+  company_admin: "General administration",
+  company_management: "Company management",
+  company_business_dev: "General business development",
 };
+
+export const DIRECT_EVENT_CATEGORIES: ExpenseCategory[] = [
+  "local_transport",
+  "accommodation",
+  "paddle_shipping",
+  "event_equipment",
+  "food",
+  "other_event",
+];
+
+export const COMPANY_EXPENSE_CATEGORIES: ExpenseCategory[] = [
+  "company_marketing",
+  "company_website_software",
+  "company_admin",
+  "company_management",
+  "company_business_dev",
+];
+
+export const EXPENSE_TYPE_LABELS: Record<ExpenseType, string> = {
+  direct_event: "Deductible event cost",
+  company_non_deductible: "Non-deductible company cost",
+};
+
+export function isDirectEventCategory(category: string): category is ExpenseCategory {
+  return (DIRECT_EVENT_CATEGORIES as string[]).includes(category);
+}
+
+export function isCompanyCategory(category: string): category is ExpenseCategory {
+  return (COMPANY_EXPENSE_CATEGORIES as string[]).includes(category);
+}
 
 export const EXPENSE_STATUS_LABELS: Record<ExpenseStatus, string> = {
   recorded: "Recorded",
@@ -53,6 +100,7 @@ export interface ExpenseRow {
   id: string;
   event_id: string | null;
   country: string | null;
+  expense_type: ExpenseType;
   category: ExpenseCategory;
   vendor: string | null;
   description: string;
@@ -67,6 +115,8 @@ export interface ExpenseRow {
   approved_at: string | null;
   reimbursed_at: string | null;
   missing_receipt_reason: string | null;
+  justification: string | null;
+  pre_approved: boolean;
   created_at: string;
   updated_at: string;
   events?: ExpenseEventSummary | ExpenseEventSummary[] | null;
@@ -135,7 +185,7 @@ export async function getScopedExpenses(context: AdminContext): Promise<ExpenseR
   }
   const rows = (data ?? []) as ExpenseRow[];
   if (context.role === "staff") {
-    return rows.filter((row) => row.event_id !== null);
+    return rows.filter((row) => row.event_id !== null && row.expense_type === "direct_event");
   }
   return rows;
 }

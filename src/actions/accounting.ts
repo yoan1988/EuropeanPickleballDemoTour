@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidDateString } from "@/lib/validation";
-import { getScopedExpense } from "@/lib/accounting";
+import {
+  getScopedExpense,
+  isCompanyCategory,
+  isDirectEventCategory,
+} from "@/lib/accounting";
 import { stageExpenseReceipts } from "@/lib/expense-receipts";
 
 function value(formData: FormData, key: string): string {
@@ -37,6 +41,7 @@ export async function createExpense(
   const context = await requireStaffContext();
   const admin = createAdminClient();
   const eventId = value(formData, "event_id");
+  const expenseType = context.role === "admin" ? value(formData, "expense_type") || "direct_event" : "direct_event";
   const category = value(formData, "category");
   const vendor = value(formData, "vendor");
   const description = value(formData, "description");
@@ -44,13 +49,28 @@ export async function createExpense(
   const amountCents = amountToCents(value(formData, "amount"));
   const paymentMethod = value(formData, "payment_method");
   const missingReason = value(formData, "missing_receipt_reason");
+  const justification = value(formData, "justification");
 
-  if (!["travel", "transport", "food", "hotel", "equipment", "other"].includes(category)) {
-    return { error: "Select a valid expense category." };
+  if (expenseType !== "direct_event" && expenseType !== "company_non_deductible") {
+    return { error: "Select a valid expense type." };
+  }
+  if (expenseType === "company_non_deductible") {
+    if (context.role !== "admin") return { error: "Only admin can add company expenses." };
+    if (!isCompanyCategory(category)) return { error: "Select a valid company expense category." };
+    if (eventId) return { error: "Company non-deductible expenses cannot be linked to an event." };
+  } else {
+    if (!isDirectEventCategory(category)) return { error: "Select a valid direct event expense category." };
+    if (!eventId) return { error: "Select the event for this direct event expense." };
   }
   if (description.length < 2) return { error: "Description is required." };
   if (!isValidDateString(expenseDate)) return { error: "Enter a valid expense date." };
   if (amountCents === null) return { error: "Enter a valid amount greater than 0 (max 1,000,000)." };
+  if (category === "accommodation" && justification.length < 5) {
+    return { error: "Accommodation expenses require a justification." };
+  }
+  if (category === "other_event" && justification.length < 5) {
+    return { error: "Add the admin pre-approval reference for this expense." };
+  }
 
   let country: string | null = null;
   if (eventId) {
@@ -66,7 +86,6 @@ export async function createExpense(
     }
     country = row.country;
   } else {
-    if (context.role === "staff") return { error: "Select one of your managed events." };
     country = value(formData, "country") || null;
   }
 
@@ -82,8 +101,9 @@ export async function createExpense(
   const { data: inserted, error } = await admin
     .from("expenses")
     .insert({
-      event_id: eventId || null,
+      event_id: expenseType === "direct_event" ? eventId : null,
       country: country ? country.slice(0, 120) : null,
+      expense_type: expenseType,
       category,
       vendor: vendor ? vendor.slice(0, 200) : null,
       description: description.slice(0, 2000),
@@ -95,6 +115,8 @@ export async function createExpense(
       created_by_email: context.user.email ?? null,
       created_by_staff_id: context.role === "staff" ? context.staff?.id ?? null : null,
       missing_receipt_reason: missingReason ? missingReason.slice(0, 500) : null,
+      justification: justification ? justification.slice(0, 1000) : null,
+      pre_approved: false,
       created_at: now,
       updated_at: now,
     })
@@ -177,11 +199,18 @@ export async function updateExpense(formData: FormData): Promise<void> {
   const description = value(formData, "description");
   const expenseDate = value(formData, "expense_date");
   const amountCents = amountToCents(value(formData, "amount"));
+  const validCategory =
+    expense.expense_type === "company_non_deductible"
+      ? isCompanyCategory(category)
+      : isDirectEventCategory(category);
+  const justification = value(formData, "justification");
   if (
-    !["travel", "transport", "food", "hotel", "equipment", "other"].includes(category) ||
+    !validCategory ||
     description.length < 2 ||
     !isValidDateString(expenseDate) ||
-    amountCents === null
+    amountCents === null ||
+    (category === "accommodation" && justification.length < 5) ||
+    (category === "other_event" && justification.length < 5)
   ) {
     redirect(`/admin/accounting/expenses/${expenseId}?error=invalid`);
   }
@@ -196,6 +225,7 @@ export async function updateExpense(formData: FormData): Promise<void> {
       amount_cents: amountCents,
       payment_method: value(formData, "payment_method").slice(0, 80) || null,
       missing_receipt_reason: value(formData, "missing_receipt_reason").slice(0, 500) || null,
+      justification: justification ? justification.slice(0, 1000) : null,
       country: context.role === "admin" && !expense.event_id ? value(formData, "country").slice(0, 120) || null : expense.country,
       updated_at: new Date().toISOString(),
     })
@@ -216,18 +246,32 @@ export async function approveExpense(formData: FormData): Promise<void> {
   const admin = createAdminClient();
   const { data: expense } = await admin
     .from("expenses")
-    .select("id, status, expense_attachments(id)")
+    .select("id, status, category, justification, pre_approved, expense_attachments(id)")
     .eq("id", expenseId)
     .maybeSingle();
   if (!expense) redirect("/admin/accounting");
-  const row = expense as { status: string; expense_attachments?: { id: string }[] };
+  const row = expense as {
+    status: string;
+    category: string;
+    justification: string | null;
+    pre_approved: boolean;
+    expense_attachments?: { id: string }[];
+  };
   if (!row.expense_attachments || row.expense_attachments.length === 0) {
     redirect(`/admin/accounting/expenses/${expenseId}?error=receipt_required`);
+  }
+  if (row.category === "accommodation" && (row.justification ?? "").trim().length < 5) {
+    redirect(`/admin/accounting/expenses/${expenseId}?error=justification_required`);
+  }
+  const preApprovedInput = formData.get("pre_approved") === "yes";
+  if (row.category === "other_event" && !row.pre_approved && !preApprovedInput) {
+    redirect(`/admin/accounting/expenses/${expenseId}?error=preapproval_required`);
   }
   const { error } = await admin
     .from("expenses")
     .update({
       status: "approved",
+      pre_approved: row.category === "other_event" ? true : row.pre_approved,
       approved_by_email: user.email ?? null,
       approved_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),

@@ -111,6 +111,10 @@ export interface EventRow {
   pricing_track?: "tournament_demo" | "club_demo" | null;
   currency?: string | null;
   manager_staff_id?: string | null;
+  settlement_status?: "pending" | "ready" | "paid" | null;
+  settlement_paid_at?: string | null;
+  staff_payout_amount_cents?: number | null;
+  company_share_cents?: number | null;
   created_at?: string;
   updated_at?: string;
 }

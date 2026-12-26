@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   Calculator,
   CalendarDays,
   ClipboardCheck,
@@ -66,6 +67,7 @@ const adminGroups: NavGroup[] = [
     label: "Administration",
     items: [
       { href: "/admin/staff", label: "Staff", icon: UserCog },
+      { href: "/admin/how-it-works", label: "How it works", icon: BookOpen },
       { href: "/admin/translations", label: "Translations", icon: Languages },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
@@ -73,6 +75,13 @@ const adminGroups: NavGroup[] = [
 ];
 
 const staffGroups: NavGroup[] = [
+  {
+    label: "Start here",
+    items: [
+      { href: "/admin", label: "Overview", icon: LayoutDashboard },
+      { href: "/admin/how-it-works", label: "How it works", icon: BookOpen },
+    ],
+  },
   {
     label: "Workspace",
     items: [
@@ -104,7 +113,7 @@ export default function AdminShell({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const groups = role === "staff" ? staffGroups : adminGroups;
-  const homeHref = role === "staff" ? "/admin/enquiries" : "/admin";
+  const homeHref = "/admin";
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
   const logo = <Logo alt="Pickleball Demo Tour" />;

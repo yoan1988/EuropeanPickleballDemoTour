@@ -7,16 +7,17 @@ import {
   EXPENSE_CATEGORY_LABELS,
   EXPENSE_STATUS_LABELS,
   EXPENSE_STATUS_STYLES,
+  EXPENSE_TYPE_LABELS,
+  COMPANY_EXPENSE_CATEGORIES,
+  DIRECT_EVENT_CATEGORIES,
   expenseAttachments,
   expenseEvent,
   getScopedExpense,
-  type ExpenseCategory,
 } from "@/lib/accounting";
 import {
   addExpenseReceipts,
   approveExpense,
   deleteExpense,
-  markExpenseReimbursed,
   rejectExpense,
   updateExpense,
 } from "@/actions/accounting";
@@ -34,6 +35,8 @@ const ERRORS: Record<string, string> = {
   locked: "This expense is locked after admin approval/rejection.",
   invalid: "Check the expense fields and amount.",
   save: "Could not save the expense.",
+  justification_required: "Accommodation requires a justification before approval.",
+  preapproval_required: "Confirm admin pre-approval before approving an Other event expense.",
 };
 
 export default async function AdminExpenseDetailPage({
@@ -73,9 +76,14 @@ export default async function AdminExpenseDetailPage({
               {" · "}By {expense.created_by_email ?? "Admin"} · {formatDateTime(expense.created_at)}
             </p>
           </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] ${EXPENSE_STATUS_STYLES[expense.status]}`}>
-            {EXPENSE_STATUS_LABELS[expense.status]}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] ${expense.expense_type === "company_non_deductible" ? "bg-slate-100 text-slate-600" : "bg-emerald-100 text-emerald-700"}`}>
+              {EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type}
+            </span>
+            <span className={`rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] ${EXPENSE_STATUS_STYLES[expense.status]}`}>
+              {EXPENSE_STATUS_LABELS[expense.status]}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -96,8 +104,24 @@ export default async function AdminExpenseDetailPage({
                 <p>Category: <strong className="text-navy">{EXPENSE_CATEGORY_LABELS[expense.category]}</strong></p>
                 {expense.vendor && <p>Vendor: <strong className="text-navy">{expense.vendor}</strong></p>}
                 {expense.payment_method && <p>Payment: <strong className="text-navy">{expense.payment_method}</strong></p>}
+                <p>Paid by: <strong className="text-navy">{expense.created_by_staff_id ? "Staff (reimbursable)" : "Company"}</strong></p>
               </div>
             </div>
+            {expense.expense_type === "company_non_deductible" ? (
+              <p className="mt-3 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700">
+                Non-deductible company cost — never deducted from event revenue or staff payout.
+              </p>
+            ) : (
+              <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                Deductible direct event expense — deducted from paid event revenue before the 50/50 split.
+              </p>
+            )}
+            {expense.justification && (
+              <p className="mt-3 rounded-xl bg-ice px-3 py-2 text-xs text-navy">
+                {expense.category === "other_event" ? "Pre-approval reference: " : "Justification: "}
+                {expense.justification}
+              </p>
+            )}
             {expense.missing_receipt_reason && (
               <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 Missing receipt reason: {expense.missing_receipt_reason}
@@ -114,8 +138,11 @@ export default async function AdminExpenseDetailPage({
                 <div>
                   <label className="admin-label" htmlFor="edit-exp-category">Category *</label>
                   <select id="edit-exp-category" name="category" defaultValue={expense.category} className="admin-input">
-                    {(Object.entries(EXPENSE_CATEGORY_LABELS) as [ExpenseCategory, string][]).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
+                    {(expense.expense_type === "company_non_deductible"
+                      ? COMPANY_EXPENSE_CATEGORIES
+                      : DIRECT_EVENT_CATEGORIES
+                    ).map((value) => (
+                      <option key={value} value={value}>{EXPENSE_CATEGORY_LABELS[value]}</option>
                     ))}
                   </select>
                 </div>
@@ -144,6 +171,10 @@ export default async function AdminExpenseDetailPage({
                 <div className="sm:col-span-2">
                   <label className="admin-label" htmlFor="edit-exp-desc">Description *</label>
                   <input id="edit-exp-desc" name="description" required maxLength={2000} defaultValue={expense.description} className="admin-input" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="admin-label" htmlFor="edit-exp-justification">Justification / pre-approval reference</label>
+                  <input id="edit-exp-justification" name="justification" maxLength={1000} defaultValue={expense.justification ?? ""} className="admin-input" placeholder="Required for accommodation and Other pre-approved event expense" />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="admin-label" htmlFor="edit-exp-missing">Missing receipt reason</label>
@@ -194,8 +225,14 @@ export default async function AdminExpenseDetailPage({
               <h2 className="font-display text-xl font-800 uppercase text-navy">Admin review</h2>
               <div className="mt-4 flex flex-col gap-2">
                 {expense.status !== "approved" && expense.status !== "reimbursed" && (
-                  <form action={approveExpense}>
+                  <form action={approveExpense} className="space-y-2">
                     <input type="hidden" name="expense_id" value={expense.id} />
+                    {expense.category === "other_event" && (
+                      <label className="flex items-start gap-2 text-xs leading-relaxed text-muted">
+                        <input type="checkbox" name="pre_approved" value="yes" className="mt-0.5 h-4 w-4 accent-[#285fbf]" />
+                        <span>I confirm this other event expense was pre-approved by admin.</span>
+                      </label>
+                    )}
                     <button type="submit" className="btn btn-primary btn-sm w-full justify-center"><CheckCircle2 size={15} /> Approve expense</button>
                   </form>
                 )}
@@ -205,12 +242,6 @@ export default async function AdminExpenseDetailPage({
                     <button type="submit" className="btn btn-secondary btn-sm w-full justify-center"><XCircle size={15} /> Reject expense</button>
                   </form>
                 )}
-                {expense.status === "approved" && (
-                  <form action={markExpenseReimbursed}>
-                    <input type="hidden" name="expense_id" value={expense.id} />
-                    <button type="submit" className="btn btn-secondary btn-sm w-full justify-center">Mark reimbursed</button>
-                  </form>
-                )}
                 <form action={deleteExpense}>
                   <input type="hidden" name="expense_id" value={expense.id} />
                   <ConfirmSubmitButton message="Delete this expense and its receipts? This cannot be undone." ariaLabel="Delete expense" className="btn btn-secondary btn-sm w-full justify-center text-red-600">
@@ -218,7 +249,7 @@ export default async function AdminExpenseDetailPage({
                   </ConfirmSubmitButton>
                 </form>
               </div>
-              <p className="mt-3 text-xs text-muted">Approval requires at least one receipt attached. Employees can add/edit until approved.</p>
+              <p className="mt-3 text-xs text-muted">Approval requires a receipt. Accommodation needs a justification; Other event expenses need admin pre-approval. Staff-paid approved expenses are reimbursed through the event settlement.</p>
             </section>
           )}
           {!isAdmin && !locked && expense.status !== "approved" && expense.status !== "reimbursed" && (

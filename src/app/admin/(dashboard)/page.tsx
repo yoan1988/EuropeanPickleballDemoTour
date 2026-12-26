@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaffContext } from "@/lib/auth";
+import StaffOverview from "@/components/admin/StaffOverview";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -28,7 +29,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminOverviewPage() {
-  await requireAdmin();
+  const context = await requireStaffContext();
+  if (context.role === "staff") {
+    if (context.staff) return <StaffOverview staff={context.staff} />;
+    return null;
+  }
   const [events, brands, enquiries, settings] = await Promise.all([
     getAdminEvents(),
     getAdminBrands(),

@@ -1,0 +1,162 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  isDirectEventCategory,
+  type ExpenseCategory,
+  type ExpenseStatus,
+  type ExpenseType,
+} from "@/lib/accounting";
+import type { EventRow } from "@/lib/types";
+
+export type SettlementStatus = "pending" | "ready" | "paid";
+
+export interface EventSettlementSummary {
+  event: EventRow;
+  managerStaffId: string | null;
+  managerEmail: string | null;
+  paidRevenueCents: number;
+  openInvoiceCents: number;
+  openInvoiceCount: number;
+  approvedDeductibleCents: number;
+  approvedStaffPaidCents: number;
+  approvedCompanyPaidCents: number;
+  pendingDirectCents: number;
+  pendingDirectCount: number;
+  netPoolCents: number;
+  staffShareCents: number;
+  companyShareCents: number;
+  staffReimbursementCents: number;
+  staffTotalPayoutCents: number;
+  computedStatus: SettlementStatus;
+  storedStatus: SettlementStatus;
+  paidAt: string | null;
+  ready: boolean;
+  readinessReasons: string[];
+}
+
+interface SettlementExpense {
+  id: string;
+  event_id: string | null;
+  expense_type: ExpenseType;
+  category: ExpenseCategory;
+  amount_cents: number;
+  status: ExpenseStatus;
+  created_by_staff_id: string | null;
+}
+
+export async function getEventSettlements(options?: {
+  managerStaffId?: string;
+  eventIds?: string[];
+}): Promise<EventSettlementSummary[]> {
+  const admin = createAdminClient();
+  let eventsQuery = admin
+    .from("events")
+    .select("*")
+    .order("start_date", { ascending: false });
+  if (options?.managerStaffId) {
+    eventsQuery = eventsQuery.eq("manager_staff_id", options.managerStaffId);
+  }
+  if (options?.eventIds) {
+    if (options.eventIds.length === 0) return [];
+    eventsQuery = eventsQuery.in("id", options.eventIds);
+  }
+  const [eventsRes, staffRes, invoicesRes, expensesRes] = await Promise.all([
+    eventsQuery,
+    admin.from("staff_users").select("id, email"),
+    admin.from("brand_invoices").select("event_id, amount_cents, status").not("event_id", "is", null),
+    admin
+      .from("expenses")
+      .select("id, event_id, expense_type, category, amount_cents, status, created_by_staff_id"),
+  ]);
+  for (const [label, result] of [
+    ["events", eventsRes],
+    ["staff", staffRes],
+    ["invoices", invoicesRes],
+    ["expenses", expensesRes],
+  ] as const) {
+    if (result.error) console.error(`Failed to load settlement ${label}:`, result.error.message);
+  }
+  const events = (eventsRes.data ?? []) as EventRow[];
+  const staffEmails = new Map(
+    ((staffRes.data ?? []) as { id: string; email: string }[]).map((row) => [row.id, row.email]),
+  );
+  const invoices = (invoicesRes.data ?? []) as {
+    event_id: string;
+    amount_cents: number;
+    status: string;
+  }[];
+  const expenses = (expensesRes.data ?? []) as SettlementExpense[];
+
+  return events.map((event) => {
+    const eventInvoices = invoices.filter((invoice) => invoice.event_id === event.id);
+    const paidRevenueCents = eventInvoices
+      .filter((invoice) => invoice.status === "paid")
+      .reduce((sum, invoice) => sum + invoice.amount_cents, 0);
+    const openInvoices = eventInvoices.filter(
+      (invoice) => invoice.status === "requested" || invoice.status === "sent",
+    );
+    const openInvoiceCents = openInvoices.reduce((sum, invoice) => sum + invoice.amount_cents, 0);
+    const directExpenses = expenses.filter(
+      (expense) =>
+        expense.event_id === event.id &&
+        expense.expense_type === "direct_event" &&
+        isDirectEventCategory(expense.category),
+    );
+    const approvedDirect = directExpenses.filter(
+      (expense) => expense.status === "approved" || expense.status === "reimbursed",
+    );
+    const pendingDirect = directExpenses.filter(
+      (expense) => expense.status === "recorded" || expense.status === "submitted",
+    );
+    const approvedDeductibleCents = approvedDirect.reduce((sum, expense) => sum + expense.amount_cents, 0);
+    const approvedStaffPaidCents = approvedDirect
+      .filter((expense) => Boolean(expense.created_by_staff_id))
+      .reduce((sum, expense) => sum + expense.amount_cents, 0);
+    const staffReimbursementCents = approvedDirect
+      .filter((expense) => Boolean(expense.created_by_staff_id) && expense.status === "approved")
+      .reduce((sum, expense) => sum + expense.amount_cents, 0);
+    const approvedCompanyPaidCents = approvedDeductibleCents - approvedStaffPaidCents;
+    const pendingDirectCents = pendingDirect.reduce((sum, expense) => sum + expense.amount_cents, 0);
+    const netPoolCents = paidRevenueCents - approvedDeductibleCents;
+    const staffShareCents = netPoolCents > 0 ? Math.floor(netPoolCents / 2) : 0;
+    const companyShareCents = netPoolCents - staffShareCents;
+    const staffTotalPayoutCents = staffShareCents + staffReimbursementCents;
+    const storedStatus = (event.settlement_status ?? "pending") as SettlementStatus;
+    const readinessReasons: string[] = [];
+    if (event.status !== "completed") readinessReasons.push("Event is not marked completed yet.");
+    if (!event.manager_staff_id) readinessReasons.push("No staff manager assigned to this event.");
+    if (openInvoices.length > 0) {
+      readinessReasons.push(`${openInvoices.length} brand invoice(s) still awaiting payment.`);
+    }
+    if (paidRevenueCents <= 0) readinessReasons.push("No paid brand participation fees yet.");
+    if (pendingDirect.length > 0) {
+      readinessReasons.push(`${pendingDirect.length} direct expense(s) still awaiting review.`);
+    }
+    const ready = readinessReasons.length === 0;
+    const computedStatus: SettlementStatus =
+      storedStatus === "paid" ? "paid" : ready ? "ready" : "pending";
+    const managerStaffId = event.manager_staff_id ?? null;
+    return {
+      event,
+      managerStaffId,
+      managerEmail: managerStaffId ? staffEmails.get(managerStaffId) ?? null : null,
+      paidRevenueCents,
+      openInvoiceCents,
+      openInvoiceCount: openInvoices.length,
+      approvedDeductibleCents,
+      approvedStaffPaidCents,
+      approvedCompanyPaidCents,
+      pendingDirectCents,
+      pendingDirectCount: pendingDirect.length,
+      netPoolCents,
+      staffShareCents,
+      companyShareCents,
+      staffReimbursementCents,
+      staffTotalPayoutCents,
+      computedStatus,
+      storedStatus,
+      paidAt: event.settlement_paid_at ?? null,
+      ready,
+      readinessReasons,
+    };
+  });
+}
