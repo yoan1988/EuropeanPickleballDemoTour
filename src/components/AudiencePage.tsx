@@ -3,6 +3,9 @@ import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
+import FaqSection from "@/components/FaqSection";
+import StructuredData from "@/components/StructuredData";
+import { SITE_URL } from "@/lib/site";
 import type { SiteSettings } from "@/lib/types";
 
 export default function AudiencePage({
@@ -20,6 +23,13 @@ export default function AudiencePage({
   cta,
   contactEyebrow,
   contactTitle,
+  pagePath,
+  faqItems,
+  faqEyebrow,
+  faqTitle,
+  faqShowLabel,
+  faqHideLabel,
+  faqCta,
 }: {
   settings: SiteSettings;
   locale: string;
@@ -35,9 +45,41 @@ export default function AudiencePage({
   cta: string;
   contactEyebrow: string;
   contactTitle: string;
+  pagePath: string;
+  faqItems: { question: string; answer: string }[];
+  faqEyebrow: string;
+  faqTitle: string;
+  faqShowLabel: string;
+  faqHideLabel: string;
+  faqCta: { label: string; href: string };
 }) {
+  const pageUrl = `${SITE_URL}/${locale}${pagePath}`;
   return (
     <>
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": `${pageUrl}#webpage`,
+              url: pageUrl,
+              name: title,
+              description: text,
+              inLanguage: locale,
+            },
+            {
+              "@type": "FAQPage",
+              "@id": `${pageUrl}#faq`,
+              mainEntity: faqItems.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: { "@type": "Answer", text: item.answer },
+              })),
+            },
+          ],
+        }}
+      />
       <Navbar settings={settings} />
       <main className="bg-white pb-0 pt-28 md:pt-36">
         <section className="container-page pb-20 sm:pb-24">
@@ -95,6 +137,17 @@ export default function AudiencePage({
             </div>
           </div>
         </section>
+
+        <div className="border-t border-line">
+          <FaqSection
+            eyebrow={faqEyebrow}
+            title={faqTitle}
+            items={faqItems}
+            showLabel={faqShowLabel}
+            hideLabel={faqHideLabel}
+            cta={faqCta}
+          />
+        </div>
 
         <section id="contact" className="scroll-mt-24 border-t border-line bg-white py-20 sm:py-24">
           <div className="container-page">

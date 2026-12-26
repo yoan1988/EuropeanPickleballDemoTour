@@ -45,6 +45,16 @@ export default async function BrandsPage({
       cta={t("home.brandsSection.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}
+      pagePath="/brands"
+      faqItems={[1, 2, 3, 4, 5].map((index) => ({
+        question: t(`brands.faq.q${index}`),
+        answer: t(`brands.faq.a${index}`),
+      }))}
+      faqEyebrow={t("faq.eyebrow")}
+      faqTitle={t("faq.title")}
+      faqShowLabel={t("faq.showAnswer")}
+      faqHideLabel={t("faq.hideAnswer")}
+      faqCta={{ label: t("brands.faq.cta"), href: "#contact" }}
     />
   );
 }

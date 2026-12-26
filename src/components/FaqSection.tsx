@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 
 interface FaqItem {
   question: string;
@@ -14,12 +14,14 @@ export default function FaqSection({
   items,
   showLabel,
   hideLabel,
+  cta,
 }: {
   eyebrow: string;
   title: string;
   items: FaqItem[];
   showLabel: string;
   hideLabel: string;
+  cta?: { label: string; href: string };
 }) {
   const [active, setActive] = useState<number | null>(null);
   return (
@@ -85,6 +87,14 @@ export default function FaqSection({
             );
           })}
         </div>
+        {cta && (
+          <div className="mt-8">
+            <a href={cta.href} className="btn btn-secondary">
+              {cta.label}
+              <ArrowRight size={16} />
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -16,8 +16,8 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale,
     path: "/clubs",
-    title: t("home.clubs.title"),
-    description: t("home.clubs.text"),
+    title: t("clubs.title"),
+    description: t("clubs.text"),
     siteName: t("site.name"),
   });
 }
@@ -33,15 +33,28 @@ export default async function ClubsPage({
     <AudiencePage
       settings={settings}
       locale={locale}
-      eyebrow={t("home.clubs.eyebrow")}
-      title={t("home.clubs.title")}
-      text={t("home.clubs.text")}
-      features={[1, 2, 3].map((index) => t(`home.clubs.item${index}`))}
+      eyebrow={t("clubs.eyebrow")}
+      title={t("clubs.title")}
+      text={t("clubs.text")}
+      panelTitle1={t("clubs.panelTitle1")}
+      panelTitle2={t("clubs.panelTitle2")}
+      panelText={t("clubs.panelText")}
+      features={[1, 2, 3].map((index) => t(`clubs.item${index}`))}
       image="/images/pickleball-club-court.webp"
-      imageAlt={t("home.clubs.title")}
-      cta={t("home.clubs.cta")}
+      imageAlt={t("clubs.title")}
+      cta={t("clubs.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}
+      pagePath="/clubs"
+      faqItems={[1, 2, 3, 4, 5].map((index) => ({
+        question: t(`clubs.faq.q${index}`),
+        answer: t(`clubs.faq.a${index}`),
+      }))}
+      faqEyebrow={t("faq.eyebrow")}
+      faqTitle={t("faq.title")}
+      faqShowLabel={t("faq.showAnswer")}
+      faqHideLabel={t("faq.hideAnswer")}
+      faqCta={{ label: t("clubs.faq.cta"), href: "#contact" }}
     />
   );
 }

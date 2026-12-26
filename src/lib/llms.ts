@@ -32,7 +32,7 @@ export async function buildLlmsText(full = false): Promise<string> {
   lines.push(`- ${t("ai.llms.regionsLabel")}: ${regions.map((r) => t(`region.${r.code}`) || r.name).join(", ")}`);
   lines.push(`- ${t("ai.llms.launchLabel")}: ${t("ai.llms.launchValue")}`);
   lines.push(`- ${t("ai.llms.playersCostLabel")}: ${t("ai.llms.playersCostValue")}`);
-  lines.push(`- ${t("ai.llms.brandsPricingLabel")}: Per-event fee depends on the event region and category (Tournament or Club Demo).`);
+  lines.push(`- ${t("ai.llms.brandsPricingLabel")}: Participation starts at €50 per event; the per-event fee depends on the event region and category (Tournament or Club Demo).`);
   lines.push(`- ${t("ai.llms.lastUpdatedLabel")}: ${new Date().toISOString().slice(0, 10)}`);
   lines.push("");
   lines.push(`## ${t("ai.llms.faqHeading")}`);
@@ -41,6 +41,22 @@ export async function buildLlmsText(full = false): Promise<string> {
     lines.push(t(`faq.a${i}`));
     lines.push("");
   }
+  lines.push(`## ${t("nav.brands")} — ${t("faq.title")}`);
+  for (let i = 1; i <= 5; i += 1) {
+    lines.push(`### ${t(`brands.faq.q${i}`)}`);
+    lines.push(t(`brands.faq.a${i}`));
+    lines.push("");
+  }
+  lines.push(t("brands.faq.cta"));
+  lines.push("");
+  lines.push(`## ${t("clubs.eyebrow")} — ${t("faq.title")}`);
+  for (let i = 1; i <= 5; i += 1) {
+    lines.push(`### ${t(`clubs.faq.q${i}`)}`);
+    lines.push(t(`clubs.faq.a${i}`));
+    lines.push("");
+  }
+  lines.push(t("clubs.faq.cta"));
+  lines.push("");
   if (events.length > 0) {
     lines.push("## Upcoming events");
     for (const event of events) {
@@ -71,8 +87,11 @@ export async function buildLlmsText(full = false): Promise<string> {
   }
   lines.push(`## ${t("ai.llms.pagesHeading")}`);
   for (const language of languages) {
-    lines.push(`- ${language.native_name}: ${SITE_URL}/${language.code}`);
-    lines.push(`- ${language.native_name} brands directory: ${SITE_URL}/${language.code}/brands`);
+    lines.push(`- ${language.native_name} home: ${SITE_URL}/${language.code}`);
+    lines.push(`- ${language.native_name} for brands: ${SITE_URL}/${language.code}/brands`);
+    lines.push(`- ${language.native_name} brands directory: ${SITE_URL}/${language.code}/brands/directory`);
+    lines.push(`- ${language.native_name} for clubs & organizers: ${SITE_URL}/${language.code}/clubs`);
+    lines.push(`- ${language.native_name} career: ${SITE_URL}/${language.code}/career`);
   }
   lines.push("");
   lines.push(`## ${t("ai.llms.machineHeading")}`);
