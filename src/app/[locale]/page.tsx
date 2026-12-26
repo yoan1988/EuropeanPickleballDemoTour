@@ -48,7 +48,6 @@ export default async function HomePage({
     answer: t(`faq.a${index}`),
   }));
   const playerBenefits = [1, 2, 3, 4].map((index) => t(`home.players.benefit${index}`));
-  const brandServices = [1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`));
   const destinations = [
     {
       title: t("home.destination.ppa"),
@@ -124,7 +123,7 @@ export default async function HomePage({
         href={
           item.slug
             ? localePath(locale, `/brands/${item.slug}`)
-            : `${localePath(locale, "/brands")}?brand=${item.brandId}`
+            : `${localePath(locale, "/brands/directory")}?brand=${item.brandId}`
         }
         aria-label={t("common.discoverBrand", { name: item.name })}
       >
@@ -248,7 +247,7 @@ export default async function HomePage({
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
                   </a>
-                  <a href="#contact-brands" className="btn btn-outline-white">
+                  <a href={`${localePath(locale, "/brands")}#contact`} className="btn btn-outline-white">
                     {t("home.hero.ctaBrands")}
                   </a>
                 </div>
@@ -334,9 +333,9 @@ export default async function HomePage({
             </div>
 
             {brands.length === 0 ? (
-              <LaunchAnnouncement text={t("home.brands.empty")} className="mt-9" />
+              <LaunchAnnouncement text={t("home.brands.empty")} className="mt-16" />
             ) : (
-              <div className="mt-9">
+              <div className="mt-16">
                 {brandItems.length > 4 ? (
                   <div className="marquee-wrap overflow-hidden py-1">
                     <div className="animate-marquee flex w-max">
@@ -359,37 +358,32 @@ export default async function HomePage({
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="mt-16 flex flex-wrap items-center gap-4">
               <Link
-                href={localePath(locale, "/brands")}
+                href={localePath(locale, "/brands/directory")}
                 className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy underline decoration-ball decoration-2 underline-offset-4 transition-colors hover:text-brand"
               >
                 {t("home.brands.browse")}
                 <ArrowRight size={15} />
               </Link>
-              <a
-                href="#contact-brands"
+              <Link
+                href={`${localePath(locale, "/brands")}#contact`}
                 className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f1cc3c]"
               >
                 {t("home.brands.yourBrand")}
                 <ArrowRight size={15} />
-              </a>
+              </Link>
             </div>
 
             {/* Tournament references */}
-            <div className="mt-14 border-t border-line pt-10">
-              <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <div className="flex items-center gap-3">
-                  <Trophy size={22} className="text-brand" />
-                  <h3 className="font-display text-2xl font-800 uppercase text-navy sm:text-3xl">
-                    {t("home.brands.tourTitle")}
-                  </h3>
-                </div>
-                <p className="max-w-md text-xs leading-relaxed text-muted md:text-right">
-                  {t("home.brands.disclaimer")}
-                </p>
+            <div className="mt-20 border-t border-line pt-16">
+              <div className="flex items-center gap-3">
+                <Trophy size={22} className="text-brand" />
+                <h3 className="font-display text-2xl font-800 uppercase text-navy sm:text-3xl">
+                  {t("home.brands.tourTitle")}
+                </h3>
               </div>
-              <div className="marquee-wrap marquee-fade mt-7 overflow-hidden">
+              <div className="marquee-wrap marquee-fade mt-16 overflow-hidden">
                 <div className="animate-marquee flex w-max items-start">
                   {[0, 1].map((copy) => (
                     <div
@@ -424,6 +418,9 @@ export default async function HomePage({
                   ))}
                 </div>
               </div>
+              <p className="mt-16 max-w-xl text-xs leading-relaxed text-muted">
+                {t("home.brands.disclaimer")}
+              </p>
             </div>
           </div>
         </section>
@@ -442,96 +439,6 @@ export default async function HomePage({
             </div>
             <div className="mt-8">
               <ScheduleSection events={events} />
-            </div>
-          </div>
-        </section>
-
-        {/* FOR BRANDS */}
-        <section id="for-brands" className="section bg-ice">
-          <div className="container-page">
-            <div className="max-w-2xl">
-              <span className="eyebrow">{t("home.brandsSection.eyebrow")}</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                {t("home.brandsSection.title")}
-              </h2>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-                {t("home.brandsSection.text")}
-              </p>
-            </div>
-
-            <div className="mt-9 rounded-2xl bg-[#142038] px-6 py-10 text-white sm:px-10 md:py-12">
-              <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-8">
-                  <h3 className="display-section text-3xl sm:text-4xl md:text-5xl">
-                    {t("home.brandsSection.cardTitle1")}
-                    <br />
-                    {t("home.brandsSection.cardTitle2")}
-                  </h3>
-                  <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75">
-                    {t("home.brandsSection.cardText")}
-                  </p>
-                  <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-                    {brandServices.map((service) => (
-                      <li
-                        key={service}
-                        className="flex items-center gap-2.5 text-sm font-600 text-white/90"
-                      >
-                        <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
-                        {service}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="lg:col-span-4 lg:text-right">
-                  <a href="#contact-brands" className="btn btn-white">
-                    {t("home.brandsSection.cta")}
-                    <ArrowRight size={18} />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* FOR CLUBS */}
-        <section id="for-clubs" className="section relative isolate overflow-hidden bg-brand text-white">
-          <Image
-            src="/images/pickleball-club-court.webp"
-            alt=""
-            fill
-            sizes="100vw"
-            className="-z-20 object-cover object-center"
-          />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy/70" />
-          <div className="container-page">
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="max-w-2xl lg:col-span-8">
-                <span className="eyebrow text-white/80">{t("home.clubs.eyebrow")}</span>
-              <h2 className="display-section mt-3 text-4xl text-white sm:text-5xl">
-                {t("home.clubs.title")}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-white/75">
-                {t("home.clubs.text")}
-              </p>
-              <ul className="mt-5 space-y-2">
-                {[1, 2, 3].map((index) => t(`home.clubs.item${index}`)).map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-2.5 text-sm font-600 text-white/90"
-                  >
-                    <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              </div>
-              <div className="lg:col-span-4 lg:text-right">
-                <a href="#contact-clubs" className="btn btn-white">
-                  {t("home.clubs.cta")}
-                  <ArrowRight size={18} />
-                </a>
-              </div>
             </div>
           </div>
         </section>
@@ -558,7 +465,7 @@ export default async function HomePage({
               </h2>
             </div>
 
-            <ContactForms />
+            <ContactForms only="player" />
 
           </div>
         </section>

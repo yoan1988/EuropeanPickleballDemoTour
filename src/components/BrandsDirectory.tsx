@@ -64,8 +64,8 @@ export default function BrandsDirectory({
         null,
         "",
         brandId
-          ? `${localePath(locale, "/brands")}?brand=${brandId}`
-          : localePath(locale, "/brands"),
+          ? `${localePath(locale, "/brands/directory")}?brand=${brandId}`
+          : localePath(locale, "/brands/directory"),
       );
     }
   };

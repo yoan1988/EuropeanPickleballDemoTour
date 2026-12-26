@@ -104,7 +104,7 @@ export default async function BrandDetailPage({
       <main className="bg-white pb-16 pt-28 md:pt-36">
         <div className="container-page">
           <Link
-            href={localePath(locale, "/brands")}
+            href={localePath(locale, "/brands/directory")}
             className="inline-flex items-center gap-1.5 text-sm font-600 text-brand hover:underline"
           >
             ← {t("brands.allBrands")}

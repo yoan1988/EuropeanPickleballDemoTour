@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import BrandsDirectory from "@/components/BrandsDirectory";
-import { getBrands, getEvents, getSettings } from "@/lib/data";
-import {
-  getPublicCatalogOffers,
-  getPublicCatalogProducts,
-  getPublicUpcomingEventsByBrand,
-} from "@/lib/brand-portal";
+import AudiencePage from "@/components/AudiencePage";
+import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -23,53 +16,36 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale,
     path: "/brands",
-    title: t("meta.brands.title"),
-    description: t("meta.brands.description"),
+    title: t("home.brandsSection.title"),
+    description: t("home.brandsSection.text"),
     siteName: t("site.name"),
   });
 }
 
 export default async function BrandsPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ brand?: string }>;
 }) {
-  const [{ locale }, search] = await Promise.all([params, searchParams]);
-  const [settings, brands, products, offers, allEvents, eventsByBrand] = await Promise.all([
-    getSettings(locale),
-    getBrands({ locale }),
-    getPublicCatalogProducts(locale),
-    getPublicCatalogOffers(locale),
-    getEvents(locale),
-    getPublicUpcomingEventsByBrand(locale),
-  ]);
-  const events = allEvents.map((event) => ({
-    id: event.id,
-    title: event.title,
-    start_date: event.start_date,
-    city: event.city,
-    country: event.country,
-    region: event.region,
-  }));
-
+  const { locale } = await params;
+  const [{ t }, settings] = await Promise.all([getI18n(locale), getSettings(locale)]);
   return (
-    <>
-      <Navbar settings={settings} />
-      <main className="bg-white pb-16 pt-28 md:pt-36">
-        <div className="container-page">
-          <BrandsDirectory
-            brands={brands}
-            products={products}
-            offers={offers}
-            events={events}
-            eventsByBrand={eventsByBrand}
-            initialBrandId={search.brand ?? null}
-          />
-        </div>
-      </main>
-      <Footer settings={settings} locale={locale} />
-    </>
+    <AudiencePage
+      settings={settings}
+      locale={locale}
+      audience="brand"
+      eyebrow={t("home.brandsSection.eyebrow")}
+      title={t("home.brandsSection.title")}
+      text={t("home.brandsSection.text")}
+      panelTitle1={t("home.brandsSection.cardTitle1")}
+      panelTitle2={t("home.brandsSection.cardTitle2")}
+      panelText={t("home.brandsSection.cardText")}
+      features={[1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`))}
+      image="/images/brand-how-it-works-demo-paddles.webp"
+      imageAlt={t("home.brandsSection.title")}
+      cta={t("home.brandsSection.cta")}
+      contactEyebrow={t("home.contact.eyebrow")}
+      contactTitle={t("home.contact.title")}
+    />
   );
 }

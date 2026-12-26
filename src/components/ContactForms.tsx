@@ -11,9 +11,15 @@ const hashMap: Record<string, "player" | "brand" | "club"> = {
   "#contact-clubs": "club",
 };
 
-export default function ContactForms() {
+export default function ContactForms({
+  only,
+  defaultOpen = false,
+}: {
+  only?: "player" | "brand" | "club";
+  defaultOpen?: boolean;
+} = {}) {
   const { t } = useI18n();
-  const cards = [
+  const allCards = [
     {
       key: "player" as const,
       hash: "#contact-players",
@@ -42,7 +48,10 @@ export default function ContactForms() {
       formTitle: t("contact.clubs.formTitle"),
     },
   ];
-  const [active, setActive] = useState<"player" | "brand" | "club" | null>(null);
+  const cards = only ? allCards.filter((card) => card.key === only) : allCards;
+  const [active, setActive] = useState<"player" | "brand" | "club" | null>(
+    defaultOpen && only ? only : null,
+  );
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -56,7 +65,7 @@ export default function ContactForms() {
   useEffect(() => {
     const applyHash = () => {
       const key = hashMap[window.location.hash];
-      if (key) setActive(key);
+      if (key && (!only || key === only)) setActive(key);
     };
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element | null;
@@ -72,7 +81,7 @@ export default function ContactForms() {
       window.removeEventListener("hashchange", applyHash);
       document.removeEventListener("click", onClick);
     };
-  }, []);
+  }, [only]);
 
   const activeCard = cards.find((card) => card.key === active);
 
@@ -98,7 +107,7 @@ export default function ContactForms() {
 
   return (
     <div>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className={`mt-8 grid gap-4 ${only ? "mx-auto max-w-xl grid-cols-1" : "md:grid-cols-3"}`}>
         {cards.map((card) => {
           const Icon = card.icon;
           const isActive = active === card.key;

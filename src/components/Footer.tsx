@@ -30,8 +30,8 @@ export default async function Footer({
     { label: t("nav.contact"), href: `${home}/#contact` },
   ];
   const businessLinks = [
-    { label: t("nav.brands"), href: `${home}/#for-brands` },
-    { label: t("nav.clubs"), href: `${home}/#for-clubs` },
+    { label: t("nav.brands"), href: localePath(locale, "/brands") },
+    { label: t("nav.clubs"), href: localePath(locale, "/clubs") },
     { label: t("nav.schedule"), href: `${home}/#schedule` },
     { label: t("footer.career"), href: `${home}/career` },
     { label: t("nav.contact"), href: `${home}/#contact` },
