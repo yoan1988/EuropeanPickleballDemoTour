@@ -362,7 +362,7 @@ export async function getAdminTesters(): Promise<Tester[]> {
   const { data, error } = await admin
     .from("testers")
     .select(
-      "*, events(title, start_date, city, country)",
+      "*, events(title, start_date, city, country, status)",
     )
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -378,7 +378,7 @@ export async function getEventOptions(): Promise<TesterEventOption[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("events")
-    .select("id, title, start_date, city, country, region")
+    .select("id, title, start_date, city, country, region, status")
     .order("start_date", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as TesterEventOption[];

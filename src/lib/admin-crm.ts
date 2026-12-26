@@ -53,7 +53,14 @@ export interface ContactDirectoryRow {
   zalo?: string | null;
   instagram?: string | null;
   tiktok?: string | null;
+  preferred_dates?: string | null;
   next_action_date?: string | null;
+  consent_marketing?: boolean | null;
+  consent_at?: string | null;
+  event_start_date?: string | null;
+  event_status?: string | null;
+  event_city?: string | null;
+  event_country?: string | null;
   organization: string | null;
   role_title?: string | null;
   region: string | null;
@@ -254,6 +261,34 @@ export async function getContactDirectory(
     page,
     pages: Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE)),
   };
+}
+
+export async function getAllContactDirectoryRows(
+  context: AdminContext,
+): Promise<ContactDirectoryRow[]> {
+  const admin = createAdminClient();
+  let query = admin
+    .from("admin_contacts")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (context.role === "staff") {
+    const staffId = context.staff?.id;
+    if (!staffId) return [];
+    let testerQuery = admin.from("testers").select("id");
+    testerQuery = applyScope(testerQuery, context);
+    const { data: testerRows, error: testerError } = await testerQuery;
+    if (testerError) console.error("Failed to resolve staff tester scope:", testerError.message);
+    const testerIds = ((testerRows ?? []) as { id: string }[]).map((row) => row.id);
+    query = testerIds.length > 0
+      ? query.or(`assigned_staff_id.eq.${staffId},id.in.(${testerIds.join(",")})`)
+      : query.eq("assigned_staff_id", staffId);
+  }
+  const { data, error } = await query;
+  if (error) {
+    console.error("Failed to load contact directory:", error.message);
+    return [];
+  }
+  return (data ?? []) as ContactDirectoryRow[];
 }
 
 export async function getScopedEnquiry(

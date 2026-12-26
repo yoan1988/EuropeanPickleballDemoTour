@@ -248,6 +248,7 @@ export interface TesterEventOption {
   city: string;
   country: string;
   region?: string | null;
+  status?: string | null;
 }
 
 export interface Tester {
@@ -262,6 +263,7 @@ export interface Tester {
   event_id: string | null;
   locale?: string;
   consent_marketing: boolean;
+  consent_at?: string | null;
   created_at: string;
   events?: TesterEventOption | null;
 }

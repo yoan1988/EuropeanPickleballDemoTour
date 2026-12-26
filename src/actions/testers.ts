@@ -2,14 +2,16 @@
 
 import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail } from "@/lib/validation";
 import type { TesterFormState } from "@/lib/types";
 import { getTranslator, resolveLocale } from "@/lib/i18n";
 import { sendAdminNewTester, sendTesterConfirmation } from "@/lib/email";
 import { getSettings } from "@/lib/data";
+import { getScopedTester } from "@/lib/admin-crm";
 import { getRegions, isValidRegion } from "@/lib/regions";
 
 function value(formData: FormData, key: string): string {
@@ -194,6 +196,67 @@ export async function submitTester(
   };
 }
 
+export async function updateTester(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const id = value(formData, "id");
+  const existing = await getScopedTester(context, id);
+  if (!existing) redirect("/admin/testers");
+  const back = `/admin/testers/${id}`;
+  const fullName = value(formData, "full_name");
+  const email = value(formData, "email").toLowerCase();
+  const phone = value(formData, "phone");
+  const country = value(formData, "country");
+  const rawRegion = value(formData, "region");
+  const city = value(formData, "city");
+  const eventId = value(formData, "event_id");
+  const consentMarketing = formData.get("consent_marketing") === "yes";
+  const brandIds = Array.from(new Set(formData.getAll("brand_ids").map((item) => String(item)).filter(Boolean)));
+
+  if (fullName.length < 2 || city.length < 2 || !country) redirect(`${back}?error=invalid`);
+  if (!isEmail(email)) redirect(`${back}?error=email`);
+  if (phone.length > 40) redirect(`${back}?error=phone`);
+  if (brandIds.length === 0) redirect(`${back}?error=brands`);
+  let region: string | null = null;
+  if (rawRegion) {
+    const regions = await getRegions();
+    if (!isValidRegion(rawRegion, regions)) redirect(`${back}?error=invalid`);
+    region = rawRegion;
+  }
+  const admin = createAdminClient();
+  const { data: brands } = await admin.from("brands").select("id").in("id", brandIds);
+  if ((brands ?? []).length !== brandIds.length) redirect(`${back}?error=brands`);
+  let validEventId: string | null = null;
+  if (eventId) {
+    const { data: event } = await admin.from("events").select("id").eq("id", eventId).maybeSingle();
+    if (!event) redirect(`${back}?error=event`);
+    validEventId = eventId;
+  }
+  const { error } = await admin
+    .from("testers")
+    .update({
+      full_name: fullName.slice(0, 200),
+      email: email.slice(0, 254),
+      phone: phone ? phone.slice(0, 40) : null,
+      country: country.slice(0, 120),
+      region,
+      city: city.slice(0, 120),
+      brand_ids: brandIds,
+      event_id: validEventId,
+      consent_marketing: consentMarketing,
+      consent_at: consentMarketing ? existing.consent_at ?? new Date().toISOString() : null,
+    })
+    .eq("id", id);
+  if (error) {
+    console.error("Failed to update tester:", error.message);
+    redirect(`${back}?error=save`);
+  }
+  revalidatePath("/admin/testers");
+  revalidatePath(back);
+  revalidatePath("/admin/contacts");
+  revalidatePath("/admin", "layout");
+  redirect(`${back}?saved=1`);
+}
+
 export async function deleteTester(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
@@ -202,4 +265,6 @@ export async function deleteTester(formData: FormData): Promise<void> {
   const { error } = await admin.from("testers").delete().eq("id", id);
   if (error) console.error("Failed to delete tester:", error.message);
   revalidatePath("/admin/testers");
+  revalidatePath("/admin/contacts");
+  revalidatePath("/admin", "layout");
 }

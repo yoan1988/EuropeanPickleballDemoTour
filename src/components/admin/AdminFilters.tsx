@@ -7,8 +7,10 @@ import { RotateCcw } from "lucide-react";
 export interface AdminFilterField {
   name: string;
   label: string;
-  type: "select" | "search" | "chips";
+  type: "select" | "search" | "chips" | "date";
   value?: string;
+  values?: string[];
+  multiple?: boolean;
   placeholder?: string;
   options?: { value: string; label: string }[];
   wide?: boolean;
@@ -54,8 +56,10 @@ function SearchField({
 
 export default function AdminFilters({
   fields,
+  resetHref,
 }: {
   fields: AdminFilterField[];
+  resetHref?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -70,7 +74,24 @@ export default function AdminFilters({
     router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
   };
 
-  const reset = () => router.replace(pathname, { scroll: false });
+  const toggleMulti = (name: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    if (!value) {
+      params.delete(name);
+    } else {
+      const current = params.getAll(name).filter(Boolean);
+      params.delete(name);
+      const next = current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value];
+      for (const item of next) params.append(name, item);
+    }
+    const query = params.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+  };
+
+  const reset = () => router.replace(resetHref ?? pathname, { scroll: false });
 
   return (
     <div>
@@ -79,18 +100,45 @@ export default function AdminFilters({
           if (field.type === "search") {
             return <SearchField key={field.name} field={field} onUpdate={update} />;
           }
+          if (field.type === "date") {
+            return (
+              <div key={field.name} className={field.wide ? "sm:col-span-2 xl:col-span-4" : ""}>
+                <label className="admin-label" htmlFor={`filter-${field.name}`}>{field.label}</label>
+                <input
+                  id={`filter-${field.name}`}
+                  type="date"
+                  value={field.value ?? ""}
+                  onChange={(event) => update(field.name, event.target.value)}
+                  className="admin-input"
+                />
+              </div>
+            );
+          }
           if (field.type === "chips") {
+            const selected = field.multiple
+              ? field.values ?? []
+              : field.value
+                ? [field.value]
+                : [];
             return (
               <div key={field.name} className="sm:col-span-2 xl:col-span-4">
                 <span className="admin-label">{field.label}</span>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {field.options?.map((option) => {
-                    const active = (field.value ?? "") === option.value;
+                    const active = field.multiple
+                      ? option.value
+                        ? selected.includes(option.value)
+                        : selected.length === 0
+                      : selected.includes(option.value);
                     return (
                       <button
-                        key={option.value}
+                        key={option.value || "all"}
                         type="button"
-                        onClick={() => update(field.name, active ? "" : option.value)}
+                        onClick={() =>
+                          field.multiple
+                            ? toggleMulti(field.name, option.value)
+                            : update(field.name, active && option.value ? "" : option.value)
+                        }
                         aria-pressed={active}
                         className={`rounded-full border px-3 py-1.5 text-xs font-600 transition-colors ${
                           active

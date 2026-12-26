@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import { getContactNotes, getScopedTester } from "@/lib/admin-crm";
 import { getAdminBrands } from "@/lib/data";
 import { getEventOptions } from "@/lib/brand-portal";
+import { getRegions } from "@/lib/regions";
 import { addContactNote } from "@/actions/admin-enquiries";
-import { deleteTester } from "@/actions/testers";
+import { deleteTester, updateTester } from "@/actions/testers";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactEmails from "@/components/admin/ContactEmails";
 import { getContactEmails } from "@/lib/email-log";
@@ -18,20 +19,22 @@ export const metadata: Metadata = { title: "Admin - Tester", robots: { index: fa
 
 export default async function AdminTesterDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const tester = await getScopedTester(context, id);
   if (!tester) notFound();
-  const [notes, brands, events, emails] = await Promise.all([
+  const [notes, brands, events, emails, regions] = await Promise.all([
     getContactNotes("tester", id),
     getAdminBrands(),
     getEventOptions(),
     getContactEmails("tester", id, 20, context),
+    getRegions(),
   ]);
-  const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
   const eventTitle = events.find((event) => event.id === tester.event_id)?.title;
 
   return (
@@ -57,20 +60,101 @@ export default async function AdminTesterDetailPage({
         </div>
       </div>
 
+      {query.saved && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Tester saved.
+        </div>
+      )}
+      {query.error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {query.error === "email"
+            ? "Enter a valid email address."
+            : query.error === "brands"
+              ? "Select at least one valid brand."
+              : query.error === "event"
+                ? "Select a valid event."
+                : query.error === "phone"
+                  ? "Phone number is too long (40 characters max)."
+                  : "Check the tester fields and try again."}
+        </div>
+      )}
+
       <div className="grid gap-6 xl:grid-cols-12">
         <div className="space-y-6 xl:col-span-8">
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <form action={updateTester} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+            <input type="hidden" name="id" value={tester.id} />
             <h2 className="font-display text-xl font-800 uppercase text-navy">Tester information</h2>
-            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-              <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Full name</dt><dd className="mt-1 font-600 text-navy">{tester.full_name}</dd></div>
-              <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Email</dt><dd className="mt-1 text-navy">{tester.email}</dd></div>
-              <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Phone</dt><dd className="mt-1 text-navy">{tester.phone || "—"}</dd></div>
-              <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Location</dt><dd className="mt-1 text-navy">{[tester.city, tester.country].filter(Boolean).join(", ") || "—"}</dd></div>
-              <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Region</dt><dd className="mt-1 text-navy">{tester.region || "—"}</dd></div>
-              <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Event</dt><dd className="mt-1 text-navy">{eventTitle || "Not specified"}</dd></div>
-              <div className="sm:col-span-2"><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Brands tested</dt><dd className="mt-1 text-navy">{(tester.brand_ids ?? []).map((brandId) => brandNames.get(brandId) ?? brandId).join(", ") || "—"}</dd></div>
-            </dl>
-          </section>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="admin-label" htmlFor="tester-full-name">Full name *</label>
+                <input id="tester-full-name" name="full_name" required defaultValue={tester.full_name} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="tester-email">Email *</label>
+                <input id="tester-email" name="email" type="email" required defaultValue={tester.email} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="tester-phone">Phone</label>
+                <input id="tester-phone" name="phone" type="tel" maxLength={40} defaultValue={tester.phone ?? ""} className="admin-input" placeholder="+33 6 12 34 56 78" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="tester-region">Region</label>
+                <select id="tester-region" name="region" defaultValue={tester.region ?? ""} className="admin-input">
+                  <option value="">Not specified</option>
+                  {regions.map((region) => (
+                    <option key={region.code} value={region.code}>{region.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="tester-country">Country *</label>
+                <input id="tester-country" name="country" required defaultValue={tester.country} className="admin-input" />
+              </div>
+              <div>
+                <label className="admin-label" htmlFor="tester-city">City *</label>
+                <input id="tester-city" name="city" required defaultValue={tester.city} className="admin-input" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="admin-label" htmlFor="tester-event">Event</label>
+                <select id="tester-event" name="event_id" defaultValue={tester.event_id ?? ""} className="admin-input">
+                  <option value="">Not specified</option>
+                  {events.map((event) => (
+                    <option key={event.id} value={event.id}>{event.title} - {event.city}, {event.country}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="admin-label">Brands tested *</span>
+                <div className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {brands.map((brand) => (
+                    <label key={brand.id} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-500 text-navy hover:bg-ice">
+                      <input
+                        type="checkbox"
+                        name="brand_ids"
+                        value={brand.id}
+                        defaultChecked={(tester.brand_ids ?? []).includes(brand.id)}
+                        className="h-4 w-4 accent-[#285fbf]"
+                      />
+                      {brand.name}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted sm:col-span-2">
+                <input
+                  type="checkbox"
+                  name="consent_marketing"
+                  value="yes"
+                  defaultChecked={tester.consent_marketing}
+                  className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
+                />
+                <span>Marketing consent given</span>
+              </label>
+            </div>
+            <button type="submit" className="btn btn-primary btn-sm mt-5">
+              <Save size={15} /> Save tester
+            </button>
+          </form>
 
           <ContactEmails messages={emails} composeHref={`/admin/emails/new?contact=tester:${tester.id}`} />
 
@@ -100,7 +184,10 @@ export default async function AdminTesterDetailPage({
             <h2 className="font-display text-xl font-800 uppercase text-navy">Record info</h2>
             <dl className="mt-3 space-y-2 text-xs">
               <div><dt className="font-700 text-muted">Tester ID</dt><dd className="break-all font-mono text-navy">{tester.id}</dd></div>
+              <div><dt className="font-700 text-muted">Current event</dt><dd className="text-navy">{eventTitle || "Not specified"}</dd></div>
               <div><dt className="font-700 text-muted">Marketing consent</dt><dd className="text-navy">{tester.consent_marketing ? "Yes" : "No"}</dd></div>
+              {tester.consent_at && <div><dt className="font-700 text-muted">Consent at</dt><dd className="text-navy">{formatDateTime(tester.consent_at)}</dd></div>}
+              <div><dt className="font-700 text-muted">Language</dt><dd className="text-navy">{tester.locale ?? "en"}</dd></div>
               <div><dt className="font-700 text-muted">Created</dt><dd className="text-navy">{formatDateTime(tester.created_at)}</dd></div>
             </dl>
           </section>
