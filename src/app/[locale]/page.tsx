@@ -47,7 +47,6 @@ export default async function HomePage({
     question: t(`faq.q${index}`),
     answer: t(`faq.a${index}`),
   }));
-  const playerBenefits = [1, 2, 3, 4].map((index) => t(`home.players.benefit${index}`));
   const destinations = [
     {
       title: t("home.destination.ppa"),
@@ -204,7 +203,7 @@ export default async function HomePage({
             {
               "@type": "HowTo",
               name: t("home.concept.title"),
-              description: t("home.players.text"),
+              description: t("home.concept.subtitle"),
               step: steps.map((step) => ({
                 "@type": "HowToStep",
                 position: Number(step.number),
@@ -227,7 +226,7 @@ export default async function HomePage({
             fill
             priority
             sizes="100vw"
-            className="-z-20 object-cover object-center"
+            className="-z-20 h-full w-full object-cover object-[50%_center]"
           />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/15" />
           <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-40">
@@ -243,12 +242,9 @@ export default async function HomePage({
                 </p>
 
                 <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
-                  <a href="#schedule" className="btn btn-primary">
+                  <a href="#schedule" className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(249,214,72,0.85)] hover:bg-[#f1cc3c]">
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
-                  </a>
-                  <a href={`${localePath(locale, "/brands")}#contact`} className="btn btn-outline-white">
-                    {t("home.hero.ctaBrands")}
                   </a>
                 </div>
 
@@ -269,6 +265,9 @@ export default async function HomePage({
               <h2 className="display-section mt-3 max-w-3xl text-4xl text-navy sm:text-5xl">
                 {t("home.concept.title")}
               </h2>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">
+                {t("home.concept.subtitle")}
+              </p>
             </div>
 
             <StepsSlider steps={steps} />
@@ -278,46 +277,20 @@ export default async function HomePage({
           </div>
         </section>
 
-        {/* FOR PLAYERS */}
-        <section id="for-players" className="section bg-ice">
-          <div className="container-page grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-6">
-              <span className="eyebrow">{t("home.players.eyebrow")}</span>
-              <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                {t("home.players.title")}
+        {/* SCHEDULE */}
+        <section id="schedule" className="section bg-white">
+          <div className="container-page">
+            <div className="max-w-2xl">
+              <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
+              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+                {t("home.schedule.title")}
               </h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-                {t("home.players.text")}
+              <p className="mt-3 text-base leading-relaxed text-muted">
+                {t("home.schedule.text")}
               </p>
-
-              <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-                {playerBenefits.map((benefit) => (
-                  <li
-                    key={benefit}
-                    className="flex items-center gap-2.5 text-sm font-600 text-navy"
-                  >
-                    <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
-
-              <a href="#schedule" className="btn btn-primary mt-7">
-                {t("home.players.cta")}
-                <ArrowRight size={18} />
-              </a>
             </div>
-
-            <div className="relative lg:col-span-6">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
-                <Image
-                  src="/images/hero-home.webp"
-                  alt={t("home.hero.heroAlt")}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-[65%_center]"
-                />
-              </div>
+            <div className="mt-8">
+              <ScheduleSection events={events} />
             </div>
           </div>
         </section>
@@ -421,24 +394,6 @@ export default async function HomePage({
               <p className="mt-16 max-w-xl text-xs leading-relaxed text-muted">
                 {t("home.brands.disclaimer")}
               </p>
-            </div>
-          </div>
-        </section>
-
-        {/* SCHEDULE */}
-        <section id="schedule" className="section bg-ice">
-          <div className="container-page">
-            <div className="max-w-2xl">
-              <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                {t("home.schedule.title")}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-muted">
-                {t("home.schedule.text")}
-              </p>
-            </div>
-            <div className="mt-8">
-              <ScheduleSection events={events} />
             </div>
           </div>
         </section>

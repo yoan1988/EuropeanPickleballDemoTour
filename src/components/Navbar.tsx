@@ -14,7 +14,6 @@ import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings"
 const linkDefs = [
   { key: "nav.home", href: "#home" },
   { key: "nav.concept", href: "#concept" },
-  { key: "nav.players", href: "#for-players" },
   { key: "nav.brands", href: "/brands" },
   { key: "nav.clubs", href: "/clubs" },
   { key: "nav.schedule", href: "#schedule" },

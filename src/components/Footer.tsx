@@ -25,7 +25,6 @@ export default async function Footer({
   const playerLinks = [
     { label: t("nav.home"), href: `${home}/#home` },
     { label: t("nav.concept"), href: `${home}/#concept` },
-    { label: t("nav.players"), href: `${home}/#for-players` },
     { label: t("nav.schedule"), href: `${home}/#schedule` },
     { label: t("nav.contact"), href: `${home}/#contact` },
   ];
