@@ -167,6 +167,26 @@ export default async function HomePage({
                   addressCountry: event.country,
                 },
               },
+              organizer: {
+                "@type": "Organization",
+                "@id": `${SITE_URL}/#organization`,
+                name: "Pickleball Demo Tour",
+                url: SITE_URL,
+                logo: `${SITE_URL}/images/logo-pickleball-demo-tour.webp`,
+              },
+              performer: {
+                "@type": "PerformingGroup",
+                name: "Pickleball Demo Tour",
+                url: SITE_URL,
+              },
+              offers: {
+                "@type": "Offer",
+                price: 0,
+                priceCurrency: "EUR",
+                availability: "https://schema.org/InStock",
+                url: `${SITE_URL}/${locale}#schedule`,
+                validFrom: new Date().toISOString().slice(0, 10),
+              },
             })),
           }}
         />
