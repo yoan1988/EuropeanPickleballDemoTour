@@ -288,6 +288,9 @@ export default function BrandProductForm({
         <h2 className="font-display text-xl font-800 uppercase text-navy">
           Product link
         </h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          If applicable, enter the product link to your regional partner website, exclusive retailer or local brand website for the relevant country. If you don&apos;t have a specific partnership or retailer to promote, use your main website (e.g. yourbrand.com/productX). This link will be shared with players during the event so they can purchase the paddle directly from your selected website.
+        </p>
         <div className="mt-4">
           <label className="admin-label" htmlFor="product-url">
             Product page URL (optional)

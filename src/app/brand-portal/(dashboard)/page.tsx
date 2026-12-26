@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Receipt } from "lucide-react";
 import BrandProfileForm from "@/components/brand/BrandProfileForm";
+import BrandBillingForm from "@/components/brand/BrandBillingForm";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireBrand } from "@/lib/brand-auth";
 import { getPendingSubmissions } from "@/lib/brand-portal";
 import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
@@ -49,6 +52,17 @@ export default async function BrandPortalProfilePage({
         items={rejected.profile}
         actionNote="Update your brand page below and submit it again for admin approval."
       />
+      <div id="brand-billing-information">
+        <CollapsibleCard
+          title="Invoicing information"
+          description="Legal and billing details used on your quotes and invoices."
+          icon={Receipt}
+          openLabel="Edit invoicing information"
+          closeLabel="Close invoicing information"
+        >
+          <BrandBillingForm brand={brand} />
+        </CollapsibleCard>
+      </div>
       <BrandProfileForm brand={brand} pendingProfile={pendingProfile} />
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">

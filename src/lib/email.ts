@@ -513,6 +513,57 @@ export async function sendStaffEventProposalStatus({
   });
 }
 
+export async function sendAdminBrandBillingUpdated({
+  recipient,
+  brandName,
+  brandId,
+  legalName,
+  vatNumber,
+  billingAddress,
+  billingCity,
+  billingPostalCode,
+  billingCountry,
+  registrationNumber,
+  billingContactName,
+  billingEmail,
+  updatedByEmail,
+}: {
+  recipient: string;
+  brandName: string;
+  brandId: string;
+  legalName: string;
+  vatNumber?: string | null;
+  billingAddress: string;
+  billingCity: string;
+  billingPostalCode?: string | null;
+  billingCountry: string;
+  registrationNumber?: string | null;
+  billingContactName?: string | null;
+  billingEmail?: string | null;
+  updatedByEmail?: string | null;
+}): Promise<MailResult> {
+  const content = `${rows([
+    ["Brand", brandName],
+    ["Updated by", updatedByEmail],
+    ["Legal entity name", legalName],
+    ["VAT / tax number", vatNumber],
+    ["Billing address", billingAddress],
+    ["Billing city", billingCity],
+    ["Postal code", billingPostalCode],
+    ["Billing country", billingCountry],
+    ["Registration number", registrationNumber],
+    ["Billing contact name", billingContactName],
+    ["Billing email", billingEmail],
+  ])}${button("Open brand in admin", `${SITE_URL}/admin/brands/${brandId}`)}`;
+  return sendMail({
+    to: recipient,
+    replyTo: billingEmail || undefined,
+    subject: `Brand invoicing information updated — ${brandName}`,
+    html: layout({ title: "Brand invoicing information updated", content }),
+    contact: { source: "brand", id: brandId },
+  });
+}
+
 export async function sendAdminBrandPortalCreated({
   brandName,
   brandId,

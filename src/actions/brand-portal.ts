@@ -9,11 +9,12 @@ import { uploadImage } from "@/lib/uploads";
 import { getSettings } from "@/lib/data";
 import { getLanguages } from "@/lib/i18n";
 import {
+  sendAdminBrandBillingUpdated,
   sendAdminNewSubmission,
   sendEventRequestConfirmation,
   sendSubmissionReceived,
 } from "@/lib/email";
-import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
+import { isEmail, isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import { SPEC_FIELDS } from "@/lib/specs";
 import {
   normalizeFeatureListHtml,
@@ -102,6 +103,85 @@ async function uploadOptionalImage(
     return { url: upload.url ?? null };
   }
   return {};
+}
+
+export async function updateBrandInvoicing(
+  _prevState: BrandPortalState,
+  formData: FormData,
+): Promise<BrandPortalState> {
+  const { brand } = await requireBrand();
+  const legalName = value(formData, "legal_name");
+  const vatNumber = value(formData, "vat_number");
+  const billingAddress = value(formData, "billing_address");
+  const billingCity = value(formData, "billing_city");
+  const billingPostalCode = value(formData, "billing_postal_code");
+  const billingCountry = value(formData, "billing_country");
+  const registrationNumber = value(formData, "registration_number");
+  const billingContactName = value(formData, "billing_contact_name");
+  const billingEmail = value(formData, "billing_email").toLowerCase();
+
+  const fieldErrors: Record<string, string> = {};
+  if (legalName.length < 2) fieldErrors.legal_name = "Legal entity name is required for invoicing.";
+  if (billingAddress.length < 2) fieldErrors.billing_address = "Billing address is required for invoicing.";
+  if (billingCity.length < 2) fieldErrors.billing_city = "Billing city is required for invoicing.";
+  if (billingCountry.length < 2) fieldErrors.billing_country = "Billing country is required for invoicing.";
+  if (billingEmail && !isEmail(billingEmail)) fieldErrors.billing_email = "Enter a valid billing email.";
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors };
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("brands")
+    .update({
+      legal_name: legalName.slice(0, 200),
+      vat_number: vatNumber ? vatNumber.slice(0, 80) : null,
+      billing_address: billingAddress.slice(0, 300),
+      billing_city: billingCity.slice(0, 120),
+      billing_postal_code: billingPostalCode ? billingPostalCode.slice(0, 40) : null,
+      billing_country: billingCountry.slice(0, 120),
+      registration_number: registrationNumber ? registrationNumber.slice(0, 80) : null,
+      billing_contact_name: billingContactName ? billingContactName.slice(0, 160) : null,
+      billing_email: billingEmail || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", brand.id);
+  if (error) {
+    console.error("Failed to update brand invoicing information:", error.message);
+    return { error: "Could not save invoicing information. Please try again." };
+  }
+
+  try {
+    const settings = await getSettings();
+    const recipient = settings.notificationEmail || settings.contactEmail;
+    if (recipient) {
+      await sendAdminBrandBillingUpdated({
+        recipient,
+        brandName: brand.name,
+        brandId: brand.id,
+        legalName,
+        vatNumber,
+        billingAddress,
+        billingCity,
+        billingPostalCode,
+        billingCountry,
+        registrationNumber,
+        billingContactName,
+        billingEmail,
+        updatedByEmail: brand.contact_email ?? null,
+      });
+    }
+  } catch (error) {
+    console.error("Brand billing update email error:", error);
+  }
+
+  revalidatePath("/brand-portal");
+  revalidatePath("/brand-portal", "layout");
+  revalidatePath(`/admin/brands/${brand.id}`);
+  revalidatePath("/admin/brands");
+  revalidatePath("/admin/invoices");
+  revalidatePath("/admin", "layout");
+  return { success: true, message: "Invoicing information saved." };
 }
 
 export async function submitBrandProfile(
