@@ -38,10 +38,17 @@ export default async function CareerPage({
           <div className="max-w-3xl">
             <p className="font-display text-xs font-700 uppercase tracking-[0.18em] text-brand">Join the tour</p>
             <h1 className="mt-2 font-display text-4xl font-800 uppercase leading-tight text-navy sm:text-5xl">Career</h1>
-            <p className="mt-4 text-base leading-relaxed text-muted">
-              Help us bring paddle demo events to players, clubs and brands across Europe and beyond.
-              Explore our open positions and submit your application below.
-            </p>
+            <div className="mt-4 space-y-4 text-base leading-relaxed text-muted">
+              <p>
+                We bring the best paddles from leading international brands directly to pickleball communities, giving players the opportunity to test them on the court at clubs and tournaments.
+              </p>
+              <p>
+                We&apos;re expanding our global network of demo events across continents and countries, and we&apos;re looking for people to join us and make it happen.
+              </p>
+              <p>
+                Explore our opportunities and apply below.
+              </p>
+            </div>
           </div>
           <div className="mt-10">
             <CareerOffers offers={offers} />
