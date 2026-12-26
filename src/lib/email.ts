@@ -20,18 +20,28 @@ function escapeHtml(value: string): string {
 
 const getEmailMessages = cache(async (locale: string): Promise<Messages> => {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("ui_translations")
-    .select("key, locale, value")
-    .like("key", "email.%")
-    .in("locale", Array.from(new Set(["en", locale])));
-  if (error) {
-    console.error("Failed to load email translations:", error.message);
-    return {};
+  const locales = Array.from(new Set(["en", locale]));
+  const rows: { key: string; locale: string; value: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin
+      .from("ui_translations")
+      .select("key, locale, value")
+      .like("key", "email.%")
+      .in("locale", locales)
+      .order("key", { ascending: true })
+      .order("locale", { ascending: true })
+      .range(from, from + 999);
+    if (error) {
+      console.error("Failed to load email translations:", error.message);
+      return {};
+    }
+    const chunk = (data ?? []) as { key: string; locale: string; value: string }[];
+    rows.push(...chunk);
+    if (chunk.length < 1000) break;
   }
   const messages: Messages = {};
-  for (const row of data ?? []) if (row.locale === "en") messages[row.key] = row.value;
-  for (const row of data ?? []) if (row.locale === locale) messages[row.key] = row.value;
+  for (const row of rows) if (row.locale === "en") messages[row.key] = row.value;
+  for (const row of rows) if (row.locale === locale) messages[row.key] = row.value;
   return messages;
 });
 

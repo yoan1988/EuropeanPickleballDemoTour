@@ -53,19 +53,29 @@ export async function getLocaleFromRequest(): Promise<string> {
 
 export const getUiMessages = cache(async (locale: string): Promise<Messages> => {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("ui_translations")
-    .select("key, locale, value")
-    .in("locale", Array.from(new Set([FALLBACK_LOCALE, locale])));
-  if (error) {
-    console.error("Failed to load UI translations:", error.message);
-    return {};
+  const locales = Array.from(new Set([FALLBACK_LOCALE, locale]));
+  const rows: { key: string; locale: string; value: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin
+      .from("ui_translations")
+      .select("key, locale, value")
+      .in("locale", locales)
+      .order("key", { ascending: true })
+      .order("locale", { ascending: true })
+      .range(from, from + 999);
+    if (error) {
+      console.error("Failed to load UI translations:", error.message);
+      return {};
+    }
+    const chunk = (data ?? []) as { key: string; locale: string; value: string }[];
+    rows.push(...chunk);
+    if (chunk.length < 1000) break;
   }
   const messages: Messages = {};
-  for (const row of data ?? []) {
+  for (const row of rows) {
     if (row.locale === FALLBACK_LOCALE) messages[row.key] = row.value;
   }
-  for (const row of data ?? []) {
+  for (const row of rows) {
     if (row.locale === locale) messages[row.key] = row.value;
   }
   return messages;
@@ -93,16 +103,26 @@ export async function getI18n(locale: string) {
 
 export const getContentTranslations = cache(async (locale: string) => {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("content_translations")
-    .select("entity_type, entity_id, field, value")
-    .eq("locale", locale);
-  if (error) {
-    console.error("Failed to load content translations:", error.message);
-    return new Map<string, string>();
+  const rows: { entity_type: string; entity_id: string; field: string; value: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin
+      .from("content_translations")
+      .select("entity_type, entity_id, field, value")
+      .eq("locale", locale)
+      .order("entity_type", { ascending: true })
+      .order("entity_id", { ascending: true })
+      .order("field", { ascending: true })
+      .range(from, from + 999);
+    if (error) {
+      console.error("Failed to load content translations:", error.message);
+      return new Map<string, string>();
+    }
+    const chunk = (data ?? []) as { entity_type: string; entity_id: string; field: string; value: string }[];
+    rows.push(...chunk);
+    if (chunk.length < 1000) break;
   }
   const map = new Map<string, string>();
-  for (const row of data ?? []) {
+  for (const row of rows) {
     map.set(`${row.entity_type}:${row.entity_id}:${row.field}`, row.value);
   }
   return map;
