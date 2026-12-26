@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, ChevronDown, ExternalLink, MessageSquare, Plus } from "lucide-react";
+import { CalendarCheck, ExternalLink, MessageSquare, Plus, SlidersHorizontal, UserRound } from "lucide-react";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getPipelineEnquiries,
@@ -288,14 +289,14 @@ export default async function AdminPipelinePage({
       {pick("restored") && <AdminAlert tone="success">Enquiry restored to Done.</AdminAlert>}
       {pick("note_error") && <AdminAlert tone="error">{NOTE_ERRORS[pick("note_error")] ?? "Could not save the internal note."}</AdminAlert>}
 
-      <details className="rounded-2xl border border-line bg-white shadow-soft">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
-            <Plus size={17} /> New internal note
-          </span>
-          <span className="text-xs font-600 uppercase tracking-[0.08em] text-muted">Admin ↔ Staff</span>
-        </summary>
-        <form action={createNoteThread} className="grid gap-4 border-t border-line p-5 sm:grid-cols-2">
+      <CollapsibleCard
+        title="New internal note"
+        description="Admin ↔ Staff internal note thread"
+        icon={Plus}
+        openLabel="Add note"
+        closeLabel="Close note"
+      >
+        <form action={createNoteThread} className="grid gap-4 sm:grid-cols-2">
           {context.role === "admin" ? (
             <div>
               <label className="admin-label" htmlFor="note-recipient">To staff member *</label>
@@ -324,25 +325,25 @@ export default async function AdminPipelinePage({
             <button type="submit" className="btn btn-primary btn-sm">Add note to pipeline</button>
           </div>
         </form>
-      </details>
+      </CollapsibleCard>
 
-      <details open={detailsOpen} className="group rounded-2xl border border-line bg-white shadow-soft">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
-            Filters
-            {activeFilterCount > 0 && (
-              <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">{activeFilterCount}</span>
-            )}
-          </span>
-          <span className="inline-flex items-center gap-2 text-xs font-600 uppercase tracking-[0.08em] text-muted">
-            {detailsOpen ? "Hide filters" : "Show filters"}
-            <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
-          </span>
-        </summary>
-        <div className="border-t border-line p-5">
-          <AdminFilters fields={filterFields} />
-        </div>
-      </details>
+      <CollapsibleCard
+        title="Filters"
+        description="Filter pipeline by type, owner, region, country, next action and created date."
+        icon={SlidersHorizontal}
+        defaultOpen={detailsOpen}
+        openLabel="Show filters"
+        closeLabel="Hide filters"
+        badge={
+          activeFilterCount > 0 ? (
+            <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white group-open:bg-white/20">
+              {activeFilterCount}
+            </span>
+          ) : undefined
+        }
+      >
+        <AdminFilters fields={filterFields} />
+      </CollapsibleCard>
 
       {unreadOnly && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -434,9 +435,15 @@ export default async function AdminPipelinePage({
                           {enquiry.contact_name}
                         </Link>
                         {enquiry.organization && <p className="mt-0.5 text-xs text-muted">{enquiry.organization}</p>}
-                        <details className="mt-1.5 text-xs">
-                          <summary className="cursor-pointer font-600 text-muted hover:text-navy">Contact details</summary>
-                          <div className="mt-1 space-y-0.5 text-muted">
+                        <div className="mt-2">
+                          <CollapsibleCard
+                            title="Contact details"
+                            icon={UserRound}
+                            compact
+                            openLabel="Show"
+                            closeLabel="Hide"
+                          >
+                          <div className="space-y-0.5 text-xs text-muted">
                             {enquiry.role_title && <p>Role: {enquiry.role_title}</p>}
                             <p className="truncate">{enquiry.email}</p>
                             {enquiry.phone && <p>Phone: {enquiry.phone}</p>}
@@ -451,7 +458,8 @@ export default async function AdminPipelinePage({
                               <p className="font-600 text-navy">Participants: {enquiry.estimated_participants >= 100 ? "100+" : enquiry.estimated_participants}</p>
                             )}
                           </div>
-                        </details>
+                          </CollapsibleCard>
+                        </div>
 
                         <form action={updateEnquiryNextAction} className="mt-3 rounded-lg border border-line bg-ice/60 p-2.5">
                           <input type="hidden" name="id" value={enquiry.id} />

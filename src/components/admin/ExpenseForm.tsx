@@ -13,6 +13,7 @@ import {
   type ExpenseType,
 } from "@/lib/accounting";
 import AdminAlert from "@/components/admin/AdminAlert";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 
 const initial: ExpenseFormState = {};
 const initialDirectCategory: ExpenseCategory = "local_transport";
@@ -33,17 +34,20 @@ export default function ExpenseForm({
   const needsJustification = category === "accommodation" || category === "other_event";
 
   return (
-    <form action={action} encType="multipart/form-data" className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+    <CollapsibleCard
+      title="Add expense"
+      description={
+        isStaff
+          ? "Add only direct event expenses for events you manage. A receipt is required for every expense."
+          : "Add a deductible direct event expense or a non-deductible company expense. A receipt is required for every expense."
+      }
+      icon={Plus}
+      openLabel="Open form"
+      closeLabel="Close form"
+    >
+    <form action={action} encType="multipart/form-data" className="space-y-4">
       {state.success && <AdminAlert tone="success">{state.message}</AdminAlert>}
       {state.error && <AdminAlert tone="error">{state.error}</AdminAlert>}
-      <div>
-        <h2 className="font-display text-xl font-800 uppercase text-navy">Add expense</h2>
-        <p className="mt-1 text-sm text-muted">
-          {isStaff
-            ? "Add only direct event expenses for events you manage. A receipt is required for every expense."
-            : "Add a deductible direct event expense or a non-deductible company expense. A receipt is required for every expense."}
-        </p>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {!isStaff && (
           <div className="sm:col-span-2">
@@ -163,5 +167,6 @@ export default function ExpenseForm({
         {pending ? "Saving…" : "Add expense"}
       </button>
     </form>
+    </CollapsibleCard>
   );
 }

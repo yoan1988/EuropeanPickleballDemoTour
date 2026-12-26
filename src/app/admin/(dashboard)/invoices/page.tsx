@@ -6,7 +6,9 @@ import {
   Download,
   FileText,
   Receipt,
+  SlidersHorizontal,
 } from "lucide-react";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import InvoicePaidCheckbox from "@/components/admin/InvoicePaidCheckbox";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { generateInvoiceDocument, sendInvoiceDocument } from "@/actions/admin-invoicing";
@@ -235,25 +237,26 @@ export default async function AdminInvoicesPage({
         </div>
       )}
 
-      <details className="rounded-2xl border border-line bg-white shadow-soft">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
-            Filters
-            {(q || currentStatus !== "all") && (
-              <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">
-                {(q ? 1 : 0) + (currentStatus !== "all" ? 1 : 0)}
-              </span>
-            )}
-          </span>
-          <span className="text-xs font-600 uppercase tracking-[0.08em] text-muted">Show / hide filters</span>
-        </summary>
-        <div className="border-t border-line p-5">
-          <AdminFilters fields={filterFields} />
-          <p className="mt-3 text-xs text-muted">
-            {tab === "invoices" ? filteredInvoices.length : filteredRequests.length} result(s)
-          </p>
-        </div>
-      </details>
+      <CollapsibleCard
+        title="Filters"
+        description="Search and filter invoices or event selections."
+        icon={SlidersHorizontal}
+        defaultOpen={Boolean(q || currentStatus !== "all")}
+        openLabel="Show filters"
+        closeLabel="Hide filters"
+        badge={
+          q || currentStatus !== "all" ? (
+            <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white group-open:bg-white/20">
+              {(q ? 1 : 0) + (currentStatus !== "all" ? 1 : 0)}
+            </span>
+          ) : undefined
+        }
+      >
+        <AdminFilters fields={filterFields} />
+        <p className="mt-3 text-xs text-muted">
+          {tab === "invoices" ? filteredInvoices.length : filteredRequests.length} result(s)
+        </p>
+      </CollapsibleCard>
 
       {tab === "invoices" ? (
         filteredInvoices.length === 0 ? (

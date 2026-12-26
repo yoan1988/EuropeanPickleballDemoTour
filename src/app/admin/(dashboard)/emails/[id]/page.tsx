@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ExternalLink, Link2, Trash2, UserPlus } from "lucide-react";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getComposeContacts,
@@ -334,8 +335,7 @@ export default async function AdminEmailDetailPage({
                 </p>
                 {!message.contact_id && (
                   <>
-                    <details className="rounded-xl border border-line p-3">
-                      <summary className="cursor-pointer text-sm font-700 text-navy">Attach to existing contact</summary>
+                    <CollapsibleCard title="Attach to existing contact" icon={Link2} compact openLabel="Attach" closeLabel="Close">
                       {attachableContacts.length === 0 ? (
                         <p className="mt-3 text-xs text-muted">No contacts are available in your scope.</p>
                       ) : (
@@ -354,10 +354,9 @@ export default async function AdminEmailDetailPage({
                           <button type="submit" className="btn btn-primary btn-sm">Attach contact</button>
                         </form>
                       )}
-                    </details>
-                    <details className="rounded-xl border border-line p-3">
-                      <summary className="cursor-pointer text-sm font-700 text-navy">Create new contact</summary>
-                      <form action={createContactFromEmail} className="mt-3 space-y-3">
+                    </CollapsibleCard>
+                    <CollapsibleCard title="Create new contact" icon={UserPlus} compact openLabel="Create" closeLabel="Close">
+                      <form action={createContactFromEmail} className="space-y-3">
                         <input type="hidden" name="email_id" value={message.id} />
                         <ContactFields
                           variant="email"
@@ -379,7 +378,7 @@ export default async function AdminEmailDetailPage({
                         </p>
                         <button type="submit" className="btn btn-primary btn-sm">Create contact &amp; attach</button>
                       </form>
-                    </details>
+                    </CollapsibleCard>
                   </>
                 )}
               </div>

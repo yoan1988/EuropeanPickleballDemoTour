@@ -81,6 +81,7 @@ export interface ExpenseEventSummary {
   title: string;
   country: string;
   city: string;
+  region?: string | null;
   start_date: string;
   manager_staff_id: string | null;
 }
@@ -136,7 +137,7 @@ export async function getManagedEvents(staffId: string): Promise<ExpenseEventSum
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("events")
-    .select("id, title, country, city, start_date, manager_staff_id")
+    .select("id, title, country, city, region, start_date, manager_staff_id")
     .eq("manager_staff_id", staffId)
     .order("start_date", { ascending: false });
   if (error) {
@@ -150,7 +151,7 @@ export async function getAllEventsForExpenses(): Promise<ExpenseEventSummary[]> 
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("events")
-    .select("id, title, country, city, start_date, manager_staff_id")
+    .select("id, title, country, city, region, start_date, manager_staff_id")
     .order("start_date", { ascending: false });
   if (error) {
     console.error("Failed to load events for expenses:", error.message);
@@ -163,7 +164,7 @@ export async function getScopedExpenses(context: AdminContext): Promise<ExpenseR
   const admin = createAdminClient();
   let query = admin
     .from("expenses")
-    .select("*, events(id, title, country, city, start_date, manager_staff_id), expense_attachments(*)")
+    .select("*, events(id, title, country, city, region, start_date, manager_staff_id), expense_attachments(*)")
     .order("expense_date", { ascending: false })
     .order("created_at", { ascending: false });
   if (context.role === "staff") {
@@ -196,7 +197,7 @@ export async function getScopedExpense(
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("expenses")
-    .select("*, events(id, title, country, city, start_date, manager_staff_id), expense_attachments(*)")
+    .select("*, events(id, title, country, city, region, start_date, manager_staff_id), expense_attachments(*)")
     .eq("id", id)
     .maybeSingle();
   if (error || !data) return null;
@@ -224,7 +225,7 @@ export async function getExpenseAttachmentForDownload(
   const row = attachment as ExpenseAttachmentRow;
   const { data: expense } = await admin
     .from("expenses")
-    .select("*, events(id, title, country, city, start_date, manager_staff_id)")
+    .select("*, events(id, title, country, city, region, start_date, manager_staff_id)")
     .eq("id", row.expense_id)
     .maybeSingle();
   if (!expense) return null;

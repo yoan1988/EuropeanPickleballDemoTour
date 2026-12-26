@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
-  Minus,
-  Plus,
   RotateCcw,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import BentoEventCard from "@/components/BentoEventCard";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requestEventParticipation, saveBrandScheduleFilters } from "@/actions/brand-portal";
 import { useI18n } from "@/components/I18nProvider";
 import { formatMonthKey } from "@/lib/format";
@@ -44,7 +44,6 @@ export default function BrandScheduleEvents({
     savedFilters?.country && events.some((event) => event.country === savedFilters.country)
       ? savedFilters.country
       : "all";
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [category, setCategory] = useState<CategoryFilter>(savedCategory);
   const [month, setMonth] = useState("all");
   const [region, setRegion] = useState(savedRegion);
@@ -156,33 +155,27 @@ export default function BrandScheduleEvents({
 
   return (
     <div>
-      <div className="flex items-center justify-end gap-3">
-        {savedNotice && (
+      {savedNotice && (
+        <div className="mb-2 flex justify-end">
           <span className="text-xs font-600 text-brand">{t("brandPortal.filtersSaved")}</span>
-        )}
-        <button
-          type="button"
-          onClick={() => setFiltersOpen((value) => !value)}
-          aria-expanded={filtersOpen}
-          aria-controls="brand-schedule-filters"
-          className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:border-brand/40"
-        >
-          Filters
-          <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ${
-              filtersOpen ? "" : "pulse-plus"
-            }`}
-          >
-            {filtersOpen ? <Minus size={14} /> : <Plus size={14} />}
-          </span>
-        </button>
-      </div>
-
-      {filtersOpen && (
-        <div
-          id="brand-schedule-filters"
-          className="mt-3 rounded-xl border border-line bg-white p-4"
-        >
+        </div>
+      )}
+      <CollapsibleCard
+        title="Filters"
+        description="Filter events by type, month, region and country."
+        icon={SlidersHorizontal}
+        defaultOpen={hasFilters || hasSavedFilters}
+        openLabel="Show filters"
+        closeLabel="Hide filters"
+        badge={
+          hasFilters ? (
+            <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white group-open:bg-white/20">
+              {[category !== "all", month !== "all", region !== "all", country !== "all"].filter(Boolean).length}
+            </span>
+          ) : undefined
+        }
+      >
+        <div id="brand-schedule-filters">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div
               className="flex flex-wrap items-center gap-2"
@@ -309,7 +302,7 @@ export default function BrandScheduleEvents({
             </div>
           </div>
         </div>
-      )}
+      </CollapsibleCard>
 
       {hasSavedFilters && (
         <div className="mt-4 flex flex-wrap items-center gap-2">

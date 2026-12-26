@@ -2,52 +2,39 @@ import { NextResponse } from "next/server";
 import JSZip from "jszip";
 import { getCurrentAdminContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { EXPENSE_CATEGORY_LABELS, EXPENSE_STATUS_LABELS, EXPENSE_TYPE_LABELS, expenseEvent, type ExpenseCategory, type ExpenseRow, type ExpenseStatus } from "@/lib/accounting";
+import {
+  EXPENSE_CATEGORY_LABELS,
+  EXPENSE_STATUS_LABELS,
+  EXPENSE_TYPE_LABELS,
+  expenseEvent,
+  getScopedExpenses,
+  type ExpenseCategory,
+  type ExpenseStatus,
+} from "@/lib/accounting";
 import { EXPENSE_RECEIPT_BUCKET } from "@/lib/expense-receipts";
 import { csvCell } from "@/lib/csv";
+import {
+  expenseFiltersFromURLSearchParams,
+  expenseFiltersToQuery,
+  filterExpenses,
+} from "@/lib/accounting-filters";
 
 export const dynamic = "force-dynamic";
 
-function slug(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "export";
-}
-
 export async function GET(request: Request) {
   const context = await getCurrentAdminContext();
-  if (!context || context.role !== "admin") {
-    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  if (!context) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const url = new URL(request.url);
-  const scope = url.searchParams.get("scope") ?? "";
-  const value = (url.searchParams.get("value") ?? "").trim();
-  if (!["event", "country", "month"].includes(scope) || !value) {
-    return NextResponse.json({ error: "Invalid export scope." }, { status: 400 });
-  }
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("expenses")
-    .select("*, events(id, title, country, city, start_date, manager_staff_id), expense_attachments(*)")
-    .order("expense_date", { ascending: true });
-  if (error) return NextResponse.json({ error: "Could not load expenses." }, { status: 500 });
-  let rows = (data ?? []) as ExpenseRow[];
-  if (scope === "event") {
-    rows = rows.filter((expense) => expense.event_id === value);
-  } else if (scope === "country") {
-    rows = rows.filter((expense) => {
-      const event = expenseEvent(expense);
-      const country = event?.country ?? expense.country ?? "";
-      return country.toLowerCase() === value.toLowerCase();
-    });
-  } else {
-    if (!/^\d{4}-\d{2}$/.test(value)) {
-      return NextResponse.json({ error: "Month must use YYYY-MM." }, { status: 400 });
-    }
-    rows = rows.filter((expense) => expense.expense_date.slice(0, 7) === value);
-  }
+  const filters = expenseFiltersFromURLSearchParams(url.searchParams);
+  const scopedExpenses = await getScopedExpenses(context);
+  const rows = filterExpenses(scopedExpenses, filters);
 
+  const admin = createAdminClient();
   const zip = new JSZip();
   const manifest = [
-    ["expense_id", "date", "event", "country", "expense_type", "category", "vendor", "description", "amount_eur", "status", "paid_by", "justification", "pre_approved", "created_by", "receipt_files"],
+    ["expense_id", "date", "event", "country", "region", "expense_type", "category", "vendor", "description", "amount_eur", "status", "paid_by", "justification", "pre_approved", "created_by", "receipt_files"],
   ];
   const folder = new JSZip();
   for (const expense of rows) {
@@ -58,7 +45,9 @@ export async function GET(request: Request) {
       if (!attachment.storage_path) continue;
       const path = `receipts/${expense.expense_date}-${expense.category}-${expense.id.slice(0, 8)}/${attachment.filename}`;
       try {
-        const { data: blob, error: downloadError } = await admin.storage.from(EXPENSE_RECEIPT_BUCKET).download(attachment.storage_path);
+        const { data: blob, error: downloadError } = await admin.storage
+          .from(EXPENSE_RECEIPT_BUCKET)
+          .download(attachment.storage_path);
         if (downloadError || !blob) {
           files.push(`${attachment.filename} (download failed)`);
           continue;
@@ -72,8 +61,9 @@ export async function GET(request: Request) {
     manifest.push([
       expense.id,
       expense.expense_date,
-      event?.title ?? "General",
+      event?.title ?? "Company",
       event?.country ?? expense.country ?? "",
+      event?.region ?? "",
       EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type,
       EXPENSE_CATEGORY_LABELS[expense.category as ExpenseCategory] ?? expense.category,
       expense.vendor ?? "",
@@ -93,11 +83,13 @@ export async function GET(request: Request) {
     if (!entry.dir) zip.file(name, await entry.async("nodebuffer"));
   }
   const buffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
-  const baseName = scope === "event" ? `event-${value}` : scope === "country" ? `country-${slug(value)}` : `month-${value}`;
+  const date = new Date().toISOString().slice(0, 10);
+  const query = expenseFiltersToQuery(filters);
+  const suffix = query ? `-filtered` : "";
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="${baseName}.zip"`,
+      "Content-Disposition": `attachment; filename="expenses-${date}${suffix}.zip"`,
       "Cache-Control": "no-store",
     },
   });

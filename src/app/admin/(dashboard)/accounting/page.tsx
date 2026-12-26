@@ -21,6 +21,8 @@ import PayoutRulesPanel from "@/components/admin/PayoutRulesPanel";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
+import { getRegions } from "@/lib/regions";
+import { expenseFiltersToQuery, filterExpenses, parseExpenseFilters } from "@/lib/accounting-filters";
 import { isExpenseActionNeeded } from "@/lib/action-highlight";
 import { getEventSettlements } from "@/lib/settlements";
 import { markSettlementPaid, markSettlementReady } from "@/actions/settlements";
@@ -51,7 +53,7 @@ export default async function AdminAccountingPage({
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
   const isAdmin = context.role === "admin";
-  const [expenses, eventsForForm, settlements] = await Promise.all([
+  const [expenses, eventsForForm, settlements, regions] = await Promise.all([
     getScopedExpenses(context),
     isAdmin
       ? getAllEventsForExpenses()
@@ -63,6 +65,7 @@ export default async function AdminAccountingPage({
       : context.staff?.id
         ? getEventSettlements({ managerStaffId: context.staff.id })
         : Promise.resolve([]),
+    getRegions(),
   ]);
 
   const paymentsByEvent = await getEventBrandPayments(eventsForForm.map((event) => event.id));
@@ -70,24 +73,20 @@ export default async function AdminAccountingPage({
     (paymentsByEvent.get(event.id) ?? []).map((payment) => ({ event, payment })),
   );
 
-  const filterEvent = pick("event");
-  const filterCategory = pick("category");
-  const filterStatus = pick("status");
-  const filterType = ["direct_event", "company_non_deductible"].includes(pick("type")) ? pick("type") : "";
-  const filterMonth = pick("month");
-  const filtered = expenses.filter((expense) => {
-    if (filterEvent && expense.event_id !== filterEvent) return false;
-    if (filterType && expense.expense_type !== filterType) return false;
-    if (filterCategory && expense.category !== filterCategory) return false;
-    if (filterStatus === "pending_review") {
-      if (expense.status !== "recorded" && expense.status !== "submitted") return false;
-    } else if (filterStatus && expense.status !== filterStatus) return false;
-    if (filterMonth && !expense.expense_date.startsWith(filterMonth)) return false;
-    return true;
-  });
+  const filters = parseExpenseFilters(params);
+  const filterEvent = filters.event;
+  const filterType = filters.type;
+  const filterCategory = filters.category;
+  const filterStatus = filters.status;
+  const filterRegion = filters.region;
+  const filterCountry = filters.country;
+  const filterMonth = filters.month;
+  const filtered = filterExpenses(expenses, filters);
   const visibleSettlements = filterEvent
     ? settlements.filter((item) => item.event.id === filterEvent)
     : settlements;
+  const exportQuery = expenseFiltersToQuery(filters);
+  const exportHref = `/admin/accounting/export${exportQuery ? `?${exportQuery}` : ""}`;
 
   const totalExpenses = expenses.reduce((sum, item) => sum + item.amount_cents, 0);
   const missingReceipts = expenses.filter((item) => expenseAttachments(item).length === 0);
@@ -98,9 +97,6 @@ export default async function AdminAccountingPage({
     .reduce((sum, item) => sum + item.amount_cents, 0);
 
   const eventById = new Map<string, ExpenseEventSummary>(eventsForForm.map((event) => [event.id, event]));
-  if (isAdmin) {
-    for (const event of await getAllEventsForExpenses()) eventById.set(event.id, event);
-  }
   const countryOptions = Array.from(
     new Set(
       [
@@ -109,6 +105,20 @@ export default async function AdminAccountingPage({
       ].filter(Boolean),
     ),
   ).sort();
+  const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
+  const regionOptions = Array.from(
+    new Set(
+      [
+        ...eventsForForm.map((event) => event.region).filter((value): value is string => Boolean(value)),
+        ...expenses.map((expense) => expenseEvent(expense)?.region).filter((value): value is string => Boolean(value)),
+      ],
+    ),
+  ).sort(
+    (a, b) =>
+      (regions.find((region) => region.code === a)?.sort_order ?? 99) -
+      (regions.find((region) => region.code === b)?.sort_order ?? 99),
+  );
+  const hasActiveFilters = Boolean(filterEvent || filterType || filterCategory || filterStatus || filterRegion || filterCountry || filterMonth);
 
   return (
     <div className="space-y-6">
@@ -117,7 +127,7 @@ export default async function AdminAccountingPage({
           <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Operations</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Accounting</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            Event expenses, receipts, payout calculation and exports. {isAdmin ? "Only admin can approve expenses, mark settlements and export ZIP archives." : "You see expenses and settlements for events you manage."}
+            Event expenses, receipts, payout calculation and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, mark settlements and export ZIP archives." : "You see expenses and settlements for events you manage."}
           </p>
         </div>
         <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
@@ -298,44 +308,14 @@ export default async function AdminAccountingPage({
 
       <ExpenseForm events={eventsForForm} isStaff={!isAdmin} />
 
-      {isAdmin && (
-        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-          <h2 className="font-display text-xl font-800 uppercase text-navy">Export receipts (ZIP)</h2>
-          <p className="mt-1 text-sm text-muted">Each archive contains all available receipt files plus expenses.csv. Missing receipts are flagged in the CSV.</p>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <form method="get" action="/admin/accounting/export" className="rounded-xl border border-line p-4">
-              <input type="hidden" name="scope" value="event" />
-              <label className="admin-label" htmlFor="export-event">Per event</label>
-              <select id="export-event" name="value" required defaultValue="" className="admin-input">
-                <option value="">Select event...</option>
-                {Array.from(eventById.values()).map((event) => (
-                  <option key={event.id} value={event.id}>{event.title}</option>
-                ))}
-              </select>
-              <button type="submit" className="btn btn-secondary btn-sm mt-3"><Download size={14} /> Event ZIP</button>
-            </form>
-            <form method="get" action="/admin/accounting/export" className="rounded-xl border border-line p-4">
-              <input type="hidden" name="scope" value="country" />
-              <label className="admin-label" htmlFor="export-country">Per country</label>
-              <select id="export-country" name="value" required defaultValue="" className="admin-input">
-                <option value="">Select country...</option>
-                {countryOptions.map((country) => <option key={country} value={country}>{country}</option>)}
-              </select>
-              <button type="submit" className="btn btn-secondary btn-sm mt-3"><Download size={14} /> Country ZIP</button>
-            </form>
-            <form method="get" action="/admin/accounting/export" className="rounded-xl border border-line p-4">
-              <input type="hidden" name="scope" value="month" />
-              <label className="admin-label" htmlFor="export-month">Per month (expense date)</label>
-              <input id="export-month" name="value" type="month" required className="admin-input" />
-              <button type="submit" className="btn btn-secondary btn-sm mt-3"><Download size={14} /> Month ZIP</button>
-            </form>
-          </div>
-        </section>
-      )}
-
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-xl font-800 uppercase text-navy">Expenses ({filtered.length})</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-xl font-800 uppercase text-navy">Expenses ({filtered.length})</h2>
+            <Link href={exportHref} className="btn btn-navy btn-sm" download>
+              <Download size={14} /> Export ZIP ({filtered.length})
+            </Link>
+          </div>
           <form method="get" className="flex flex-wrap items-end gap-2">
             <div>
               <label className="admin-label" htmlFor="acc-filter-event">Event</label>
@@ -370,11 +350,27 @@ export default async function AdminAccountingPage({
               </select>
             </div>
             <div>
+              <label className="admin-label" htmlFor="acc-filter-region">Region</label>
+              <select id="acc-filter-region" name="region" defaultValue={filterRegion} className="admin-input h-9">
+                <option value="">All regions</option>
+                {regionOptions.map((code) => (
+                  <option key={code} value={code}>{regionNames[code] ?? code}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="admin-label" htmlFor="acc-filter-country">Country</label>
+              <select id="acc-filter-country" name="country" defaultValue={filterCountry} className="admin-input h-9">
+                <option value="">All countries</option>
+                {countryOptions.map((country) => <option key={country} value={country}>{country}</option>)}
+              </select>
+            </div>
+            <div>
               <label className="admin-label" htmlFor="acc-filter-month">Month</label>
               <input id="acc-filter-month" name="month" type="month" defaultValue={filterMonth} className="admin-input h-9" />
             </div>
             <button type="submit" className="btn btn-secondary btn-sm">Filter</button>
-            {(filterEvent || filterType || filterCategory || filterStatus || filterMonth) && <Link href="/admin/accounting" className="btn btn-secondary btn-sm">Reset</Link>}
+            {hasActiveFilters && <Link href="/admin/accounting" className="btn btn-secondary btn-sm">Reset</Link>}
           </form>
         </div>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, Inbox, Trash2 } from "lucide-react";
+import { ExternalLink, Inbox, SlidersHorizontal, Trash2 } from "lucide-react";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getEnquiriesInbox,
@@ -180,18 +181,24 @@ export default async function AdminEnquiriesPage({
         ))}
       </div>
 
-      <details open={activeFilterCount > 0} className="rounded-2xl border border-line bg-white shadow-soft">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="inline-flex items-center gap-2 font-display text-base font-800 uppercase tracking-[0.06em] text-navy">
-            Filters {activeFilterCount > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">{activeFilterCount}</span>}
-          </span>
-          <span className="text-xs font-600 uppercase tracking-[0.08em] text-muted">Show / hide filters</span>
-        </summary>
-        <div className="border-t border-line p-5">
-          <AdminFilters fields={filterFields} />
-          <p className="mt-3 text-xs text-muted">{result.total} result(s)</p>
-        </div>
-      </details>
+      <CollapsibleCard
+        title="Filters"
+        description="Search and filter website enquiries by type, status, region, country and date."
+        icon={SlidersHorizontal}
+        defaultOpen={activeFilterCount > 0}
+        openLabel="Show filters"
+        closeLabel="Hide filters"
+        badge={
+          activeFilterCount > 0 ? (
+            <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white group-open:bg-white/20">
+              {activeFilterCount}
+            </span>
+          ) : undefined
+        }
+      >
+        <AdminFilters fields={filterFields} />
+        <p className="mt-3 text-xs text-muted">{result.total} result(s)</p>
+      </CollapsibleCard>
 
       {result.rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
