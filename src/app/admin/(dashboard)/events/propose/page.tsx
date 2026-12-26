@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import { getEventPricingData, getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations } from "@/lib/shipping";
+import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 import {
   getEventProposals,
   getStaffAssignedEvents,
@@ -163,7 +163,10 @@ export default async function StaffEventsPage({
       (overrideCountries.length === 0 ||
         overrideCountries.includes(country.name.trim().toLowerCase())),
   );
-  const defaultCountry = allowedCountries[0];
+  const defaultCountry =
+    allowedCountries.find((country) =>
+      Boolean(resolveShippingLocation(shippingLocations, country.region_code, country.name)),
+    ) ?? allowedCountries[0];
   const defaultRegion =
     defaultCountry?.region_code && allowedRegions.some((region) => region.regionCode === defaultCountry.region_code)
       ? defaultCountry.region_code

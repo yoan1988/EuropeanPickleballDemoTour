@@ -106,9 +106,16 @@ export default function EventProposalForm({
             <FieldError errors={state.fieldErrors} name="category" />
           </div>
           <div>
-            <label className="admin-label" htmlFor="proposal-manager">Event manager</label>
-            <input id="proposal-manager" value={staffEmail} readOnly className="admin-input bg-ice" />
-            <p className="mt-1 text-xs text-muted">You will be assigned as manager when the proposal is approved.</p>
+            <label className="admin-label" htmlFor="proposal-manager">Event manager (locked)</label>
+            <input
+              id="proposal-manager"
+              value={staffEmail}
+              readOnly
+              aria-readonly="true"
+              tabIndex={-1}
+              className="admin-input cursor-not-allowed bg-ice text-navy opacity-100"
+            />
+            <p className="mt-1 text-xs text-muted">Locked to your staff account. You will be assigned as manager when the proposal is approved.</p>
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-city">City *</label>
@@ -167,8 +174,8 @@ export default function EventProposalForm({
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-sm font-600 text-amber-800">
-                No price is configured for this region and event type yet. Admin must configure it before approval.
+              <p className="mt-1 text-sm text-muted">
+                Pricing will be confirmed by admin during review before approval.
               </p>
             )}
           </div>
@@ -188,8 +195,8 @@ export default function EventProposalForm({
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-sm font-600 text-amber-800">
-                No shipping location is configured for this region/country yet. Admin must configure it before approval.
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Shipping destination will be confirmed by admin during review before approval.
               </p>
             )}
           </div>
