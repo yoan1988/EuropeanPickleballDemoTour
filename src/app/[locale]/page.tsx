@@ -222,7 +222,7 @@ export default async function HomePage({
         {/* HERO */}
         <section id="home" className="relative isolate overflow-hidden bg-navy">
           <Image
-            src="/images/match-de-pickleball-sous-le-soleil.png"
+            src="/images/match-de-pickleball-sur-court-bleu.png"
             alt=""
             fill
             priority
