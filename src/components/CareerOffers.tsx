@@ -75,7 +75,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
   }
 
   return (
-    <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {offers.map((offer) => {
         const isActive = offer.id === activeOfferId;
         const deadline = offer.expires_at ? formatDeadline(offer.expires_at, intlLocale) : "";

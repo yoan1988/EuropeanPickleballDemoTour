@@ -35,21 +35,25 @@ export default async function CareerPage({
   return (
     <>
       <Navbar settings={settings} />
-      <main className="bg-white pb-16 pt-28 md:pt-36">
-        <div className="container-page">
-          <div className="max-w-3xl">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.18em] text-brand">{t("career.eyebrow")}</p>
-            <h1 className="mt-2 font-display text-4xl font-800 uppercase leading-tight text-navy sm:text-5xl">{t("career.title")}</h1>
-            <div className="mt-4 space-y-4 text-base leading-relaxed text-muted">
-              <p>{t("career.intro1")}</p>
-              <p>{t("career.intro2")}</p>
-              <p>{t("career.intro3")}</p>
+      <main className="bg-white pb-0 pt-28 md:pt-36">
+        <section className="container-page pb-20 sm:pb-24">
+          <div className="grid items-end gap-8 border-b border-line pb-14 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <span className="eyebrow">{t("career.eyebrow")}</span>
+              <h1 className="display-section mt-4 max-w-4xl text-4xl text-navy sm:text-5xl lg:text-6xl">
+                {t("career.title")}
+              </h1>
+              <div className="mt-5 max-w-2xl space-y-4 text-base leading-relaxed text-muted">
+                <p>{t("career.intro1")}</p>
+                <p>{t("career.intro2")}</p>
+                <p>{t("career.intro3")}</p>
+              </div>
             </div>
           </div>
-          <div className="mt-10">
+          <div className="pt-16 lg:pt-20">
             <CareerOffers offers={offers} />
           </div>
-        </div>
+        </section>
       </main>
       <Footer settings={settings} locale={locale} />
     </>
