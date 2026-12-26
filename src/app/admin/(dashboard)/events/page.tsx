@@ -50,8 +50,8 @@ export default async function AdminEventsPage({
   const categoryFilter = ["PPA", "APP", "OPEN", "CLUB_DEMO"].includes(params.category ?? "")
     ? (params.category as "PPA" | "APP" | "OPEN" | "CLUB_DEMO")
     : "all";
-  const statusFilter = ["upcoming", "completed"].includes(params.status ?? "")
-    ? (params.status as "upcoming" | "completed")
+  const statusFilter = ["upcoming", "completed", "cancelled"].includes(params.status ?? "")
+    ? (params.status as "upcoming" | "completed" | "cancelled")
     : "all";
   const regionFilter =
     params.region && regions.some((region) => region.code === params.region)
@@ -168,6 +168,7 @@ export default async function AdminEventsPage({
             <option value="all">All statuses</option>
             <option value="upcoming">Upcoming</option>
             <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
           </select>
         </div>
         <div>
@@ -239,7 +240,9 @@ export default async function AdminEventsPage({
                       className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${
                         event.status === "upcoming"
                           ? "bg-emerald-100 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
+                          : event.status === "cancelled"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {event.status}

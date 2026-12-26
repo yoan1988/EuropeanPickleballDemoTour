@@ -37,6 +37,10 @@ const ERRORS: Record<string, string> = {
   save: "Could not save the expense.",
   justification_required: "Accommodation requires a justification before approval.",
   preapproval_required: "Confirm admin pre-approval before approving an Other event expense.",
+  event_not_cleared: "This event is not financially cleared yet. Approve only after admin clears the event budget.",
+  event_cancelled: "This event is cancelled. Direct expenses cannot be approved.",
+  revenue_cap: "Approval blocked: this expense would exceed paid event revenue.",
+  budget_cap: "Approval blocked: this expense would exceed the approved event budget.",
 };
 
 export default async function AdminExpenseDetailPage({

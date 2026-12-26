@@ -124,6 +124,7 @@ export default function EventForm({
             >
               <option value="upcoming">Upcoming</option>
               <option value="completed">Completed</option>
+              {event?.status === "cancelled" && <option value="cancelled">Cancelled</option>}
             </select>
             <FieldError errors={state.fieldErrors} name="status" />
           </div>
@@ -207,6 +208,25 @@ export default function EventForm({
             </select>
             <FieldError errors={state.fieldErrors} name="manager_staff_id" />
             <p className="mt-1 text-xs text-muted">This staff member can add and manage event expenses and receipts in Accounting.</p>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="event-budget">Approved direct-expense budget (EUR) *</label>
+            <input
+              id="event-budget"
+              name="budget"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              required
+              defaultValue={event?.budget_cents ? (event.budget_cents / 100).toFixed(2) : "0.00"}
+              className="admin-input"
+            />
+            <FieldError errors={state.fieldErrors} name="budget_cents" />
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              Maximum approved direct event expenses. The event can only be financially cleared when paid brand fees cover this budget; direct expenses can never exceed the budget or paid revenue. Use 0 if there are no direct event costs.
+            </p>
           </div>
 
           <div className="rounded-xl border border-brand/25 bg-brand/5 p-4 sm:col-span-2">

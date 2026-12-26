@@ -599,6 +599,37 @@ export async function sendPaymentConfirmed({
   });
 }
 
+export async function sendBrandRefundNotification({
+  to,
+  brandName,
+  locale,
+  refundNumber,
+  eventTitle,
+  amountCents,
+  refunded,
+}: {
+  to: string;
+  brandName: string;
+  locale: string;
+  refundNumber: string;
+  eventTitle: string;
+  amountCents: number;
+  refunded: boolean;
+}): Promise<MailResult> {
+  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const intro = refunded ? t("email.refund.introCompleted") : t("email.refund.introPending");
+  const content = `${p(t("email.greeting", { name: brandName }))}${p(intro)}${rows([
+    [t("email.label.event"), eventTitle],
+    [t("email.refund.document"), refundNumber],
+    [t("email.label.amount"), `EUR ${(amountCents / 100).toFixed(2)}`],
+  ])}${button(t("email.refund.cta"), portalLink(valid, "/brand-portal/billing"))}`;
+  return sendMail({
+    to,
+    subject: t("email.refund.subject"),
+    html: localizedLayout({ t, locale: valid, title: t("email.refund.title"), content }),
+  });
+}
+
 export async function sendStaffInvite({
   to,
   password,

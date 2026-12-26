@@ -67,7 +67,7 @@ export async function getEventBrandPayments(
     paid_at: string | null;
     brands?: unknown;
   }[]) {
-    if (!row.event_id) continue;
+    if (!row.event_id || row.status === "cancelled") continue;
     const status: BrandPaymentStatus = row.status === "paid" ? "paid" : "invoiced";
     upsert(row.event_id, row.brand_id, {
       brandName: brandName(row.brands),

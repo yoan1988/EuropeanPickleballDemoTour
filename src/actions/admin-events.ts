@@ -13,7 +13,7 @@ import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 
 const CATEGORIES: EventCategory[] = ["PPA", "APP", "OPEN", "CLUB_DEMO"];
-const STATUSES: EventStatus[] = ["upcoming", "completed"];
+const STATUSES: EventStatus[] = ["upcoming", "completed", "cancelled"];
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -39,6 +39,7 @@ export async function saveEvent(
   const rawExternalUrl = value(formData, "external_url");
   const managerStaffId = value(formData, "manager_staff_id");
   const rawEstimatedPlayers = value(formData, "estimated_players");
+  const rawBudget = value(formData, "budget");
   const removeImage = formData.get("remove_image") === "yes";
   const imageFile = formData.get("image");
 
@@ -68,6 +69,16 @@ export async function saveEvent(
       fieldErrors.estimated_players = "Estimated players must be a whole number between 1 and 100,000.";
     } else {
       estimatedPlayers = parsed;
+    }
+  }
+
+  let budgetCents = 0;
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(rawBudget)) {
+    fieldErrors.budget_cents = "Enter a valid approved direct-expense budget (max €1,000,000).";
+  } else {
+    budgetCents = Math.round(Number(rawBudget) * 100);
+    if (!Number.isFinite(budgetCents) || budgetCents < 0 || budgetCents > 100_000_000) {
+      fieldErrors.budget_cents = "Enter a valid approved direct-expense budget (max €1,000,000).";
     }
   }
 
@@ -109,6 +120,10 @@ export async function saveEvent(
     };
   }
 
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors };
+  }
+
   const eventPricing = await getEventPriceFor(region, category);
   if (!eventPricing) {
     return {
@@ -128,18 +143,49 @@ export async function saveEvent(
     };
   }
 
-  let existing: { image_url: string | null } | null = null;
+  type ExistingEvent = {
+    image_url: string | null;
+    budget_cents: number | null;
+    financial_status: string | null;
+    manager_staff_id: string | null;
+    status: EventStatus;
+  };
+  let existing: ExistingEvent | null = null;
 
   if (id) {
     const { data, error } = await supabase
       .from("events")
-      .select("image_url")
+      .select("image_url, budget_cents, financial_status, manager_staff_id, status")
       .eq("id", id)
       .maybeSingle();
     if (error || !data) {
       return { error: "Event not found." };
     }
-    existing = data as { image_url: string | null };
+    existing = data as ExistingEvent;
+  }
+
+  let financialStatus = existing?.financial_status ?? "pending";
+  if (existing) {
+    const budgetChanged = budgetCents !== (existing.budget_cents ?? 0);
+    const managerChanged = validManagerStaffId !== (existing.manager_staff_id ?? null);
+    if (existing.status === "cancelled" && status !== "cancelled") {
+      fieldErrors.status = "Cancelled events cannot be reopened.";
+    } else if (status === "cancelled" && existing.status !== "cancelled") {
+      fieldErrors.status = "Use the Cancel event & prepare refunds action to cancel this event.";
+    }
+    if (status === "completed" && (existing.financial_status !== "cleared" || budgetChanged || managerChanged)) {
+      fieldErrors.status = "Mark the event financially cleared before marking it completed.";
+    }
+    if (existing.status === "completed" && (budgetChanged || managerChanged)) {
+      fieldErrors.budget_cents = "A completed event cannot change its approved budget or event manager.";
+    }
+    if (budgetChanged || managerChanged) financialStatus = "pending";
+    if (status === "cancelled" && existing.status === "cancelled") financialStatus = existing.financial_status ?? "pending";
+  } else {
+    if (status !== "upcoming") {
+      fieldErrors.status = "New events start as upcoming. Financial clearance and completion happen afterwards.";
+    }
+    financialStatus = "pending";
   }
 
   let imageUrl: string | null = removeImage ? null : (existing?.image_url ?? null);
@@ -166,6 +212,8 @@ export async function saveEvent(
     pricing_track: eventPricing.track,
     currency: eventPricing.currency,
     manager_staff_id: validManagerStaffId,
+    budget_cents: budgetCents,
+    financial_status: financialStatus,
     estimated_players: estimatedPlayers,
     updated_at: new Date().toISOString(),
   };

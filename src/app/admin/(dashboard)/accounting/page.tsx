@@ -26,6 +26,7 @@ import { expenseFiltersToQuery, filterExpenses, parseExpenseFilters } from "@/li
 import { isExpenseActionNeeded } from "@/lib/action-highlight";
 import { getEventSettlements } from "@/lib/settlements";
 import { markSettlementPaid, markSettlementReady } from "@/actions/settlements";
+import { markEventFinanciallyCleared } from "@/actions/refunds";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Accounting", robots: { index: false, follow: false } };
@@ -34,11 +35,13 @@ const SETTLEMENT_STATUS_STYLE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
   ready: "bg-blue-100 text-blue-800",
   paid: "bg-emerald-100 text-emerald-700",
+  cancelled: "bg-slate-100 text-slate-600",
 };
 const SETTLEMENT_STATUS_LABEL: Record<string, string> = {
   pending: "Pending",
   ready: "Ready for payout",
   paid: "Paid",
+  cancelled: "Cancelled",
 };
 
 export default async function AdminAccountingPage({
@@ -53,6 +56,7 @@ export default async function AdminAccountingPage({
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
   const isAdmin = context.role === "admin";
+  const guideHref = isAdmin ? "/admin/staff?guide=open#staff-guide" : "/admin/how-it-works";
   const [expenses, eventsForForm, settlements, regions] = await Promise.all([
     getScopedExpenses(context),
     isAdmin
@@ -130,7 +134,7 @@ export default async function AdminAccountingPage({
             Event expenses, receipts, payout calculation and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, mark settlements and export ZIP archives." : "You see expenses and settlements for events you manage."}
           </p>
         </div>
-        <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
+        <Link href={guideHref} className="btn btn-secondary btn-sm">
           How it works
         </Link>
       </div>
@@ -140,16 +144,19 @@ export default async function AdminAccountingPage({
       {pick("updated") && <AdminAlert tone="success">Expense updated.</AdminAlert>}
       {pick("settlement_ready") && <AdminAlert tone="success">Settlement marked ready for payout.</AdminAlert>}
       {pick("settlement_paid") && <AdminAlert tone="success">Settlement marked paid. Staff payout and company share were saved.</AdminAlert>}
+      {pick("cleared") && <AdminAlert tone="success">Event marked financially cleared. Direct expenses can now be submitted and approved within the approved budget.</AdminAlert>}
       {pick("settlement_error") && (
         <AdminAlert tone="error">
           {pick("settlement_error") === "not_ready"
             ? "This event is not ready for settlement yet. Check the readiness reasons in the table."
-            : "Could not update the settlement. Please try again."}
+            : pick("settlement_error") === "not_clearable"
+              ? "This event cannot be financially cleared yet. Check the clearance requirements in the table."
+              : "Could not update the settlement. Please try again."}
         </AdminAlert>
       )}
       {pick("error") && <AdminAlert tone="error">{pick("error")}</AdminAlert>}
 
-      <PayoutRulesPanel />
+      <PayoutRulesPanel guideHref={guideHref} />
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -183,7 +190,7 @@ export default async function AdminAccountingPage({
               </thead>
               <tbody className="divide-y divide-line">
                 {visibleSettlements.map((item) => {
-                  const status = item.storedStatus === "paid" ? "paid" : item.computedStatus;
+                  const status = item.event.status === "cancelled" ? "cancelled" : item.storedStatus === "paid" ? "paid" : item.computedStatus;
                   const paid = item.storedStatus === "paid";
                   const staffTotal =
                     paid && typeof item.event.staff_payout_amount_cents === "number"
@@ -200,7 +207,13 @@ export default async function AdminAccountingPage({
                         <p className="mt-0.5 text-xs text-muted">
                           {item.event.status} · {item.managerEmail ?? "No staff manager assigned"}
                         </p>
-                        {!paid && item.readinessReasons.length > 0 && (
+                        <p className="mt-0.5 text-xs text-muted">
+                          Budget {formatEuros(item.budgetCents)} · Financial {item.financialStatus}
+                        </p>
+                        {!paid && item.financialStatus !== "cleared" && item.clearanceReasons.length > 0 && (
+                          <p className="mt-1 text-xs text-amber-800">Clearance: {item.clearanceReasons.join(" ")}</p>
+                        )}
+                        {!paid && item.financialStatus === "cleared" && item.readinessReasons.length > 0 && (
                           <p className="mt-1 text-xs text-amber-800">{item.readinessReasons.join(" ")}</p>
                         )}
                         {item.openInvoiceCount > 0 && (
@@ -224,7 +237,14 @@ export default async function AdminAccountingPage({
                         {paid && item.paidAt && (
                           <p className="mt-1 text-xs text-muted">Paid {formatDateTime(item.paidAt)}</p>
                         )}
-                        {isAdmin && !paid && item.ready && item.storedStatus === "pending" && (
+                        {isAdmin && item.clearanceReady && item.financialStatus !== "cleared" && item.event.status === "upcoming" && (
+                          <form action={markEventFinanciallyCleared} className="mt-2">
+                            <input type="hidden" name="event_id" value={item.event.id} />
+                            <input type="hidden" name="return" value="accounting" />
+                            <button type="submit" className="btn btn-primary btn-sm">Mark financially cleared</button>
+                          </form>
+                        )}
+                        {isAdmin && !paid && item.financialStatus === "cleared" && item.ready && item.storedStatus === "pending" && (
                           <form action={markSettlementReady} className="mt-2">
                             <input type="hidden" name="event_id" value={item.event.id} />
                             <button type="submit" className="btn btn-secondary btn-sm">Mark ready</button>
@@ -306,7 +326,10 @@ export default async function AdminAccountingPage({
         </AdminAlert>
       )}
 
-      <ExpenseForm events={eventsForForm} isStaff={!isAdmin} />
+      <ExpenseForm
+        events={eventsForForm.filter((event) => (event.financial_status ?? "pending") === "cleared" && event.status !== "cancelled")}
+        isStaff={!isAdmin}
+      />
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">

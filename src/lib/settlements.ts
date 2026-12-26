@@ -13,6 +13,10 @@ export interface EventSettlementSummary {
   event: EventRow;
   managerStaffId: string | null;
   managerEmail: string | null;
+  budgetCents: number;
+  financialStatus: "pending" | "cleared" | "blocked";
+  clearanceReady: boolean;
+  clearanceReasons: string[];
   paidRevenueCents: number;
   openInvoiceCents: number;
   openInvoiceCount: number;
@@ -121,8 +125,15 @@ export async function getEventSettlements(options?: {
     const companyShareCents = netPoolCents - staffShareCents;
     const staffTotalPayoutCents = staffShareCents + staffReimbursementCents;
     const storedStatus = (event.settlement_status ?? "pending") as SettlementStatus;
+    const budgetCents = event.budget_cents ?? 0;
+    const financialStatus = (event.financial_status ?? "pending") as "pending" | "cleared" | "blocked";
     const readinessReasons: string[] = [];
-    if (event.status !== "completed") readinessReasons.push("Event is not marked completed yet.");
+    if (event.status === "cancelled") {
+      readinessReasons.push("Event is cancelled.");
+    } else if (event.status !== "completed") {
+      readinessReasons.push("Event is not marked completed yet.");
+    }
+    if (financialStatus !== "cleared") readinessReasons.push("Event is not financially cleared.");
     if (!event.manager_staff_id) readinessReasons.push("No staff manager assigned to this event.");
     if (openInvoices.length > 0) {
       readinessReasons.push(`${openInvoices.length} brand invoice(s) still awaiting payment.`);
@@ -131,14 +142,29 @@ export async function getEventSettlements(options?: {
     if (pendingDirect.length > 0) {
       readinessReasons.push(`${pendingDirect.length} direct expense(s) still awaiting review.`);
     }
+    if (netPoolCents < 0) {
+      readinessReasons.push("Approved direct expenses exceed paid event revenue.");
+    }
     const ready = readinessReasons.length === 0;
     const computedStatus: SettlementStatus =
       storedStatus === "paid" ? "paid" : ready ? "ready" : "pending";
     const managerStaffId = event.manager_staff_id ?? null;
+    const clearanceReasons: string[] = [];
+    if (event.status !== "upcoming") clearanceReasons.push("Only upcoming events can be financially cleared.");
+    if (!managerStaffId) clearanceReasons.push("Assign a staff event manager first.");
+    if (openInvoices.length > 0) clearanceReasons.push(`${openInvoices.length} brand invoice(s) are still unpaid.`);
+    if (paidRevenueCents < budgetCents) clearanceReasons.push("Paid brand fees do not cover the approved event budget.");
+    if (netPoolCents < 0) clearanceReasons.push("Approved direct expenses exceed paid event revenue.");
+    const clearanceReady =
+      financialStatus !== "cleared" && event.status === "upcoming" && clearanceReasons.length === 0;
     return {
       event,
       managerStaffId,
       managerEmail: managerStaffId ? staffEmails.get(managerStaffId) ?? null : null,
+      budgetCents,
+      financialStatus,
+      clearanceReady,
+      clearanceReasons,
       paidRevenueCents,
       openInvoiceCents,
       openInvoiceCount: openInvoices.length,

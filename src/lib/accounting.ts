@@ -4,6 +4,8 @@ import type { AdminContext } from "@/lib/auth";
 export type ExpenseType = "direct_event" | "company_non_deductible";
 export type ExpenseCategory =
   | "local_transport"
+  | "venue_rental"
+  | "booth_space"
   | "accommodation"
   | "paddle_shipping"
   | "event_equipment"
@@ -18,6 +20,8 @@ export type ExpenseStatus = "recorded" | "submitted" | "approved" | "rejected" |
 
 export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   local_transport: "Local transportation",
+  venue_rental: "Club or venue rental",
+  booth_space: "Tournament booth / exhibition space fee",
   accommodation: "Accommodation",
   paddle_shipping: "Demo paddle shipping / transport",
   event_equipment: "Event-specific equipment rental",
@@ -31,6 +35,8 @@ export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 };
 
 export const DIRECT_EVENT_CATEGORIES: ExpenseCategory[] = [
+  "booth_space",
+  "venue_rental",
   "local_transport",
   "accommodation",
   "paddle_shipping",
@@ -82,6 +88,9 @@ export interface ExpenseEventSummary {
   country: string;
   city: string;
   region?: string | null;
+  status?: string;
+  financial_status?: string | null;
+  budget_cents?: number | null;
   start_date: string;
   manager_staff_id: string | null;
 }
@@ -137,7 +146,7 @@ export async function getManagedEvents(staffId: string): Promise<ExpenseEventSum
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("events")
-    .select("id, title, country, city, region, start_date, manager_staff_id")
+    .select("id, title, country, city, region, status, financial_status, budget_cents, start_date, manager_staff_id")
     .eq("manager_staff_id", staffId)
     .order("start_date", { ascending: false });
   if (error) {
@@ -151,7 +160,7 @@ export async function getAllEventsForExpenses(): Promise<ExpenseEventSummary[]> 
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("events")
-    .select("id, title, country, city, region, start_date, manager_staff_id")
+    .select("id, title, country, city, region, status, financial_status, budget_cents, start_date, manager_staff_id")
     .order("start_date", { ascending: false });
   if (error) {
     console.error("Failed to load events for expenses:", error.message);
@@ -164,7 +173,7 @@ export async function getScopedExpenses(context: AdminContext): Promise<ExpenseR
   const admin = createAdminClient();
   let query = admin
     .from("expenses")
-    .select("*, events(id, title, country, city, region, start_date, manager_staff_id), expense_attachments(*)")
+    .select("*, events(id, title, country, city, region, status, financial_status, budget_cents, start_date, manager_staff_id), expense_attachments(*)")
     .order("expense_date", { ascending: false })
     .order("created_at", { ascending: false });
   if (context.role === "staff") {
@@ -197,7 +206,7 @@ export async function getScopedExpense(
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("expenses")
-    .select("*, events(id, title, country, city, region, start_date, manager_staff_id), expense_attachments(*)")
+    .select("*, events(id, title, country, city, region, status, financial_status, budget_cents, start_date, manager_staff_id), expense_attachments(*)")
     .eq("id", id)
     .maybeSingle();
   if (error || !data) return null;
@@ -225,7 +234,7 @@ export async function getExpenseAttachmentForDownload(
   const row = attachment as ExpenseAttachmentRow;
   const { data: expense } = await admin
     .from("expenses")
-    .select("*, events(id, title, country, city, region, start_date, manager_staff_id)")
+    .select("*, events(id, title, country, city, region, status, financial_status, budget_cents, start_date, manager_staff_id)")
     .eq("id", row.expense_id)
     .maybeSingle();
   if (!expense) return null;

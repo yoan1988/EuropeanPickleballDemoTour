@@ -8,12 +8,14 @@ const STATUS_STYLE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
   ready: "bg-blue-100 text-blue-800",
   paid: "bg-emerald-100 text-emerald-700",
+  cancelled: "bg-slate-100 text-slate-600",
 };
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Pending",
   ready: "Ready for payout",
   paid: "Paid",
+  cancelled: "Cancelled",
 };
 
 export default async function StaffOverview({
@@ -91,7 +93,7 @@ export default async function StaffOverview({
       <section className="rounded-2xl border border-brand/25 bg-brand/5 p-5 text-sm leading-relaxed text-navy sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">How your payout is calculated</h2>
         <p className="mt-2">
-          <strong>Paid brand fees − approved deductible direct expenses = net event pool.</strong> The net pool is split 50/50 between the company and you. Approved expenses you paid are reimbursed separately on top of your 50% share.
+          <strong>Paid brand fees − approved deductible direct expenses = net event pool.</strong> The net pool is split 50/50 between the company and you. Approved expenses you paid within the approved budget are reimbursed separately on top of your 50% share. Events must be financially cleared before direct expenses can be added or approved; approved expenses can never exceed the budget or paid revenue.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
@@ -121,7 +123,7 @@ export default async function StaffOverview({
         ) : (
           <div className="mt-4 space-y-4">
             {settlements.map((item) => {
-              const status = item.storedStatus === "paid" ? "paid" : item.computedStatus;
+              const status = item.event.status === "cancelled" ? "cancelled" : item.storedStatus === "paid" ? "paid" : item.computedStatus;
               const staffPayout =
                 item.storedStatus === "paid" && typeof item.event.staff_payout_amount_cents === "number"
                   ? item.event.staff_payout_amount_cents

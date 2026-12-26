@@ -29,6 +29,56 @@ function amountToCents(raw: string): number | null {
   return Number.isFinite(cents) && cents > 0 && cents <= 100_000_000 ? cents : null;
 }
 
+async function getEventDirectFinance(eventId: string, excludeExpenseId?: string) {
+  const admin = createAdminClient();
+  const [eventRes, invoicesRes, expensesRes] = await Promise.all([
+    admin
+      .from("events")
+      .select("id, status, financial_status, budget_cents")
+      .eq("id", eventId)
+      .maybeSingle(),
+    admin.from("brand_invoices").select("amount_cents, status").eq("event_id", eventId),
+    admin
+      .from("expenses")
+      .select("id, amount_cents, status, expense_type")
+      .eq("event_id", eventId)
+      .eq("expense_type", "direct_event"),
+  ]);
+  const event = eventRes.data as {
+    id: string;
+    status: string;
+    financial_status: string | null;
+    budget_cents: number | null;
+  } | null;
+  const paidRevenueCents = ((invoicesRes.data ?? []) as { amount_cents: number; status: string }[])
+    .filter((invoice) => invoice.status === "paid")
+    .reduce((sum, invoice) => sum + invoice.amount_cents, 0);
+  const approvedDirectCents = ((expensesRes.data ?? []) as {
+    id: string;
+    amount_cents: number;
+    status: string;
+  }[])
+    .filter(
+      (expense) =>
+        expense.id !== excludeExpenseId &&
+        (expense.status === "approved" || expense.status === "reimbursed"),
+    )
+    .reduce((sum, expense) => sum + expense.amount_cents, 0);
+  const budgetCents = event?.budget_cents ?? 0;
+  return {
+    event,
+    paidRevenueCents,
+    approvedDirectCents,
+    budgetCents,
+    remainingByRevenue: paidRevenueCents - approvedDirectCents,
+    remainingByBudget: budgetCents - approvedDirectCents,
+  };
+}
+
+function euros(cents: number): string {
+  return `€${(cents / 100).toFixed(2)}`;
+}
+
 export interface ExpenseFormState {
   success?: boolean;
   error?: string;
@@ -76,13 +126,30 @@ export async function createExpense(
   if (eventId) {
     const { data: event } = await admin
       .from("events")
-      .select("id, country, manager_staff_id")
+      .select("id, country, manager_staff_id, status, financial_status, budget_cents")
       .eq("id", eventId)
       .maybeSingle();
     if (!event) return { error: "Selected event was not found." };
-    const row = event as { country: string | null; manager_staff_id: string | null };
+    const row = event as {
+      country: string | null;
+      manager_staff_id: string | null;
+      status: string;
+      financial_status: string | null;
+      budget_cents: number | null;
+    };
     if (context.role === "staff" && row.manager_staff_id !== context.staff?.id) {
       return { error: "You can only add expenses to events you manage." };
+    }
+    if (row.status === "cancelled") return { error: "This event is cancelled. Direct expenses cannot be added." };
+    if ((row.financial_status ?? "pending") !== "cleared") {
+      return { error: "This event is not financially cleared yet. Direct expenses can only be added after admin clears the event budget and paid revenue." };
+    }
+    const finance = await getEventDirectFinance(eventId);
+    if (amountCents > finance.remainingByRevenue) {
+      return { error: `This expense exceeds the remaining paid event revenue (${euros(finance.remainingByRevenue)} available).` };
+    }
+    if (amountCents > finance.remainingByBudget) {
+      return { error: `This expense exceeds the remaining approved event budget (${euros(finance.remainingByBudget)} available).` };
     }
     country = row.country;
   } else {
@@ -222,6 +289,15 @@ export async function updateExpense(formData: FormData): Promise<void> {
   ) {
     redirect(`/admin/accounting/expenses/${expenseId}?error=invalid`);
   }
+  if (expense.event_id && expense.expense_type === "direct_event") {
+    const finance = await getEventDirectFinance(expense.event_id, expense.id);
+    if (amountCents > finance.remainingByRevenue) {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=revenue_cap`);
+    }
+    if (amountCents > finance.remainingByBudget) {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=budget_cap`);
+    }
+  }
   const admin = createAdminClient();
   const { error } = await admin
     .from("expenses")
@@ -253,7 +329,7 @@ export async function approveExpense(formData: FormData): Promise<void> {
   const admin = createAdminClient();
   const { data: expense } = await admin
     .from("expenses")
-    .select("id, status, category, justification, pre_approved, expense_attachments(id)")
+    .select("id, status, category, justification, pre_approved, amount_cents, event_id, expense_type, expense_attachments(id)")
     .eq("id", expenseId)
     .maybeSingle();
   if (!expense) redirect("/admin/accounting");
@@ -262,6 +338,9 @@ export async function approveExpense(formData: FormData): Promise<void> {
     category: string;
     justification: string | null;
     pre_approved: boolean;
+    amount_cents: number;
+    event_id: string | null;
+    expense_type: string;
     expense_attachments?: { id: string }[];
   };
   if (!row.expense_attachments || row.expense_attachments.length === 0) {
@@ -273,6 +352,22 @@ export async function approveExpense(formData: FormData): Promise<void> {
   const preApprovedInput = formData.get("pre_approved") === "yes";
   if (row.category === "other_event" && !row.pre_approved && !preApprovedInput) {
     redirect(`/admin/accounting/expenses/${expenseId}?error=preapproval_required`);
+  }
+  if (row.expense_type === "direct_event") {
+    if (!row.event_id) redirect(`/admin/accounting/expenses/${expenseId}?error=event_cancelled`);
+    const finance = await getEventDirectFinance(row.event_id, expenseId);
+    if (!finance.event || finance.event.status === "cancelled") {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=event_cancelled`);
+    }
+    if ((finance.event.financial_status ?? "pending") !== "cleared") {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=event_not_cleared`);
+    }
+    if (finance.approvedDirectCents + row.amount_cents > finance.paidRevenueCents) {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=revenue_cap`);
+    }
+    if (finance.approvedDirectCents + row.amount_cents > finance.budgetCents) {
+      redirect(`/admin/accounting/expenses/${expenseId}?error=budget_cap`);
+    }
   }
   const { error } = await admin
     .from("expenses")

@@ -3,6 +3,7 @@ import { Download, FileText } from "lucide-react";
 import { requestEventInvoices } from "@/actions/invoices";
 import { requireBrand } from "@/lib/brand-auth";
 import { getBrandInvoices, getBrandSchedule } from "@/lib/brand-portal";
+import { getBrandRefunds } from "@/lib/refunds";
 import { getInvoiceSignedUrl } from "@/lib/invoices";
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
@@ -26,6 +27,10 @@ const INVOICE_STATUS = {
     label: "Invoice paid",
     className: "bg-emerald-100 text-emerald-700",
   },
+  cancelled: {
+    label: "Cancelled",
+    className: "bg-slate-100 text-slate-600",
+  },
 } as const;
 
 const BILLING_MESSAGES: Record<string, string> = {
@@ -45,9 +50,10 @@ export default async function BrandPortalBillingPage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
-  const [{ events, requests }, invoices] = await Promise.all([
+  const [{ events, requests }, invoices, refunds] = await Promise.all([
     getBrandSchedule(brand.id),
     getBrandInvoices(brand.id),
+    getBrandRefunds(brand.id),
   ]);
   const signedUrls = await Promise.all(
     invoices.map((invoice) =>
@@ -68,6 +74,9 @@ export default async function BrandPortalBillingPage({
   const upcomingRequests = requests.filter((request) => eventById.has(request.event_id));
   const eventsWithoutInvoice = upcomingRequests.filter(
     (request) => !invoicedEventIds.has(request.event_id),
+  );
+  const refundSignedUrls = await Promise.all(
+    refunds.map((refund) => getInvoiceSignedUrl(refund.pdf_path)),
   );
   const unpaidInvoiceCount = invoices.filter(
     (invoice) => invoice.status === "requested" || invoice.status === "sent",
@@ -174,7 +183,7 @@ export default async function BrandPortalBillingPage({
                           : ""}
                       </p>
                     </div>
-                    {signedUrls[index] && (
+                    {signedUrls[index] && invoice.status !== "cancelled" && (
                       <a
                         href={signedUrls[index] as string}
                         target="_blank"
@@ -191,6 +200,56 @@ export default async function BrandPortalBillingPage({
             </div>
           )}
         </div>
+
+        {refunds.length > 0 && (
+          <div className="mt-6">
+            <h3 className="font-display text-xl font-800 uppercase text-navy">
+              Refunds
+            </h3>
+            <p className="mt-1 text-sm text-muted">
+              Refund documents for cancelled events. Refunds are processed manually by the tour team.
+            </p>
+            <div className="mt-3 space-y-2">
+              {refunds.map((refund, index) => (
+                <article
+                  key={refund.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-600 text-navy">
+                        {refund.events?.title ?? "Event participation"} — refund
+                      </p>
+                      <span className="text-xs font-600 text-muted">{refund.refund_number}</span>
+                      <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${
+                        refund.status === "refunded"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-amber-100 text-amber-800"
+                      }`}>
+                        {refund.status === "refunded" ? "Refunded" : "Pending refund"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted">
+                      {formatEuros(refund.amount_cents)} - issued {formatDateTime(refund.issue_date)}
+                      {refund.refunded_at ? ` - refunded ${formatDateTime(refund.refunded_at)}` : " - manual refund pending"}
+                    </p>
+                    {refund.reason && <p className="mt-1 text-xs text-muted">Reason: {refund.reason}</p>}
+                  </div>
+                  {refundSignedUrls[index] && (
+                    <a
+                      href={refundSignedUrls[index] as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary btn-sm"
+                    >
+                      <Download size={15} /> Download refund document
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -67,7 +67,6 @@ const adminGroups: NavGroup[] = [
     label: "Administration",
     items: [
       { href: "/admin/staff", label: "Staff", icon: UserCog },
-      { href: "/admin/how-it-works", label: "How it works", icon: BookOpen },
       { href: "/admin/translations", label: "Translations", icon: Languages },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],

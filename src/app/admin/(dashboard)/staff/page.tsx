@@ -3,6 +3,9 @@ import { requireAdmin } from "@/lib/auth";
 import { getStaffList, getStaffCountryOptions } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import StaffManager from "@/components/admin/StaffManager";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
+import StaffGuideContent from "@/components/admin/StaffGuideContent";
+import { BookOpen } from "lucide-react";
 import { getStaffSignature } from "@/lib/email-signatures";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +14,7 @@ export const metadata: Metadata = { title: "Admin - Staff", robots: { index: fal
 export default async function AdminStaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ updated?: string; error?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; guide?: string }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -40,6 +43,18 @@ export default async function AdminStaffPage({
           {params.error === "regions" ? "Select at least one region." : "Could not save staff scope. Please try again."}
         </p>
       )}
+      <div id="staff-guide">
+        <CollapsibleCard
+          title="Staff Guide"
+          description="Responsibilities, expense rules and 50/50 payout explained — How it works."
+          icon={BookOpen}
+          defaultOpen={params.guide === "open"}
+          openLabel="Open guide"
+          closeLabel="Close guide"
+        >
+          <StaffGuideContent />
+        </CollapsibleCard>
+      </div>
       <StaffManager staff={staff} regions={regions} countryOptions={countryOptions} signatures={signatures} />
     </div>
   );

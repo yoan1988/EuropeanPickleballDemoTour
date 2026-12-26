@@ -1,5 +1,5 @@
 export type EventCategory = "PPA" | "APP" | "OPEN" | "CLUB_DEMO";
-export type EventStatus = "upcoming" | "completed";
+export type EventStatus = "upcoming" | "completed" | "cancelled";
 export type EnquiryType = "brand" | "club" | "player" | "other";
 export type EnquiryStatus = "new" | "in_progress" | "done" | "archived";
 export type EnquiryEntrySource = "website" | "admin" | "staff";
@@ -111,6 +111,8 @@ export interface EventRow {
   pricing_track?: "tournament_demo" | "club_demo" | null;
   currency?: string | null;
   manager_staff_id?: string | null;
+  budget_cents?: number;
+  financial_status?: "pending" | "cleared" | "blocked" | null;
   settlement_status?: "pending" | "ready" | "paid" | null;
   settlement_paid_at?: string | null;
   staff_payout_amount_cents?: number | null;
@@ -332,7 +334,7 @@ export interface BrandInvoice {
   event_id: string | null;
   title: string;
   amount_cents: number;
-  status: "requested" | "sent" | "paid";
+  status: "requested" | "sent" | "paid" | "cancelled";
   invoice_pdf_path: string | null;
   quote_pdf_path?: string | null;
   document_type?: "quote" | "invoice";
@@ -355,6 +357,25 @@ export interface BrandInvoice {
   } | null;
 }
 
+export interface BrandRefund {
+  id: string;
+  refund_number: string;
+  invoice_id: string;
+  brand_id: string;
+  event_id: string | null;
+  amount_cents: number;
+  currency: string;
+  status: "pending" | "refunded";
+  reason: string | null;
+  issue_date: string;
+  refunded_at: string | null;
+  pdf_path: string | null;
+  created_at: string;
+  updated_at: string;
+  brands?: { name: string; contact_email: string | null; billing_email?: string | null } | null;
+  events?: { title: string; city: string; country: string; start_date: string } | null;
+  brand_invoices?: { quote_number: string | null; invoice_number: string | null; paid_at: string | null; amount_cents: number } | null;
+}
 
 export type EmailContactSource = "enquiry" | "tester" | "brand";
 export type EmailDirection = "inbound" | "outbound";

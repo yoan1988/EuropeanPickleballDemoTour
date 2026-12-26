@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import { Loader2, Plus, RotateCcw, Save, Trash2, UserPlus } from "lucide-react";
 import {
   createStaff,
   deleteStaff,
@@ -13,6 +13,7 @@ import type { StaffAccount } from "@/lib/auth";
 import type { EmailSignature } from "@/lib/email-signatures";
 import type { RegionRow } from "@/lib/regions";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import CollapsibleCard from "@/components/ui/CollapsibleCard";
 
 const initial: StaffActionState = {};
 
@@ -47,11 +48,15 @@ export default function StaffManager({
         </div>
       )}
 
-      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-xl font-800 uppercase text-navy">Create staff account</h2>
-        <p className="mt-1 text-sm text-muted">Staff see enquiries and pipeline records assigned to them, emails assigned to them or linked to their contacts, and testers in their assigned regions/countries. New contacts can only be created inside their assigned scope.</p>
-        {createState.error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{createState.error}</p>}
-        <form action={createAction} className="mt-5 grid gap-5 lg:grid-cols-12">
+      <CollapsibleCard
+        title="Create staff account"
+        description="Create a restricted staff login with region/country scope and email signature."
+        icon={UserPlus}
+        openLabel="Open form"
+        closeLabel="Close form"
+      >
+        {createState.error && <p className="mb-4 rounded-lg border border-line bg-white px-3 py-2 text-sm text-navy">{createState.error}</p>}
+        <form action={createAction} className="grid gap-5 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <label className="admin-label" htmlFor="staff-email">Email *</label>
             <input id="staff-email" name="email" type="email" required className="admin-input" autoComplete="off" />
@@ -106,7 +111,7 @@ export default function StaffManager({
             </button>
           </div>
         </form>
-      </section>
+      </CollapsibleCard>
 
       <section className="space-y-4">
         <h2 className="font-display text-2xl font-800 uppercase text-navy">Staff accounts ({staff.length})</h2>
