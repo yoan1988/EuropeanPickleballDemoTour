@@ -148,7 +148,7 @@ export async function submitTester(
     };
   }
 
-  revalidatePath("/admin/testers");
+  revalidatePath("/admin/contacts");
   try {
     const [settings, brandsRes, eventRes] = await Promise.all([
       getSettings(),
@@ -200,7 +200,7 @@ export async function updateTester(formData: FormData): Promise<void> {
   const context = await requireStaffContext();
   const id = value(formData, "id");
   const existing = await getScopedTester(context, id);
-  if (!existing) redirect("/admin/testers");
+  if (!existing) redirect("/admin/contacts?tab=tester");
   const back = `/admin/testers/${id}`;
   const fullName = value(formData, "full_name");
   const email = value(formData, "email").toLowerCase();
@@ -250,7 +250,7 @@ export async function updateTester(formData: FormData): Promise<void> {
     console.error("Failed to update tester:", error.message);
     redirect(`${back}?error=save`);
   }
-  revalidatePath("/admin/testers");
+  revalidatePath("/admin/contacts");
   revalidatePath(back);
   revalidatePath("/admin/contacts");
   revalidatePath("/admin", "layout");
@@ -264,7 +264,7 @@ export async function deleteTester(formData: FormData): Promise<void> {
   const admin = createAdminClient();
   const { error } = await admin.from("testers").delete().eq("id", id);
   if (error) console.error("Failed to delete tester:", error.message);
-  revalidatePath("/admin/testers");
+  revalidatePath("/admin/contacts");
   revalidatePath("/admin/contacts");
   revalidatePath("/admin", "layout");
 }

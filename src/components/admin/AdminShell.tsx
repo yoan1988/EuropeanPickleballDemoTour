@@ -20,7 +20,6 @@ import {
   Settings,
   Tags,
   UserCog,
-  Users,
   X,
 } from "lucide-react";
 import Logo from "@/components/Logo";
@@ -46,7 +45,6 @@ const adminGroups: NavGroup[] = [
       { href: "/admin/emails", label: "Mailbox", icon: Mail },
       { href: "/admin/pipeline", label: "Follow-up pipeline", icon: ListTodo },
       { href: "/admin/contacts", label: "Contact directory", icon: Contact },
-      { href: "/admin/testers", label: "Testers", icon: Users },
     ],
   },
   {
@@ -82,7 +80,6 @@ const staffGroups: NavGroup[] = [
       { href: "/admin/emails", label: "Mailbox", icon: Mail },
       { href: "/admin/pipeline", label: "Follow-up pipeline", icon: ListTodo },
       { href: "/admin/contacts", label: "Contact directory", icon: Contact },
-      { href: "/admin/testers", label: "Testers", icon: Users },
     ],
   },
   {

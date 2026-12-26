@@ -21,10 +21,10 @@ function revalidateContactPaths(source: "enquiry" | "tester", id: string) {
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin/pipeline");
   revalidatePath("/admin/contacts");
-  revalidatePath("/admin/testers");
+  revalidatePath("/admin/contacts");
   revalidatePath(`/admin/enquiries/${id}`);
   revalidatePath(`/admin/testers/${id}`);
-  revalidatePath(source === "enquiry" ? "/admin" : "/admin/testers");
+  revalidatePath("/admin");
   revalidatePath("/admin", "layout");
 }
 

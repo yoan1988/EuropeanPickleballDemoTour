@@ -40,7 +40,7 @@ export default async function AdminTesterDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/testers" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/contacts?tab=tester" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
           <ArrowLeft size={16} /> Back to testers
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
