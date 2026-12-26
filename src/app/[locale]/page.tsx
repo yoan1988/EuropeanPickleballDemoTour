@@ -221,16 +221,25 @@ export default async function HomePage({
 
       <main>
         {/* HERO */}
-        <section id="home" className="bg-white">
-          <div className="container-page flex min-h-[616px] items-center pb-16 pt-28 md:min-h-[640px] md:pb-20 md:pt-36 lg:pt-36">
-            <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-7">
+        <section id="home" className="relative isolate overflow-hidden bg-navy">
+          <Image
+            src="/images/match-de-pickleball-sous-le-soleil.png"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover object-center"
+          />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/15" />
+          <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-40">
+            <div className="w-full min-w-0">
+              <div className="min-w-0 max-w-4xl">
                 <TypingHeroTitle
                   template={settings.heroTitle}
                   regions={regions.map((region) => t(`region.${region.code}`))}
-                  className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy"
+                  className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-white"
                 />
-                <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
                   {settings.heroSubtitle}
                 </p>
 
@@ -239,28 +248,15 @@ export default async function HomePage({
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
                   </a>
-                  <a href="#contact-brands" className="btn btn-secondary">
+                  <a href="#contact-brands" className="btn btn-outline-white">
                     {t("home.hero.ctaBrands")}
                   </a>
                 </div>
 
-                <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
+                <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-white">
                   <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
                   {t("common.freeForPlayers")}
                 </p>
-              </div>
-
-              <div className="flex justify-center lg:col-span-5">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-ice shadow-soft">
-                  <Image
-                    src="/images/match-de-pickleball-sous-le-soleil.png"
-                    alt={t("home.hero.heroAlt")}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    priority
-                    className="object-cover"
-                  />
-                </div>
               </div>
             </div>
           </div>
