@@ -61,7 +61,7 @@ export default async function AdminJobApplicationPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Phone</dt>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">WhatsApp number</dt>
                 <dd className="mt-1 flex items-center gap-1.5 text-navy">{application.phone ? <><Phone size={14} /> {application.phone}</> : "—"}</dd>
               </div>
               <div>

@@ -308,8 +308,8 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                           <FieldError errors={state.fieldErrors} name="email" />
                         </div>
                         <div>
-                          <label className="field-label" htmlFor="career-phone">Phone (optional)</label>
-                          <input id="career-phone" name="phone" type="tel" autoComplete="tel" className="field-input" />
+                          <label className="field-label" htmlFor="career-phone">WhatsApp number:</label>
+                          <input id="career-phone" name="phone" type="tel" autoComplete="tel" className="field-input" placeholder="e.g. +33 6 12 34 56 78" />
                           <FieldError errors={state.fieldErrors} name="phone" />
                         </div>
                         <div>

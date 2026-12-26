@@ -337,7 +337,7 @@ export async function submitJobApplication(
   }
   if (fullName.length < 2) fieldErrors.full_name = "Enter your full name.";
   if (!isEmail(email)) fieldErrors.email = "Enter a valid email address.";
-  if (phone.length > 60) fieldErrors.phone = "Phone number is too long.";
+  if (phone.length > 60) fieldErrors.phone = "WhatsApp number is too long.";
   if (country.length < 2) fieldErrors.country = "Enter your country.";
   else if (country.length > 160) fieldErrors.country = "Country is too long.";
   if (city.length < 2) fieldErrors.city = "Enter your city.";
