@@ -6,228 +6,161 @@ import "../lab.css";
 import { I18nProvider } from "@/components/I18nProvider";
 import ContactForms from "@/components/ContactForms";
 import Logo from "@/components/Logo";
-import { CursorLayer, LabFaq, LabSchedule, LabSteps, RegionHeadline, Reveal, ScrollProgress } from "@/components/lab/LabKit";
+import { LabFaq, LabSchedule, LabSteps, RegionHeadline, Reveal, ScrollProgress, Tilt } from "@/components/lab/LabKit";
 import { LabBrandsMarquee, LabFooter } from "@/components/lab/LabParts";
 import { getLabData } from "@/lib/lab-data";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Landing concept 01 — Court/01", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Landing concept 01 — Court Studio", robots: { index: false, follow: false } };
 
 export default async function LabOne() {
   const data = await getLabData();
   const { hero, nav, concept, steps, players, brands, schedule, brandSection, clubs, faq, contact } = data;
   return (
     <I18nProvider locale="en" languages={data.i18n.languages} regions={data.i18n.regions} messages={data.i18n.messages}>
-      <div className="lab-grain min-h-screen overflow-hidden bg-[#f2eee6] font-sans text-[#101114] selection:bg-[#1746ff] selection:text-white">
-        <ScrollProgress barClass="bg-[#1746ff]" />
-        <CursorLayer mode="spotlight" />
-
-        <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-[#101114] bg-[#f2eee6]/90 backdrop-blur-md">
-          <div className="mx-auto flex h-20 w-full max-w-[1360px] items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="min-h-screen overflow-hidden bg-white font-sans text-[#0a1a2f] selection:bg-[#1f5cff] selection:text-white">
+        <ScrollProgress barClass="bg-[#1f5cff]" />
+        <header className="fixed inset-x-0 top-0 z-50 border-b border-[#0a1a2f]/8 bg-white/85 backdrop-blur-xl">
+          <div className="mx-auto flex h-20 w-full max-w-[1320px] items-center justify-between px-5 sm:px-8">
             <Link href="#home" aria-label="Pickleball Demo Tour"><Logo alt="Pickleball Demo Tour" /></Link>
-            <nav className="hidden items-center gap-7 font-display text-xs font-700 uppercase tracking-[0.16em] lg:flex">
-              <a href="#concept" className="transition-colors hover:text-[#1746ff]"><span className="mr-1.5 text-[#1746ff]">01</span>{concept.eyebrow}</a>
-              <a href="#players" className="transition-colors hover:text-[#1746ff]"><span className="mr-1.5 text-[#1746ff]">02</span>{players.eyebrow}</a>
-              <a href="#brands" className="transition-colors hover:text-[#1746ff]"><span className="mr-1.5 text-[#1746ff]">03</span>{nav.brands}</a>
-              <a href="#schedule" className="transition-colors hover:text-[#1746ff]"><span className="mr-1.5 text-[#1746ff]">04</span>{nav.schedule}</a>
+            <nav className="hidden items-center gap-8 text-sm font-600 text-[#0a1a2f]/60 lg:flex">
+              <a href="#concept" className="transition-colors hover:text-[#0a1a2f]">{concept.eyebrow}</a>
+              <a href="#players" className="transition-colors hover:text-[#0a1a2f]">{nav.players}</a>
+              <a href="#brands" className="transition-colors hover:text-[#0a1a2f]">{nav.brands}</a>
+              <a href="#schedule" className="transition-colors hover:text-[#0a1a2f]">{nav.schedule}</a>
             </nav>
-            <a href="#schedule" className="inline-flex items-center gap-2 rounded-full border-2 border-[#101114] bg-[#d9ff4a] px-5 py-2.5 font-display text-xs font-800 uppercase tracking-[0.12em] text-[#101114] transition-transform hover:-translate-y-0.5">
+            <a href="#schedule" className="inline-flex items-center gap-2 rounded-full bg-[#0a1a2f] px-5 py-2.5 text-xs font-700 uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#1f5cff]">
               {nav.findEvent} <ArrowRight size={14} />
             </a>
           </div>
         </header>
 
         <main>
-          {/* HERO */}
-          <section id="home" className="relative border-b-2 border-[#101114] pb-14 pt-28 sm:pt-36">
-            <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8">
-              <div className="flex items-center justify-between gap-4 border-b border-[#101114]/25 pb-4 font-display text-[0.68rem] font-700 uppercase tracking-[0.22em] text-[#101114]/60">
-                <span>Pickleball Demo Tour — Vol. 01</span>
-                <span className="hidden sm:inline">Worldwide · 2027</span>
-                <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#1746ff]" /> {hero.freeForPlayers}</span>
-              </div>
-              <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <section id="home" className="lab-court-grid relative overflow-hidden pb-20 pt-36 sm:pb-28 sm:pt-44">
+            <div className="pointer-events-none absolute right-[-15%] top-[-20%] h-[36rem] w-[36rem] rounded-full bg-[#d7ff3f]/25 blur-[100px]" />
+            <div className="relative mx-auto w-full max-w-[1320px] px-5 sm:px-8">
+              <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
                 <div className="lg:col-span-7">
-                  <p className="font-display text-xs font-700 uppercase tracking-[0.22em] text-[#1746ff]">Try before you buy — on court</p>
-                  <RegionHeadline
-                    template={hero.template}
-                    regions={data.regions}
-                    className="mt-4 block font-display text-[clamp(3.5rem,8.2vw,7.8rem)] font-800 uppercase leading-[0.81] tracking-[-0.015em]"
-                    regionClassName="text-[#1746ff]"
-                  />
-                  <div className="mt-7 flex max-w-2xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                    <p className="max-w-md text-base leading-relaxed text-[#101114]/65 sm:text-lg">{hero.subtitle}</p>
-                    <div className="flex shrink-0 flex-wrap gap-2.5">
-                      <a href="#schedule" className="inline-flex items-center gap-2 rounded-full bg-[#101114] px-5 py-3 font-display text-xs font-800 uppercase tracking-[0.12em] text-[#f7f4ee] transition-transform hover:-translate-y-0.5">{hero.ctaEvent} <ArrowRight size={15} /></a>
-                      <a href="#contact-brands" className="inline-flex items-center gap-2 rounded-full border-2 border-[#101114] px-5 py-3 font-display text-xs font-800 uppercase tracking-[0.12em] transition-colors hover:bg-[#d9ff4a]">{hero.ctaBrands} <ArrowUpRight size={15} /></a>
+                  <Reveal>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#0a1a2f]/10 bg-white px-4 py-2 text-[0.68rem] font-700 uppercase tracking-[0.16em] text-[#0a1a2f]/60">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1f5cff]" /> {hero.freeForPlayers}
                     </div>
-                  </div>
-                  <p className="mt-5 inline-flex items-center gap-2 text-xs font-700 uppercase tracking-[0.1em] text-[#101114]/65"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d9ff4a]"><Check size={12} /></span>{hero.freeForPlayers}</p>
-                </div>
-
-                <div className="relative lg:col-span-5">
-                  <div className="relative ml-auto aspect-[4/5] w-[92%] overflow-hidden rounded-[2.2rem] border-2 border-[#101114] bg-[#d9ff4a]">
-                    <Image src="/images/hero-home.webp" alt="Pickleball paddle and ball on a blue court" fill sizes="(max-width: 1024px) 90vw, 40vw" className="object-cover" priority />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#101114]/35 via-transparent to-transparent" />
-                    <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 text-white">
-                      <span className="font-display text-5xl font-800 leading-none">01</span>
-                      <span className="max-w-[9rem] text-right text-xs font-600 uppercase leading-tight tracking-[0.1em]">Test the best. Choose with confidence.</span>
+                  </Reveal>
+                  <Reveal delay={60}>
+                    <RegionHeadline template={hero.template} regions={data.regions} className="mt-7 block font-display text-[clamp(3.2rem,7.6vw,7rem)] font-800 uppercase leading-[0.86] tracking-[-0.025em]" regionClassName="text-[#1f5cff]" />
+                  </Reveal>
+                  <Reveal delay={120}>
+                    <p className="mt-7 max-w-xl text-base leading-relaxed text-[#0a1a2f]/55 sm:text-lg">{hero.subtitle}</p>
+                    <div className="mt-9 flex flex-wrap gap-3">
+                      <a href="#schedule" className="inline-flex items-center gap-2 rounded-full bg-[#1f5cff] px-6 py-3.5 text-xs font-700 uppercase tracking-[0.1em] text-white shadow-[0_18px_35px_-18px_rgba(31,92,255,0.9)] transition-transform hover:-translate-y-0.5">{hero.ctaEvent} <ArrowRight size={15} /></a>
+                      <a href="#contact-brands" className="inline-flex items-center gap-2 rounded-full border border-[#0a1a2f]/15 bg-white px-6 py-3.5 text-xs font-700 uppercase tracking-[0.1em] transition-colors hover:border-[#0a1a2f]">{hero.ctaBrands} <ArrowUpRight size={15} /></a>
                     </div>
-                  </div>
-                  <div className="absolute -left-1 top-8 -rotate-6 rounded-full border-2 border-[#101114] bg-[#d9ff4a] px-4 py-2 font-display text-xs font-800 uppercase tracking-[0.12em] shadow-[4px_4px_0_#101114] sm:-left-4">100% Free for players</div>
-                  <div className="lab-float absolute -bottom-4 right-0 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#101114] bg-[#f7f4ee] shadow-[5px_5px_0_#1746ff] sm:h-28 sm:w-28">
-                    <div className="text-center font-display text-xs font-800 uppercase leading-tight tracking-[0.08em]">Test<br /><span className="text-[#1746ff]">Compare</span><br />Play</div>
-                  </div>
-                  <div className="lab-spin-slow pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full border border-dashed border-[#101114]/60" />
+                  </Reveal>
                 </div>
+                <Reveal className="lg:col-span-5" delay={160}>
+                  <Tilt strength={3} className="relative mx-auto max-w-[30rem]">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-[2.25rem] bg-[#eaf1fb] shadow-[0_40px_80px_-45px_rgba(10,26,47,0.45)]">
+                      <Image src="/images/hero-home.webp" alt="Pickleball paddle and ball on a blue court" fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a1a2f]/45 via-transparent to-transparent" />
+                      <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
+                        <span className="font-display text-5xl font-800 leading-none">01</span>
+                        <span className="max-w-[9rem] text-right text-[0.65rem] font-600 uppercase leading-relaxed tracking-[0.12em] text-white/80">Test. Compare. Discover.</span>
+                      </div>
+                    </div>
+                    <div className="absolute -bottom-5 -left-5 flex items-center gap-3 rounded-2xl border border-[#0a1a2f]/8 bg-white px-5 py-4 shadow-[0_25px_50px_-28px_rgba(10,26,47,0.35)]">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d7ff3f] text-[#0a1a2f]"><Check size={17} /></span>
+                      <div><p className="font-display text-sm font-700 uppercase leading-none">100% Free</p><p className="mt-1 text-[0.65rem] uppercase tracking-[0.1em] text-[#0a1a2f]/45">For players</p></div>
+                    </div>
+                  </Tilt>
+                </Reveal>
               </div>
             </div>
           </section>
 
-          {/* TICKER */}
-          <div className="lab-marquee-wrap overflow-hidden border-b-2 border-[#101114] bg-[#101114] py-3 text-[#f7f4ee]">
-            <div className="lab-marquee-track flex w-max gap-8 font-display text-sm font-800 uppercase tracking-[0.16em]">
-              {[0, 1].map((copy) => (
-                <div key={copy} className="flex gap-8 pr-8" aria-hidden={copy === 1 ? "true" : undefined}>
-                  {[hero.test, hero.power, hero.pop, hero.spin, hero.control, hero.freeForPlayers].map((word) => (
-                    <span key={`${copy}-${word}`} className="flex items-center gap-8 whitespace-nowrap"><span>{word}</span><span className="text-[#d9ff4a]">✳</span></span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* HOW IT WORKS */}
-          <section id="concept" className="border-b-2 border-[#101114] bg-[#f7f4ee] py-20 sm:py-28">
-            <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8">
+          <section id="concept" className="border-t border-[#0a1a2f]/8 py-24 sm:py-36">
+            <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
               <Reveal>
-                <div className="flex flex-wrap items-end justify-between gap-5">
-                  <div>
-                    <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1746ff]">01 / {concept.eyebrow}</p>
-                    <h2 className="mt-2 max-w-3xl font-display text-4xl font-800 uppercase leading-[0.9] sm:text-6xl">{concept.title}</h2>
-                  </div>
-                  <p className="max-w-xs text-right text-xs font-600 uppercase tracking-[0.12em] text-[#101114]/50">{concept.swipe}</p>
-                </div>
+                <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1f5cff]">{concept.eyebrow}</p>
+                <h2 className="mt-4 max-w-3xl font-display text-4xl font-700 uppercase leading-[0.95] sm:text-6xl">{concept.title}</h2>
               </Reveal>
-              <Reveal delay={100}><LabSteps variant="editorial" steps={steps} /></Reveal>
+              <Reveal delay={80}><LabSteps variant="studio" steps={steps} /></Reveal>
             </div>
           </section>
 
-          {/* PLAYERS */}
-          <section id="players" className="border-b-2 border-[#101114] bg-[#1746ff] py-20 text-white sm:py-28">
-            <div className="mx-auto grid w-full max-w-[1360px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-12">
+          <section id="players" className="bg-[#f4f7fb] py-24 sm:py-36">
+            <div className="mx-auto grid w-full max-w-[1320px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12">
               <Reveal className="lg:col-span-6">
-                <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#d9ff4a]">02 / {players.eyebrow}</p>
-                <h2 className="mt-3 max-w-xl font-display text-4xl font-800 uppercase leading-[0.9] sm:text-6xl">{players.title}</h2>
-                <p className="mt-5 max-w-lg text-base leading-relaxed text-white/75">{players.text}</p>
-                <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-                  {players.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-2.5 text-sm font-600 leading-snug text-white/90"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#d9ff4a] text-[#101114]"><Check size={12} /></span>{benefit}</li>
-                  ))}
-                </ul>
-                <a href="#schedule" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d9ff4a] px-5 py-3 font-display text-xs font-800 uppercase tracking-[0.12em] text-[#101114]">{players.cta} <ArrowRight size={15} /></a>
-              </Reveal>
-              <Reveal className="lg:col-span-6" delay={120}>
-                <div className="relative ml-auto max-w-xl overflow-hidden rounded-[2rem] border-2 border-[#101114] bg-[#f7f4ee] p-2 shadow-[8px_8px_0_#101114]">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem]">
-                    <Image src="/images/hero-home.webp" alt="Pickleball paddle and ball on court" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-                  </div>
-                  <div className="absolute -bottom-1 -left-3 -rotate-3 rounded-xl border-2 border-[#101114] bg-[#d9ff4a] px-4 py-2 font-display text-sm font-800 uppercase text-[#101114]">No hype. Just feel.</div>
+                <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1f5cff]">{players.eyebrow}</p>
+                <h2 className="mt-4 max-w-xl font-display text-4xl font-700 uppercase leading-[0.95] sm:text-6xl">{players.title}</h2>
+                <p className="mt-6 max-w-lg text-base leading-relaxed text-[#0a1a2f]/55">{players.text}</p>
+                <div className="mt-9 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  {players.benefits.map((benefit) => <p key={benefit} className="flex items-start gap-2.5 border-t border-[#0a1a2f]/10 pt-3 text-sm font-600"><Check size={16} className="mt-0.5 shrink-0 text-[#1f5cff]" />{benefit}</p>)}
                 </div>
+                <a href="#schedule" className="mt-9 inline-flex items-center gap-2 text-sm font-700 uppercase tracking-[0.1em] text-[#1f5cff]">{players.cta} <ArrowRight size={15} /></a>
+              </Reveal>
+              <Reveal className="lg:col-span-6" delay={100}>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-white shadow-[0_35px_70px_-42px_rgba(10,26,47,0.4)]"><Image src="/images/pickleball-paddle-testing-demo.webp" alt="Player testing pickleball paddles" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" /></div>
               </Reveal>
             </div>
           </section>
 
-          {/* BRANDS */}
-          <section id="brands" className="border-b-2 border-[#101114] bg-[#e7e2d8] py-20 sm:py-28">
-            <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8">
+          <section id="brands" className="py-24 sm:py-36">
+            <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
               <Reveal>
-                <div className="flex flex-wrap items-end justify-between gap-5">
-                  <div>
-                    <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1746ff]">03 / {brands.eyebrow}</p>
-                    <h2 className="mt-2 max-w-2xl font-display text-4xl font-800 uppercase leading-[0.9] sm:text-6xl">{brands.title}</h2>
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <Link href="/en/brands" className="inline-flex items-center gap-2 rounded-full border-2 border-[#101114] px-4 py-2.5 font-display text-xs font-800 uppercase tracking-[0.1em] transition-colors hover:bg-[#d9ff4a]">{brands.browse} <ArrowUpRight size={14} /></Link>
-                    <a href="#contact-brands" className="rounded-full bg-[#101114] px-4 py-2.5 font-display text-xs font-800 uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#1746ff]">{brands.yourBrand}</a>
-                  </div>
+                <div className="flex flex-wrap items-end justify-between gap-6">
+                  <div><p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1f5cff]">{brands.eyebrow}</p><h2 className="mt-4 max-w-2xl font-display text-4xl font-700 uppercase leading-[0.95] sm:text-6xl">{brands.title}</h2></div>
+                  <div className="flex flex-wrap gap-3"><Link href="/en/brands" className="inline-flex items-center gap-1.5 rounded-full border border-[#0a1a2f]/15 px-5 py-2.5 text-xs font-700 uppercase tracking-[0.1em] transition-colors hover:border-[#0a1a2f]">{brands.browse} <ArrowUpRight size={14} /></Link><a href="#contact-brands" className="rounded-full bg-[#d7ff3f] px-5 py-2.5 text-xs font-700 uppercase tracking-[0.1em] text-[#0a1a2f]">{brands.yourBrand}</a></div>
                 </div>
               </Reveal>
-              <Reveal delay={80}><LabBrandsMarquee brands={brands.items} destinations={brands.destinations} variant="editorial" emptyText={brands.empty} /></Reveal>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#101114]/25 pt-4">
-                <p className="font-display text-xs font-700 uppercase tracking-[0.18em] text-[#101114]/60">{brands.tourTitle}</p>
-                <p className="max-w-xl text-xs leading-relaxed text-[#101114]/50">{brands.disclaimer}</p>
-              </div>
+              <Reveal delay={80}><LabBrandsMarquee brands={brands.items} destinations={brands.destinations} variant="studio" emptyText={brands.empty} /></Reveal>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#0a1a2f]/10 pt-5"><span className="font-display text-xs font-700 uppercase tracking-[0.18em] text-[#0a1a2f]/55">{brands.tourTitle}</span><p className="max-w-xl text-xs leading-relaxed text-[#0a1a2f]/40">{brands.disclaimer}</p></div>
             </div>
           </section>
 
-          {/* SCHEDULE */}
-          <section id="schedule" className="border-b-2 border-[#101114] bg-[#f2eee6] py-20 sm:py-28">
-            <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8">
-              <Reveal><LabSchedule variant="editorial" events={schedule.events} eyebrow={schedule.eyebrow} title={schedule.title} text={schedule.text} empty={schedule.empty} allEvents={schedule.allEvents} tournaments={schedule.tournaments} clubDemos={schedule.clubDemos} /></Reveal>
+          <section id="schedule" className="border-y border-[#0a1a2f]/8 bg-[#f4f7fb] py-24 sm:py-36">
+            <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
+              <Reveal><LabSchedule variant="studio" events={schedule.events} eyebrow={schedule.eyebrow} title={schedule.title} text={schedule.text} empty={schedule.empty} allEvents={schedule.allEvents} tournaments={schedule.tournaments} clubDemos={schedule.clubDemos} /></Reveal>
             </div>
           </section>
 
-          {/* FOR BRANDS */}
-          <section id="for-brands" className="border-b-2 border-[#101114] bg-[#101114] py-20 text-[#f7f4ee] sm:py-28">
-            <div className="mx-auto grid w-full max-w-[1360px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-12">
+          <section id="for-brands" className="py-24 sm:py-36">
+            <div className="mx-auto grid w-full max-w-[1320px] gap-14 px-5 sm:px-8 lg:grid-cols-12">
               <Reveal className="lg:col-span-7">
-                <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#d9ff4a]">{brandSection.eyebrow}</p>
-                <h2 className="mt-3 max-w-3xl font-display text-4xl font-800 uppercase leading-[0.88] sm:text-6xl">{brandSection.title}</h2>
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#f7f4ee]/65">{brandSection.text}</p>
-                <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                  {brandSection.services.map((service, index) => (
-                    <div key={service} className="flex items-center gap-3 rounded-xl border border-[#f7f4ee]/15 px-4 py-3 text-sm font-600"><span className="font-display text-xs font-800 text-[#d9ff4a]">0{index + 1}</span>{service}</div>
-                  ))}
-                </div>
-                <a href="#contact-brands" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d9ff4a] px-5 py-3 font-display text-xs font-800 uppercase tracking-[0.12em] text-[#101114]">{brandSection.cta} <ArrowRight size={15} /></a>
+                <p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1f5cff]">{brandSection.eyebrow}</p>
+                <h2 className="mt-4 max-w-3xl font-display text-4xl font-700 uppercase leading-[0.93] sm:text-6xl">{brandSection.title}</h2>
+                <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#0a1a2f]/55">{brandSection.text}</p>
+                <div className="mt-9 grid gap-x-8 gap-y-3 sm:grid-cols-2">{brandSection.services.map((service) => <p key={service} className="flex items-center gap-2.5 border-t border-[#0a1a2f]/10 pt-3 text-sm font-600"><span className="h-1.5 w-1.5 rounded-full bg-[#1f5cff]" />{service}</p>)}</div>
+                <a href="#contact-brands" className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#1f5cff] px-6 py-3.5 text-xs font-700 uppercase tracking-[0.1em] text-white">{brandSection.cta} <ArrowRight size={15} /></a>
               </Reveal>
               <Reveal className="lg:col-span-5" delay={100}>
-                <div className="relative overflow-hidden rounded-[2rem] border-2 border-[#f7f4ee]/20 bg-[#1746ff] p-7">
-                  <p className="font-display text-4xl font-800 uppercase leading-[0.9]">{brandSection.cardTitle1}<br />{brandSection.cardTitle2}</p>
-                  <p className="mt-4 text-sm leading-relaxed text-white/70">{brandSection.cardText}</p>
-                  <div className="mt-8 flex justify-end"><span className="font-display text-7xl font-800 leading-none text-[#d9ff4a]">02</span></div>
+                <div className="flex h-full flex-col justify-between rounded-[2rem] bg-[#eaf1fb] p-8 sm:p-10">
+                  <div><p className="font-display text-3xl font-700 uppercase leading-[0.95] sm:text-4xl">{brandSection.cardTitle1}<br />{brandSection.cardTitle2}</p><p className="mt-4 text-sm leading-relaxed text-[#0a1a2f]/55">{brandSection.cardText}</p></div>
+                  <span className="mt-10 text-right font-display text-7xl font-800 leading-none text-[#1f5cff]/15">02</span>
                 </div>
               </Reveal>
             </div>
           </section>
 
-          {/* CLUBS */}
-          <section id="for-clubs" className="border-b-2 border-[#101114] bg-[#d9ff4a] py-20 sm:py-24">
-            <div className="mx-auto grid w-full max-w-[1360px] items-center gap-8 px-5 sm:px-8 lg:grid-cols-12">
-              <Reveal className="lg:col-span-8">
-                <p className="font-display text-xs font-700 uppercase tracking-[0.2em]">{clubs.eyebrow}</p>
-                <h2 className="mt-3 max-w-3xl font-display text-4xl font-800 uppercase leading-[0.88] sm:text-6xl">{clubs.title}</h2>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#101114]/70">{clubs.text}</p>
-                <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-                  {clubs.items.map((item) => <li key={item} className="flex items-center gap-2 text-sm font-700"><span className="h-2 w-2 rounded-full bg-[#101114]" />{item}</li>)}
-                </ul>
-              </Reveal>
-              <Reveal className="lg:col-span-4 lg:text-right" delay={100}>
-                <a href="#contact-clubs" className="inline-flex items-center gap-2 rounded-full bg-[#101114] px-6 py-3.5 font-display text-xs font-800 uppercase tracking-[0.12em] text-[#f7f4ee]">{clubs.cta} <ArrowRight size={15} /></a>
-              </Reveal>
+          <section id="for-clubs" className="bg-[#f4f7fb] py-24 sm:py-32">
+            <div className="mx-auto grid w-full max-w-[1320px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-12">
+              <Reveal className="lg:col-span-8"><p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1f5cff]">{clubs.eyebrow}</p><h2 className="mt-4 max-w-3xl font-display text-4xl font-700 uppercase leading-[0.93] sm:text-6xl">{clubs.title}</h2><p className="mt-5 max-w-2xl text-base leading-relaxed text-[#0a1a2f]/55">{clubs.text}</p><div className="mt-6 flex flex-wrap gap-x-7 gap-y-2">{clubs.items.map((item) => <span key={item} className="flex items-center gap-2 text-sm font-600"><Check size={15} className="text-[#1f5cff]" />{item}</span>)}</div></Reveal>
+              <Reveal className="lg:col-span-4 lg:text-right" delay={100}><a href="#contact-clubs" className="inline-flex items-center gap-2 rounded-full bg-[#0a1a2f] px-6 py-3.5 text-xs font-700 uppercase tracking-[0.1em] text-white hover:bg-[#1f5cff]">{clubs.cta} <ArrowRight size={15} /></a></Reveal>
             </div>
           </section>
 
-          {/* FAQ */}
-          <section className="border-b-2 border-[#101114] bg-[#f7f4ee] py-20 sm:py-28">
-            <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8">
-              <LabFaq variant="editorial" items={faq.items} eyebrow={faq.eyebrow} title={faq.title} showLabel={faq.showLabel} hideLabel={faq.hideLabel} />
-            </div>
+          <section className="py-24 sm:py-36">
+            <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8"><LabFaq variant="studio" items={faq.items} eyebrow={faq.eyebrow} title={faq.title} showLabel={faq.showLabel} hideLabel={faq.hideLabel} /></div>
           </section>
 
-          {/* CONTACT */}
-          <section id="contact" className="bg-[#f2eee6] py-20 sm:py-28">
-            <span id="contact-players" className="block" aria-hidden="true" />
-            <span id="contact-brands" className="block" aria-hidden="true" />
-            <span id="contact-clubs" className="block" aria-hidden="true" />
-            <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8">
-              <Reveal><div className="mb-8 max-w-2xl"><p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1746ff]">{contact.eyebrow}</p><h2 className="mt-2 font-display text-4xl font-800 uppercase leading-[0.9] sm:text-6xl">{contact.title}</h2></div></Reveal>
-              <Reveal delay={80}><div className="[&_.text-navy]:!text-[#101114] [&_.bg-ice]:!bg-[#e7e2d8] [&_button]:!shadow-[4px_4px_0_#101114]"><ContactForms /></div></Reveal>
+          <section id="contact" className="border-t border-[#0a1a2f]/8 bg-[#f4f7fb] py-24 sm:py-36">
+            <span id="contact-players" className="block" aria-hidden="true" /><span id="contact-brands" className="block" aria-hidden="true" /><span id="contact-clubs" className="block" aria-hidden="true" />
+            <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
+              <Reveal><p className="font-display text-xs font-700 uppercase tracking-[0.2em] text-[#1f5cff]">{contact.eyebrow}</p><h2 className="mt-4 max-w-2xl font-display text-4xl font-700 uppercase leading-[0.95] sm:text-6xl">{contact.title}</h2></Reveal>
+              <Reveal delay={80}><div className="mt-10"><ContactForms /></div></Reveal>
             </div>
           </section>
         </main>
-        <LabFooter data={data} variant="editorial" />
+        <LabFooter data={data} variant="studio" />
       </div>
     </I18nProvider>
   );
