@@ -35,6 +35,12 @@ export interface JobApplication {
   email: string;
   phone: string | null;
   location: string | null;
+  country?: string | null;
+  city?: string | null;
+  instagram_account?: string | null;
+  tiktok_account?: string | null;
+  plays_pickleball?: boolean | null;
+  dupr_rating?: number | string | null;
   cover_note: string | null;
   cv_path: string | null;
   cv_filename: string | null;

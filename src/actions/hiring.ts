@@ -10,7 +10,7 @@ import { sendAdminNewJobApplication } from "@/lib/email";
 import { sanitizeFilename } from "@/lib/email-attachments";
 import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
 import { slugify } from "@/lib/slug";
-import { isEmail, isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
+import { isEmail, isValidDateString } from "@/lib/validation";
 import {
   type ApplicationStatus,
   type EmploymentType,
@@ -317,10 +317,13 @@ export async function submitJobApplication(
   const fullName = value(formData, "full_name");
   const email = value(formData, "email").toLowerCase();
   const phone = value(formData, "phone");
-  const location = value(formData, "location");
+  const country = value(formData, "country");
+  const city = value(formData, "city");
+  const instagramAccount = value(formData, "instagram_account");
+  const tiktokAccount = value(formData, "tiktok_account");
+  const playsPickleballRaw = value(formData, "plays_pickleball");
+  const duprRaw = value(formData, "dupr_rating");
   const coverNote = value(formData, "cover_note");
-  const portfolioRaw = value(formData, "portfolio_url");
-  const linkedinRaw = value(formData, "linkedin_url");
   const consent = formData.get("consent") === "yes";
   const fieldErrors: Record<string, string> = {};
 
@@ -335,12 +338,25 @@ export async function submitJobApplication(
   if (fullName.length < 2) fieldErrors.full_name = "Enter your full name.";
   if (!isEmail(email)) fieldErrors.email = "Enter a valid email address.";
   if (phone.length > 60) fieldErrors.phone = "Phone number is too long.";
-  if (location.length > 160) fieldErrors.location = "Location is too long.";
+  if (country.length < 2) fieldErrors.country = "Enter your country.";
+  else if (country.length > 160) fieldErrors.country = "Country is too long.";
+  if (city.length < 2) fieldErrors.city = "Enter your city.";
+  else if (city.length > 160) fieldErrors.city = "City is too long.";
+  if (instagramAccount.length > 100) fieldErrors.instagram_account = "Instagram account is too long.";
+  if (tiktokAccount.length > 100) fieldErrors.tiktok_account = "TikTok account is too long.";
+  if (playsPickleballRaw !== "yes" && playsPickleballRaw !== "no") {
+    fieldErrors.plays_pickleball = "Select whether you play pickleball.";
+  }
+  let duprRating: number | null = null;
+  if (playsPickleballRaw === "yes") {
+    const parsedDupr = Number(duprRaw);
+    if (!duprRaw || !Number.isFinite(parsedDupr) || parsedDupr < 0 || parsedDupr > 10) {
+      fieldErrors.dupr_rating = "Enter a DUPR rating between 0 and 10.";
+    } else {
+      duprRating = Math.round(parsedDupr * 100) / 100;
+    }
+  }
   if (coverNote.length > 4000) fieldErrors.cover_note = "Cover note is too long (4,000 characters max).";
-  const portfolio = portfolioRaw ? normalizeUrl(portfolioRaw) : null;
-  if (portfolio && !isValidHttpUrl(portfolio)) fieldErrors.portfolio_url = "Enter a valid URL.";
-  const linkedin = linkedinRaw ? normalizeUrl(linkedinRaw) : null;
-  if (linkedin && !isValidHttpUrl(linkedin)) fieldErrors.linkedin_url = "Enter a valid URL.";
   if (!consent) fieldErrors.consent = "Please confirm you agree to the application privacy notice.";
 
   const cvEntry = formData.get("cv");
@@ -385,12 +401,16 @@ export async function submitJobApplication(
       full_name: fullName.slice(0, 160),
       email,
       phone: phone || null,
-      location: location || null,
+      location: `${city}, ${country}`.slice(0, 160),
+      country: country.slice(0, 160),
+      city: city.slice(0, 160),
+      instagram_account: instagramAccount ? instagramAccount.slice(0, 100) : null,
+      tiktok_account: tiktokAccount ? tiktokAccount.slice(0, 100) : null,
+      plays_pickleball: playsPickleballRaw === "yes",
+      dupr_rating: playsPickleballRaw === "yes" ? duprRating : null,
       cover_note: coverNote || null,
       cv_path: cvPath,
       cv_filename: cvFilename,
-      portfolio_url: portfolio,
-      linkedin_url: linkedin,
       status: "new",
       created_at: now,
       updated_at: now,

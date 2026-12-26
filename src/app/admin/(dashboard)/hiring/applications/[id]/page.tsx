@@ -65,25 +65,33 @@ export default async function AdminJobApplicationPage({
                 <dd className="mt-1 flex items-center gap-1.5 text-navy">{application.phone ? <><Phone size={14} /> {application.phone}</> : "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Location</dt>
-                <dd className="mt-1 flex items-center gap-1.5 text-navy">{application.location ? <><MapPin size={14} /> {application.location}</> : "—"}</dd>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Country</dt>
+                <dd className="mt-1 flex items-center gap-1.5 text-navy">{application.country || (!application.city && application.location) ? <><MapPin size={14} /> {application.country || application.location}</> : "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">City</dt>
+                <dd className="mt-1 flex items-center gap-1.5 text-navy">{application.city ? <><MapPin size={14} /> {application.city}</> : "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Instagram account</dt>
+                <dd className="mt-1 text-navy">{application.instagram_account || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">TikTok account</dt>
+                <dd className="mt-1 text-navy">{application.tiktok_account || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Plays pickleball</dt>
+                <dd className="mt-1 text-navy">{application.plays_pickleball === true ? "Yes" : application.plays_pickleball === false ? "No" : "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">DUPR (doubles or singles)</dt>
+                <dd className="mt-1 text-navy">{application.plays_pickleball === false ? "Not applicable" : application.dupr_rating !== null && application.dupr_rating !== undefined && application.dupr_rating !== "" ? String(application.dupr_rating) : "—"}</dd>
               </div>
               <div>
                 <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Offer</dt>
                 <dd className="mt-1 text-navy">{offer?.title ?? "—"}</dd>
               </div>
-              {application.portfolio_url && (
-                <div>
-                  <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Portfolio</dt>
-                  <dd className="mt-1"><a href={application.portfolio_url} target="_blank" rel="noopener noreferrer" className="font-600 text-brand underline underline-offset-2">Open portfolio</a></dd>
-                </div>
-              )}
-              {application.linkedin_url && (
-                <div>
-                  <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">LinkedIn</dt>
-                  <dd className="mt-1"><a href={application.linkedin_url} target="_blank" rel="noopener noreferrer" className="font-600 text-brand underline underline-offset-2">Open LinkedIn</a></dd>
-                </div>
-              )}
             </dl>
           </div>
 

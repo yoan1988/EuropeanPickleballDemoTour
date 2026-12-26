@@ -54,6 +54,8 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
   const [state, formAction, pending] = useActionState(submitJobApplication, initialState);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [applyOpen, setApplyOpen] = useState(false);
+  const [playsPickleball, setPlaysPickleball] = useState<"" | "yes" | "no">("");
+  const [dupr, setDupr] = useState("");
   const startedRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -311,19 +313,82 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                           <FieldError errors={state.fieldErrors} name="phone" />
                         </div>
                         <div>
-                          <label className="field-label" htmlFor="career-location">Location (optional)</label>
-                          <input id="career-location" name="location" type="text" autoComplete="address-level2" className="field-input" placeholder="City, country" />
-                          <FieldError errors={state.fieldErrors} name="location" />
+                          <label className="field-label" htmlFor="career-country">Country *</label>
+                          <input id="career-country" name="country" type="text" required autoComplete="country-name" className="field-input" placeholder="e.g. France" />
+                          <FieldError errors={state.fieldErrors} name="country" />
                         </div>
                         <div>
-                          <label className="field-label" htmlFor="career-linkedin">LinkedIn URL (optional)</label>
-                          <input id="career-linkedin" name="linkedin_url" type="url" className="field-input" placeholder="https://linkedin.com/in/..." />
-                          <FieldError errors={state.fieldErrors} name="linkedin_url" />
+                          <label className="field-label" htmlFor="career-city">City *</label>
+                          <input id="career-city" name="city" type="text" required autoComplete="address-level2" className="field-input" placeholder="e.g. Paris" />
+                          <FieldError errors={state.fieldErrors} name="city" />
+                        </div>
+                        <div>
+                          <label className="field-label" htmlFor="career-instagram">Instagram account (optional)</label>
+                          <input id="career-instagram" name="instagram_account" type="text" maxLength={100} className="field-input" placeholder="@username" />
+                          <FieldError errors={state.fieldErrors} name="instagram_account" />
+                        </div>
+                        <div>
+                          <label className="field-label" htmlFor="career-tiktok">TikTok account (optional)</label>
+                          <input id="career-tiktok" name="tiktok_account" type="text" maxLength={100} className="field-input" placeholder="@username" />
+                          <FieldError errors={state.fieldErrors} name="tiktok_account" />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="field-label" htmlFor="career-portfolio">Portfolio / website (optional)</label>
-                          <input id="career-portfolio" name="portfolio_url" type="url" className="field-input" placeholder="https://..." />
-                          <FieldError errors={state.fieldErrors} name="portfolio_url" />
+                          <fieldset>
+                            <legend className="field-label">Do you play pickleball? *</legend>
+                            <div className="mt-2 flex flex-wrap gap-6">
+                              <label className="flex cursor-pointer items-center gap-2 text-sm font-600 text-navy">
+                                <input
+                                  type="radio"
+                                  name="plays_pickleball"
+                                  value="yes"
+                                  required
+                                  checked={playsPickleball === "yes"}
+                                  onChange={() => setPlaysPickleball("yes")}
+                                  className="h-4 w-4 accent-[#285fbf]"
+                                />
+                                Yes
+                              </label>
+                              <label className="flex cursor-pointer items-center gap-2 text-sm font-600 text-navy">
+                                <input
+                                  type="radio"
+                                  name="plays_pickleball"
+                                  value="no"
+                                  checked={playsPickleball === "no"}
+                                  onChange={() => {
+                                    setPlaysPickleball("no");
+                                    setDupr("");
+                                  }}
+                                  className="h-4 w-4 accent-[#285fbf]"
+                                />
+                                No
+                              </label>
+                            </div>
+                          </fieldset>
+                          <FieldError errors={state.fieldErrors} name="plays_pickleball" />
+                        </div>
+                        <div>
+                          <label className="field-label" htmlFor="career-dupr">What is your DUPR in doubles or singles? {playsPickleball === "yes" ? "*" : ""}</label>
+                          <input
+                            id="career-dupr"
+                            name="dupr_rating"
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            max="10"
+                            step="0.01"
+                            value={dupr}
+                            onChange={(event) => setDupr(event.target.value)}
+                            disabled={playsPickleball !== "yes"}
+                            required={playsPickleball === "yes"}
+                            className="field-input disabled:cursor-not-allowed disabled:bg-ice"
+                            placeholder={playsPickleball === "no" ? "Not applicable" : playsPickleball === "yes" ? "e.g. 3.75" : "Select Yes or No first"}
+                          />
+                          <p className="mt-1 text-xs text-muted">
+                            {playsPickleball === "no"
+                              ? "Disabled because you do not play pickleball."
+                              : "Enter a number from 0 to 10 (for example 3.75)."}
+                          </p>
+                          <FieldError errors={state.fieldErrors} name="dupr_rating" />
                         </div>
                         <div className="sm:col-span-2">
                           <label className="field-label" htmlFor="career-cover">Cover note</label>
