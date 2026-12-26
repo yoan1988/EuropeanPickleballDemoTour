@@ -173,9 +173,11 @@ export default async function AdminAccountingPage({
             Event expenses, receipts, payout calculation, staff payment requests and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, clear events, pay staff requests and export ZIP archives." : "You see expenses, settlements and payment requests for events you manage."}
           </p>
         </div>
-        <Link href={guideHref} className="btn btn-secondary btn-sm">
-          How it works
-        </Link>
+        {!isAdmin && (
+          <Link href={guideHref} className="btn btn-secondary btn-sm">
+            How it works
+          </Link>
+        )}
       </div>
 
       {pick("created") && <AdminAlert tone="success">Expense recorded.</AdminAlert>}
@@ -224,7 +226,7 @@ export default async function AdminAccountingPage({
         ))}
       </div>
 
-      {tab === "settlements" && <PayoutRulesPanel guideHref={guideHref} />}
+      {tab === "settlements" && !isAdmin && <PayoutRulesPanel guideHref={guideHref} />}
 
       {tab === "settlements" && (
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
