@@ -7,6 +7,7 @@ import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import StaffGuideContent from "@/components/admin/StaffGuideContent";
 import { BookOpen } from "lucide-react";
 import { getStaffSignature } from "@/lib/email-signatures";
+import { getStaffEffectiveScopes } from "@/lib/admin-scope";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Staff", robots: { index: false, follow: false } };
@@ -26,6 +27,10 @@ export default async function AdminStaffPage({
   const signatures = Object.fromEntries(
     await Promise.all(staff.map(async (member) => [member.id, await getStaffSignature(member.id, member.email)] as const)),
   );
+  const scopeMap = await getStaffEffectiveScopes(staff);
+  const scopeExclusions = Object.fromEntries(
+    Array.from(scopeMap.entries()).map(([id, scope]) => [id, scope.excludedCountries]),
+  );
   return (
     <div className="space-y-6">
       <div>
@@ -40,7 +45,13 @@ export default async function AdminStaffPage({
       )}
       {params.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {params.error === "regions" ? "Select at least one region." : "Could not save staff scope. Please try again."}
+          {params.error === "regions"
+            ? "Select at least one region."
+            : params.error === "country"
+              ? "Country overrides must use known countries from the selected regions."
+              : params.error === "conflict"
+                ? "One of the selected country overrides is already assigned to another active staff member. Country overrides are exclusive."
+                : "Could not save staff scope. Please try again."}
         </p>
       )}
       <div id="staff-guide">
@@ -55,7 +66,13 @@ export default async function AdminStaffPage({
           <StaffGuideContent />
         </CollapsibleCard>
       </div>
-      <StaffManager staff={staff} regions={regions} countryOptions={countryOptions} signatures={signatures} />
+      <StaffManager
+        staff={staff}
+        regions={regions}
+        countryOptions={countryOptions}
+        signatures={signatures}
+        scopeExclusions={scopeExclusions}
+      />
     </div>
   );
 }

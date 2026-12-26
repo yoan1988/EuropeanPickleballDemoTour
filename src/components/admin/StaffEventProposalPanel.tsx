@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import EventProposalForm from "@/components/admin/EventProposalForm";
-import type { ShippingLocation } from "@/lib/types";
 import type { MarketCountry } from "@/lib/event-pricing";
 
 export default function StaffEventProposalPanel({
@@ -13,7 +12,6 @@ export default function StaffEventProposalPanel({
   defaultRegion,
   defaultCountry,
   pricingMap,
-  shippingLocations,
 }: {
   staffEmail: string;
   countries: MarketCountry[];
@@ -21,7 +19,6 @@ export default function StaffEventProposalPanel({
   defaultRegion?: string;
   defaultCountry?: string;
   pricingMap: Record<string, number>;
-  shippingLocations: ShippingLocation[];
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -58,7 +55,6 @@ export default function StaffEventProposalPanel({
               defaultRegion={defaultRegion}
               defaultCountry={defaultCountry}
               pricingMap={pricingMap}
-              shippingLocations={shippingLocations}
             />
           )}
         </div>

@@ -22,14 +22,14 @@ function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
 
-async function parseScope(formData: FormData) {
+async function parseScope(formData: FormData, excludeStaffId?: string) {
   const regions = Array.from(
     new Set(formData.getAll("regions").map((item) => String(item)).filter(Boolean)),
   );
   const validRegions = await getRegions();
   const validCodes = new Set(validRegions.map((region) => region.code));
   const filteredRegions = regions.filter((code) => validCodes.has(code));
-  const countries = Array.from(
+  const rawCountries = Array.from(
     new Set(
       value(formData, "countries")
         .split(",")
@@ -37,7 +37,74 @@ async function parseScope(formData: FormData) {
         .filter(Boolean),
     ),
   );
-  return { regions: filteredRegions, countries };
+  if (rawCountries.length === 0) {
+    return { regions: filteredRegions, countries: [] as string[], error: undefined };
+  }
+  const admin = createAdminClient();
+  const [{ data: marketCountries }, { data: activeStaff }] = await Promise.all([
+    admin.from("market_countries").select("name, region_code"),
+    admin.from("staff_users").select("id, email, countries").eq("active", true),
+  ]);
+  const marketMap = new Map(
+    ((marketCountries ?? []) as { name: string; region_code: string | null }[]).map((row) => [
+      row.name.trim().toLowerCase(),
+      row,
+    ]),
+  );
+  const countries: string[] = [];
+  for (const rawCountry of rawCountries) {
+    const market = marketMap.get(rawCountry.toLowerCase());
+    if (!market) {
+      return {
+        regions: filteredRegions,
+        countries: [] as string[],
+        error: {
+          code: "country" as const,
+          message: `Unknown country override: ${rawCountry}. Use a country from the country list.`,
+        },
+      };
+    }
+    if (!market.region_code || !filteredRegions.includes(market.region_code)) {
+      return {
+        regions: filteredRegions,
+        countries: [] as string[],
+        error: {
+          code: "country" as const,
+          message: `${market.name} is outside the selected regions. Select its region or remove the country override.`,
+        },
+      };
+    }
+    countries.push(market.name);
+  }
+  const conflictOwner = ((activeStaff ?? []) as {
+    id: string;
+    email: string;
+    countries: string[] | null;
+  }[])
+    .filter((member) => member.id !== excludeStaffId)
+    .flatMap((member) =>
+      (member.countries ?? []).map((country) => ({
+        country: country.trim().toLowerCase(),
+        email: member.email,
+      })),
+    )
+    .find((memberCountry) =>
+      countries.some((country) => country.toLowerCase() === memberCountry.country),
+    );
+  if (conflictOwner) {
+    const country = countries.find(
+      (item) => item.toLowerCase() === conflictOwner.country,
+    );
+    return {
+      regions: filteredRegions,
+      countries: [] as string[],
+      error: {
+        code: "conflict" as const,
+        message: `${country} is already assigned as a country override to ${conflictOwner.email}. Country overrides are exclusive to one active staff member.`,
+      },
+    };
+  }
+  return { regions: filteredRegions, countries, error: undefined };
 }
 
 function signatureFields(formData: FormData) {
@@ -58,9 +125,10 @@ export async function createStaff(
 ): Promise<StaffActionState> {
   await requireAdmin();
   const email = value(formData, "email").toLowerCase();
-  const { regions, countries } = await parseScope(formData);
+  const { regions, countries, error: scopeError } = await parseScope(formData);
   if (!isEmail(email)) return { error: "Enter a valid staff email address." };
   if (regions.length === 0) return { error: "Select at least one region." };
+  if (scopeError) return { error: scopeError.message };
 
   const admin = createAdminClient();
   const { data: existing } = await admin
@@ -169,8 +237,9 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = value(formData, "id");
   if (!id) return;
-  const { regions, countries } = await parseScope(formData);
+  const { regions, countries, error: scopeError } = await parseScope(formData, id);
   if (regions.length === 0) redirect("/admin/staff?error=regions");
+  if (scopeError) redirect(`/admin/staff?error=${scopeError.code}`);
   const active = formData.get("active") === "on";
   const admin = createAdminClient();
   const { error } = await admin

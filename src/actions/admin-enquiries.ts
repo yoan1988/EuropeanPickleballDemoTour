@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getScopedEnquiry, getScopedTester } from "@/lib/admin-crm";
+import { getStaffEffectiveScope } from "@/lib/admin-scope";
 import { isValidDateString } from "@/lib/validation";
 import { readContactFormValues, validateContactCore, validateParticipants } from "@/lib/contact-fields";
 import { isValidNextActionTime } from "@/lib/next-action";
@@ -377,15 +378,19 @@ export async function createContact(
   if (context.role === "staff") {
     const staff = context.staff;
     if (!staff) return { error: "Staff account could not be resolved." };
-    if (values.region && !(staff.regions ?? []).includes(values.region)) {
+    const staffScope = await getStaffEffectiveScope(staff);
+    if (values.region && !staffScope.regions.includes(values.region)) {
       return { error: "This region is outside your assigned scope.", fieldErrors: { region: "Outside your assigned scope." } };
     }
-    if (
-      values.country &&
-      (staff.countries ?? []).length > 0 &&
-      !(staff.countries ?? []).includes(values.country)
-    ) {
-      return { error: "This country is outside your assigned scope.", fieldErrors: { country: "Outside your assigned scope." } };
+    if (values.country) {
+      const countryKey = values.country.trim().toLowerCase();
+      const allowed =
+        staffScope.countries.length > 0
+          ? staffScope.countries.some((country) => country.trim().toLowerCase() === countryKey)
+          : !staffScope.excludedCountries.some((country) => country.trim().toLowerCase() === countryKey);
+      if (!allowed) {
+        return { error: "This country is outside your assigned scope.", fieldErrors: { country: "Outside your assigned scope." } };
+      }
     }
   }
   const admin = createAdminClient();

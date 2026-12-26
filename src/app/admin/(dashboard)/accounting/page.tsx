@@ -17,7 +17,6 @@ import {
 } from "@/lib/accounting";
 import ExpenseForm from "@/components/admin/ExpenseForm";
 import AdminAlert from "@/components/admin/AdminAlert";
-import PayoutRulesPanel from "@/components/admin/PayoutRulesPanel";
 import StaffPaymentsPanel from "@/components/admin/StaffPaymentsPanel";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 import { formatDateTime } from "@/lib/format";
@@ -90,7 +89,6 @@ export default async function AdminAccountingPage({
   const rawTab = pick("tab");
   const tab: "expenses" | "settlements" | "payments" =
     rawTab === "settlements" || rawTab === "payments" ? rawTab : "expenses";
-  const guideHref = isAdmin ? "/admin/staff?guide=open#staff-guide" : "/admin/how-it-works";
   const [expenses, eventsForForm, settlements, regions, paymentRequests, invoiceSettings] = await Promise.all([
     getScopedExpenses(context),
     isAdmin
@@ -173,11 +171,6 @@ export default async function AdminAccountingPage({
             Event expenses, receipts, payout calculation, staff payment requests and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, clear events, pay staff requests and export ZIP archives." : "You see expenses, settlements and payment requests for events you manage."}
           </p>
         </div>
-        {!isAdmin && (
-          <Link href={guideHref} className="btn btn-secondary btn-sm">
-            How it works
-          </Link>
-        )}
       </div>
 
       {pick("created") && <AdminAlert tone="success">Expense recorded.</AdminAlert>}
@@ -225,8 +218,6 @@ export default async function AdminAccountingPage({
           </Link>
         ))}
       </div>
-
-      {tab === "settlements" && !isAdmin && <PayoutRulesPanel guideHref={guideHref} />}
 
       {tab === "settlements" && (
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">

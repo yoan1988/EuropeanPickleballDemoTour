@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { submitEventProposal } from "@/actions/event-proposals";
-import type { EventFormState, ShippingLocation } from "@/lib/types";
+import type { EventFormState } from "@/lib/types";
 import type { MarketCountry } from "@/lib/event-pricing";
 import { formatEuros, pricingTrackForCategory, PRICING_TRACK_LABELS } from "@/lib/pricing";
 
@@ -27,7 +27,6 @@ export default function EventProposalForm({
   defaultRegion,
   defaultCountry,
   pricingMap,
-  shippingLocations = [],
 }: {
   staffEmail: string;
   countries: MarketCountry[];
@@ -35,7 +34,6 @@ export default function EventProposalForm({
   defaultRegion?: string;
   defaultCountry?: string;
   pricingMap: Record<string, number>;
-  shippingLocations?: ShippingLocation[];
 }) {
   const [state, formAction, pending] = useActionState(submitEventProposal, initialState);
   const [category, setCategory] = useState("CLUB_DEMO");
@@ -55,18 +53,6 @@ export default function EventProposalForm({
   };
   const track = pricingTrackForCategory(category);
   const previewPrice = pricingMap[`${region}:${track}`] ?? null;
-  const normalizedCountry = country.trim().toLowerCase();
-  const shippingLocation =
-    shippingLocations.find(
-      (location) =>
-        location.region_code === region &&
-        location.applies_to_country &&
-        location.applies_to_country.trim().toLowerCase() === normalizedCountry,
-    ) ??
-    shippingLocations.find(
-      (location) => location.region_code === region && !location.applies_to_country,
-    ) ??
-    null;
 
   return (
     <form action={formAction} className="space-y-6">
@@ -115,7 +101,6 @@ export default function EventProposalForm({
               tabIndex={-1}
               className="admin-input cursor-not-allowed bg-ice text-navy opacity-100"
             />
-            <p className="mt-1 text-xs text-muted">Locked to your staff account. You will be assigned as manager when the proposal is approved.</p>
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-city">City *</label>
@@ -139,7 +124,6 @@ export default function EventProposalForm({
                 <option key={item.code} value={item.name}>{item.name}</option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-muted">Prefilled from your staff scope. Only your assigned region/country is available.</p>
             <FieldError errors={state.fieldErrors} name="country" />
           </div>
           <div>
@@ -147,7 +131,6 @@ export default function EventProposalForm({
             <select id="proposal-region" name="region" required value={region} onChange={(event) => changeRegion(event.target.value)} className="admin-input">
               {regions.map((item) => <option key={item.regionCode} value={item.regionCode}>{item.regionName}</option>)}
             </select>
-            <p className="mt-1 text-xs text-muted">Prefilled from your assigned staff region.</p>
             <FieldError errors={state.fieldErrors} name="region" />
           </div>
           <div>
@@ -176,27 +159,6 @@ export default function EventProposalForm({
             ) : (
               <p className="mt-1 text-sm text-muted">
                 Pricing will be confirmed by admin during review before approval.
-              </p>
-            )}
-          </div>
-          <div className="rounded-xl border border-line bg-ice/60 p-4 sm:col-span-2">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Shipping destination for demo paddles</p>
-            {shippingLocation ? (
-              <>
-                <p className="mt-1 text-sm font-700 text-navy">{shippingLocation.label}</p>
-                <p className="mt-1 text-xs leading-relaxed text-navy">
-                  {[
-                    shippingLocation.recipient_name,
-                    shippingLocation.address_line1,
-                    shippingLocation.address_line2,
-                    [shippingLocation.postal_code, shippingLocation.city, shippingLocation.address_country].filter(Boolean).join(", "),
-                    [shippingLocation.phone, shippingLocation.email].filter(Boolean).join(" · "),
-                  ].filter(Boolean).join(" · ")}
-                </p>
-              </>
-            ) : (
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                Shipping destination will be confirmed by admin during review before approval.
               </p>
             )}
           </div>

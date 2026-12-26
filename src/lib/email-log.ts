@@ -1,5 +1,9 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { applyScope, scopeAllowed } from "@/lib/admin-scope";
+import {
+  applyScope,
+  getStaffEffectiveScope,
+  scopeAllowed,
+} from "@/lib/admin-scope";
 import type { AdminContext } from "@/lib/auth";
 import type {
   EmailContactSource,
@@ -199,8 +203,9 @@ async function staffAllowedContactIds(context: AdminContext): Promise<string[]> 
   const staffId = context.staff?.id;
   if (!staffId) return [];
   const admin = createAdminClient();
+  const staffScope = await getStaffEffectiveScope(context.staff);
   let testerQuery = admin.from("testers").select("id");
-  testerQuery = applyScope(testerQuery, context);
+  testerQuery = applyScope(testerQuery, context, staffScope.excludedCountries);
   const [enquiryResult, testerResult] = await Promise.all([
     admin.from("enquiries").select("id").eq("assigned_staff_id", staffId),
     testerQuery,
@@ -404,7 +409,15 @@ export async function getScopedEmailMessage(
       .eq("id", message.contact_id)
       .eq("source", "tester")
       .maybeSingle();
-    if (!contact || !scopeAllowed(context, contact as { region?: string | null; country?: string | null })) {
+    if (!contact) return null;
+    const staffScope = await getStaffEffectiveScope(staff);
+    if (
+      !scopeAllowed(
+        context,
+        contact as { region?: string | null; country?: string | null },
+        staffScope.excludedCountries,
+      )
+    ) {
       return null;
     }
     return message;
@@ -519,13 +532,14 @@ export async function getComposeContacts(context: AdminContext): Promise<Compose
   if (context.role === "staff") {
     const staffId = context.staff?.id;
     if (!staffId) return [];
+    const staffScope = await getStaffEffectiveScope(context.staff);
     let testerQuery = admin
       .from("testers")
       .select("id, full_name, email")
       .not("email", "is", null)
       .order("full_name", { ascending: true })
       .limit(1000);
-    testerQuery = applyScope(testerQuery, context);
+    testerQuery = applyScope(testerQuery, context, staffScope.excludedCountries);
     const [enquiryResult, testerResult] = await Promise.all([
       admin
         .from("enquiries")

@@ -10,7 +10,10 @@ import type { EventCategory, EventFormState } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
 import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
-import { staffScopeAllows } from "@/lib/admin-scope";
+import {
+  getStaffEffectiveScope,
+  staffScopeAllowsWithScope,
+} from "@/lib/admin-scope";
 import { getSettings } from "@/lib/data";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { getEventProposal } from "@/lib/event-proposals";
@@ -103,7 +106,8 @@ export async function submitEventProposal(
       matchedCountry.region_code;
     fieldErrors.region = `${country} belongs to ${regionName}. Select the matching region.`;
   }
-  if (!staffScopeAllows(context.staff, { region, country })) {
+  const staffScope = await getStaffEffectiveScope(context.staff);
+  if (!staffScopeAllowsWithScope(staffScope, { region, country })) {
     fieldErrors.region = "You can only propose events in your assigned region and country scope.";
     fieldErrors.country = "Select a country inside your assigned scope.";
   }
@@ -182,11 +186,21 @@ export async function approveEventProposal(formData: FormData): Promise<void> {
   const admin = createAdminClient();
   const { data: staffData } = await admin
     .from("staff_users")
-    .select("id, email, active")
+    .select("id, email, active, regions, countries")
     .eq("id", proposal.staff_id)
     .maybeSingle();
-  const staff = staffData as { id: string; email: string; active: boolean } | null;
+  const staff = staffData as {
+    id: string;
+    email: string;
+    active: boolean;
+    regions: string[] | null;
+    countries: string[] | null;
+  } | null;
   if (!staff || !staff.active) redirect("/admin/event-proposals?error=staff");
+  const proposingScope = await getStaffEffectiveScope(staff);
+  if (!staffScopeAllowsWithScope(proposingScope, { region: proposal.region, country: proposal.country })) {
+    redirect("/admin/event-proposals?error=staff_scope");
+  }
 
   const [pricing, locations] = await Promise.all([
     getEventPriceFor(proposal.region, proposal.category),

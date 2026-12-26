@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import { getEventPricingData, getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { countryAllowedByScope, getStaffEffectiveScope } from "@/lib/admin-scope";
 import {
   getEventProposals,
   getStaffAssignedEvents,
@@ -141,32 +141,21 @@ export default async function StaffEventsPage({
     redirect("/admin/events");
   }
   const params = await searchParams;
-  const [marketCountries, pricing, shippingLocations, proposals, assignedEvents] = await Promise.all([
+  const [marketCountries, pricing, proposals, assignedEvents, staffScope] = await Promise.all([
     getMarketCountries(),
     getEventPricingData(),
-    getShippingLocations(true),
     getEventProposals({ staffId: context.staff.id }),
     getStaffAssignedEvents(context.staff.id),
+    getStaffEffectiveScope(context.staff),
   ]);
 
-  const allowedRegionCodes = context.staff.regions ?? [];
   const allowedRegions = pricing.rows.filter((region) =>
-    allowedRegionCodes.includes(region.regionCode),
+    staffScope.regions.includes(region.regionCode),
   );
-  const overrideCountries = (context.staff.countries ?? [])
-    .map((country) => country.trim().toLowerCase())
-    .filter(Boolean);
-  const allowedCountries = marketCountries.filter(
-    (country) =>
-      Boolean(country.region_code) &&
-      allowedRegionCodes.includes(country.region_code as string) &&
-      (overrideCountries.length === 0 ||
-        overrideCountries.includes(country.name.trim().toLowerCase())),
+  const allowedCountries = marketCountries.filter((country) =>
+    countryAllowedByScope(staffScope, country),
   );
-  const defaultCountry =
-    allowedCountries.find((country) =>
-      Boolean(resolveShippingLocation(shippingLocations, country.region_code, country.name)),
-    ) ?? allowedCountries[0];
+  const defaultCountry = allowedCountries[0];
   const defaultRegion =
     defaultCountry?.region_code && allowedRegions.some((region) => region.regionCode === defaultCountry.region_code)
       ? defaultCountry.region_code
@@ -211,7 +200,6 @@ export default async function StaffEventsPage({
         defaultRegion={defaultRegion}
         defaultCountry={defaultCountry?.name}
         pricingMap={pricing.map}
-        shippingLocations={shippingLocations}
       />
 
       <section className="space-y-4">

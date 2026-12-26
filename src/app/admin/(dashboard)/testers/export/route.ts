@@ -3,7 +3,7 @@ import { getCurrentAdminContext } from "@/lib/auth";
 import { getAdminBrands } from "@/lib/data";
 import { getAdminTesters } from "@/lib/brand-portal";
 import { getRegions } from "@/lib/regions";
-import { filterScopedRows } from "@/lib/admin-scope";
+import { filterScopedRows, getStaffEffectiveScope } from "@/lib/admin-scope";
 import {
   buildTestersCsv,
   filterTesters,
@@ -22,7 +22,8 @@ export async function GET(request: NextRequest) {
     getAdminBrands(),
     getRegions(),
   ]);
-  const scopedTesters = filterScopedRows(context, rawTesters);
+  const staffScope = context.role === "staff" ? await getStaffEffectiveScope(context.staff) : null;
+  const scopedTesters = filterScopedRows(context, rawTesters, staffScope?.excludedCountries ?? []);
   const rows = filterTesters(scopedTesters, brands, filters);
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
   const csv = buildTestersCsv(rows, brands, regionNames);

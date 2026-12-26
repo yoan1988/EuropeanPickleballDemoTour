@@ -11,6 +11,11 @@ import {
 import { approveEventProposal, rejectEventProposal } from "@/actions/event-proposals";
 import { getEventPriceFor } from "@/lib/event-pricing";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import {
+  getStaffEffectiveScopes,
+  staffScopeAllowsWithScope,
+} from "@/lib/admin-scope";
+import { getStaffList } from "@/lib/admin-crm";
 import AdminAlert from "@/components/admin/AdminAlert";
 import { formatCategory, formatDateTime, formatEventDate } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
@@ -26,6 +31,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing: "Event proposal was not found.",
   invalid: "This event proposal has already been reviewed.",
   staff: "The proposing staff account is no longer active.",
+  staff_scope: "The proposing staff member no longer has scope access to this region/country. Update the staff scope or reject the proposal.",
   config: "Event pricing or shipping location is missing for this proposal's region/country. Configure it in Settings first.",
   note: "Add a note for staff before rejecting the proposal.",
   save: "Could not save the event proposal. Please try again.",
@@ -38,10 +44,13 @@ export default async function AdminEventProposalsPage({
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const [allProposals, shippingLocations] = await Promise.all([
+  const [allProposals, shippingLocations, staffList] = await Promise.all([
     getEventProposals(),
     getShippingLocations(true),
+    getStaffList(),
   ]);
+  const staffById = new Map(staffList.map((member) => [member.id, member]));
+  const staffScopes = await getStaffEffectiveScopes(staffList);
   const proposals = [...allProposals].sort((a, b) => {
     const order = { pending: 0, approved: 1, rejected: 2 } as const;
     const diff = order[a.status] - order[b.status];
@@ -55,9 +64,20 @@ export default async function AdminEventProposalsPage({
         getEventPriceFor(proposal.region, proposal.category),
         Promise.resolve(resolveShippingLocation(shippingLocations, proposal.region, proposal.country)),
       ]);
+      const staff = staffById.get(proposal.staff_id);
+      const scope = staffScopes.get(proposal.staff_id);
+      const staffScopeOk = Boolean(
+        staff?.active &&
+          scope &&
+          staffScopeAllowsWithScope(scope, {
+            region: proposal.region,
+            country: proposal.country,
+          }),
+      );
       return {
         priceConfigured: Boolean(pricing),
         shippingConfigured: Boolean(shippingLocation),
+        staffScopeOk,
         priceCents: pricing?.amountCents ?? null,
       };
     }),
@@ -163,14 +183,19 @@ export default async function AdminEventProposalsPage({
                   )}
                 </div>
 
-                {proposal.status === "pending" && check && (!check.priceConfigured || !check.shippingConfigured) && (
+                {proposal.status === "pending" && check && (!check.priceConfigured || !check.shippingConfigured || !check.staffScopeOk) && (
                   <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                     <p className="font-700">Setup required before approval</p>
                     <p className="mt-1">
+                      {!check.staffScopeOk && "The proposing staff member no longer has scope access to this region/country. Update staff scope or reject the proposal. "}
                       {!check.priceConfigured && "No event price is configured for this region/category. "}
                       {!check.shippingConfigured && "No shipping location is configured for this region/country. "}
-                      Configure it in{" "}
-                      <Link href="/admin/settings" className="font-700 underline">Settings</Link> before approving.
+                      {(!check.priceConfigured || !check.shippingConfigured) && (
+                        <>
+                          Configure it in{" "}
+                          <Link href="/admin/settings" className="font-700 underline">Settings</Link> before approving.
+                        </>
+                      )}
                     </p>
                   </div>
                 )}
@@ -186,7 +211,7 @@ export default async function AdminEventProposalsPage({
                         <label className="admin-label" htmlFor={`proposal-approve-note-${proposal.id}`}>Admin note (optional)</label>
                         <input id={`proposal-approve-note-${proposal.id}`} name="admin_note" maxLength={1000} className="admin-input" placeholder="Internal note or message to staff" />
                       </div>
-                      <button type="submit" className="btn btn-primary btn-sm mt-3" disabled={!check?.priceConfigured || !check?.shippingConfigured}>
+                      <button type="submit" className="btn btn-primary btn-sm mt-3" disabled={!check?.priceConfigured || !check?.shippingConfigured || !check?.staffScopeOk}>
                         <CheckCircle2 size={15} /> Approve &amp; publish event
                       </button>
                     </form>

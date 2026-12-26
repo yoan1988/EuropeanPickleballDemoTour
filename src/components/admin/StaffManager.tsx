@@ -22,11 +22,13 @@ export default function StaffManager({
   regions,
   countryOptions,
   signatures = {},
+  scopeExclusions = {},
 }: {
   staff: StaffAccount[];
   regions: RegionRow[];
   countryOptions: string[];
   signatures?: Record<string, EmailSignature>;
+  scopeExclusions?: Record<string, string[]>;
 }) {
   const [createState, createAction, creating] = useActionState(createStaff, initial);
   const [resetState, resetAction, resetting] = useActionState(resetStaffPassword, initial);
@@ -73,12 +75,12 @@ export default function StaffManager({
             </div>
           </div>
           <div className="lg:col-span-4">
-            <label className="admin-label" htmlFor="staff-countries">Countries (optional)</label>
+            <label className="admin-label" htmlFor="staff-countries">Countries override (optional)</label>
             <input id="staff-countries" name="countries" list="staff-country-options" className="admin-input" placeholder="France, Belgium (blank = all countries in region)" />
             <datalist id="staff-country-options">
               {countryOptions.map((country) => <option key={country} value={country} />)}
             </datalist>
-            <p className="mt-1 text-xs text-muted">Leave blank to allow every country inside the selected regions.</p>
+            <p className="mt-1 text-xs text-muted">Leave blank to allow every country inside the selected regions. Country overrides are exclusive to one active staff member and override regional coverage.</p>
           </div>
           <div className="lg:col-span-4">
             <label className="admin-label" htmlFor="staff-signature-name">Signature name</label>
@@ -123,11 +125,15 @@ export default function StaffManager({
             .filter((region) => (member.regions ?? []).includes(region.code))
             .map((region) => region.name)
             .join(", ");
+          const excludedCountries = scopeExclusions[member.id] ?? [];
           const scopeSummary = [
             member.active ? "Active" : "Deactivated",
             regionNames || "No region",
             (member.countries ?? []).length > 0 ? (member.countries ?? []).join(", ") : "All countries in region",
-          ].join(" · ");
+            excludedCountries.length > 0 ? `Excludes ${excludedCountries.join(", ")} (other staff overrides)` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
           return (
           <CollapsibleCard
             key={member.id}
@@ -170,7 +176,7 @@ export default function StaffManager({
                 </div>
               </div>
               <div className="lg:col-span-4">
-                <label className="admin-label" htmlFor={`staff-countries-${member.id}`}>Countries (optional)</label>
+                <label className="admin-label" htmlFor={`staff-countries-${member.id}`}>Countries override (optional)</label>
                 <input id={`staff-countries-${member.id}`} name="countries" list="staff-country-options" className="admin-input" defaultValue={(member.countries ?? []).join(", ")} />
               </div>
               <div className="lg:col-span-4">

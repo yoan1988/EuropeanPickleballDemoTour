@@ -4,6 +4,11 @@ import { ArrowLeft } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import { getRegions } from "@/lib/regions";
 import { getStaffCountryOptions, getStaffList } from "@/lib/admin-crm";
+import { getMarketCountries } from "@/lib/event-pricing";
+import {
+  countryAllowedByScope,
+  getStaffEffectiveScope,
+} from "@/lib/admin-scope";
 import AddContactForm from "@/components/admin/AddContactForm";
 
 export const dynamic = "force-dynamic";
@@ -11,15 +16,27 @@ export const metadata: Metadata = { title: "Admin - Add contact", robots: { inde
 
 export default async function AdminNewContactPage() {
   const context = await requireStaffContext();
-  const [allRegions, countryOptions, staffList] = await Promise.all([
+  const [allRegions, allCountryOptions, staffList, marketCountries] = await Promise.all([
     getRegions(),
     getStaffCountryOptions(),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
+    context.role === "staff" ? getMarketCountries() : Promise.resolve([]),
   ]);
-  const regions =
-    context.role === "staff"
-      ? allRegions.filter((region) => (context.staff?.regions ?? []).includes(region.code))
-      : allRegions;
+  const staffScope =
+    context.role === "staff" ? await getStaffEffectiveScope(context.staff) : null;
+  const regions = staffScope
+    ? allRegions.filter((region) => staffScope.regions.includes(region.code))
+    : allRegions;
+  const allowedCountryNames = staffScope
+    ? new Set(
+        marketCountries
+          .filter((country) => countryAllowedByScope(staffScope, country))
+          .map((country) => country.name.trim().toLowerCase()),
+      )
+    : null;
+  const countryOptions = allowedCountryNames
+    ? allCountryOptions.filter((country) => allowedCountryNames.has(country.trim().toLowerCase()))
+    : allCountryOptions;
   const staffCountries =
     context.role === "staff" ? context.staff?.countries ?? [] : [];
 

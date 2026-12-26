@@ -1,6 +1,10 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminContext, StaffAccount } from "@/lib/auth";
-import { applyEnquiryScope, applyScope } from "@/lib/admin-scope";
+import {
+  applyEnquiryScope,
+  applyScope,
+  getStaffEffectiveScope,
+} from "@/lib/admin-scope";
 import type { Enquiry, EnquiryStatus, EnquiryType, Tester } from "@/lib/types";
 import {
   getNoteAttachmentsForNotes,
@@ -210,8 +214,9 @@ export async function getContactDirectory(
     if (!staffId) {
       return { rows: [], total: 0, page: 1, pages: 1 };
     }
+    const staffScope = await getStaffEffectiveScope(context.staff);
     let testerQuery = admin.from("testers").select("id");
-    testerQuery = applyScope(testerQuery, context);
+    testerQuery = applyScope(testerQuery, context, staffScope.excludedCountries);
     const { data: testerRows, error: testerError } = await testerQuery;
     if (testerError) console.error("Failed to resolve staff tester scope:", testerError.message);
     const testerIds = ((testerRows ?? []) as { id: string }[]).map((row) => row.id);
@@ -278,8 +283,9 @@ export async function getAllContactDirectoryRows(
   if (context.role === "staff") {
     const staffId = context.staff?.id;
     if (!staffId) return [];
+    const staffScope = await getStaffEffectiveScope(context.staff);
     let testerQuery = admin.from("testers").select("id");
-    testerQuery = applyScope(testerQuery, context);
+    testerQuery = applyScope(testerQuery, context, staffScope.excludedCountries);
     const { data: testerRows, error: testerError } = await testerQuery;
     if (testerError) console.error("Failed to resolve staff tester scope:", testerError.message);
     const testerIds = ((testerRows ?? []) as { id: string }[]).map((row) => row.id);
@@ -316,7 +322,8 @@ export async function getScopedTester(
 ): Promise<Tester | null> {
   const admin = createAdminClient();
   let query = admin.from("testers").select("*").eq("id", id);
-  query = applyScope(query, context);
+  const staffScope = context.role === "staff" ? await getStaffEffectiveScope(context.staff) : null;
+  query = applyScope(query, context, staffScope?.excludedCountries ?? []);
   const { data, error } = await query.maybeSingle();
   if (error) {
     console.error("Failed to load tester:", error.message);
