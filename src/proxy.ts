@@ -61,9 +61,6 @@ export async function proxy(request: NextRequest) {
       308,
     );
   }
-  if (/^\/[1-4]\/?$/.test(pathname)) {
-    return NextResponse.next();
-  }
   const isAdminOrPortal =
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||
