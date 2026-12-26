@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
 import { sendAdminNewJobApplication } from "@/lib/email";
 import { sanitizeFilename } from "@/lib/email-attachments";
+import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
 import { slugify } from "@/lib/slug";
 import { isEmail, isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import {
@@ -88,6 +89,23 @@ function parseOfferForm(formData: FormData) {
   };
 }
 
+
+async function resolveOfferImage(
+  formData: FormData,
+  existingUrl?: string | null,
+): Promise<{ imageUrl?: string | null; error?: string; uploadedUrl?: string }> {
+  const removeImage = value(formData, "remove_image") === "yes";
+  let imageUrl: string | null = removeImage ? null : existingUrl ?? null;
+  const file = formData.get("image");
+  if (file instanceof File && file.size > 0) {
+    const uploaded = await uploadImage(file, "jobs");
+    if (uploaded.error) return { error: uploaded.error };
+    imageUrl = uploaded.url ?? null;
+    return { imageUrl, uploadedUrl: imageUrl ?? undefined };
+  }
+  return { imageUrl };
+}
+
 function revalidateHiring() {
   revalidatePath("/admin/hiring");
   revalidatePath("/admin", "layout");
@@ -115,11 +133,14 @@ export async function createJobOffer(
   const user = await requireAdmin();
   const parsed = parseOfferForm(formData);
   if (!parsed.data) return { error: parsed.error, fieldErrors: parsed.fieldErrors };
+  const image = await resolveOfferImage(formData);
+  if (image.error) return { error: image.error };
   const admin = createAdminClient();
   const slug = await allocateOfferSlug(parsed.data.title);
   const now = new Date().toISOString();
   const { error } = await admin.from("job_offers").insert({
     ...parsed.data,
+    image_url: image.imageUrl ?? null,
     slug,
     published_at: parsed.data.status === "open" ? now : null,
     created_by_email: user.email ?? null,
@@ -128,6 +149,7 @@ export async function createJobOffer(
   });
   if (error) {
     console.error("Failed to create job offer:", error.message);
+    if (image.uploadedUrl) await deleteMediaUrls([image.uploadedUrl]);
     return { error: "Could not create the job offer. Please try again." };
   }
   revalidateHiring();
@@ -146,23 +168,30 @@ export async function updateJobOffer(
   const admin = createAdminClient();
   const { data: existing } = await admin
     .from("job_offers")
-    .select("id, published_at, status")
+    .select("id, published_at, status, image_url")
     .eq("id", offerId)
     .maybeSingle();
-  const row = existing as { id: string; published_at: string | null; status: string } | null;
+  const row = existing as { id: string; published_at: string | null; status: string; image_url: string | null } | null;
   if (!row) return { error: "Job offer not found." };
+  const image = await resolveOfferImage(formData, row.image_url);
+  if (image.error) return { error: image.error };
   const now = new Date().toISOString();
   const { error } = await admin
     .from("job_offers")
     .update({
       ...parsed.data,
+      image_url: image.imageUrl,
       published_at: parsed.data.status === "open" ? row.published_at ?? now : row.published_at,
       updated_at: now,
     })
     .eq("id", offerId);
   if (error) {
     console.error("Failed to update job offer:", error.message);
+    if (image.uploadedUrl) await deleteMediaUrls([image.uploadedUrl]);
     return { error: "Could not update the job offer. Please try again." };
+  }
+  if (row.image_url && row.image_url !== image.imageUrl) {
+    await deleteMediaUrls([row.image_url]);
   }
   revalidateHiring();
   redirect("/admin/hiring?tab=offers&updated=1");
@@ -212,11 +241,14 @@ export async function deleteJobOffer(formData: FormData): Promise<void> {
   if ((existing ?? []).length > 0) {
     redirect("/admin/hiring?tab=offers&error=offer_has_applications");
   }
+  const { data: offerRow } = await admin.from("job_offers").select("image_url").eq("id", offerId).maybeSingle();
   const { error } = await admin.from("job_offers").delete().eq("id", offerId);
   if (error) {
     console.error("Failed to delete job offer:", error.message);
     redirect("/admin/hiring?tab=offers&error=offer");
   }
+  const oldImage = (offerRow as { image_url: string | null } | null)?.image_url;
+  if (oldImage) await deleteMediaUrls([oldImage]);
   revalidateHiring();
   redirect("/admin/hiring?tab=offers&deleted=1");
 }

@@ -12,6 +12,7 @@ export interface JobOffer {
   employment_type: EmploymentType;
   work_mode: WorkMode;
   location: string;
+  image_url?: string | null;
   short_description: string | null;
   description: string;
   responsibilities: string | null;

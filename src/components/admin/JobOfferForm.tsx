@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Image from "next/image";
 import { Loader2, Plus, Save } from "lucide-react";
 import type { JobOfferFormState } from "@/actions/hiring";
 import {
@@ -30,6 +31,29 @@ export default function JobOfferForm({
       {state.error && <AdminAlert tone="error">{state.error}</AdminAlert>}
       {state.success && <AdminAlert tone="success">{state.message}</AdminAlert>}
       <div className="grid gap-5 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label className="admin-label" htmlFor="offer-image">Cover image</label>
+          {offer?.image_url && (
+            <div className="mb-3 flex items-center gap-3">
+              <div className="relative h-28 w-44 overflow-hidden rounded-xl border border-line bg-ice">
+                <Image src={offer.image_url} alt={offer.title} fill sizes="176px" className="object-cover" />
+              </div>
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-600 text-navy">
+                <input type="checkbox" name="remove_image" value="yes" className="h-4 w-4 accent-[#285fbf]" />
+                Remove current image
+              </label>
+            </div>
+          )}
+          <input
+            id="offer-image"
+            name="image"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,.gif"
+            className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700"
+          />
+          <p className="mt-1 text-xs text-muted">Optional. JPG, PNG, WebP or GIF, max 5 MB. If empty, the default Career image is used.</p>
+          <AdminFieldError errors={state.fieldErrors} name="image" />
+        </div>
         <div className="sm:col-span-2">
           <label className="admin-label" htmlFor="offer-title">Job title *</label>
           <input id="offer-title" name="title" required defaultValue={offer?.title ?? ""} className="admin-input" placeholder="e.g. Event Operations Coordinator" />

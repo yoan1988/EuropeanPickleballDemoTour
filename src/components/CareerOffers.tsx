@@ -78,6 +78,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
       {offers.map((offer) => {
         const isActive = offer.id === activeOfferId;
         const deadline = offer.expires_at ? formatDeadline(offer.expires_at) : "";
+        const imageSrc = offer.image_url || CAREER_CARD_IMAGE;
 
         if (!isActive) {
           return (
@@ -93,7 +94,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
               >
                 <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
                   <Image
-                    src={CAREER_CARD_IMAGE}
+                    src={imageSrc}
                     alt={offer.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -145,7 +146,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
             className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft md:col-span-2 lg:col-span-3"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-navy px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-white">
                     {EMPLOYMENT_TYPE_LABELS[offer.employment_type]}
@@ -173,7 +174,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                   setActiveOfferId(null);
                   setApplyOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
               >
                 <X size={15} />
                 Close
@@ -184,7 +185,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
               <div className="lg:col-span-7">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
                   <Image
-                    src={CAREER_CARD_IMAGE}
+                    src={imageSrc}
                     alt={offer.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 60vw"
