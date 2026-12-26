@@ -14,12 +14,15 @@ import {
   WORK_MODE_LABELS,
   applicationOffer,
   getAllJobOffers,
+  jobOfferLocationLabel,
   getJobApplicationCountsByOffer,
   getJobApplications,
   isOfferPubliclyOpen,
   type ApplicationStatus,
 } from "@/lib/hiring";
 import { formatDateTime } from "@/lib/format";
+import { getRegions } from "@/lib/regions";
+import { getMarketCountries } from "@/lib/event-pricing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Hiring", robots: { index: false, follow: false } };
@@ -56,13 +59,18 @@ export default async function AdminHiringPage({
   const statusFilter = APPLICATION_STATUSES.includes(params.status as ApplicationStatus) ? (params.status as ApplicationStatus) : "";
   const page = Math.max(1, Number(params.page ?? "1") || 1);
 
-  const [offers, counts, applications] = await Promise.all([
+  const [offers, counts, applications, regions, countries] = await Promise.all([
     getAllJobOffers(),
     getJobApplicationCountsByOffer(),
     tab === "applications"
       ? getJobApplications({ offerId: offerFilter || undefined, status: statusFilter, q })
       : Promise.resolve([]),
+    getRegions(),
+    getMarketCountries(),
   ]);
+  const locationOptions = Array.from(
+    new Set([...regions.map((region) => region.name), ...countries.map((country) => country.name)]),
+  ).sort((a, b) => a.localeCompare(b));
   const totalApplications = Object.values(counts).reduce((sum, value) => sum + value, 0);
   const pages = Math.max(1, Math.ceil(applications.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages);
@@ -137,7 +145,7 @@ export default async function AdminHiringPage({
             </div>
             <p className="mt-1 text-sm text-muted">Open offers are listed on the public Career page until closed or past their deadline.</p>
             <div className="mt-5">
-              <JobOfferForm action={createJobOffer} />
+              <JobOfferForm action={createJobOffer} locationOptions={locationOptions} />
             </div>
           </section>
 
@@ -171,7 +179,7 @@ export default async function AdminHiringPage({
                         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                           <span>{EMPLOYMENT_TYPE_LABELS[offer.employment_type]}</span>
                           <span>{WORK_MODE_LABELS[offer.work_mode]}</span>
-                          <span className="inline-flex items-center gap-1"><MapPin size={13} /> {offer.location}</span>
+                          <span className="inline-flex items-center gap-1"><MapPin size={13} /> {jobOfferLocationLabel(offer)}</span>
                         </p>
                         {offer.short_description && <p className="mt-2 text-sm text-muted">{offer.short_description}</p>}
                         <p className="mt-2 text-xs text-muted">

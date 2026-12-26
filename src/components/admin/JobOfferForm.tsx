@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Image from "next/image";
-import { Loader2, Plus, Save } from "lucide-react";
+import { Loader2, Plus, Save, X } from "lucide-react";
 import type { JobOfferFormState } from "@/actions/hiring";
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -20,11 +20,32 @@ const initialState: JobOfferFormState = {};
 export default function JobOfferForm({
   offer,
   action,
+  locationOptions,
 }: {
   offer?: JobOffer | null;
   action: (state: JobOfferFormState, formData: FormData) => Promise<JobOfferFormState>;
+  locationOptions: string[];
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const [locations, setLocations] = useState<string[]>(() => {
+    if (offer?.locations && offer.locations.length > 0) return offer.locations;
+    return offer?.location && offer.location.trim() ? [offer.location.trim()] : [];
+  });
+  const [locationInput, setLocationInput] = useState("");
+  const datalistId = `job-location-options-${offer?.id ?? "new"}`;
+
+  const addLocation = (raw: string) => {
+    const next = raw.trim().slice(0, 160);
+    if (next.length < 2) return;
+    if (locations.length >= 40) return;
+    if (locations.some((item) => item.toLowerCase() === next.toLowerCase())) {
+      setLocationInput("");
+      return;
+    }
+    setLocations((current) => [...current, next]);
+    setLocationInput("");
+  };
+
   return (
     <form action={formAction} className="space-y-5">
       {offer?.id && <input type="hidden" name="offer_id" value={offer.id} />}
@@ -77,10 +98,57 @@ export default function JobOfferForm({
           </select>
           <AdminFieldError errors={state.fieldErrors} name="work_mode" />
         </div>
-        <div>
-          <label className="admin-label" htmlFor="offer-location">Location *</label>
-          <input id="offer-location" name="location" required defaultValue={offer?.location ?? ""} className="admin-input" placeholder="e.g. Paris, France / Remote" />
-          <AdminFieldError errors={state.fieldErrors} name="location" />
+        <div className="sm:col-span-2">
+          <label className="admin-label" htmlFor="offer-location">Locations — regions / countries *</label>
+          {locations.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {locations.map((location) => (
+                <span key={location} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ice px-3 py-1 text-sm font-600 text-navy">
+                  {location}
+                  <button
+                    type="button"
+                    onClick={() => setLocations((current) => current.filter((item) => item !== location))}
+                    aria-label={`Remove ${location}`}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-red-600"
+                  >
+                    <X size={13} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <input
+              id="offer-location"
+              name="location_input"
+              value={locationInput}
+              onChange={(event) => setLocationInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  addLocation(locationInput);
+                }
+              }}
+              list={datalistId}
+              className="admin-input min-w-[220px] flex-1"
+              placeholder="Type a region or country, then press Enter"
+            />
+            <button type="button" onClick={() => addLocation(locationInput)} className="btn btn-secondary btn-sm">
+              <Plus size={15} /> Add location
+            </button>
+          </div>
+          <datalist id={datalistId}>
+            {locationOptions.map((option) => (
+              <option key={option} value={option} />
+            ))}
+          </datalist>
+          <p className="mt-1 text-xs text-muted">
+            Add one location at a time. Press Enter after each region or country to add it to the list, and use × to remove a location. This lets you publish the same job for multiple regions or countries.
+          </p>
+          {locations.map((location) => (
+            <input key={`hidden-${location}`} type="hidden" name="locations" value={location} />
+          ))}
+          <AdminFieldError errors={state.fieldErrors} name="locations" />
         </div>
         <div>
           <label className="admin-label" htmlFor="offer-compensation">Compensation (optional)</label>

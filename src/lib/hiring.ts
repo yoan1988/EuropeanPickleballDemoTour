@@ -12,6 +12,7 @@ export interface JobOffer {
   employment_type: EmploymentType;
   work_mode: WorkMode;
   location: string;
+  locations?: string[] | null;
   image_url?: string | null;
   short_description: string | null;
   description: string;
@@ -84,6 +85,18 @@ export const APPLICATION_STATUS_STYLES: Record<ApplicationStatus, string> = {
 
 function one<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? value[0] ?? null : value ?? null;
+}
+
+export function jobOfferLocations(offer: Pick<JobOffer, "locations" | "location">): string[] {
+  const list = Array.isArray(offer.locations)
+    ? offer.locations.map((item) => item.trim()).filter(Boolean)
+    : [];
+  if (list.length > 0) return list;
+  return offer.location && offer.location.trim() ? [offer.location.trim()] : [];
+}
+
+export function jobOfferLocationLabel(offer: Pick<JobOffer, "locations" | "location">): string {
+  return jobOfferLocations(offer).join(" · ");
 }
 
 export function applicationOffer(application: JobApplication): { title?: string; slug?: string } | null {

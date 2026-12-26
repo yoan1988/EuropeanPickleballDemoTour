@@ -52,7 +52,27 @@ function parseOfferForm(formData: FormData) {
   const title = value(formData, "title");
   const employmentType = value(formData, "employment_type");
   const workMode = value(formData, "work_mode");
-  const location = value(formData, "location");
+  const rawLocations = [
+    ...formData.getAll("locations").map((entry) => String(entry ?? "")),
+    value(formData, "location_input"),
+    value(formData, "location"),
+  ]
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const seenLocations = new Set<string>();
+  const locations: string[] = [];
+  let locationError = "";
+  for (const entry of rawLocations) {
+    const normalized = entry.slice(0, 160);
+    if (normalized.length < 2) {
+      locationError = "Each location must be at least 2 characters.";
+      continue;
+    }
+    const key = normalized.toLowerCase();
+    if (seenLocations.has(key)) continue;
+    seenLocations.add(key);
+    locations.push(normalized);
+  }
   const shortDescription = value(formData, "short_description");
   const description = value(formData, "description");
   const responsibilities = value(formData, "responsibilities");
@@ -64,7 +84,9 @@ function parseOfferForm(formData: FormData) {
   if (title.length < 2) fieldErrors.title = "Enter a job title.";
   if (!EMPLOYMENT_TYPES.includes(employmentType as EmploymentType)) fieldErrors.employment_type = "Select an employment type.";
   if (!WORK_MODES.includes(workMode as WorkMode)) fieldErrors.work_mode = "Select a work mode.";
-  if (location.length < 2) fieldErrors.location = "Enter a location.";
+  if (locationError) fieldErrors.locations = locationError;
+  else if (locations.length === 0) fieldErrors.locations = "Add at least one region or country.";
+  else if (locations.length > 40) fieldErrors.locations = "You can add up to 40 locations per job offer.";
   if (description.length < 20) fieldErrors.description = "Add a job description (at least 20 characters).";
   if (expiresAt && !isValidDateString(expiresAt)) fieldErrors.expires_at = "Enter a valid expiry date.";
   if (!OFFER_STATUSES.includes(status as JobOfferStatus)) fieldErrors.status = "Select a valid status.";
@@ -77,7 +99,8 @@ function parseOfferForm(formData: FormData) {
       title: title.slice(0, 200),
       employment_type: employmentType as EmploymentType,
       work_mode: workMode as WorkMode,
-      location: location.slice(0, 160),
+      location: locations.join(", "),
+      locations,
       short_description: shortDescription ? shortDescription.slice(0, 500) : null,
       description: description.slice(0, 8000),
       responsibilities: responsibilities ? responsibilities.slice(0, 4000) : null,

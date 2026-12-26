@@ -19,6 +19,7 @@ import { submitJobApplication, type CareerFormState } from "@/actions/hiring";
 import {
   EMPLOYMENT_TYPE_LABELS,
   WORK_MODE_LABELS,
+  jobOfferLocationLabel,
   type JobOffer,
 } from "@/lib/hiring";
 
@@ -79,6 +80,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
         const isActive = offer.id === activeOfferId;
         const deadline = offer.expires_at ? formatDeadline(offer.expires_at) : "";
         const imageSrc = offer.image_url || CAREER_CARD_IMAGE;
+        const locationLabel = jobOfferLocationLabel(offer);
 
         if (!isActive) {
           return (
@@ -111,7 +113,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                     </span>
                     <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
                       <MapPin size={14} className="shrink-0 text-brand" />
-                      {offer.location}
+                      {locationLabel}
                     </span>
                     {deadline && (
                       <span className="mt-1 flex items-center gap-1.5 text-sm text-muted">
@@ -201,7 +203,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                 <div className="mt-4 space-y-2 text-sm text-muted">
                   <p className="flex items-center gap-2">
                     <MapPin size={15} className="shrink-0 text-brand" />
-                    <span className="font-600 text-navy">{offer.location}</span>
+                    <span className="font-600 text-navy">{locationLabel}</span>
                   </p>
                   {offer.compensation && (
                     <p className="font-600 text-navy">{offer.compensation}</p>
