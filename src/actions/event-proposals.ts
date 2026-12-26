@@ -10,6 +10,7 @@ import type { EventCategory, EventFormState } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
 import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { staffScopeAllows } from "@/lib/admin-scope";
 import { getSettings } from "@/lib/data";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { getEventProposal } from "@/lib/event-proposals";
@@ -18,7 +19,7 @@ import {
   sendStaffEventProposalStatus,
 } from "@/lib/email";
 
-const CATEGORIES: EventCategory[] = ["PPA", "APP", "OPEN", "CLUB_DEMO"];
+const CATEGORIES: EventCategory[] = ["TOURNAMENT", "CLUB_DEMO"];
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -101,6 +102,10 @@ export async function submitEventProposal(
       regions.find((item) => item.code === matchedCountry.region_code)?.name ??
       matchedCountry.region_code;
     fieldErrors.region = `${country} belongs to ${regionName}. Select the matching region.`;
+  }
+  if (!staffScopeAllows(context.staff, { region, country })) {
+    fieldErrors.region = "You can only propose events in your assigned region and country scope.";
+    fieldErrors.country = "Select a country inside your assigned scope.";
   }
   if (Object.keys(fieldErrors).length > 0) {
     return { error: "Please fix the highlighted fields.", fieldErrors };

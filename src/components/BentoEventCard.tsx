@@ -15,9 +15,7 @@ import { formatEuros } from "@/lib/pricing";
 import { useI18n } from "@/components/I18nProvider";
 
 const categoryStyles: Record<EventCategory, string> = {
-  PPA: "bg-navy text-white",
-  APP: "bg-brand text-white",
-  OPEN: "bg-sky text-navy",
+  TOURNAMENT: "bg-navy text-white",
   CLUB_DEMO: "bg-ball text-navy",
 };
 
@@ -111,7 +109,7 @@ export default function BentoEventCard({
               {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
                 <span className="mt-1 block text-xs font-600 text-brand">
                   Participation: {formatEuros(event.price_cents, event.currency ?? "EUR")}
-                  {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
+                  {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament"}
                 </span>
               )}
               {showEstimatedPlayers && event.estimated_players ? (
@@ -200,7 +198,7 @@ export default function BentoEventCard({
             {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
               <p className="font-600 text-navy">
                 Participation fee: {formatEuros(event.price_cents, event.currency ?? "EUR")}
-                {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament Demo"}
+                {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament"}
               </p>
             )}
             {showEstimatedPlayers && event.estimated_players ? (

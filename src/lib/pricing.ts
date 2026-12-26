@@ -6,7 +6,7 @@ export const PRICING_TRACKS: PricingTrack[] = [
 ];
 
 export const PRICING_TRACK_LABELS: Record<PricingTrack, string> = {
-  tournament_demo: "Tournament Demo",
+  tournament_demo: "Tournament",
   club_demo: "Club Demo",
 };
 

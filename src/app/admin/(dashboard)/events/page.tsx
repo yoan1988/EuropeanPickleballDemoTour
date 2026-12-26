@@ -49,8 +49,8 @@ export default async function AdminEventsPage({
   ).sort();
   const monthFilter =
     params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : "all";
-  const categoryFilter = ["PPA", "APP", "OPEN", "CLUB_DEMO"].includes(params.category ?? "")
-    ? (params.category as "PPA" | "APP" | "OPEN" | "CLUB_DEMO")
+  const categoryFilter = ["TOURNAMENT", "CLUB_DEMO"].includes(params.category ?? "")
+    ? (params.category as "TOURNAMENT" | "CLUB_DEMO")
     : "all";
   const statusFilter = ["upcoming", "completed", "cancelled"].includes(params.status ?? "")
     ? (params.status as "upcoming" | "completed" | "cancelled")
@@ -170,9 +170,7 @@ export default async function AdminEventsPage({
           <label className="admin-label" htmlFor="events-filter-category">Category</label>
           <select id="events-filter-category" name="category" defaultValue={categoryFilter} className="admin-input h-10">
             <option value="all">All categories</option>
-            <option value="PPA">PPA Tour</option>
-            <option value="APP">APP Tour</option>
-            <option value="OPEN">International Open</option>
+            <option value="TOURNAMENT">Tournament</option>
             <option value="CLUB_DEMO">Club Demo</option>
           </select>
         </div>

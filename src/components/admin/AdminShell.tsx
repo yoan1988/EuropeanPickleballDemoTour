@@ -86,7 +86,7 @@ const staffGroups: NavGroup[] = [
   {
     label: "Workspace",
     items: [
-      { href: "/admin/events/propose", label: "Propose event", icon: CalendarPlus },
+      { href: "/admin/events/propose", label: "Events", icon: CalendarPlus },
       { href: "/admin/enquiries", label: "Website enquiries", icon: Inbox },
       { href: "/admin/emails", label: "Mailbox", icon: Mail },
       { href: "/admin/pipeline", label: "Follow-up pipeline", icon: ListTodo },

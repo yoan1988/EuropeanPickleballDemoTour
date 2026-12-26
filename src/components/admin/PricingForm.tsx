@@ -51,7 +51,7 @@ export default function PricingForm({ rows }: { rows: RegionPricing[] }) {
         </div>
 
         <div className="mt-4 rounded-xl bg-ice px-4 py-3 text-xs leading-relaxed text-navy">
-          PPA Tour, APP Tour and International Open events use the <strong>{PRICING_TRACK_LABELS.tournament_demo}</strong> price.
+          Tournament events use the <strong>{PRICING_TRACK_LABELS.tournament_demo}</strong> price.
           Club Demo events use the <strong>{PRICING_TRACK_LABELS.club_demo}</strong> price. All prices are in EUR.
         </div>
 

@@ -24,19 +24,35 @@ export default function EventProposalForm({
   staffEmail,
   countries,
   regions,
+  defaultRegion,
+  defaultCountry,
   pricingMap,
   shippingLocations = [],
 }: {
   staffEmail: string;
   countries: MarketCountry[];
   regions: { regionCode: string; regionName: string }[];
+  defaultRegion?: string;
+  defaultCountry?: string;
   pricingMap: Record<string, number>;
   shippingLocations?: ShippingLocation[];
 }) {
   const [state, formAction, pending] = useActionState(submitEventProposal, initialState);
   const [category, setCategory] = useState("CLUB_DEMO");
-  const [region, setRegion] = useState(regions[0]?.regionCode ?? "europe");
-  const [country, setCountry] = useState("");
+  const [region, setRegion] = useState(
+    defaultRegion || regions[0]?.regionCode || "europe",
+  );
+  const [country, setCountry] = useState(
+    defaultCountry || countries[0]?.name || "",
+  );
+  const selectableCountries = countries.filter((item) => item.region_code === region);
+  const changeRegion = (nextRegion: string) => {
+    setRegion(nextRegion);
+    const nextCountry = countries.find((item) => item.region_code === nextRegion);
+    if (!countries.some((item) => item.region_code === nextRegion && item.name === country)) {
+      setCountry(nextCountry?.name ?? "");
+    }
+  };
   const track = pricingTrackForCategory(category);
   const previewPrice = pricingMap[`${region}:${track}`] ?? null;
   const normalizedCountry = country.trim().toLowerCase();
@@ -84,10 +100,8 @@ export default function EventProposalForm({
           <div>
             <label className="admin-label" htmlFor="proposal-category">Category *</label>
             <select id="proposal-category" name="category" value={category} onChange={(event) => setCategory(event.target.value)} className="admin-input">
+              <option value="TOURNAMENT">Tournament</option>
               <option value="CLUB_DEMO">Club Demo</option>
-              <option value="OPEN">International Open</option>
-              <option value="APP">APP Tour</option>
-              <option value="PPA">PPA Tour</option>
             </select>
             <FieldError errors={state.fieldErrors} name="category" />
           </div>
@@ -103,37 +117,30 @@ export default function EventProposalForm({
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-country">Country *</label>
-            <input
+            <select
               id="proposal-country"
               name="country"
-              type="text"
               required
-              list="proposal-country-options"
               value={country}
-              onChange={(event) => {
-                const nextCountry = event.target.value;
-                setCountry(nextCountry);
-                const matched = countries.find(
-                  (item) => item.name.toLowerCase() === nextCountry.trim().toLowerCase(),
-                );
-                if (matched?.region_code && regions.some((item) => item.regionCode === matched.region_code)) {
-                  setRegion(matched.region_code);
-                }
-              }}
+              onChange={(event) => setCountry(event.target.value)}
               className="admin-input"
-              placeholder="Start typing a country..."
-            />
-            <datalist id="proposal-country-options">
-              {countries.map((item) => <option key={item.code} value={item.name} />)}
-            </datalist>
+            >
+              {selectableCountries.length === 0 && (
+                <option value="">No allowed country for this region</option>
+              )}
+              {selectableCountries.map((item) => (
+                <option key={item.code} value={item.name}>{item.name}</option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted">Prefilled from your staff scope. Only your assigned region/country is available.</p>
             <FieldError errors={state.fieldErrors} name="country" />
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-region">Region *</label>
-            <select id="proposal-region" name="region" required value={region} onChange={(event) => setRegion(event.target.value)} className="admin-input">
+            <select id="proposal-region" name="region" required value={region} onChange={(event) => changeRegion(event.target.value)} className="admin-input">
               {regions.map((item) => <option key={item.regionCode} value={item.regionCode}>{item.regionName}</option>)}
             </select>
-            <p className="mt-1 text-xs text-muted">Set automatically when the country is in the market list.</p>
+            <p className="mt-1 text-xs text-muted">Prefilled from your assigned staff region.</p>
             <FieldError errors={state.fieldErrors} name="region" />
           </div>
           <div>
@@ -229,7 +236,7 @@ export default function EventProposalForm({
       </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <button type="submit" className="btn btn-primary" disabled={pending || countries.length === 0 || regions.length === 0}>
           {pending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
           {pending ? "Submitting…" : "Submit event proposal"}
         </button>

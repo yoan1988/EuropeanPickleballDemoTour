@@ -12,7 +12,7 @@ import { approveEventProposal, rejectEventProposal } from "@/actions/event-propo
 import { getEventPriceFor } from "@/lib/event-pricing";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 import AdminAlert from "@/components/admin/AdminAlert";
-import { formatDateTime, formatEventDate } from "@/lib/format";
+import { formatCategory, formatDateTime, formatEventDate } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
@@ -109,7 +109,7 @@ export default async function AdminEventProposalsPage({
                         {PROPOSAL_STATUS_LABELS[proposal.status]}
                       </span>
                       <span className="rounded-full bg-ice px-2.5 py-0.5 text-xs font-600 text-navy">
-                        {proposal.category.replaceAll("_", " ")}
+                        {formatCategory(proposal.category)}
                       </span>
                       <span className="text-xs text-muted">
                         Proposed by {proposal.staff_email ?? "Staff"} · {formatDateTime(proposal.created_at)}

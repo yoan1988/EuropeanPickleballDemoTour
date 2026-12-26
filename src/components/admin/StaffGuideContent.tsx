@@ -27,7 +27,7 @@ export default function StaffGuideContent() {
           You develop the Pickleball Demo Tour in your territory, organize events and earn 50% of the remaining event revenue after approved direct expenses.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          This guide explains your responsibilities, which expenses are covered and exactly how your payout is calculated. Use <strong className="text-navy">Propose event</strong> in your workspace to submit a complete new event proposal for admin approval.
+          This guide explains your responsibilities, which expenses are covered and exactly how your payout is calculated. Use <strong className="text-navy">Events</strong> in your workspace to see your assigned events and submit a complete new event proposal for admin approval.
         </p>
       </section>
 
@@ -128,7 +128,7 @@ export default function StaffGuideContent() {
       <section className="rounded-2xl border border-line bg-white p-6">
         <h3 className="font-display text-2xl font-800 uppercase text-navy">3. What counts as event expenses?</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Only approved, direct expenses necessary to organize and run a specific event can be deducted from its revenue. The same rules apply to Tournament Demos and Club Demos.
+          Only approved, direct expenses necessary to organize and run a specific event can be deducted from its revenue. The same rules apply to Tournament and Club Demo events.
         </p>
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
           <div>

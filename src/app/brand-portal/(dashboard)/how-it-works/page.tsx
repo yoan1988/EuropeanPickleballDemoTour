@@ -84,7 +84,7 @@ export default async function BrandHowItWorksPage() {
           Regional participation fees
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          Each event shows its exact participation fee in your Schedule. Tournament Demo pricing applies to PPA Tour, APP Tour and International Open events; Club Demo pricing applies to Club Demo events.
+          Each event shows its exact participation fee in your Schedule. Tournament pricing applies to Tournament events; Club Demo pricing applies to Club Demo events.
         </p>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -119,7 +119,7 @@ export default async function BrandHowItWorksPage() {
                   <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
                     <tr>
                       <th className="py-2 pr-3">Region</th>
-                      <th className="py-2 pr-3">Tournament Demo</th>
+                      <th className="py-2 pr-3">Tournament</th>
                       <th className="py-2">Club Demo</th>
                     </tr>
                   </thead>

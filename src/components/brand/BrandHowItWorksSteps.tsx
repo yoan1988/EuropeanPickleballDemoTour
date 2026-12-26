@@ -45,7 +45,7 @@ const steps = [
   {
     icon: Receipt,
     title: "5. Request your invoice",
-    text: "Request an invoice for your selected events. Each event uses the participation fee for its region and category (Tournament Demo or Club Demo). The tour team uploads the PDF invoice and confirms payment in your portal.",
+    text: "Request an invoice for your selected events. Each event uses the participation fee for its region and category (Tournament or Club Demo). The tour team uploads the PDF invoice and confirms payment in your portal.",
     image: "/images/brand-how-it-works-invoice-payment.webp",
     alt: "Brand managing invoice payment online",
   },

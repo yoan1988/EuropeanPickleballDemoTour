@@ -12,7 +12,7 @@ import { getRegions, isValidRegion } from "@/lib/regions";
 import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 
-const CATEGORIES: EventCategory[] = ["PPA", "APP", "OPEN", "CLUB_DEMO"];
+const CATEGORIES: EventCategory[] = ["TOURNAMENT", "CLUB_DEMO"];
 const STATUSES: EventStatus[] = ["upcoming", "completed", "cancelled"];
 
 function value(formData: FormData, key: string): string {

@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { EventCategory } from "@/lib/types";
+import type { EventCategory, EventRow } from "@/lib/types";
 
 export type EventProposalStatus = "pending" | "approved" | "rejected";
 
@@ -87,6 +87,20 @@ export async function getEventProposal(id: string): Promise<EventProposalRow | n
     ...proposal,
     staff_email: (staff as { email?: string } | null)?.email ?? null,
   };
+}
+
+export async function getStaffAssignedEvents(staffId: string): Promise<EventRow[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("events")
+    .select("*")
+    .eq("manager_staff_id", staffId)
+    .order("start_date", { ascending: false });
+  if (error) {
+    console.error("Failed to load staff assigned events:", error.message);
+    return [];
+  }
+  return (data ?? []) as EventRow[];
 }
 
 export async function getPendingEventProposalCount(): Promise<number> {

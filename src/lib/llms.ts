@@ -32,7 +32,7 @@ export async function buildLlmsText(full = false): Promise<string> {
   lines.push(`- ${t("ai.llms.regionsLabel")}: ${regions.map((r) => t(`region.${r.code}`) || r.name).join(", ")}`);
   lines.push(`- ${t("ai.llms.launchLabel")}: ${t("ai.llms.launchValue")}`);
   lines.push(`- ${t("ai.llms.playersCostLabel")}: ${t("ai.llms.playersCostValue")}`);
-  lines.push(`- ${t("ai.llms.brandsPricingLabel")}: Per-event fee depends on the event region and category (Tournament Demo or Club Demo).`);
+  lines.push(`- ${t("ai.llms.brandsPricingLabel")}: Per-event fee depends on the event region and category (Tournament or Club Demo).`);
   lines.push(`- ${t("ai.llms.lastUpdatedLabel")}: ${new Date().toISOString().slice(0, 10)}`);
   lines.push("");
   lines.push(`## ${t("ai.llms.faqHeading")}`);

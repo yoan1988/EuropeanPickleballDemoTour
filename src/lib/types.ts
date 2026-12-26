@@ -1,4 +1,4 @@
-export type EventCategory = "PPA" | "APP" | "OPEN" | "CLUB_DEMO";
+export type EventCategory = "TOURNAMENT" | "CLUB_DEMO";
 export type EventStatus = "upcoming" | "completed" | "cancelled";
 export type EnquiryType = "brand" | "club" | "player" | "other";
 export type EnquiryStatus = "new" | "in_progress" | "done" | "archived";

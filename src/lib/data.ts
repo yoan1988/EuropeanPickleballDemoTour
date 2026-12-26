@@ -12,9 +12,7 @@ import { contentKey, getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
 
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
-  PPA: "PPA Tour",
-  APP: "APP Tour",
-  OPEN: "International Open",
+  TOURNAMENT: "Tournament",
   CLUB_DEMO: "Club Demo",
 };
 

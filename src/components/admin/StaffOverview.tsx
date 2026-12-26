@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarPlus, Wallet } from "lucide-react";
+import { BookOpen, CalendarPlus, Wallet } from "lucide-react";
 import { getEventSettlements } from "@/lib/settlements";
 import {
   PAYMENT_REQUEST_STATUS_LABELS,
@@ -69,7 +69,7 @@ export default async function StaffOverview({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/events/propose" className="btn btn-primary btn-sm">
-            <CalendarPlus size={15} /> Propose event
+            <CalendarPlus size={15} /> Events
           </Link>
           <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
             <BookOpen size={15} /> How it works
@@ -108,21 +108,6 @@ export default async function StaffOverview({
           {formatEuros(totalPendingExpenses)} of direct expenses are still pending review and are not deducted yet.
         </div>
       )}
-
-      <section className="rounded-2xl border border-brand/25 bg-brand/5 p-5 text-sm leading-relaxed text-navy sm:p-6">
-        <h2 className="font-display text-xl font-800 uppercase text-navy">How your payout is calculated</h2>
-        <p className="mt-2">
-          <strong>Paid brand fees − approved deductible direct expenses = net event pool.</strong> The net pool is split 50/50 between the company and you. Approved expenses you paid within the approved budget are reimbursed separately on top of your 50% share. Events must be financially cleared before direct expenses can be added or approved; approved expenses can never exceed the budget or paid revenue. After the event is completed, request reimbursement in Accounting. Once settlement is ready, request your commission with an invoice addressed to the company. Admin pays offline and marks each request paid.
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
-            Read the full guide <ArrowRight size={14} />
-          </Link>
-          <Link href="/admin/accounting" className="btn btn-primary btn-sm">
-            <Wallet size={15} /> Open Accounting
-          </Link>
-        </div>
-      </section>
 
       <section id="payments" className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">

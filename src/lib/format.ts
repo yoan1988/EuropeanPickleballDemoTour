@@ -64,12 +64,8 @@ export function formatShortDate(value: string, locale = "en-GB"): string {
 
 export function formatCategory(category: string): string {
   switch (category) {
-    case "PPA":
-      return "PPA Tour";
-    case "APP":
-      return "APP Tour";
-    case "OPEN":
-      return "International Open";
+    case "TOURNAMENT":
+      return "Tournament";
     case "CLUB_DEMO":
       return "Club Demo";
     default:

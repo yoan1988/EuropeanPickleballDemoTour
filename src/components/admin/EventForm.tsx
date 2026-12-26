@@ -104,10 +104,8 @@ export default function EventForm({
               onChange={(changeEvent) => setCategory(changeEvent.target.value as typeof category)}
               className="admin-input"
             >
+              <option value="TOURNAMENT">Tournament</option>
               <option value="CLUB_DEMO">Club Demo</option>
-              <option value="OPEN">International Open</option>
-              <option value="APP">APP Tour</option>
-              <option value="PPA">PPA Tour</option>
             </select>
             <FieldError errors={state.fieldErrors} name="category" />
           </div>
