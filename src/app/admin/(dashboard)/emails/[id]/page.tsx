@@ -29,6 +29,7 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactPicker from "@/components/admin/ContactPicker";
 import ContactFields from "@/components/admin/ContactFields";
 import { formatDateTime } from "@/lib/format";
+import { isEmailActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Email", robots: { index: false, follow: false } };
@@ -87,6 +88,7 @@ export default async function AdminEmailDetailPage({
   }
 
   const isInbound = message.direction === "inbound";
+  const messageNeedsAction = isEmailActionNeeded(message, context.role, context.staff?.id);
   const replyTo = isInbound ? message.from_email : contact?.email ?? "";
   const canReply = Boolean(replyTo);
   const replySubject = /^re:/i.test(message.subject) ? message.subject : `Re: ${message.subject || "Your message"}`;
@@ -197,7 +199,7 @@ export default async function AdminEmailDetailPage({
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <section className={`rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6 ${messageNeedsAction ? "needs-action" : ""}`}>
             <h2 className="font-display text-xl font-800 uppercase text-navy">Message</h2>
             {message.body_text ? (
               <pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-navy">{message.body_text}</pre>

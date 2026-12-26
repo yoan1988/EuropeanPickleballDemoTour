@@ -212,10 +212,12 @@ export default async function AdminEventsPage({
         </div>
       ) : (
         <div className="space-y-3">
-          {events.map((event, index) => (
+          {events.map((event, index) => {
+            const needsSetup = event.status === "upcoming" && eventNeedsSetup(event, shippingLocations);
+            return (
             <article
               key={event.id}
-              className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5"
+              className={`rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5 ${needsSetup ? "needs-action" : ""}`}
             >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                 <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-mist sm:h-24 sm:w-40">
@@ -242,7 +244,7 @@ export default async function AdminEventsPage({
                     >
                       {event.status}
                     </span>
-                    {event.status === "upcoming" && eventNeedsSetup(event, shippingLocations) && (
+                    {needsSetup && (
                       <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">
                         Setup needed
                       </span>
@@ -348,7 +350,8 @@ export default async function AdminEventsPage({
                 </div>
               </div>
             </article>
-          ))}
+          );
+          })}
         </div>
       )}
     </div>

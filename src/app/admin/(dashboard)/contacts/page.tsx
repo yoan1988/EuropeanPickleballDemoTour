@@ -13,6 +13,7 @@ import { getEventOptions } from "@/lib/brand-portal";
 import { formatDateTime } from "@/lib/format";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
 import { getStaffCountryOptions } from "@/lib/admin-crm";
+import { isEnquiryActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Contacts", robots: { index: false, follow: false } };
@@ -78,6 +79,10 @@ export default async function AdminContactsPage({
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
   const staffEmails = new Map(staffList.map((member) => [member.id, member.email]));
+  const today = new Date().toISOString().slice(0, 10);
+  const rowNeedsAction = (row: (typeof directory.rows)[number]) =>
+    row.source === "enquiry" &&
+    isEnquiryActionNeeded({ status: row.status ?? "", next_action_date: row.next_action_date ?? null }, today);
   const buildHref = (page: number) => {
     const search = new URLSearchParams();
     const base: Record<string, string | undefined> = {
@@ -209,7 +214,7 @@ export default async function AdminContactsPage({
       {directory.rows.length > 0 && (
         <div className="space-y-3 md:hidden">
           {directory.rows.map((row) => (
-            <article key={`mobile-${row.source}-${row.id}`} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+            <article key={`mobile-${row.source}-${row.id}`} className={`rounded-2xl border border-line bg-white p-4 shadow-soft ${rowNeedsAction(row) ? "needs-action" : ""}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-600 text-navy">{row.contact_name}</p>
@@ -281,7 +286,7 @@ export default async function AdminContactsPage({
               </thead>
               <tbody className="divide-y divide-line">
                 {directory.rows.map((row) => (
-                  <tr key={`${row.source}-${row.id}`} className="align-top">
+                  <tr key={`${row.source}-${row.id}`} className={`align-top ${rowNeedsAction(row) ? "needs-action" : ""}`}>
                     <td className="px-4 py-3">
                       <p className="font-600 text-navy">{row.contact_name}</p>
                       {row.organization && <p className="text-xs text-muted">{row.organization}</p>}

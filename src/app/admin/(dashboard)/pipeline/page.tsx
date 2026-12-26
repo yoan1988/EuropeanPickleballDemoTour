@@ -18,6 +18,7 @@ import { archiveEnquiry, quickUpdateEnquiryStatus, restoreEnquiry, updateEnquiry
 import { createNoteThread } from "@/actions/pipeline-notes";
 import { getPipelineNotes, type PipelineNoteThread } from "@/lib/pipeline-notes";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
+import { isEnquiryActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Follow-up pipeline", robots: { index: false, follow: false } };
@@ -241,7 +242,7 @@ export default async function AdminPipelinePage({
     const unread = context.role === "admin" ? note.admin_unread : note.staff_unread;
     const last = note.messages[note.messages.length - 1];
     return (
-      <article key={`note-${note.id}`} className={`rounded-xl border bg-white p-4 shadow-soft ${unread ? "border-amber-300" : "border-line"}`}>
+      <article key={`note-${note.id}`} className={`rounded-xl border bg-white p-4 shadow-soft ${unread ? "border-amber-300 needs-action" : "border-line"}`}>
         <div className="flex items-start justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-amber-800">
             <MessageSquare size={11} /> Internal note
@@ -413,8 +414,9 @@ export default async function AdminPipelinePage({
                       enquiry.next_action_date! < today &&
                       enquiry.status !== "done";
                     const dueToday = enquiry.next_action_date === today && enquiry.status !== "done";
+                    const needsAction = isEnquiryActionNeeded(enquiry, today);
                     return (
-                      <article key={enquiry.id} className={`rounded-xl border bg-white p-4 shadow-soft ${overdue ? "border-red-300" : "border-line"}`}>
+                      <article key={enquiry.id} className={`rounded-xl border bg-white p-4 shadow-soft ${overdue ? "border-red-300" : "border-line"} ${needsAction ? "needs-action" : ""}`}>
                         <div className="flex items-start justify-between gap-2">
                           <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">
                             {ENQUIRY_TYPE_LABELS[enquiry.type]}

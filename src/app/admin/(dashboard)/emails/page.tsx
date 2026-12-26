@@ -13,6 +13,7 @@ import { formatDateTime } from "@/lib/format";
 import { getStaffList } from "@/lib/admin-crm";
 import { deleteEmailMessage } from "@/actions/emails";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { isEmailActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Mailbox", robots: { index: false, follow: false } };
@@ -256,7 +257,7 @@ export default async function AdminEmailsPage({
             const contactDetails = contactKey ? detailsByContact.get(contactKey) : null;
             const isInbound = message.direction === "inbound";
             return (
-              <article key={message.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+              <article key={message.id} className={`rounded-2xl border border-line bg-white p-5 shadow-soft ${isEmailActionNeeded(message, context.role, context.staff?.id) ? "needs-action" : ""}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

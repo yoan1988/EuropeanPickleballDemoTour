@@ -23,6 +23,7 @@ import {
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import AdminAlert from "@/components/admin/AdminAlert";
 import { formatDateTime } from "@/lib/format";
+import { isExpenseActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Expense", robots: { index: false, follow: false } };
@@ -49,6 +50,7 @@ export default async function AdminExpenseDetailPage({
   const event = expenseEvent(expense);
   const attachments = expenseAttachments(expense);
   const isAdmin = context.role === "admin";
+  const needsAction = isExpenseActionNeeded(expense, isAdmin ? "admin" : "staff");
   const locked = !isAdmin && ["approved", "rejected", "reimbursed"].includes(expense.status);
   const pick = (key: string) => {
     const value = query[key];
@@ -84,7 +86,7 @@ export default async function AdminExpenseDetailPage({
 
       <div className="grid gap-6 xl:grid-cols-12">
         <div className="space-y-6 xl:col-span-8">
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <section className={`rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6 ${needsAction ? "needs-action" : ""}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Amount</p>

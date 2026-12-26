@@ -24,6 +24,7 @@ import ContactFields from "@/components/admin/ContactFields";
 import { getContactEmails } from "@/lib/email-log";
 import { formatDateTime } from "@/lib/format";
 import { NEXT_ACTION_TIME_OPTIONS } from "@/lib/next-action";
+import { isEnquiryActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Enquiry", robots: { index: false, follow: false } };
@@ -71,6 +72,7 @@ export default async function AdminEnquiryDetailPage({
     : null;
   const isWebsiteSubmission = (enquiry.entry_source ?? "website") === "website";
   const location = [enquiry.city, enquiry.country].filter(Boolean).join(", ") || "—";
+  const needsAction = isEnquiryActionNeeded(enquiry);
 
   return (
     <div className="space-y-6">
@@ -157,7 +159,7 @@ export default async function AdminEnquiryDetailPage({
             </section>
           )}
 
-          <form action={updateEnquiry} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <form action={updateEnquiry} className={`rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6 ${needsAction ? "needs-action" : ""}`}>
             <input type="hidden" name="id" value={enquiry.id} />
             <h2 className="font-display text-xl font-800 uppercase text-navy">
               {isWebsiteSubmission ? "Internal CRM fields" : "Edit contact"}

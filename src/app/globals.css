@@ -572,3 +572,26 @@ body {
 section[id], span[id] {
   scroll-margin-top: var(--header-offset);
 }
+
+.needs-action {
+  border: 2px solid #eab308 !important;
+  box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.15);
+}
+
+tr.needs-action {
+  box-shadow: none;
+}
+
+tr.needs-action > td {
+  background-color: #fffbeb;
+  border-top: 2px solid #eab308 !important;
+  border-bottom: 2px solid #eab308 !important;
+}
+
+tr.needs-action > td:first-child {
+  border-left: 2px solid #eab308 !important;
+}
+
+tr.needs-action > td:last-child {
+  border-right: 2px solid #eab308 !important;
+}

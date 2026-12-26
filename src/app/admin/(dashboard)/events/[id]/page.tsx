@@ -10,6 +10,7 @@ import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/l
 import { formatEuros } from "@/lib/pricing";
 import { getShippingLocations } from "@/lib/shipping";
 import { getStaffList } from "@/lib/admin-crm";
+import { eventNeedsSetup } from "@/lib/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function EditEventPage({
   ]);
   if (!event) notFound();
   const payments = (await getEventBrandPayments([event.id])).get(event.id) ?? [];
+  const needsSetup = event.status === "upcoming" && eventNeedsSetup(event, shippingLocations);
 
   return (
     <div className="space-y-6">
@@ -50,14 +52,16 @@ export default async function EditEventPage({
         </h1>
         <p className="mt-2 text-sm text-muted">{event.title}</p>
       </div>
-      <EventForm
-        countries={countries}
-        regions={pricing.rows}
-        pricingMap={pricing.map}
-        staffList={staffList}
-        shippingLocations={shippingLocations}
-        event={event}
-      />
+      <div className={needsSetup ? "needs-action rounded-2xl bg-white p-2" : ""}>
+        <EventForm
+          countries={countries}
+          regions={pricing.rows}
+          pricingMap={pricing.map}
+          staffList={staffList}
+          shippingLocations={shippingLocations}
+          event={event}
+        />
+      </div>
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">Brand payment status</h2>

@@ -53,6 +53,7 @@ export interface ContactDirectoryRow {
   zalo?: string | null;
   instagram?: string | null;
   tiktok?: string | null;
+  next_action_date?: string | null;
   organization: string | null;
   role_title?: string | null;
   region: string | null;

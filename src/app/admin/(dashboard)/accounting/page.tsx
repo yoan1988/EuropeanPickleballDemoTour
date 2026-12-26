@@ -19,6 +19,7 @@ import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/l
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isExpenseActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Accounting", robots: { index: false, follow: false } };
@@ -289,7 +290,7 @@ export default async function AdminAccountingPage({
               const event = expenseEvent(expense);
               const attachments = expenseAttachments(expense);
               return (
-                <article key={expense.id} className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5">
+                <article key={expense.id} className={`rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5 ${isExpenseActionNeeded(expense, isAdmin ? "admin" : "staff") ? "needs-action" : ""}`}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

@@ -95,7 +95,7 @@ export default function BrandProductsManager({
         return (
           <article
             key={demoPaddle.id}
-            className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5"
+            className={`rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5 ${status === "description_required" ? "needs-action" : ""}`}
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-ice sm:h-24 sm:w-36">

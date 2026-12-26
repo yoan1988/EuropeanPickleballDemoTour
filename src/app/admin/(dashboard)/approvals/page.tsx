@@ -250,7 +250,7 @@ export default async function AdminApprovalsPage({
             return (
               <article
                 key={submission.id}
-                className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
+                className="needs-action rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>

@@ -273,7 +273,7 @@ export default async function AdminInvoicesPage({
               const event = getEvent(invoice);
               const meta = STATUS_META[invoice.status];
               return (
-                <article key={invoice.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+                <article key={invoice.id} className={`rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6 ${invoice.status === "requested" ? "needs-action" : ""}`}>
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

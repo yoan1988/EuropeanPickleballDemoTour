@@ -101,7 +101,7 @@ export default async function BrandPortalBillingPage({
           Each selected event is invoiced at the participation price set for its region and event category.
         </p>
 
-        <div className="mt-5 rounded-xl border border-line p-4">
+        <div className={`mt-5 rounded-xl border border-line p-4 ${eventsWithoutInvoice.length > 0 ? "needs-action" : ""}`}>
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-display text-lg font-800 uppercase text-navy">
               Selected events
@@ -152,7 +152,7 @@ export default async function BrandPortalBillingPage({
                 return (
                   <article
                     key={invoice.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4"
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4 ${invoice.status === "requested" || invoice.status === "sent" ? "needs-action" : ""}`}
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

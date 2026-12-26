@@ -205,7 +205,7 @@ export default async function AdminOverviewPage() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors hover:bg-ice ${
+                className={`needs-action flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors hover:bg-ice ${
                   item.tone === "red" ? "border-red-200 bg-red-50/50" : item.tone === "amber" ? "border-amber-200 bg-amber-50/50" : "border-brand/20 bg-brand/5"
                 }`}
               >

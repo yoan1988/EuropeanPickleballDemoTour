@@ -41,7 +41,8 @@ export default async function AdminSettingsPage({
   const settings = tab === "general" ? await getSettings() : null;
   const emailConfigured = Boolean(process.env.RESEND_API_KEY);
   const adminSignature = tab === "signatures" ? await getAdminSignature(adminUser.email ?? "") : null;
-  const invoiceSettings = tab === "invoicing" ? await getInvoiceSettings() : null;
+  const invoiceSettings = await getInvoiceSettings();
+  const invoicingMissing = missingInvoiceSettings(invoiceSettings).length > 0;
   const [shippingLocations, regions] = tab === "shipping"
     ? await Promise.all([getShippingLocations(false), getRegions()])
     : [[], []];
@@ -63,7 +64,7 @@ export default async function AdminSettingsPage({
             aria-selected={tab === value}
             className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
               tab === value ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"
-            }`}
+            } ${value === "invoicing" && invoicingMissing ? "needs-action" : ""}`}
           >
             {label}
           </Link>
@@ -75,7 +76,7 @@ export default async function AdminSettingsPage({
       )}
 
       {tab === "pricing" && pricing && <PricingForm rows={pricing.rows} />}
-      {tab === "invoicing" && invoiceSettings && (
+      {tab === "invoicing" && (
         <InvoiceSettingsForm settings={invoiceSettings} missing={missingInvoiceSettings(invoiceSettings)} />
       )}
       {tab === "shipping" && (

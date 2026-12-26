@@ -17,6 +17,7 @@ import { formatNextAction } from "@/lib/next-action";
 import { archiveEnquiry, deleteEnquiry, restoreEnquiry } from "@/actions/admin-enquiries";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import type { EnquiryStatus, EnquiryType } from "@/lib/types";
+import { isEnquiryActionNeeded } from "@/lib/action-highlight";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Website enquiries", robots: { index: false, follow: false } };
@@ -69,6 +70,7 @@ export default async function AdminEnquiriesPage({
   }
   const q = pick("q");
   const page = Math.max(1, Number(pick("page")) || 1);
+  const today = new Date().toISOString().slice(0, 10);
   const filters: EnquiryInboxFilters = {
     type: activeType,
     status,
@@ -200,7 +202,7 @@ export default async function AdminEnquiriesPage({
       ) : (
         <div className="space-y-3">
           {result.rows.map((enquiry) => (
-            <article key={enquiry.id} className={`rounded-2xl border bg-white p-5 shadow-soft ${enquiry.status === "new" ? "border-brand/30" : "border-line"}`}>
+            <article key={enquiry.id} className={`rounded-2xl border bg-white p-5 shadow-soft ${enquiry.status === "new" ? "border-brand/30" : "border-line"} ${isEnquiryActionNeeded(enquiry, today) ? "needs-action" : ""}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
