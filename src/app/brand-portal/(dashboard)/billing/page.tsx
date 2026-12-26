@@ -4,6 +4,7 @@ import { requestEventInvoices } from "@/actions/invoices";
 import { requireBrand } from "@/lib/brand-auth";
 import { getBrandInvoices, getBrandSchedule } from "@/lib/brand-portal";
 import { getBrandRefunds } from "@/lib/refunds";
+import { getBrandCreditNotes } from "@/lib/credit-notes";
 import { getInvoiceSignedUrl } from "@/lib/invoices";
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
@@ -26,6 +27,14 @@ const INVOICE_STATUS = {
   paid: {
     label: "Invoice paid",
     className: "bg-emerald-100 text-emerald-700",
+  },
+  partially_refunded: {
+    label: "Partially refunded",
+    className: "bg-orange-100 text-orange-800",
+  },
+  refunded: {
+    label: "Refunded",
+    className: "bg-slate-100 text-slate-600",
   },
   cancelled: {
     label: "Cancelled",
@@ -50,15 +59,16 @@ export default async function BrandPortalBillingPage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
-  const [{ events, requests }, invoices, refunds] = await Promise.all([
+  const [{ events, requests }, invoices, refunds, creditNotes] = await Promise.all([
     getBrandSchedule(brand.id),
     getBrandInvoices(brand.id),
     getBrandRefunds(brand.id),
+    getBrandCreditNotes(brand.id),
   ]);
   const signedUrls = await Promise.all(
     invoices.map((invoice) =>
       getInvoiceSignedUrl(
-        invoice.status === "paid"
+        invoice.status === "paid" || invoice.status === "partially_refunded" || invoice.status === "refunded"
           ? invoice.invoice_pdf_path
           : invoice.quote_pdf_path ?? invoice.invoice_pdf_path,
       ),
@@ -82,6 +92,9 @@ export default async function BrandPortalBillingPage({
   );
   const refundSignedUrls = await Promise.all(
     refunds.map((refund) => getInvoiceSignedUrl(refund.pdf_path)),
+  );
+  const creditSignedUrls = await Promise.all(
+    creditNotes.map((note) => getInvoiceSignedUrl(note.pdf_path)),
   );
   const unpaidInvoiceCount = invoices.filter(
     (invoice) => invoice.status === "requested" || invoice.status === "sent",
@@ -192,7 +205,7 @@ export default async function BrandPortalBillingPage({
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-600 text-navy">{invoice.title}</p>
                         <span className="text-xs font-600 text-muted">
-                          {invoice.status === "paid" ? invoice.invoice_number : invoice.quote_number}
+                          {invoice.status === "paid" || invoice.status === "partially_refunded" || invoice.status === "refunded" ? invoice.invoice_number : invoice.quote_number}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${meta.className}`}
@@ -205,6 +218,9 @@ export default async function BrandPortalBillingPage({
                         {formatDateTime(invoice.created_at)}
                         {invoice.paid_at
                           ? ` - paid ${formatDateTime(invoice.paid_at)}`
+                          : ""}
+                        {(invoice.refunded_amount_cents ?? 0) > 0
+                          ? ` - credited ${formatEuros(invoice.refunded_amount_cents ?? 0)}`
                           : ""}
                       </p>
                     </div>
@@ -222,6 +238,45 @@ export default async function BrandPortalBillingPage({
                   </article>
                 );
               })}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6">
+          <h3 className="font-display text-xl font-800 uppercase text-navy">
+            Credit notes
+          </h3>
+          <p className="mt-1 text-sm text-muted">
+            Credit notes reduce the amount of a paid invoice. Refunds are processed manually by the tour team.
+          </p>
+          {creditNotes.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+              No credit notes.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {creditNotes.map((note, index) => (
+                <article key={note.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-600 text-navy">{note.brand_invoices?.title ?? note.events?.title ?? "Event participation"} — credit note</p>
+                      <span className="text-xs font-600 text-muted">{note.credit_note_number}</span>
+                      <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                        {note.status === "refunded" ? "Refunded" : note.status === "void" ? "Void" : "Pending refund"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted">
+                      {formatEuros(note.amount_cents)} - issued {formatDateTime(note.issue_date)}
+                      {note.reason ? ` - ${note.reason}` : ""}
+                    </p>
+                  </div>
+                  {creditSignedUrls[index] && (
+                    <a href={creditSignedUrls[index] as string} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                      <Download size={15} /> Download credit note
+                    </a>
+                  )}
+                </article>
+              ))}
             </div>
           )}
         </div>

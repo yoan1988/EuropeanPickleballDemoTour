@@ -5,7 +5,8 @@ import BrandBillingForm from "@/components/brand/BrandBillingForm";
 import BrandPasswordForm from "@/components/brand/BrandPasswordForm";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requireBrand } from "@/lib/brand-auth";
-import { getPendingSubmissions } from "@/lib/brand-portal";
+import { getBrandSubmissionHistory, getPendingSubmissions } from "@/lib/brand-portal";
+import { formatDateTime } from "@/lib/format";
 import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
 import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
 import { updateBrandLocale } from "@/actions/brand-portal";
@@ -23,10 +24,11 @@ export default async function BrandPortalProfilePage({
   searchParams: Promise<{ saved?: string; language_error?: string }>;
 }) {
   const [{ brand }, query] = await Promise.all([requireBrand(), searchParams]);
-  const [{ t, languages }, pending, rejected] = await Promise.all([
+  const [{ t, languages }, pending, rejected, history] = await Promise.all([
     getI18n("en"),
     getPendingSubmissions(brand.id),
     getBrandRejectedSubmissions(brand.id),
+    getBrandSubmissionHistory(brand.id, 10),
   ]);
   const pendingProfile = pending.find((item) => item.type === "profile") ?? null;
 
@@ -69,7 +71,11 @@ export default async function BrandPortalProfilePage({
           <BrandBillingForm brand={brand} />
         </CollapsibleCard>
       </div>
-      <BrandProfileForm brand={brand} pendingProfile={pendingProfile} />
+      <BrandProfileForm
+        brand={brand}
+        pendingProfile={pendingProfile}
+        rejectedProfile={rejected.profile[0] ?? null}
+      />
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
           {t("brandPortal.emailLanguage")}
@@ -104,6 +110,31 @@ export default async function BrandPortalProfilePage({
         <h2 className="font-display text-xl font-800 uppercase text-navy">Portal password</h2>
         <p className="mt-1 text-sm text-muted">Change the password used to sign in to this brand portal.</p>
         <BrandPasswordForm />
+      </section>
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-800 uppercase text-navy">
+          Submission history
+        </h2>
+        {history.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">No submissions yet.</p>
+        ) : (
+          <div className="mt-4 divide-y divide-line text-sm">
+            {history.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <div>
+                  <span className="font-600 text-navy">{item.type.replaceAll("_", " ")}</span>
+                  {item.rejection_reason && item.status === "rejected" && (
+                    <p className="text-xs text-red-700">{item.rejection_reason}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted">
+                  <span className="rounded-full bg-ice px-2 py-0.5 font-700 uppercase text-navy">{item.status.replaceAll("_", " ")}</span>
+                  <span>{formatDateTime(item.created_at)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Image from "next/image";
 import { Loader2, Send } from "lucide-react";
 import { submitEventProposal } from "@/actions/event-proposals";
 import type { EventFormState } from "@/lib/types";
 import type { MarketCountry } from "@/lib/event-pricing";
+import type { EventProposalRow } from "@/lib/event-proposals";
 import { formatEuros, pricingTrackForCategory, PRICING_TRACK_LABELS } from "@/lib/pricing";
 
 const initialState: EventFormState = {};
@@ -27,6 +29,8 @@ export default function EventProposalForm({
   defaultRegion,
   defaultCountry,
   pricingMap,
+  proposal,
+  action = submitEventProposal,
 }: {
   staffEmail: string;
   countries: MarketCountry[];
@@ -34,14 +38,16 @@ export default function EventProposalForm({
   defaultRegion?: string;
   defaultCountry?: string;
   pricingMap: Record<string, number>;
+  proposal?: EventProposalRow | null;
+  action?: typeof submitEventProposal;
 }) {
-  const [state, formAction, pending] = useActionState(submitEventProposal, initialState);
-  const [category, setCategory] = useState("CLUB_DEMO");
+  const [state, formAction, pending] = useActionState(action, initialState);
+  const [category, setCategory] = useState(proposal?.category ?? "CLUB_DEMO");
   const [region, setRegion] = useState(
-    defaultRegion || regions[0]?.regionCode || "europe",
+    proposal?.region || defaultRegion || regions[0]?.regionCode || "europe",
   );
   const [country, setCountry] = useState(
-    defaultCountry || countries[0]?.name || "",
+    proposal?.country || defaultCountry || countries[0]?.name || "",
   );
   const selectableCountries = countries.filter((item) => item.region_code === region);
   const changeRegion = (nextRegion: string) => {
@@ -56,6 +62,7 @@ export default function EventProposalForm({
 
   return (
     <form action={formAction} className="space-y-6">
+      {proposal?.id && <input type="hidden" name="proposal_id" value={proposal.id} />}
       {state.error && (
         <div
           role="alert"
@@ -80,12 +87,12 @@ export default function EventProposalForm({
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="proposal-title">Event name *</label>
-            <input id="proposal-title" name="title" type="text" required className="admin-input" placeholder="e.g. Demo stop at a club or tournament" />
+            <input id="proposal-title" name="title" type="text" required defaultValue={proposal?.title ?? ""} className="admin-input" placeholder="e.g. Demo stop at a club or tournament" />
             <FieldError errors={state.fieldErrors} name="title" />
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-category">Category *</label>
-            <select id="proposal-category" name="category" value={category} onChange={(event) => setCategory(event.target.value)} className="admin-input">
+            <select id="proposal-category" name="category" value={category} onChange={(event) => setCategory(event.target.value as "TOURNAMENT" | "CLUB_DEMO")} className="admin-input">
               <option value="TOURNAMENT">Tournament</option>
               <option value="CLUB_DEMO">Club Demo</option>
             </select>
@@ -104,7 +111,7 @@ export default function EventProposalForm({
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-city">City *</label>
-            <input id="proposal-city" name="city" type="text" required className="admin-input" />
+            <input id="proposal-city" name="city" type="text" required defaultValue={proposal?.city ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="city" />
           </div>
           <div>
@@ -135,11 +142,11 @@ export default function EventProposalForm({
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-venue">Venue or club</label>
-            <input id="proposal-venue" name="venue" type="text" className="admin-input" placeholder="Venue or club name" />
+            <input id="proposal-venue" name="venue" type="text" defaultValue={proposal?.venue ?? ""} className="admin-input" placeholder="Venue or club name" />
           </div>
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="proposal-budget">Approved direct-expense budget (EUR) *</label>
-            <input id="proposal-budget" name="budget" type="number" inputMode="decimal" min="0" step="0.01" required defaultValue="0.00" className="admin-input" />
+            <input id="proposal-budget" name="budget" type="number" inputMode="decimal" min="0" step="0.01" required defaultValue={proposal ? (proposal.budget_cents / 100).toFixed(2) : "0.00"} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="budget_cents" />
             <p className="mt-1 text-xs leading-relaxed text-muted">
               Maximum approved direct event expenses. The event can only be financially cleared when paid brand fees cover this budget. Use 0 if there are no direct event costs.
@@ -164,26 +171,26 @@ export default function EventProposalForm({
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-estimated-players">Estimated players</label>
-            <input id="proposal-estimated-players" name="estimated_players" type="number" min={1} max={100000} step={1} className="admin-input" placeholder="e.g. 60" />
+            <input id="proposal-estimated-players" name="estimated_players" type="number" min={1} max={100000} step={1} defaultValue={proposal?.estimated_players ?? ""} className="admin-input" placeholder="e.g. 60" />
             <FieldError errors={state.fieldErrors} name="estimated_players" />
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-start-date">Start date *</label>
-            <input id="proposal-start-date" name="start_date" type="date" required className="admin-input" />
+            <input id="proposal-start-date" name="start_date" type="date" required defaultValue={proposal?.start_date ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="start_date" />
           </div>
           <div>
             <label className="admin-label" htmlFor="proposal-end-date">End date (optional)</label>
-            <input id="proposal-end-date" name="end_date" type="date" className="admin-input" />
+            <input id="proposal-end-date" name="end_date" type="date" defaultValue={proposal?.end_date ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="end_date" />
           </div>
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="proposal-description">Description</label>
-            <textarea id="proposal-description" name="description" rows={4} maxLength={4000} className="admin-input" placeholder="Event context, audience, club or tournament details..." />
+            <textarea id="proposal-description" name="description" rows={4} maxLength={4000} defaultValue={proposal?.description ?? ""} className="admin-input" placeholder="Event context, audience, club or tournament details..." />
           </div>
           <div className="sm:col-span-2">
             <label className="admin-label" htmlFor="proposal-external-url">Event information link (optional)</label>
-            <input id="proposal-external-url" name="external_url" type="url" className="admin-input" placeholder="https://…" />
+            <input id="proposal-external-url" name="external_url" type="url" defaultValue={proposal?.external_url ?? ""} className="admin-input" placeholder="https://…" />
             <FieldError errors={state.fieldErrors} name="external_url" />
           </div>
         </div>
@@ -192,8 +199,19 @@ export default function EventProposalForm({
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">Event image</h2>
         <p className="mt-1 text-sm text-muted">JPG, PNG, WebP or GIF — max 5 MB. Optional.</p>
+        {proposal?.image_url && (
+          <div className="mt-4">
+            <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-xl bg-mist">
+              <Image src={proposal.image_url} alt="Current proposal image" fill sizes="384px" className="object-cover" />
+            </div>
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-navy">
+              <input type="checkbox" name="remove_image" value="yes" className="h-4 w-4 accent-[#285fbf]" />
+              Remove current image
+            </label>
+          </div>
+        )}
         <div className="mt-4">
-          <label className="admin-label" htmlFor="proposal-image">Upload image</label>
+          <label className="admin-label" htmlFor="proposal-image">{proposal?.image_url ? "Replace image" : "Upload image"}</label>
           <input
             id="proposal-image"
             name="image"
@@ -207,7 +225,7 @@ export default function EventProposalForm({
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn btn-primary" disabled={pending || countries.length === 0 || regions.length === 0}>
           {pending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-          {pending ? "Submitting…" : "Submit event proposal"}
+          {pending ? "Saving…" : proposal ? "Save proposal changes" : "Submit event proposal"}
         </button>
       </div>
     </form>

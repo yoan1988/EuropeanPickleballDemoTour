@@ -17,6 +17,12 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { generateRefundDocument, markRefundRefunded } from "@/actions/refunds";
 import { getAllInvoices, getAdminEventRequests } from "@/lib/brand-portal";
 import { getAllRefunds } from "@/lib/refunds";
+import { getAllCreditNotes } from "@/lib/credit-notes";
+import {
+  createCreditNote,
+  generateCreditNoteDocument,
+  markCreditNoteRefunded,
+} from "@/actions/credit-notes";
 import { getInvoiceSignedUrl } from "@/lib/invoices";
 import { formatDateTime, formatEventDate } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
@@ -38,6 +44,8 @@ const STATUS_META = {
   },
   sent: { label: "Quote sent", className: "bg-blue-100 text-blue-800" },
   paid: { label: "Invoice paid", className: "bg-emerald-100 text-emerald-700" },
+  partially_refunded: { label: "Partially refunded", className: "bg-orange-100 text-orange-800" },
+  refunded: { label: "Refunded", className: "bg-slate-100 text-slate-600" },
   cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
 } as const;
 
@@ -52,7 +60,9 @@ const STATUS_ORDER: Record<BrandInvoice["status"], number> = {
   requested: 0,
   sent: 1,
   paid: 2,
-  cancelled: 3,
+  partially_refunded: 3,
+  refunded: 4,
+  cancelled: 5,
 };
 
 type RequestRow = Awaited<ReturnType<typeof getAdminEventRequests>>[number] & {
@@ -81,13 +91,22 @@ export default async function AdminInvoicesPage({
     q?: string;
     page?: string;
     refunded?: string;
+    credit_note?: string;
+    credit_refunded?: string;
   }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
   const invoiceSettings = await getInvoiceSettings();
   const missingSetup = missingInvoiceSettings(invoiceSettings);
-  const tab = params.tab === "selections" ? "selections" : params.tab === "refunds" ? "refunds" : "invoices";
+  const tab =
+    params.tab === "selections"
+      ? "selections"
+      : params.tab === "refunds"
+        ? "refunds"
+        : params.tab === "credit_notes"
+          ? "credit_notes"
+          : "invoices";
   const q = (params.q ?? "").trim().toLowerCase();
   const page = Math.max(1, Number(params.page ?? "1") || 1);
 
@@ -95,7 +114,13 @@ export default async function AdminInvoicesPage({
   const allRequests = tab === "selections" ? ((await getAdminEventRequests()) as RequestRow[]) : [];
   const allRefunds = tab === "refunds" ? await getAllRefunds() : [];
   const refundLinks = await Promise.all(allRefunds.map((refund) => getInvoiceSignedUrl(refund.pdf_path)));
-  const invoiceStatuses = ["requested", "sent", "paid", "cancelled"] as const;
+  const allCreditNotes = tab === "credit_notes" || tab === "invoices" ? await getAllCreditNotes() : [];
+  const creditLinks = await Promise.all(allCreditNotes.map((note) => getInvoiceSignedUrl(note.pdf_path)));
+  const creditNotesByInvoice = new Map<string, typeof allCreditNotes>();
+  for (const note of allCreditNotes) {
+    creditNotesByInvoice.set(note.invoice_id, [...(creditNotesByInvoice.get(note.invoice_id) ?? []), note]);
+  }
+  const invoiceStatuses = ["requested", "sent", "paid", "partially_refunded", "refunded", "cancelled"] as const;
   const requestStatuses = ["requested", "invoiced", "paid", "cancelled"] as const;
   const invoiceStatus = invoiceStatuses.includes(params.status as (typeof invoiceStatuses)[number])
     ? (params.status as (typeof invoiceStatuses)[number])
@@ -222,6 +247,14 @@ export default async function AdminInvoicesPage({
         >
           Refunds ({allRefunds.length})
         </Link>
+        <Link
+          href={buildHref({ tab: "credit_notes", status: "all", page: 1 })}
+          className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] ${
+            tab === "credit_notes" ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"
+          }`}
+        >
+          Credit notes ({allCreditNotes.length})
+        </Link>
       </div>
 
       {missingSetup.length > 0 && (
@@ -248,6 +281,12 @@ export default async function AdminInvoicesPage({
       {params.cancelled && (
         <AdminAlert tone="success">Invoice cancelled. The brand can no longer pay this quote.</AdminAlert>
       )}
+      {params.credit_note && (
+        <AdminAlert tone="success">Credit note created and issued against the invoice.</AdminAlert>
+      )}
+      {params.credit_refunded && (
+        <AdminAlert tone="success">Credit note marked as refunded to the brand.</AdminAlert>
+      )}
       {params.paid && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
@@ -260,7 +299,7 @@ export default async function AdminInvoicesPage({
         </div>
       )}
 
-      {tab !== "refunds" && (
+      {tab !== "refunds" && tab !== "credit_notes" && (
       <CollapsibleCard
         title="Filters"
         description="Search and filter invoices or event selections."
@@ -282,7 +321,61 @@ export default async function AdminInvoicesPage({
       </CollapsibleCard>
       )}
 
-      {tab === "refunds" ? (
+      {tab === "credit_notes" ? (
+        allCreditNotes.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Receipt size={24} /></span>
+            <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No credit notes</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted">Issue a full or partial credit note from a paid invoice in the Invoices tab.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {allCreditNotes.map((note, index) => {
+              const brand = getBrand(note);
+              return (
+                <article key={note.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Credit note · {note.credit_note_number}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                          {note.status === "refunded" ? "Refunded" : note.status === "void" ? "Void" : "Pending refund"}
+                        </span>
+                      </div>
+                      <h2 className="mt-2 font-display text-2xl font-800 uppercase text-navy">{brand?.name ?? "Brand"}</h2>
+                      <p className="mt-1 text-sm font-600 text-navy">{note.brand_invoices?.title ?? note.events?.title ?? "Event participation"}</p>
+                      <p className="mt-1 text-xs text-muted">Invoice {note.brand_invoices?.invoice_number ?? note.brand_invoices?.quote_number ?? "—"} · issued {formatDateTime(note.issue_date)}</p>
+                      {note.reason && <p className="mt-1 text-xs text-muted">Reason: {note.reason}</p>}
+                    </div>
+                    <p className="font-display text-3xl font-800 text-navy">{formatEuros(note.amount_cents)}</p>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
+                    {creditLinks[index] && (
+                      <a href={creditLinks[index] as string} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                        <Download size={15} /> Download credit note PDF
+                      </a>
+                    )}
+                    {!note.pdf_path && (
+                      <form action={generateCreditNoteDocument}>
+                        <input type="hidden" name="credit_note_id" value={note.id} />
+                        <button type="submit" className="btn btn-secondary btn-sm">Generate PDF</button>
+                      </form>
+                    )}
+                    {note.status === "pending" && (
+                      <form action={markCreditNoteRefunded}>
+                        <input type="hidden" name="credit_note_id" value={note.id} />
+                        <ConfirmSubmitButton message="Mark this credit note as refunded? This confirms the offline refund was sent." ariaLabel="Mark credit note refunded" className="btn btn-primary btn-sm">
+                          Mark refunded
+                        </ConfirmSubmitButton>
+                      </form>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )
+      ) : tab === "refunds" ? (
         allRefunds.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Receipt size={24} /></span>
@@ -396,9 +489,16 @@ export default async function AdminInvoicesPage({
                         </p>
                       )}
                     </div>
-                    <p className="font-display text-3xl font-800 text-navy">
-                      {formatEuros(invoice.amount_cents)}
-                    </p>
+                    <div className="text-right">
+                      <p className="font-display text-3xl font-800 text-navy">
+                        {formatEuros(invoice.amount_cents)}
+                      </p>
+                      {(invoice.refunded_amount_cents ?? 0) > 0 && (
+                        <p className="mt-1 text-xs font-600 text-orange-800">
+                          Refunded/credited: {formatEuros(invoice.refunded_amount_cents ?? 0)}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   {invoice.status !== "cancelled" && (
@@ -417,11 +517,29 @@ export default async function AdminInvoicesPage({
                     <div className="flex flex-col items-start gap-1 lg:items-end">
                       <InvoicePaidCheckbox
                         invoiceId={invoice.id}
-                        paid={invoice.status === "paid"}
+                        paid={invoice.status === "paid" || invoice.status === "partially_refunded" || invoice.status === "refunded"}
                       />
-                      {invoice.status !== "paid" && (
+                      {invoice.status !== "paid" && invoice.status !== "partially_refunded" && invoice.status !== "refunded" && (
                         <p className="max-w-xs text-xs text-muted">
                           Tick once payment is confirmed. This converts the quote into an invoice and generates the final invoice PDF.
+                        </p>
+                      )}
+                      {(invoice.status === "paid" || invoice.status === "partially_refunded") && (
+                        <details className="mt-2 w-full max-w-sm rounded-lg border border-line bg-ice/50 p-3 text-xs">
+                          <summary className="cursor-pointer font-700 text-navy">
+                            Issue credit note · remaining {formatEuros(invoice.amount_cents - (invoice.refunded_amount_cents ?? 0))}
+                          </summary>
+                          <form action={createCreditNote} className="mt-3 space-y-2">
+                            <input type="hidden" name="invoice_id" value={invoice.id} />
+                            <input name="amount" type="number" min="0.01" step="0.01" max={(invoice.amount_cents - (invoice.refunded_amount_cents ?? 0)) / 100} required placeholder="Amount in EUR" className="admin-input" />
+                            <input name="reason" type="text" placeholder="Reason for credit note" className="admin-input" />
+                            <button type="submit" className="btn btn-secondary btn-sm">Create credit note</button>
+                          </form>
+                        </details>
+                      )}
+                      {(creditNotesByInvoice.get(invoice.id) ?? []).length > 0 && (
+                        <p className="mt-2 max-w-xs text-xs text-muted">
+                          {(creditNotesByInvoice.get(invoice.id) ?? []).length} credit note(s) &middot; see Credit notes tab.
                         </p>
                       )}
                     </div>

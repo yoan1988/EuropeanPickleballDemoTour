@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail } from "@/lib/validation";
+import { buildInvoiceSettingsWrite } from "@/lib/invoice-settings";
 
 export interface InvoiceSettingsFormState {
   success?: boolean;
@@ -21,39 +22,15 @@ export async function saveInvoiceSettings(
   formData: FormData,
 ): Promise<InvoiceSettingsFormState> {
   const user = await requireAdmin();
-  const text = (key: string, max = 300) => value(formData, key).slice(0, max);
-  const email = value(formData, "contact_email").toLowerCase();
-  if (email && !isEmail(email)) return { error: "Enter a valid contact email." };
-  const validDays = Number(value(formData, "quote_valid_days"));
-  if (!Number.isInteger(validDays) || validDays < 1 || validDays > 365) {
-    return { error: "Quote validity must be between 1 and 365 days." };
-  }
+  const built = buildInvoiceSettingsWrite(
+    (key) => String(formData.get(key) ?? ""),
+    isEmail,
+    user.email ?? null,
+  );
+  if (!built.write) return { error: built.error ?? "Check the invoicing settings." };
   const admin = createAdminClient();
   const { error } = await admin.from("invoice_settings").upsert(
-    {
-      id: 1,
-      legal_name: text("legal_name", 200) || null,
-      trading_name: text("trading_name", 200) || null,
-      address_line1: text("address_line1", 200) || null,
-      address_line2: text("address_line2", 200) || null,
-      city: text("city", 120) || null,
-      postal_code: text("postal_code", 40) || null,
-      country: text("country", 120) || null,
-      vat_number: text("vat_number", 80) || null,
-      registration_number: text("registration_number", 80) || null,
-      contact_email: email || null,
-      contact_phone: text("contact_phone", 60) || null,
-      website: text("website", 300) || null,
-      bank_account_holder: text("bank_account_holder", 160) || null,
-      bank_name: text("bank_name", 160) || null,
-      iban: text("iban", 80) || null,
-      bic: text("bic", 40) || null,
-      quote_valid_days: validDays,
-      legal_notes: text("legal_notes", 2000) || null,
-      payment_instructions: text("payment_instructions", 2000) || null,
-      updated_at: new Date().toISOString(),
-      updated_by_email: user.email ?? null,
-    },
+    { id: 1, ...built.write },
     { onConflict: "id" },
   );
   if (error) {

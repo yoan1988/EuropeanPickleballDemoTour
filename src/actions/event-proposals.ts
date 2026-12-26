@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { uploadImage } from "@/lib/uploads";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { EventCategory, EventFormState } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
@@ -17,7 +16,7 @@ import {
 import { getSettings } from "@/lib/data";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { getEventProposal } from "@/lib/event-proposals";
-import { deleteMediaUrls } from "@/lib/uploads";
+import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
 import {
   sendAdminEventProposal,
   sendStaffEventProposalStatus,
@@ -371,4 +370,224 @@ export async function withdrawEventProposal(formData: FormData): Promise<void> {
   await deleteMediaUrls([proposal.image_url]).catch(() => undefined);
   revalidateProposalPaths();
   redirect("/admin/events/propose?withdrawn=1");
+}
+
+
+async function parseProposalFields(formData: FormData): Promise<{
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  data?: {
+    title: string;
+    city: string;
+    country: string;
+    region: string;
+    venue: string;
+    startDate: string;
+    endDate: string;
+    category: EventCategory;
+    description: string;
+    externalUrl: string | null;
+    estimatedPlayers: number | null;
+    budgetCents: number;
+  };
+}> {
+  const title = value(formData, "title");
+  const city = value(formData, "city");
+  const country = value(formData, "country");
+  const region = value(formData, "region");
+  const venue = value(formData, "venue");
+  const startDate = value(formData, "start_date");
+  const endDate = value(formData, "end_date");
+  const category = value(formData, "category") as EventCategory;
+  const description = value(formData, "description");
+  const rawExternalUrl = value(formData, "external_url");
+  const rawEstimatedPlayers = value(formData, "estimated_players");
+  const rawBudget = value(formData, "budget");
+
+  const fieldErrors: Record<string, string> = {};
+  if (title.length < 2) fieldErrors.title = "Title is required.";
+  if (!city) fieldErrors.city = "City is required.";
+  if (!country) fieldErrors.country = "Country is required.";
+  const regions = await getRegions();
+  if (!isValidRegion(region, regions)) fieldErrors.region = "Region is required.";
+  if (!isValidDateString(startDate)) fieldErrors.start_date = "Start date is required.";
+  if (endDate && !isValidDateString(endDate)) fieldErrors.end_date = "End date is invalid.";
+  if (isValidDateString(startDate) && isValidDateString(endDate) && endDate < startDate) {
+    fieldErrors.end_date = "End date cannot be before the start date.";
+  }
+  if (!CATEGORIES.includes(category)) fieldErrors.category = "Invalid category.";
+  let estimatedPlayers: number | null = null;
+  if (rawEstimatedPlayers) {
+    const parsed = Number(rawEstimatedPlayers);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 100000) {
+      fieldErrors.estimated_players = "Estimated players must be a whole number between 1 and 100,000.";
+    } else {
+      estimatedPlayers = parsed;
+    }
+  }
+  let budgetCents = 0;
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(rawBudget)) {
+    fieldErrors.budget_cents = "Enter a valid approved direct-expense budget (max €1,000,000).";
+  } else {
+    budgetCents = Math.round(Number(rawBudget) * 100);
+    if (!Number.isFinite(budgetCents) || budgetCents < 0 || budgetCents > 100_000_000) {
+      fieldErrors.budget_cents = "Enter a valid approved direct-expense budget (max €1,000,000).";
+    }
+  }
+  let externalUrl: string | null = null;
+  if (rawExternalUrl) {
+    externalUrl = normalizeUrl(rawExternalUrl);
+    if (!isValidHttpUrl(externalUrl)) fieldErrors.external_url = "Enter a valid URL (https://…).";
+  }
+  const marketCountries = await getMarketCountries();
+  const matchedCountry = marketCountries.find(
+    (item) => item.name.toLowerCase() === country.trim().toLowerCase(),
+  );
+  if (!matchedCountry) {
+    fieldErrors.country = "Select a valid market country.";
+  } else if (matchedCountry.region_code && matchedCountry.region_code !== region) {
+    const regionName = regions.find((item) => item.code === matchedCountry.region_code)?.name ?? matchedCountry.region_code;
+    fieldErrors.region = `${country} belongs to ${regionName}. Select the matching region.`;
+  }
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Please fix the highlighted fields.", fieldErrors };
+  }
+  return {
+    data: {
+      title,
+      city,
+      country: matchedCountry?.name ?? country,
+      region,
+      venue,
+      startDate,
+      endDate,
+      category,
+      description,
+      externalUrl,
+      estimatedPlayers,
+      budgetCents,
+    },
+  };
+}
+
+async function resolveProposalImage(
+  formData: FormData,
+  existingUrl: string | null,
+): Promise<{ imageUrl?: string | null; error?: string }> {
+  const removeImage = formData.get("remove_image") === "yes";
+  const imageFile = formData.get("image");
+  let imageUrl: string | null = removeImage ? null : existingUrl;
+  if (imageFile instanceof File && imageFile.size > 0) {
+    const upload = await uploadImage(imageFile, "events");
+    if (upload.error) return { error: upload.error };
+    imageUrl = upload.url ?? imageUrl;
+  }
+  if (existingUrl && imageUrl !== existingUrl) {
+    await deleteMediaUrls([existingUrl]).catch(() => undefined);
+  }
+  return { imageUrl };
+}
+
+export async function updateEventProposal(
+  _prevState: EventFormState,
+  formData: FormData,
+): Promise<EventFormState> {
+  const context = await requireStaffContext();
+  if (context.role !== "staff" || !context.staff?.id) {
+    return { error: "Only staff accounts can edit event proposals." };
+  }
+  const proposalId = value(formData, "proposal_id");
+  const proposal = await getEventProposal(proposalId);
+  if (!proposal || proposal.staff_id !== context.staff.id) {
+    return { error: "Event proposal not found." };
+  }
+  if (proposal.status === "approved") {
+    return { error: "Approved proposals cannot be edited." };
+  }
+  const parsed = await parseProposalFields(formData);
+  if (parsed.error || !parsed.data) return { error: parsed.error, fieldErrors: parsed.fieldErrors };
+  const scope = await getStaffEffectiveScope(context.staff);
+  if (!staffScopeAllowsWithScope(scope, { region: parsed.data.region, country: parsed.data.country })) {
+    return {
+      error: "You can only propose events in your assigned region and country scope.",
+      fieldErrors: { country: "Select a country inside your assigned scope." },
+    };
+  }
+  const image = await resolveProposalImage(formData, proposal.image_url);
+  if (image.error) return { error: image.error };
+  const admin = createAdminClient();
+  const now = new Date().toISOString();
+  const { error } = await admin
+    .from("event_proposals")
+    .update({
+      title: parsed.data.title.slice(0, 240),
+      category: parsed.data.category,
+      city: parsed.data.city.slice(0, 160),
+      country: parsed.data.country.slice(0, 160),
+      region: parsed.data.region,
+      venue: parsed.data.venue ? parsed.data.venue.slice(0, 240) : null,
+      start_date: parsed.data.startDate,
+      end_date: parsed.data.endDate || null,
+      description: parsed.data.description ? parsed.data.description.slice(0, 4000) : null,
+      external_url: parsed.data.externalUrl,
+      estimated_players: parsed.data.estimatedPlayers,
+      budget_cents: parsed.data.budgetCents,
+      image_url: image.imageUrl ?? null,
+      status: "pending",
+      admin_note: null,
+      reviewed_by_email: null,
+      reviewed_at: null,
+      updated_at: now,
+    })
+    .eq("id", proposal.id)
+    .eq("staff_id", context.staff.id)
+    .in("status", ["pending", "rejected"]);
+  if (error) {
+    console.error("Failed to update event proposal:", error.message);
+    return { error: "Could not save the event proposal. Please try again." };
+  }
+  revalidateProposalPaths();
+  redirect("/admin/events/propose?updated=1");
+}
+
+export async function adminUpdateEventProposal(
+  _prevState: EventFormState,
+  formData: FormData,
+): Promise<EventFormState> {
+  const adminUser = await requireAdmin();
+  const proposalId = value(formData, "proposal_id");
+  const proposal = await getEventProposal(proposalId);
+  if (!proposal) return { error: "Event proposal not found." };
+  if (proposal.status !== "pending") return { error: "Only pending proposals can be edited." };
+  const parsed = await parseProposalFields(formData);
+  if (parsed.error || !parsed.data) return { error: parsed.error, fieldErrors: parsed.fieldErrors };
+  const image = await resolveProposalImage(formData, proposal.image_url);
+  if (image.error) return { error: image.error };
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("event_proposals")
+    .update({
+      title: parsed.data.title.slice(0, 240),
+      category: parsed.data.category,
+      city: parsed.data.city.slice(0, 160),
+      country: parsed.data.country.slice(0, 160),
+      region: parsed.data.region,
+      venue: parsed.data.venue ? parsed.data.venue.slice(0, 240) : null,
+      start_date: parsed.data.startDate,
+      end_date: parsed.data.endDate || null,
+      description: parsed.data.description ? parsed.data.description.slice(0, 4000) : null,
+      external_url: parsed.data.externalUrl,
+      estimated_players: parsed.data.estimatedPlayers,
+      budget_cents: parsed.data.budgetCents,
+      image_url: image.imageUrl ?? null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", proposal.id)
+    .eq("status", "pending");
+  if (error) {
+    console.error("Failed to admin-update event proposal:", error.message);
+    return { error: "Could not save the event proposal. Please try again." };
+  }
+  revalidateProposalPaths();
+  redirect(`/admin/event-proposals?updated=1&admin=${encodeURIComponent(adminUser.email ?? "")}`);
 }

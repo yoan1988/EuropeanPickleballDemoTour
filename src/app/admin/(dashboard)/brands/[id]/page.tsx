@@ -11,6 +11,7 @@ import { getContactEmails } from "@/lib/email-log";
 import { addDemoPaddle, deleteDemoPaddle } from "@/actions/admin-brands";
 import { addStockReceipt, deleteStockReceipt } from "@/actions/shipping";
 import { getBrandStockReceipts } from "@/lib/shipping";
+import { getBrandStockSummary } from "@/lib/stock-ledger";
 import { getShippingLocations } from "@/lib/shipping";
 import AdminAlert from "@/components/admin/AdminAlert";
 import { getAdminBrand } from "@/lib/data";
@@ -35,13 +36,14 @@ export default async function EditBrandPage({
 }) {
   await requireAdmin();
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const [brand, demoPaddles, account, emails, stockReceipts, shippingLocations] = await Promise.all([
+  const [brand, demoPaddles, account, emails, stockReceipts, shippingLocations, stockSummary] = await Promise.all([
     getAdminBrand(id),
     getAdminDemoPaddles(id),
     getBrandPortalAccount(id),
     getContactEmails("brand", id),
     getBrandStockReceipts(id),
     getShippingLocations(true),
+    getBrandStockSummary(id),
   ]);
   if (!brand) notFound();
 
@@ -71,7 +73,9 @@ export default async function EditBrandPage({
               ? "Enter a valid received date."
               : query.error === "stock_model"
                 ? "Select an existing demo paddle model or enter a new model name."
-                : "Could not save the stock receipt. Check location and fields."}
+                : query.error === "stock_in_use"
+                  ? "This stock is allocated to an event or otherwise unavailable. Release/cancel the event allocation before removing it."
+                  : "Could not save the stock receipt. Check location and fields."}
         </AdminAlert>
       )}
 
@@ -245,6 +249,32 @@ export default async function EditBrandPage({
             </table>
           </div>
         )}
+        <div className="mt-6 border-t border-line pt-5">
+          <h3 className="font-display text-lg font-800 uppercase text-navy">Stock allocation ledger</h3>
+          <p className="mt-1 text-xs text-muted">Received minus event allocations by location and model. Allocated stock is released automatically when an event is cancelled.</p>
+          {stockSummary.length === 0 ? (
+            <p className="mt-3 rounded-xl bg-ice px-4 py-3 text-sm text-muted">No stock movements recorded yet.</p>
+          ) : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
+                  <tr><th className="py-2 pr-3">Location</th><th className="py-2 pr-3">Model</th><th className="py-2 pr-3 text-right">Received</th><th className="py-2 pr-3 text-right">Allocated</th><th className="py-2 text-right">Available</th></tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {stockSummary.map((row) => (
+                    <tr key={`${row.locationId}:${row.demoPaddleId ?? "generic"}`}>
+                      <td className="py-2 pr-3 text-navy">{shippingLocations.find((location) => location.id === row.locationId)?.label ?? row.locationId}</td>
+                      <td className="py-2 pr-3 text-navy">{demoPaddles.find((paddle) => paddle.id === row.demoPaddleId)?.model_name ?? "Generic / legacy stock"}</td>
+                      <td className="py-2 pr-3 text-right text-navy">{row.received}</td>
+                      <td className="py-2 pr-3 text-right text-amber-800">{row.allocated}</td>
+                      <td className="py-2 text-right font-700 text-navy">{row.available}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </section>
 
       <ContactEmails messages={emails} composeHref={`/admin/emails/new?contact=brand:${brand.id}`} />

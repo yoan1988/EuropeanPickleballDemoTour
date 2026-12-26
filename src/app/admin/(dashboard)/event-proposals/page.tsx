@@ -40,7 +40,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function AdminEventProposalsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ approved?: string; rejected?: string; error?: string }>;
+  searchParams: Promise<{ approved?: string; rejected?: string; updated?: string; error?: string }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -104,6 +104,7 @@ export default async function AdminEventProposalsPage({
         </div>
       </div>
 
+      {params.updated && <AdminAlert tone="success">Event proposal updated.</AdminAlert>}
       {params.approved && <AdminAlert tone="success">Event proposal approved, event published and staff notified.</AdminAlert>}
       {params.rejected && <AdminAlert tone="success">Event proposal rejected and staff notified.</AdminAlert>}
       {params.error && <AdminAlert tone="error">{ERROR_MESSAGES[params.error] ?? ERROR_MESSAGES.save}</AdminAlert>}
@@ -204,6 +205,9 @@ export default async function AdminEventProposalsPage({
                   <div className="mt-5 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
                     <form action={approveEventProposal} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
                       <input type="hidden" name="proposal_id" value={proposal.id} />
+                      <div className="mb-3">
+                        <Link href={`/admin/event-proposals/${proposal.id}/edit`} className="btn btn-secondary btn-sm">Edit proposal before approval</Link>
+                      </div>
                       <p className="flex items-center gap-2 font-display text-sm font-800 uppercase text-navy">
                         <CheckCircle2 size={16} className="text-emerald-700" /> Approve &amp; publish
                       </p>

@@ -86,6 +86,7 @@ export interface BrandSubmission {
   payload: Record<string, unknown>;
   status: "pending" | "approved" | "rejected";
   admin_note: string | null;
+  rejection_reason?: string | null;
   reviewed_by_email?: string | null;
   created_at: string;
   reviewed_at: string | null;
@@ -336,7 +337,8 @@ export interface BrandInvoice {
   event_id: string | null;
   title: string;
   amount_cents: number;
-  status: "requested" | "sent" | "paid" | "cancelled";
+  status: "requested" | "sent" | "paid" | "partially_refunded" | "refunded" | "cancelled";
+  refunded_amount_cents?: number | null;
   invoice_pdf_path: string | null;
   quote_pdf_path?: string | null;
   document_type?: "quote" | "invoice";
@@ -388,6 +390,10 @@ export interface EmailMessage {
   status: string;
   resend_email_id: string | null;
   message_id: string | null;
+  thread_id?: string | null;
+  in_reply_to?: string | null;
+  references_header?: string | null;
+  message_id_header?: string | null;
   from_email: string;
   from_name: string | null;
   to_emails: string[];

@@ -22,9 +22,11 @@ const initialCompanyCategory: ExpenseCategory = "company_marketing";
 export default function ExpenseForm({
   events,
   isStaff,
+  regions,
 }: {
   events: ExpenseEventSummary[];
   isStaff: boolean;
+  regions: { code: string; name: string }[];
 }) {
   const [state, action, pending] = useActionState(createExpense, initial);
   const [expenseType, setExpenseType] = useState<ExpenseType>("direct_event");
@@ -86,10 +88,21 @@ export default function ExpenseForm({
         )}
         {!isCompany && !isStaff && <input type="hidden" name="country" value="" />}
         {isCompany && (
-          <div>
-            <label className="admin-label" htmlFor="exp-country">Country (optional)</label>
-            <input id="exp-country" name="country" className="admin-input" placeholder="Used for country exports" />
-          </div>
+          <>
+            <div>
+              <label className="admin-label" htmlFor="exp-country">Country (optional)</label>
+              <input id="exp-country" name="country" className="admin-input" placeholder="Used for country exports" />
+            </div>
+            <div>
+              <label className="admin-label" htmlFor="exp-region">Region (optional)</label>
+              <select id="exp-region" name="region" defaultValue="" className="admin-input">
+                <option value="">All / not region-specific</option>
+                {regions.map((item) => (
+                  <option key={item.code} value={item.code}>{item.name}</option>
+                ))}
+              </select>
+            </div>
+          </>
         )}
         <div>
           <label className="admin-label" htmlFor="exp-category">Category *</label>

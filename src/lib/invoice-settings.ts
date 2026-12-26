@@ -104,3 +104,67 @@ export function missingCommissionRecipientSettings(settings: InvoiceSettings): s
   if (!settings.country) missing.push("Country");
   return missing;
 }
+
+export interface InvoiceSettingsWrite {
+  legal_name: string | null;
+  trading_name: string | null;
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string | null;
+  postal_code: string | null;
+  country: string | null;
+  vat_number: string | null;
+  registration_number: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  website: string | null;
+  bank_account_holder: string | null;
+  bank_name: string | null;
+  iban: string | null;
+  bic: string | null;
+  quote_valid_days: number;
+  legal_notes: string | null;
+  payment_instructions: string | null;
+  updated_at: string;
+  updated_by_email: string | null;
+}
+
+export function buildInvoiceSettingsWrite(
+  read: (key: string) => string,
+  emailValid: (email: string) => boolean,
+  updatedByEmail: string | null,
+  now = new Date().toISOString(),
+): { error?: string; write?: InvoiceSettingsWrite } {
+  const text = (key: string, max = 300) => read(key).trim().slice(0, max);
+  const email = text("contact_email", 320).toLowerCase();
+  if (email && !emailValid(email)) return { error: "Enter a valid contact email." };
+  const validDays = Number(text("quote_valid_days", 10));
+  if (!Number.isInteger(validDays) || validDays < 1 || validDays > 365) {
+    return { error: "Quote validity must be between 1 and 365 days." };
+  }
+  return {
+    write: {
+      legal_name: text("legal_name", 200) || null,
+      trading_name: text("trading_name", 200) || null,
+      address_line1: text("address_line1", 200) || null,
+      address_line2: text("address_line2", 200) || null,
+      city: text("city", 120) || null,
+      postal_code: text("postal_code", 40) || null,
+      country: text("country", 120) || null,
+      vat_number: text("vat_number", 80) || null,
+      registration_number: text("registration_number", 80) || null,
+      contact_email: email || null,
+      contact_phone: text("contact_phone", 60) || null,
+      website: text("website", 300) || null,
+      bank_account_holder: text("bank_account_holder", 160) || null,
+      bank_name: text("bank_name", 160) || null,
+      iban: text("iban", 80) || null,
+      bic: text("bic", 40) || null,
+      quote_valid_days: validDays,
+      legal_notes: text("legal_notes", 2000) || null,
+      payment_instructions: text("payment_instructions", 2000) || null,
+      updated_at: now,
+      updated_by_email: updatedByEmail,
+    },
+  };
+}

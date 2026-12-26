@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import BrandOfferForm from "@/components/brand/BrandOfferForm";
 import { requireBrand } from "@/lib/brand-auth";
 import { getBrandOffer, getPendingSubmissions } from "@/lib/brand-portal";
+import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -19,14 +20,19 @@ export default async function EditBrandOfferPage({
 }) {
   const { id } = await params;
   const { brand } = await requireBrand();
-  const [offer, pending] = await Promise.all([
+  const [offer, pending, rejected] = await Promise.all([
     getBrandOffer(id, brand.id),
     getPendingSubmissions(brand.id),
+    getBrandRejectedSubmissions(brand.id),
   ]);
   if (!offer) notFound();
   const pendingSubmission =
     pending.find(
       (item) => item.type === "offer_update" && item.target_id === offer.id,
+    ) ?? null;
+  const rejectedSubmission =
+    rejected.offers.find(
+      (item) => item.target_id === offer.id,
     ) ?? null;
 
   return (
@@ -44,7 +50,7 @@ export default async function EditBrandOfferPage({
         </h1>
         <p className="mt-2 text-sm text-muted">{offer.title}</p>
       </div>
-      <BrandOfferForm offer={offer} pendingSubmission={pendingSubmission} />
+      <BrandOfferForm offer={offer} pendingSubmission={pendingSubmission} rejectedSubmission={rejectedSubmission} />
     </div>
   );
 }

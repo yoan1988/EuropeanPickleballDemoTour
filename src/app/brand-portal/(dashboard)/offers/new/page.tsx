@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import BrandOfferForm from "@/components/brand/BrandOfferForm";
+import { requireBrand } from "@/lib/brand-auth";
+import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -9,7 +11,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function NewBrandOfferPage() {
+export default async function NewBrandOfferPage() {
+  const { brand } = await requireBrand();
+  const rejected = await getBrandRejectedSubmissions(brand.id);
+  const rejectedCreate = rejected.offers.find((item) => item.type === "offer_create") ?? null;
   return (
     <div className="space-y-6">
       <div>
@@ -59,7 +64,7 @@ export default function NewBrandOfferPage() {
         </p>
       </div>
 
-      <BrandOfferForm />
+      <BrandOfferForm rejectedSubmission={rejectedCreate} />
     </div>
   );
 }

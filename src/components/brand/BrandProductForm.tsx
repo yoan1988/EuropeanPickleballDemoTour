@@ -31,19 +31,21 @@ export default function BrandProductForm({
   demoPaddleId,
   demoModel,
   pendingSubmission,
+  rejectedSubmission,
   onCancel,
 }: {
   product?: BrandProduct | null;
   demoPaddleId?: string;
   demoModel?: string;
   pendingSubmission?: BrandSubmission | null;
+  rejectedSubmission?: BrandSubmission | null;
   onCancel?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(
     submitBrandProduct,
     initialState,
   );
-  const payload = pendingSubmission?.payload ?? {};
+  const payload = pendingSubmission?.payload ?? rejectedSubmission?.payload ?? {};
 
   const textValue = (key: string, fallback: string): string => {
     if (key in payload) {
@@ -98,6 +100,12 @@ export default function BrandProductForm({
         value={product?.demo_paddle_id ?? demoPaddleId ?? ""}
       />
 
+      {!pendingSubmission && rejectedSubmission && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <strong>Rejected changes loaded.</strong>{" "}
+          {rejectedSubmission.rejection_reason || "Adjust the fields below and submit again."}
+        </div>
+      )}
       {pendingSubmission && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Pending admin review.</strong> Saving this form updates your

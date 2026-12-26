@@ -26,21 +26,29 @@ function FieldError({
 export default function BrandOfferForm({
   offer,
   pendingSubmission,
+  rejectedSubmission,
 }: {
   offer?: BrandOffer | null;
   pendingSubmission?: BrandSubmission | null;
+  rejectedSubmission?: BrandSubmission | null;
 }) {
   const [state, formAction, pending] = useActionState(
     submitBrandOffer,
     initialState,
   );
-  const payload = pendingSubmission?.payload ?? {};
+  const payload = pendingSubmission?.payload ?? rejectedSubmission?.payload ?? {};
   const pick = <T,>(key: string, fallback: T): T =>
     key in payload ? ((payload[key] as T) ?? fallback) : fallback;
 
   return (
     <form action={formAction} className="space-y-6">
       {offer?.id && <input type="hidden" name="offer_id" value={offer.id} />}
+      {!pendingSubmission && rejectedSubmission && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <strong>Rejected changes loaded.</strong>{" "}
+          {rejectedSubmission.rejection_reason || "Adjust the fields below and submit again."}
+        </div>
+      )}
       {pendingSubmission && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Pending admin review.</strong> Saving this form updates your

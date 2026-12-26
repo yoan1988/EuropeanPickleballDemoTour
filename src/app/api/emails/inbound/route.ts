@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
-import { logInboundEmail } from "@/lib/email-log";
+import { findEmailContact, logInboundEmail } from "@/lib/email-log";
 import { getIntegrationSecret } from "@/lib/integration-secrets";
 import { storeInboundEmailAttachments } from "@/lib/email-attachments";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -24,9 +24,28 @@ interface ReceivedPayload {
   html?: string | null;
   text?: string | null;
   message_id?: string | null;
+  in_reply_to?: string | null;
+  references?: string | null;
   created_at?: string | null;
   headers?: Record<string, string> | null;
   attachments?: ReceivedAttachment[];
+}
+
+function headerValue(headers: Record<string, string> | null | undefined, name: string): string | null {
+  if (!headers) return null;
+  const found = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase());
+  return found?.[1] ?? null;
+}
+
+function inboundSenderAllowed(email: string): boolean {
+  const configured = (process.env.INBOUND_EMAIL_ALLOWLIST ?? "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  if (configured.length === 0) return true;
+  return configured.some((rule) =>
+    rule.startsWith("@") ? email.endsWith(rule) : email === rule,
+  );
 }
 
 function bareEmail(value: string | null | undefined): string {
@@ -156,6 +175,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, ignored: "self" });
   }
 
+  const eventFromEmail = bareEmail(eventFrom);
+  if (!inboundSenderAllowed(eventFromEmail)) {
+    return NextResponse.json({ received: true, ignored: "sender_not_allowlisted" });
+  }
+  const knownContact = await findEmailContact(eventFromEmail);
+  if (!knownContact && !(process.env.INBOUND_EMAIL_ALLOWLIST ?? "").trim()) {
+    return NextResponse.json({ received: true, ignored: "unknown_sender" });
+  }
+
   const content = await fetchReceivedEmail(emailId);
   const email = content.data;
   const rawFrom = email?.from ?? eventFrom;
@@ -182,7 +210,11 @@ export async function POST(request: Request) {
     bodyText,
     bodyHtml,
     error,
+    contact: knownContact,
     createdAt: email?.created_at ?? event.data?.created_at ?? null,
+    inReplyTo: headerValue(email?.headers, "in-reply-to") ?? email?.in_reply_to ?? null,
+    referencesHeader: headerValue(email?.headers, "references") ?? email?.references ?? null,
+    messageIdHeader: headerValue(email?.headers, "message-id") ?? email?.message_id ?? null,
   });
   if (!storedMessageId) {
     return NextResponse.json({ error: "Could not store received email" }, { status: 500 });

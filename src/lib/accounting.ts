@@ -110,6 +110,7 @@ export interface ExpenseRow {
   id: string;
   event_id: string | null;
   country: string | null;
+  region?: string | null;
   expense_type: ExpenseType;
   category: ExpenseCategory;
   vendor: string | null;

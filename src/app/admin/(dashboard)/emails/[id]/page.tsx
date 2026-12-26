@@ -8,6 +8,7 @@ import {
   getComposeContacts,
   getEmailAttachments,
   getEmailContactDetails,
+  getEmailThreadMessages,
   getScopedEmailMessage,
 } from "@/lib/email-log";
 import {
@@ -66,7 +67,10 @@ export default async function AdminEmailDetailPage({
       : Promise.resolve(null),
     context.role === "admin" ? getStaffList() : Promise.resolve([]),
   ]);
-  const attachments = await getEmailAttachments(message.id);
+  const [attachments, threadMessages] = await Promise.all([
+    getEmailAttachments(message.id),
+    getEmailThreadMessages(context, message.thread_id ?? null),
+  ]);
   const attachableContacts = contact ? [] : await getComposeContacts(context);
   const allRegions = contact ? [] : await getRegions();
   const countryOptions = contact ? [] : await getStaffCountryOptions();
@@ -175,6 +179,40 @@ export default async function AdminEmailDetailPage({
             </form>
           </div>
         </div>
+      )}
+
+      {threadMessages.length > 1 && (
+        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <h2 className="font-display text-xl font-800 uppercase text-navy">
+            Conversation ({threadMessages.length} messages)
+          </h2>
+          <p className="mt-1 text-xs text-muted">All messages in this email thread, oldest first.</p>
+          <div className="mt-4 divide-y divide-line">
+            {threadMessages.map((item) => (
+              <div key={item.id} className={`py-3 ${item.id === message.id ? "rounded-lg bg-ice/60 px-3" : ""}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                  <span className="flex items-center gap-1.5 font-600 text-navy">
+                    {item.direction === "inbound" ? <ArrowDownLeft size={13} /> : <ArrowUpRight size={13} />}
+                    {item.direction === "inbound" ? "Received" : "Sent"} · {item.from_name || item.from_email}
+                  </span>
+                  <span>{formatDateTime(item.created_at)}</span>
+                </div>
+                <p className="mt-1 font-600 text-navy">
+                  {item.id === message.id ? (
+                    item.subject || "(No subject)"
+                  ) : (
+                    <Link href={`/admin/emails/${item.id}`} className="text-brand underline underline-offset-2">
+                      {item.subject || "(No subject)"}
+                    </Link>
+                  )}
+                </p>
+                {item.body_text && (
+                  <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-muted">{item.body_text}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       <div className="grid gap-6 xl:grid-cols-12">

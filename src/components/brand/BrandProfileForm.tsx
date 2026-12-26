@@ -24,15 +24,17 @@ function FieldError({
 export default function BrandProfileForm({
   brand,
   pendingProfile,
+  rejectedProfile,
 }: {
   brand: Brand;
   pendingProfile?: BrandSubmission | null;
+  rejectedProfile?: BrandSubmission | null;
 }) {
   const [state, formAction, pending] = useActionState(
     submitBrandProfile,
     initialState,
   );
-  const payload = pendingProfile?.payload ?? {};
+  const payload = pendingProfile?.payload ?? rejectedProfile?.payload ?? {};
   const description =
     "description" in payload
       ? ((payload.description as string | null) ?? "")
@@ -53,6 +55,12 @@ export default function BrandProfileForm({
           <strong>Pending admin review.</strong> Submitted{" "}
           {formatDateTime(pendingProfile.created_at)}. Saving this form updates
           your pending submission.
+        </div>
+      )}
+      {!pendingProfile && rejectedProfile && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <strong>Rejected changes loaded.</strong> Your previous submission was rejected
+          {rejectedProfile.rejection_reason ? `: ${rejectedProfile.rejection_reason}` : "."} Adjust the fields below and resubmit.
         </div>
       )}
 

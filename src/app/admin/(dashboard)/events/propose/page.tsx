@@ -136,7 +136,7 @@ function EventDetails({ event }: { event: EventRow }) {
 export default async function StaffEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ submitted?: string; withdrawn?: string; error?: string }>;
+  searchParams: Promise<{ submitted?: string; updated?: string; withdrawn?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   if (context.role !== "staff" || !context.staff) {
@@ -187,6 +187,11 @@ export default async function StaffEventsPage({
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
           Event proposal submitted for admin review.
+        </div>
+      )}
+      {params.updated && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Event proposal updated and sent back to admin review.
         </div>
       )}
       {params.withdrawn && (
@@ -331,6 +336,10 @@ export default async function StaffEventsPage({
                     </Link>
                   )}
                   {proposal.status !== "approved" && (
+                    <div className="flex flex-wrap gap-2">
+                    <Link href={`/admin/events/propose/${proposal.id}/edit`} className="btn btn-secondary btn-sm">
+                      Edit proposal
+                    </Link>
                     <form action={withdrawEventProposal}>
                       <input type="hidden" name="proposal_id" value={proposal.id} />
                       <ConfirmSubmitButton
@@ -341,6 +350,7 @@ export default async function StaffEventsPage({
                         Withdraw proposal
                       </ConfirmSubmitButton>
                     </form>
+                    </div>
                   )}
                 </div>
               </CollapsibleCard>

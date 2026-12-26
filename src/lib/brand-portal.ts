@@ -4,6 +4,7 @@ import { getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
 import { getRegions } from "@/lib/regions";
 import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getBrandStockSummary } from "@/lib/stock-ledger";
 import type {
   Brand,
   BrandOffer,
@@ -437,7 +438,7 @@ export async function getBrandSchedule(brandId: string): Promise<{
   requests: BrandEventRequest[];
 }> {
   const admin = createAdminClient();
-  const [eventsRes, requestsRes, locations, receivedLocationIds, regions] = await Promise.all([
+  const [eventsRes, requestsRes, locations, receivedLocationIds, regions, stockSummary] = await Promise.all([
     admin
       .from("events")
       .select("id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at")
@@ -451,6 +452,7 @@ export async function getBrandSchedule(brandId: string): Promise<{
     getShippingLocations(true),
     getBrandReceivedLocationIds(brandId),
     getRegions(),
+    getBrandStockSummary(brandId),
   ]);
   const regionNames = new Map(regions.map((region) => [region.code, region.name]));
   if (eventsRes.error) throw new Error(eventsRes.error.message);
@@ -486,7 +488,10 @@ export async function getBrandSchedule(brandId: string): Promise<{
       ...event,
       shipping_location: location,
       shipping_coverage: shippingCoverage,
-      stock_received: Boolean(location && receivedLocationIds.has(location.id)),
+      stock_received: Boolean(
+        location &&
+          (stockSummary.find((item) => item.locationId === location.id && item.available > 0)?.available ?? 0) > 0,
+      ),
     };
   });
   return {
@@ -682,4 +687,52 @@ export async function getPublicUpcomingEventsByBrand(
     }
   }
   return byBrand;
+}
+
+export interface BrandSubmissionHistoryItem {
+  id: string;
+  brand_id: string;
+  type: string;
+  status: string;
+  payload: Record<string, unknown>;
+  created_at: string;
+  reviewed_at: string | null;
+  rejection_reason: string | null;
+  brand_name?: string;
+}
+
+export async function getBrandSubmissionHistory(
+  brandId: string,
+  limit = 20,
+): Promise<BrandSubmissionHistoryItem[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("brand_submissions")
+    .select("id, brand_id, type, status, payload, created_at, reviewed_at, rejection_reason:admin_note")
+    .eq("brand_id", brandId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.error("Failed to load brand submission history:", error.message);
+    return [];
+  }
+  return (data ?? []) as BrandSubmissionHistoryItem[];
+}
+
+export async function getAllSubmissionHistory(
+  limit = 60,
+): Promise<BrandSubmissionHistoryItem[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("brand_submissions")
+    .select("id, brand_id, type, status, payload, created_at, reviewed_at, rejection_reason:admin_note, brands(name)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.error("Failed to load submission history:", error.message);
+    return [];
+  }
+  return ((data ?? []) as (BrandSubmissionHistoryItem & { brands?: { name?: string } | null })[]).map(
+    (row) => ({ ...row, brand_name: row.brands?.name ?? "" }),
+  );
 }

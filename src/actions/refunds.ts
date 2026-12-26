@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getEventSettlements } from "@/lib/settlements";
 import { generateRefundPdfForRecord } from "@/lib/refund-pdf";
 import { sendBrandRefundNotification } from "@/lib/email";
+import { releaseStockForEvent } from "@/lib/stock-ledger";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -148,6 +149,7 @@ export async function cancelEventWithRefunds(formData: FormData): Promise<void> 
     })
     .eq("event_id", eventId)
     .eq("status", "pending");
+  await releaseStockForEvent(eventId, `Event cancelled: ${reason.slice(0, 200)}`);
 
   await admin
     .from("expenses")
@@ -221,11 +223,23 @@ export async function cancelEventWithRefunds(formData: FormData): Promise<void> 
     cancelledPaidInvoiceIds.push(invoice.id);
   }
   if (cancelledPaidInvoiceIds.length > 0) {
-    await admin
+    const { data: refundedInvoices } = await admin
       .from("brand_invoices")
-      .update({ status: "cancelled", updated_at: now })
-      .in("id", cancelledPaidInvoiceIds)
-      .eq("status", "paid");
+      .select("id, amount_cents")
+      .in("id", cancelledPaidInvoiceIds);
+    await Promise.all(
+      ((refundedInvoices ?? []) as { id: string; amount_cents: number }[]).map((invoice) =>
+        admin
+          .from("brand_invoices")
+          .update({
+            status: "refunded",
+            refunded_amount_cents: invoice.amount_cents,
+            updated_at: now,
+          })
+          .eq("id", invoice.id)
+          .eq("status", "paid"),
+      ),
+    );
   }
 
   revalidateRefundFlow(eventId);

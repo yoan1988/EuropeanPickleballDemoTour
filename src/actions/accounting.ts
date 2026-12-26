@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireStaffContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidDateString } from "@/lib/validation";
+import { getRegions, isValidRegion } from "@/lib/regions";
 import {
   expenseAttachments,
   getScopedExpense,
@@ -132,15 +133,17 @@ export async function createExpense(
   }
 
   let country: string | null = null;
+  let region: string | null = null;
   if (eventId) {
     const { data: event } = await admin
       .from("events")
-      .select("id, country, manager_staff_id, status, financial_status, settlement_status, budget_cents")
+      .select("id, country, region, manager_staff_id, status, financial_status, settlement_status, budget_cents")
       .eq("id", eventId)
       .maybeSingle();
     if (!event) return { error: "Selected event was not found." };
     const row = event as {
       country: string | null;
+      region: string | null;
       manager_staff_id: string | null;
       status: string;
       financial_status: string | null;
@@ -166,8 +169,17 @@ export async function createExpense(
       return { error: `This expense exceeds the remaining approved event budget (${euros(finance.remainingByBudget)} available).` };
     }
     country = row.country;
+    region = row.region;
   } else {
     country = value(formData, "country") || null;
+    const requestedRegion = value(formData, "region");
+    if (requestedRegion) {
+      const regionList = await getRegions();
+      if (!isValidRegion(requestedRegion, regionList)) {
+        return { error: "Select a valid region for the company expense." };
+      }
+    }
+    region = requestedRegion || null;
   }
 
   const files = filesFromForm(formData);
@@ -187,6 +199,7 @@ export async function createExpense(
     .insert({
       event_id: expenseType === "direct_event" ? eventId : null,
       country: country ? country.slice(0, 120) : null,
+      region,
       expense_type: expenseType,
       category,
       vendor: vendor ? vendor.slice(0, 200) : null,
@@ -343,6 +356,17 @@ export async function updateExpense(formData: FormData): Promise<void> {
     }
   }
   const admin = createAdminClient();
+  let region = expense.region ?? null;
+  if (context.role === "admin" && !expense.event_id) {
+    const requestedRegion = value(formData, "region");
+    if (requestedRegion) {
+      const regionList = await getRegions();
+      if (!isValidRegion(requestedRegion, regionList)) {
+        redirect(`/admin/accounting/expenses/${expenseId}?error=invalid`);
+      }
+    }
+    region = requestedRegion || null;
+  }
   const { error } = await admin
     .from("expenses")
     .update({
@@ -354,6 +378,7 @@ export async function updateExpense(formData: FormData): Promise<void> {
       payment_method: value(formData, "payment_method").slice(0, 80) || null,
       justification: justification ? justification.slice(0, 1000) : null,
       country: context.role === "admin" && !expense.event_id ? value(formData, "country").slice(0, 120) || null : expense.country,
+      region,
       updated_at: new Date().toISOString(),
     })
     .eq("id", expenseId);

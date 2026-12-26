@@ -42,6 +42,102 @@ export async function findEmailContact(email: string): Promise<EmailContact | nu
   return brandRow ? { source: "brand", id: brandRow.id } : null;
 }
 
+
+function normalizeSubject(subject: string | null | undefined): string {
+  return (subject ?? "")
+    .replace(/^(re|fwd|fw)\s*:\s*/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 500);
+}
+
+async function resolveOrCreateEmailThread({
+  contact,
+  subject,
+  assignedStaffId,
+  inReplyTo,
+  referencesHeader,
+}: {
+  contact?: EmailContact | null;
+  subject: string;
+  assignedStaffId?: string | null;
+  inReplyTo?: string | null;
+  referencesHeader?: string | null;
+}): Promise<string | null> {
+  try {
+    const admin = createAdminClient();
+    const refIds = [inReplyTo, ...(referencesHeader ?? "").split(/\s+/)]
+      .map((item) => item?.trim())
+      .filter((item): item is string => Boolean(item));
+    if (refIds.length > 0) {
+      const { data: linked } = await admin
+        .from("email_messages")
+        .select("thread_id")
+        .in("message_id", refIds)
+        .not("thread_id", "is", null)
+        .limit(1);
+      const linkedThread = ((linked ?? []) as { thread_id: string | null }[])[0]?.thread_id;
+      if (linkedThread) return linkedThread;
+    }
+    if (contact) {
+      const { data: existing } = await admin
+        .from("email_threads")
+        .select("id")
+        .eq("contact_source", contact.source)
+        .eq("contact_id", contact.id)
+        .order("last_message_at", { ascending: false })
+        .limit(1);
+      const existingThread = ((existing ?? []) as { id: string }[])[0]?.id;
+      if (existingThread) return existingThread;
+    }
+    const normalized = normalizeSubject(subject);
+    if (!contact && normalized) {
+      const { data: existing } = await admin
+        .from("email_threads")
+        .select("id")
+        .is("contact_id", null)
+        .eq("subject", normalized)
+        .order("last_message_at", { ascending: false })
+        .limit(1);
+      const existingThread = ((existing ?? []) as { id: string }[])[0]?.id;
+      if (existingThread) return existingThread;
+    }
+    const now = new Date().toISOString();
+    const { data: created, error } = await admin
+      .from("email_threads")
+      .insert({
+        subject: normalized || subject || null,
+        contact_source: contact?.source ?? null,
+        contact_id: contact?.id ?? null,
+        assigned_staff_id: assignedStaffId ?? null,
+        last_message_at: now,
+        created_at: now,
+        updated_at: now,
+      })
+      .select("id")
+      .single();
+    if (error || !created) {
+      console.error("Failed to create email thread:", error?.message);
+      return null;
+    }
+    return (created as { id: string }).id;
+  } catch (threadError) {
+    console.error("Email thread resolution error:", threadError);
+    return null;
+  }
+}
+
+async function touchEmailThread(threadId: string | null, at: string) {
+  if (!threadId) return;
+  try {
+    const admin = createAdminClient();
+    await admin
+      .from("email_threads")
+      .update({ last_message_at: at, updated_at: new Date().toISOString() })
+      .eq("id", threadId);
+  } catch {}
+}
+
 export async function logOutboundEmail({
   to,
   subject,
@@ -68,9 +164,15 @@ export async function logOutboundEmail({
   try {
     const resolvedContact = contact ?? (await findEmailContact(to));
     const admin = createAdminClient();
+    const threadId = await resolveOrCreateEmailThread({
+      contact: resolvedContact,
+      subject,
+      assignedStaffId,
+    });
     const { data: inserted, error: insertError } = await admin
       .from("email_messages")
       .insert({
+        thread_id: threadId,
         direction: "outbound",
         status,
         resend_email_id: resendId ?? null,
@@ -91,7 +193,9 @@ export async function logOutboundEmail({
       .single();
     if (insertError) {
       console.error("Failed to log outbound email:", insertError.message);
-    } else if (inserted && attachments?.length) {
+    } else if (inserted) {
+      await touchEmailThread(threadId, new Date().toISOString());
+      if (attachments?.length) {
       const messageId = (inserted as { id: string }).id;
       const { error: attachmentError } = await admin.from("email_attachments").insert(
         attachments.map((item) => ({
@@ -104,7 +208,8 @@ export async function logOutboundEmail({
           fetch_error: null,
         })),
       );
-      if (attachmentError) console.error("Failed to log outbound attachments:", attachmentError.message);
+        if (attachmentError) console.error("Failed to log outbound attachments:", attachmentError.message);
+      }
     }
   } catch (logError) {
     console.error("Outbound email logging error:", logError);
@@ -123,9 +228,15 @@ export async function logInboundEmail({
   error,
   contact,
   createdAt,
+  inReplyTo,
+  referencesHeader,
+  messageIdHeader,
 }: {
   resendEmailId: string;
   messageId?: string | null;
+  inReplyTo?: string | null;
+  referencesHeader?: string | null;
+  messageIdHeader?: string | null;
   fromEmail: string;
   fromName?: string | null;
   toEmails: string[];
@@ -154,13 +265,23 @@ export async function logInboundEmail({
       return row.id;
     }
     const resolvedContact = contact ?? (await findEmailContact(fromEmail));
+    const threadId = await resolveOrCreateEmailThread({
+      contact: resolvedContact,
+      subject,
+      inReplyTo,
+      referencesHeader,
+    });
     const { data: inserted, error: insertError } = await admin
       .from("email_messages")
       .insert({
+        thread_id: threadId,
         direction: "inbound",
         status: "received",
         resend_email_id: resendEmailId,
         message_id: messageId ?? null,
+        message_id_header: messageIdHeader ?? messageId ?? null,
+        in_reply_to: inReplyTo ?? null,
+        references_header: referencesHeader ?? null,
         from_email: fromEmail,
         from_name: fromName ?? null,
         to_emails: toEmails,
@@ -178,6 +299,7 @@ export async function logInboundEmail({
       console.error("Failed to log inbound email:", insertError?.message);
       return null;
     }
+    await touchEmailThread(threadId, createdAt || new Date().toISOString());
     return (inserted as { id: string }).id;
   } catch (logError) {
     console.error("Inbound email logging error:", logError);
@@ -655,4 +777,30 @@ export async function getEmailAttachment(id: string): Promise<EmailAttachment | 
     return null;
   }
   return (data as EmailAttachment | null) ?? null;
+}
+
+export async function getEmailThreadMessages(
+  context: AdminContext,
+  threadId: string | null,
+): Promise<EmailMessage[]> {
+  if (!threadId) return [];
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("email_messages")
+    .select("*")
+    .eq("thread_id", threadId)
+    .order("created_at", { ascending: true })
+    .limit(100);
+  if (error) {
+    console.error("Failed to load email thread:", error.message);
+    return [];
+  }
+  const rows = (data ?? []) as EmailMessage[];
+  if (context.role === "admin") return rows;
+  const visible: EmailMessage[] = [];
+  for (const row of rows) {
+    const scoped = await getScopedEmailMessage(context, row.id);
+    if (scoped) visible.push(scoped);
+  }
+  return visible;
 }

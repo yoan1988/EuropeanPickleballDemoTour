@@ -30,7 +30,7 @@ export default async function BrandPortalSchedulePage({
     unavailable: "This event is no longer available for participation requests.",
     request: "Could not select this event. Please try again.",
     shipping: "Shipping destination is not configured for this event yet. Contact the tour team.",
-    paddles: "Your demo paddles have not been received at this event's shipping location yet.",
+    paddles: "No demo paddles are available at this event's shipping location yet. Send paddles there or check that existing stock is not already allocated to another event.",
   };
 
   return (

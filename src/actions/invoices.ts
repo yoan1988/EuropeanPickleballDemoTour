@@ -15,6 +15,7 @@ import {
 import type { BrandInvoice } from "@/lib/types";
 import { generateInvoicePdfForRecord } from "@/lib/invoice-pdf";
 import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getBrandAvailableStockAtLocation, getEventAllocatedStock } from "@/lib/stock-ledger";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -101,14 +102,22 @@ export async function requestEventInvoices(): Promise<void> {
     country: string;
     status: string;
   }[];
-  const [locations, receivedLocationIds] = await Promise.all([
+  const [locations, receivedLocationIds, eventAllocations] = await Promise.all([
     getShippingLocations(true),
     getBrandReceivedLocationIds(brand.id),
+    getEventAllocatedStock(eventIds),
   ]);
-  const hasStockForAll = eventRows.every((event) => {
-    const location = resolveShippingLocation(locations, event.region, event.country);
-    return Boolean(location && receivedLocationIds.has(location.id));
-  });
+  const stockChecks = await Promise.all(
+    eventRows.map(async (event) => {
+      const location = resolveShippingLocation(locations, event.region, event.country);
+      if (!location) return false;
+      const allocatedForEvent = Array.from(eventAllocations.get(event.id)?.values() ?? []).some((qty) => qty < 0);
+      if (allocatedForEvent) return true;
+      const available = await getBrandAvailableStockAtLocation(brand.id, location.id);
+      return available > 0 || receivedLocationIds.has(location.id);
+    }),
+  );
+  const hasStockForAll = stockChecks.every(Boolean);
   if (eventRows.length !== eventIds.length || !hasStockForAll) {
     redirect("/brand-portal/billing?billing=stock");
   }

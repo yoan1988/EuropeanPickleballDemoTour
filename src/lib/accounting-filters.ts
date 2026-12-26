@@ -63,7 +63,7 @@ export function filterExpenses(rows: ExpenseRow[], filters: ExpenseWorkspaceFilt
     } else if (filters.status && expense.status !== filters.status) {
       return false;
     }
-    if (filters.region && (event?.region ?? "") !== filters.region) return false;
+    if (filters.region && (event?.region ?? expense.region ?? "") !== filters.region) return false;
     if (filters.country) {
       const country = event?.country ?? expense.country ?? "";
       if (country.toLowerCase() !== filters.country.toLowerCase()) return false;

@@ -67,7 +67,7 @@ interface InvoiceDbRow {
   event_id: string | null;
   title: string;
   amount_cents: number;
-  status: "requested" | "sent" | "paid";
+  status: "requested" | "sent" | "invoice_issued" | "paid" | "partially_refunded" | "refunded" | "cancelled";
   document_type: "quote" | "invoice";
   quote_number: string | null;
   invoice_number: string | null;
@@ -449,7 +449,13 @@ export async function generateInvoicePdfForRecord(
   const invoice = data as unknown as InvoiceDbRow;
   const brand = one(invoice.brands);
   const event = one(invoice.events);
-  const documentType: "quote" | "invoice" = invoice.status === "paid" ? "invoice" : "quote";
+  const documentType: "quote" | "invoice" =
+    invoice.status === "paid" ||
+    invoice.status === "partially_refunded" ||
+    invoice.status === "refunded" ||
+    invoice.status === "invoice_issued"
+      ? "invoice"
+      : "quote";
   const [settings, whatsappNumber] = await Promise.all([
     getInvoiceSettings(),
     getAdminWhatsAppNumber(),
@@ -573,7 +579,13 @@ export async function sendInvoicePdfToBrand(
   const brand = one(row.brands);
   const to = brand?.billing_email || brand?.contact_email || "";
   if (!to) return { error: "Brand has no billing or contact email." };
-  const documentType: "quote" | "invoice" = row.status === "paid" ? "invoice" : "quote";
+  const documentType: "quote" | "invoice" =
+    row.status === "paid" ||
+    row.status === "partially_refunded" ||
+    row.status === "refunded" ||
+    row.status === "invoice_issued"
+      ? "invoice"
+      : "quote";
   const path = documentType === "invoice" ? row.invoice_pdf_path : row.quote_pdf_path;
   const number = documentType === "invoice" ? row.invoice_number : row.quote_number;
   if (!path || !number) return { error: "Generate the PDF before sending." };

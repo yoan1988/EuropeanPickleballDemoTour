@@ -59,6 +59,14 @@ export default async function BrandPortalProductsPage({
               submission.payload?.demo_paddle_id === paddle.id,
           )
         : null;
+      const rejectedSubmission =
+        rejected.products.find(
+          (submission) =>
+            (product &&
+              submission.target_id === product.id &&
+              (submission.type === "product_update" || submission.type === "product_create")) ||
+            submission.payload?.demo_paddle_id === paddle.id,
+        ) ?? null;
 
       if (pendingRevoke) {
         return {
@@ -66,6 +74,7 @@ export default async function BrandPortalProductsPage({
           product,
           status: "revoke_pending" as const,
           pendingSubmission: pendingRevoke,
+          rejectedSubmission,
         };
       }
       if (pendingUpdate) {
@@ -74,6 +83,7 @@ export default async function BrandPortalProductsPage({
           product,
           status: "update_pending" as const,
           pendingSubmission: pendingUpdate,
+          rejectedSubmission,
         };
       }
       if (pendingCreate) {
@@ -82,6 +92,7 @@ export default async function BrandPortalProductsPage({
           product: null,
           status: "submission_pending" as const,
           pendingSubmission: pendingCreate,
+          rejectedSubmission,
         };
       }
       if (product) {
@@ -90,6 +101,7 @@ export default async function BrandPortalProductsPage({
           product,
           status: "live" as const,
           pendingSubmission: null,
+          rejectedSubmission,
         };
       }
       return {
@@ -97,6 +109,7 @@ export default async function BrandPortalProductsPage({
         product: null,
         status: "description_required" as const,
         pendingSubmission: null,
+        rejectedSubmission,
       };
     });
 

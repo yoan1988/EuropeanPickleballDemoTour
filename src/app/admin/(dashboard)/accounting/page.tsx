@@ -29,6 +29,7 @@ import { getStaffPaymentRequests } from "@/lib/staff-payments";
 import { getInvoiceSettings } from "@/lib/invoice-settings";
 import { markSettlementReady } from "@/actions/settlements";
 import { markEventFinanciallyCleared } from "@/actions/refunds";
+import { getFinanceReport } from "@/lib/finance-reports";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Accounting", robots: { index: false, follow: false } };
@@ -87,8 +88,10 @@ export default async function AdminAccountingPage({
   };
   const isAdmin = context.role === "admin";
   const rawTab = pick("tab");
-  const tab: "expenses" | "settlements" | "payments" =
-    rawTab === "settlements" || rawTab === "payments" ? rawTab : "expenses";
+  const tab: "expenses" | "settlements" | "payments" | "reports" =
+    rawTab === "settlements" || rawTab === "payments" || (rawTab === "reports" && isAdmin)
+      ? rawTab
+      : "expenses";
   const [expenses, eventsForForm, settlements, regions, paymentRequests, invoiceSettings] = await Promise.all([
     getScopedExpenses(context),
     isAdmin
@@ -120,6 +123,12 @@ export default async function AdminAccountingPage({
   const filterCountry = filters.country;
   const filterMonth = filters.month;
   const filtered = filterExpenses(expenses, filters);
+  const EXPENSE_PAGE_SIZE = 20;
+  const requestedPage = Math.max(1, Number(pick("page")) || 1);
+  const expensePages = Math.max(1, Math.ceil(filtered.length / EXPENSE_PAGE_SIZE));
+  const expensePage = Math.min(requestedPage, expensePages);
+  const pageExpenses = filtered.slice((expensePage - 1) * EXPENSE_PAGE_SIZE, expensePage * EXPENSE_PAGE_SIZE);
+  const report = tab === "reports" ? await getFinanceReport() : null;
   const visibleSettlements = filterEvent
     ? settlements.filter((item) => item.event.id === filterEvent)
     : settlements;
@@ -151,7 +160,7 @@ export default async function AdminAccountingPage({
     new Set(
       [
         ...eventsForForm.map((event) => event.region).filter((value): value is string => Boolean(value)),
-        ...expenses.map((expense) => expenseEvent(expense)?.region).filter((value): value is string => Boolean(value)),
+        ...expenses.map((expense) => expenseEvent(expense)?.region ?? expense.region).filter((value): value is string => Boolean(value)),
       ],
     ),
   ).sort(
@@ -205,6 +214,7 @@ export default async function AdminAccountingPage({
             ["expenses", "Expenses", expenses.length],
             ["settlements", "Settlements", settlements.length],
             ["payments", "Payments", paymentRequests.length],
+            ...(isAdmin ? ([["reports", "Reports", report ? report.regions.length : 0]] as const) : []),
           ] as const
         ).map(([value, label, count]) => (
           <Link
@@ -218,6 +228,88 @@ export default async function AdminAccountingPage({
           </Link>
         ))}
       </div>
+
+      {tab === "reports" && report && (
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-800 uppercase text-navy">Finance report</h2>
+              <p className="mt-1 text-sm text-muted">
+                Net revenue after refunds and credit notes, approved expenses, staff payouts and company position. Excludes open/unpaid invoices.
+              </p>
+            </div>
+            <Link href="/admin/accounting/reports/export" className="btn btn-navy btn-sm" download>
+              <Download size={14} /> Export report CSV
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["Net revenue", report.totals.netRevenueCents, `${report.totals.paidInvoiceCount} paid invoice(s) · gross ${formatEuros(report.totals.grossPaidCents)}`],
+              ["Refunds / credit notes", report.totals.refundedCents, "Reduces gross paid revenue"],
+              ["Approved direct expenses", report.totals.directApprovedCents, `${formatEuros(report.totals.directPendingCents)} pending`],
+              ["Company expenses", report.totals.companyExpensesCents, `${formatEuros(report.totals.pendingExpensesCents)} pending`],
+              ["Staff payouts paid", report.totals.staffPaidCents, `Commission ${formatEuros(report.totals.staffCommissionPaidCents)} · reimbursements ${formatEuros(report.totals.staffReimbursementPaidCents)}`],
+              ["Staff payouts pending", report.totals.staffPendingCents, "Pending or approved payment requests"],
+              ["Net company position", report.totals.netCompanyCents, "Net revenue − direct expenses − staff payouts − company expenses"],
+            ].map(([label, amount, note]) => (
+              <div key={label as string} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+                <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">{label as string}</p>
+                <p className="mt-2 font-display text-3xl font-800 text-navy">{formatEuros(amount as number)}</p>
+                <p className="mt-1 text-xs text-muted">{note as string}</p>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+            <h3 className="font-display text-lg font-800 uppercase text-navy">By region</h3>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
+                  <tr><th className="py-2 pr-3">Region</th><th className="py-2 pr-3 text-right">Net revenue</th><th className="py-2 pr-3 text-right">Approved direct</th><th className="py-2 pr-3 text-right">Pending direct</th><th className="py-2 pr-3 text-right">Company expenses</th><th className="py-2 pr-3 text-right">Staff paid</th><th className="py-2 text-right">Net company</th></tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {report.regions.length === 0 ? (
+                    <tr><td colSpan={7} className="py-4 text-center text-muted">No financial activity yet.</td></tr>
+                  ) : report.regions.map((row) => (
+                    <tr key={row.region}>
+                      <td className="py-2.5 pr-3 font-600 text-navy">{regionNames[row.region] ?? row.region}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.netRevenueCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.directApprovedCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-amber-800">{formatEuros(row.directPendingCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.companyExpensesCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.staffPaidCents)}</td>
+                      <td className={`py-2.5 text-right font-700 ${row.netCompanyCents < 0 ? "text-red-700" : "text-navy"}`}>{formatEuros(row.netCompanyCents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+            <h3 className="font-display text-lg font-800 uppercase text-navy">By month</h3>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
+                  <tr><th className="py-2 pr-3">Month</th><th className="py-2 pr-3 text-right">Net revenue</th><th className="py-2 pr-3 text-right">Direct expenses</th><th className="py-2 pr-3 text-right">Company expenses</th><th className="py-2 pr-3 text-right">Staff paid</th><th className="py-2 text-right">Net company</th></tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {report.months.length === 0 ? (
+                    <tr><td colSpan={6} className="py-4 text-center text-muted">No monthly activity yet.</td></tr>
+                  ) : report.months.map((row) => (
+                    <tr key={row.month}>
+                      <td className="py-2.5 pr-3 font-600 text-navy">{row.month}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.netRevenueCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.directExpensesCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.companyExpensesCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.staffPaidCents)}</td>
+                      <td className={`py-2.5 text-right font-700 ${row.netCompanyCents < 0 ? "text-red-700" : "text-navy"}`}>{formatEuros(row.netCompanyCents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {tab === "settlements" && (
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
@@ -415,6 +507,7 @@ export default async function AdminAccountingPage({
       <ExpenseForm
         events={eventsForForm.filter((event) => (event.financial_status ?? "pending") === "cleared" && event.status !== "cancelled")}
         isStaff={!isAdmin}
+        regions={regions.map((region) => ({ code: region.code, name: region.name }))}
       />
 
       <section className="space-y-4">
@@ -493,7 +586,7 @@ export default async function AdminAccountingPage({
           </div>
         ) : (
           <div className="space-y-3">
-            {filtered.map((expense) => {
+            {pageExpenses.map((expense) => {
               const event = expenseEvent(expense);
               const attachments = expenseAttachments(expense);
               const isCompany = expense.expense_type === "company_non_deductible";
@@ -510,7 +603,7 @@ export default async function AdminAccountingPage({
                       </div>
                       <h3 className="mt-2 font-display text-xl font-800 uppercase text-navy">{expense.description}</h3>
                       <p className="mt-1 text-xs text-muted">
-                        {EXPENSE_CATEGORY_LABELS[expense.category] ?? expense.category} · {expense.expense_date} · {event ? `${event.title} · ${event.country}` : `Company${expense.country ? ` · ${expense.country}` : ""}`}
+                        {EXPENSE_CATEGORY_LABELS[expense.category] ?? expense.category} · {expense.expense_date} · {event ? `${event.title} · ${event.country}` : `Company${expense.country ? ` · ${expense.country}` : ""}${expense.region ? ` · ${regionNames[expense.region] ?? expense.region}` : ""}`}
                         {expense.vendor ? ` · ${expense.vendor}` : ""}
                       </p>
                       <p className="mt-1 text-xs text-muted">
@@ -543,6 +636,26 @@ export default async function AdminAccountingPage({
           </div>
         )}
       </section>
+      {filtered.length > EXPENSE_PAGE_SIZE && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {Array.from({ length: expensePages }, (_, index) => index + 1).map((number) => {
+            const query = new URLSearchParams(exportQuery);
+            query.set("tab", "expenses");
+            if (number > 1) query.set("page", String(number));
+            return (
+              <Link
+                key={number}
+                href={`/admin/accounting?${query.toString()}`}
+                className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-600 ${
+                  number === expensePage ? "border-navy bg-navy text-white" : "border-line bg-white text-navy"
+                }`}
+              >
+                {number}
+              </Link>
+            );
+          })}
+        </div>
+      )}
       </>
       )}
     </div>

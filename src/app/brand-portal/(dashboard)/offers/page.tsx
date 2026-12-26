@@ -123,6 +123,7 @@ export default async function BrandPortalOffersPage({
                 item.target_id === offer.id &&
                 (item.type === "offer_update" || item.type === "offer_delete"),
             );
+            const rejectedChange = rejected.offers.find((item) => item.target_id === offer.id);
             return (
               <article
                 key={offer.id}
@@ -150,6 +151,11 @@ export default async function BrandPortalOffersPage({
                             : "Changes pending"}
                         </span>
                       )}
+                      {!pendingChange && rejectedChange && (
+                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-red-700">
+                          Rejected — edit again
+                        </span>
+                      )}
                     </div>
                     <p className="mt-2 inline-block rounded-lg bg-ice px-3 py-1 font-mono text-sm font-700 text-navy">
                       {offer.code}
@@ -170,7 +176,7 @@ export default async function BrandPortalOffersPage({
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
                       >
                         <Pencil size={15} />
-                        Edit
+                        {rejectedChange ? "Edit rejected" : "Edit"}
                       </Link>
                       <form action={deleteBrandOffer}>
                         <input type="hidden" name="offer_id" value={offer.id} />

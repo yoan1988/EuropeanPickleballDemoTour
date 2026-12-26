@@ -5,6 +5,7 @@ import { makeTranslator, type Messages, type Translator } from "@/lib/i18n-share
 import type { Enquiry } from "@/lib/types";
 import { CONTACT_EMAIL, EMAIL_FROM, SITE_URL } from "@/lib/site";
 import { logOutboundEmail, type EmailContact } from "@/lib/email-log";
+import { logSystemEmail } from "@/lib/system-emails";
 import type { StagedEmailAttachment } from "@/lib/email-attachments";
 import type { EmailSignature } from "@/lib/email-signatures";
 
@@ -54,6 +55,7 @@ async function sendMail({
   createdByEmail,
   assignedStaffId,
   attachments,
+  system = true,
 }: {
   to: string;
   subject: string;
@@ -63,6 +65,7 @@ async function sendMail({
   createdByEmail?: string | null;
   assignedStaffId?: string | null;
   attachments?: StagedEmailAttachment[];
+  system?: boolean;
 }): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -98,10 +101,14 @@ async function sendMail({
       const text = await response.text();
       console.error("[email] Resend error:", response.status, text.slice(0, 300));
       const error = `Resend HTTP ${response.status}`;
-      await logOutboundEmail({
-        to, subject, html, status: "failed", error, contact, createdByEmail, assignedStaffId,
-        attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
-      });
+      if (system) {
+        await logSystemEmail({ to, subject, status: "failed", error });
+      } else {
+        await logOutboundEmail({
+          to, subject, html, status: "failed", error, contact, createdByEmail, assignedStaffId,
+          attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
+        });
+      }
       return { sent: false, error };
     }
     let resendId: string | null = null;
@@ -111,25 +118,33 @@ async function sendMail({
     } catch {
       resendId = null;
     }
-    await logOutboundEmail({
-      to,
-      subject,
-      html,
-      status: "sent",
-      resendId,
-      contact,
-      createdByEmail,
-      assignedStaffId,
-      attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
-    });
+    if (system) {
+      await logSystemEmail({ to, subject, status: "sent", resendEmailId: resendId });
+    } else {
+      await logOutboundEmail({
+        to,
+        subject,
+        html,
+        status: "sent",
+        resendId,
+        contact,
+        createdByEmail,
+        assignedStaffId,
+        attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
+      });
+    }
     return { sent: true, resendId };
   } catch (error) {
     console.error("[email] Failed to send:", error);
     const message = "Network error";
-    await logOutboundEmail({
-      to, subject, html, status: "failed", error: message, contact, createdByEmail, assignedStaffId,
-      attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
-    });
+    if (system) {
+      await logSystemEmail({ to, subject, status: "failed", error: message });
+    } else {
+      await logOutboundEmail({
+        to, subject, html, status: "failed", error: message, contact, createdByEmail, assignedStaffId,
+        attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
+      });
+    }
     return { sent: false, error: message };
   }
 }
@@ -939,5 +954,6 @@ export async function sendAdminReplyEmail({
     createdByEmail,
     assignedStaffId,
     attachments,
+    system: false,
   });
 }

@@ -23,7 +23,8 @@ import {
   sanitizeRichText,
 } from "@/lib/rich-text";
 import type { BrandOffer, BrandPasswordState, BrandProduct, BrandPortalState } from "@/lib/types";
-import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { allocateStockForEvent, getBrandAvailableStockAtLocation, getEventAllocatedStock } from "@/lib/stock-ledger";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -667,8 +668,10 @@ export async function requestEventParticipation(
   const locations = await getShippingLocations(true);
   const location = resolveShippingLocation(locations, eventRowBase.region, eventRowBase.country);
   if (!location) redirect("/brand-portal/schedule?error=shipping");
-  const receivedLocationIds = await getBrandReceivedLocationIds(brand.id);
-  if (!receivedLocationIds.has(location.id)) redirect("/brand-portal/schedule?error=paddles");
+  const available = await getBrandAvailableStockAtLocation(brand.id, location.id);
+  const existingAllocation = await getEventAllocatedStock([eventId]);
+  const alreadyAllocated = Array.from(existingAllocation.get(eventId)?.values() ?? []).some((qty) => qty < 0);
+  if (!alreadyAllocated && available < 1) redirect("/brand-portal/schedule?error=paddles");
   const { error } = await admin.from("brand_event_requests").upsert(
     {
       brand_id: brand.id,
@@ -680,6 +683,18 @@ export async function requestEventParticipation(
   if (error) {
     console.error("Failed to request event participation:", error.message);
     redirect("/brand-portal/schedule?error=request");
+  }
+  if (!alreadyAllocated) {
+    const allocated = await allocateStockForEvent({
+      brandId: brand.id,
+      eventId,
+      locationId: location.id,
+      createdByEmail: brand.contact_email ?? null,
+    });
+    if (allocated.allocated === 0) {
+      await admin.from("brand_event_requests").delete().eq("brand_id", brand.id).eq("event_id", eventId).eq("status", "requested");
+      redirect("/brand-portal/schedule?error=paddles");
+    }
   }
   try {
     const eventRow = event as { title?: string; region?: string };

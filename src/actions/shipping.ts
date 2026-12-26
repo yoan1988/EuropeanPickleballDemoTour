@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getRegions } from "@/lib/regions";
 import { getMarketCountries } from "@/lib/event-pricing";
 import { resolveShippingLocation } from "@/lib/shipping";
+import { getBrandStockSummary, recordStockMovement } from "@/lib/stock-ledger";
 import { isEmail, isValidDateString } from "@/lib/validation";
 
 function value(formData: FormData, key: string): string {
@@ -163,7 +164,7 @@ export async function addStockReceipt(formData: FormData): Promise<void> {
     redirect(`/admin/brands/${brandId}?error=stock_model`);
   }
 
-  const { error } = await admin.from("brand_stock_receipts").insert({
+  const { data: insertedReceipt, error } = await admin.from("brand_stock_receipts").insert({
     brand_id: brandId,
     location_id: locationId,
     demo_paddle_id: demoPaddleId,
@@ -172,9 +173,22 @@ export async function addStockReceipt(formData: FormData): Promise<void> {
     received_on: receivedOn,
     received_by_email: user.email ?? null,
     notes: notes ? notes.slice(0, 1000) : null,
+  }).select("id").single();
+  if (error || !insertedReceipt) {
+    console.error("Failed to add stock receipt:", error?.message);
+    redirect(`/admin/brands/${brandId}?error=stock`);
+  }
+  const movement = await recordStockMovement({
+    brandId,
+    locationId,
+    demoPaddleId,
+    movementType: "received",
+    quantity,
+    note: `Receipt ${receivedOn}${notes ? ` — ${notes.slice(0, 200)}` : ""}`,
+    createdByEmail: user.email ?? null,
   });
-  if (error) {
-    console.error("Failed to add stock receipt:", error.message);
+  if (movement.error) {
+    await admin.from("brand_stock_receipts").delete().eq("id", (insertedReceipt as { id: string }).id);
     redirect(`/admin/brands/${brandId}?error=stock`);
   }
   revalidatePath(`/admin/brands/${brandId}`);
@@ -185,13 +199,40 @@ export async function addStockReceipt(formData: FormData): Promise<void> {
 }
 
 export async function deleteStockReceipt(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const id = value(formData, "id");
   const brandId = value(formData, "brand_id");
   if (!id || !brandId) redirect("/admin/brands");
   const admin = createAdminClient();
+  const { data: receipt } = await admin
+    .from("brand_stock_receipts")
+    .select("id, location_id, demo_paddle_id, quantity")
+    .eq("id", id)
+    .eq("brand_id", brandId)
+    .maybeSingle();
+  const row = receipt as { id: string; location_id: string; demo_paddle_id: string | null; quantity: number } | null;
+  if (!row) redirect(`/admin/brands/${brandId}?error=stock`);
+  const summary = await getBrandStockSummary(brandId);
+  const available = summary
+    .filter((item) => item.locationId === row.location_id && item.demoPaddleId === row.demo_paddle_id)
+    .reduce((sum, item) => sum + item.available, 0);
+  if (available < row.quantity) {
+    redirect(`/admin/brands/${brandId}?error=stock_in_use`);
+  }
   const { error } = await admin.from("brand_stock_receipts").delete().eq("id", id).eq("brand_id", brandId);
-  if (error) console.error("Failed to delete stock receipt:", error.message);
+  if (error) {
+    console.error("Failed to delete stock receipt:", error.message);
+    redirect(`/admin/brands/${brandId}?error=stock`);
+  }
+  await recordStockMovement({
+    brandId,
+    locationId: row.location_id,
+    demoPaddleId: row.demo_paddle_id,
+    movementType: "removed",
+    quantity: -Math.abs(row.quantity),
+    note: "Stock receipt removed",
+    createdByEmail: user.email ?? null,
+  });
   revalidatePath(`/admin/brands/${brandId}`);
   revalidatePath("/brand-portal/schedule");
   revalidatePath("/admin/events");

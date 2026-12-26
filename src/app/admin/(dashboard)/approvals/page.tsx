@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import Image from "next/image";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { reviewSubmission } from "@/actions/admin-approvals";
-import { getAllPendingSubmissions, payloadString, payloadStringArray } from "@/lib/brand-portal";
+import { getAllPendingSubmissions, getAllSubmissionHistory, payloadString, payloadStringArray } from "@/lib/brand-portal";
 import { normalizeSpecs } from "@/lib/specs";
 import { richTextForDisplay } from "@/lib/rich-text";
 import { formatDateTime } from "@/lib/format";
@@ -195,7 +195,10 @@ export default async function AdminApprovalsPage({
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const submissions = await getAllPendingSubmissions();
+  const [submissions, history] = await Promise.all([
+    getAllPendingSubmissions(),
+    getAllSubmissionHistory(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -310,6 +313,30 @@ export default async function AdminApprovalsPage({
           })}
         </div>
       )}
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-2xl font-800 uppercase text-navy">Submission history</h2>
+        <p className="mt-1 text-sm text-muted">Latest brand submissions, including approved and rejected changes.</p>
+        {history.length === 0 ? (
+          <p className="mt-4 text-sm text-muted">No submissions yet.</p>
+        ) : (
+          <div className="mt-4 divide-y divide-line text-sm">
+            {history.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
+                <div>
+                  <p className="font-600 text-navy">{item.brand_name || "Brand"} — {TYPE_LABELS[item.type as SubmissionType] ?? item.type}</p>
+                  {item.rejection_reason && item.status === "rejected" && (
+                    <p className="mt-0.5 text-xs text-red-700">Reason: {item.rejection_reason}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted">
+                  <span className="rounded-full bg-ice px-2 py-0.5 font-700 uppercase text-navy">{item.status}</span>
+                  <span>{formatDateTime(item.created_at)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -25,6 +25,7 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import AdminAlert from "@/components/admin/AdminAlert";
 import { formatDateTime } from "@/lib/format";
 import { isExpenseActionNeeded } from "@/lib/action-highlight";
+import { getRegions } from "@/lib/regions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Expense", robots: { index: false, follow: false } };
@@ -54,7 +55,7 @@ export default async function AdminExpenseDetailPage({
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const expense = await getScopedExpense(context, id);
+  const [expense, regions] = await Promise.all([getScopedExpense(context, id), getRegions()]);
   if (!expense) notFound();
   const event = expenseEvent(expense);
   const attachments = expenseAttachments(expense);
@@ -172,10 +173,21 @@ export default async function AdminExpenseDetailPage({
                   <input id="edit-exp-payment" name="payment_method" defaultValue={expense.payment_method ?? ""} className="admin-input" />
                 </div>
                 {isAdmin && !expense.event_id && (
-                  <div>
-                    <label className="admin-label" htmlFor="edit-exp-country">Country</label>
-                    <input id="edit-exp-country" name="country" defaultValue={expense.country ?? ""} className="admin-input" />
-                  </div>
+                  <>
+                    <div>
+                      <label className="admin-label" htmlFor="edit-exp-country">Country</label>
+                      <input id="edit-exp-country" name="country" defaultValue={expense.country ?? ""} className="admin-input" />
+                    </div>
+                    <div>
+                      <label className="admin-label" htmlFor="edit-exp-region">Region</label>
+                      <select id="edit-exp-region" name="region" defaultValue={expense.region ?? ""} className="admin-input">
+                        <option value="">All / not region-specific</option>
+                        {regions.map((item) => (
+                          <option key={item.code} value={item.code}>{item.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
                 )}
                 <div className="sm:col-span-2">
                   <label className="admin-label" htmlFor="edit-exp-desc">Description *</label>

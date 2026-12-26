@@ -21,6 +21,7 @@ export interface BrandProductManagerItem {
   product: BrandProduct | null;
   status: ProductStatus;
   pendingSubmission: BrandSubmission | null;
+  rejectedSubmission?: BrandSubmission | null;
 }
 
 const STATUS_META: Record<ProductStatus, { label: string; className: string }> = {
@@ -62,6 +63,7 @@ export default function BrandProductsManager({
     <div className="space-y-4">
       {items.map((item) => {
         const { demoPaddle, product, status, pendingSubmission } = item;
+        const rejectedSubmission = item.rejectedSubmission ?? null;
         const isEditing = editingId === demoPaddle.id;
         const meta = STATUS_META[status];
         const pendingImages = pendingSubmission?.payload?.image_urls;
@@ -186,6 +188,7 @@ export default function BrandProductsManager({
                       ? pendingSubmission
                       : null
                   }
+                  rejectedSubmission={rejectedSubmission}
                   onCancel={() => setEditingId(null)}
                 />
               </div>

@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       expense.expense_date,
       event?.title ?? "Company",
       event?.country ?? expense.country ?? "",
-      event?.region ?? "",
+      event?.region ?? expense.region ?? "",
       EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type,
       EXPENSE_CATEGORY_LABELS[expense.category as ExpenseCategory] ?? expense.category,
       expense.vendor ?? "",
@@ -89,6 +89,13 @@ export async function GET(request: Request) {
     if (!entry.dir) zip.file(name, await entry.async("nodebuffer"));
   }
   const buffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const { error: logError } = await admin.from("export_logs").insert({
+    export_type: "expenses_zip",
+    filters: { ...filters },
+    row_count: rows.length,
+    created_by_email: context.user.email ?? null,
+  });
+  if (logError) console.error("Failed to log expense export:", logError.message);
   const date = new Date().toISOString().slice(0, 10);
   const query = expenseFiltersToQuery(filters);
   const suffix = query ? `-filtered` : "";
