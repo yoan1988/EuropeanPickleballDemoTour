@@ -62,6 +62,7 @@ export async function saveInvoiceSettings(
   }
   revalidatePath("/admin/settings");
   revalidatePath("/admin/invoices");
+  revalidatePath("/admin", "layout");
   return { success: true, message: "Invoicing settings saved." };
 }
 

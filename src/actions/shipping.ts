@@ -62,6 +62,7 @@ export async function saveShippingLocation(formData: FormData): Promise<void> {
   }
   revalidatePath("/admin/settings");
   revalidatePath("/admin/events");
+  revalidatePath("/admin", "layout");
   revalidatePath("/admin/events/new");
   revalidatePath("/brand-portal/schedule");
   redirect("/admin/settings?tab=shipping&saved=1");
@@ -79,6 +80,7 @@ export async function deleteShippingLocation(formData: FormData): Promise<void> 
   }
   revalidatePath("/admin/settings");
   revalidatePath("/admin/events");
+  revalidatePath("/admin", "layout");
   revalidatePath("/brand-portal/schedule");
   redirect("/admin/settings?tab=shipping&deleted=1");
 }

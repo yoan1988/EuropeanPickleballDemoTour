@@ -15,6 +15,7 @@ function value(formData: FormData, key: string): string {
 function revalidateNotes() {
   revalidatePath("/admin/pipeline");
   revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 export async function createNoteThread(formData: FormData): Promise<void> {
@@ -108,6 +109,7 @@ export async function replyToNoteThread(formData: FormData): Promise<void> {
     .eq("id", threadId);
   revalidateNotes();
   revalidatePath(`/admin/pipeline/notes/${threadId}`);
+  revalidatePath("/admin", "layout");
   redirect(`/admin/pipeline/notes/${threadId}?replied=1`);
 }
 
@@ -141,6 +143,7 @@ export async function updateNoteThread(formData: FormData): Promise<void> {
   if (error) console.error("Failed to update note thread:", error.message);
   revalidateNotes();
   revalidatePath(`/admin/pipeline/notes/${threadId}`);
+  revalidatePath("/admin", "layout");
   redirect(`/admin/pipeline/notes/${threadId}?saved=1`);
 }
 

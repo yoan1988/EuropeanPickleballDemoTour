@@ -108,8 +108,20 @@ export async function replyToEmail(formData: FormData): Promise<void> {
   if (!result.sent) {
     redirect(`/admin/emails/${id}?error=send`);
   }
+  if (message.direction === "inbound") {
+    const admin = createAdminClient();
+    await admin
+      .from("email_messages")
+      .update({
+        handled_at: new Date().toISOString(),
+        handled_by_email: context.user.email ?? null,
+      })
+      .eq("id", message.id);
+  }
   revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/emails/${id}`);
+  revalidatePath("/admin");
   revalidatePath(contactHref);
   redirect(`/admin/emails/${id}?sent=1`);
 }
@@ -160,6 +172,7 @@ export async function sendNewContactEmail(formData: FormData): Promise<void> {
     redirect(`${back}&error=send`);
   }
   revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
   revalidatePath(details.href);
   redirect("/admin/emails?sent=1");
 }
@@ -191,6 +204,8 @@ export async function assignIncomingEmail(formData: FormData): Promise<void> {
     .update({
       assigned_staff_id: staffId || null,
       assigned_at: staffId ? new Date().toISOString() : null,
+      handled_at: null,
+      handled_by_email: null,
     })
     .eq("id", id);
   if (error) {
@@ -198,9 +213,36 @@ export async function assignIncomingEmail(formData: FormData): Promise<void> {
     redirect(`/admin/emails/${id}?error=assign`);
   }
   revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/emails/${id}`);
   revalidatePath("/admin/contacts");
+  revalidatePath("/admin");
   redirect(`/admin/emails/${id}?assigned=1`);
+}
+
+export async function markEmailHandled(formData: FormData): Promise<void> {
+  const context = await requireStaffContext();
+  const id = value(formData, "id");
+  const message = await getScopedEmailMessage(context, id);
+  if (!message || message.direction !== "inbound") redirect("/admin/emails");
+  const markHandled = value(formData, "handled") !== "0";
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("email_messages")
+    .update({
+      handled_at: markHandled ? new Date().toISOString() : null,
+      handled_by_email: markHandled ? context.user.email ?? null : null,
+    })
+    .eq("id", message.id);
+  if (error) {
+    console.error("Failed to update email handled state:", error.message);
+    redirect(`/admin/emails/${id}?error=handled`);
+  }
+  revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
+  revalidatePath(`/admin/emails/${id}`);
+  revalidatePath("/admin");
+  redirect(`/admin/emails/${id}?handled=${markHandled ? "1" : "0"}`);
 }
 
 export async function retryEmailAttachment(formData: FormData): Promise<void> {
@@ -225,6 +267,7 @@ export async function deleteEmailMessage(formData: FormData): Promise<void> {
   const { error } = await admin.from("email_messages").delete().eq("id", id);
   if (error) console.error("Failed to delete email message:", error.message);
   revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
   redirect("/admin/emails?deleted=1");
 }
 
@@ -264,6 +307,7 @@ export async function attachEmailToContact(formData: FormData): Promise<void> {
     redirect(`/admin/emails/${emailId}?error=attach`);
   }
   revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/emails/${emailId}`);
   revalidatePath(details.href);
   redirect(`/admin/emails/${emailId}?attached=1`);
@@ -358,6 +402,7 @@ export async function createContactFromEmail(formData: FormData): Promise<void> 
     redirect(`/admin/emails/${emailId}?error=attach`);
   }
   revalidatePath("/admin/emails");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/emails/${emailId}`);
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin/pipeline");

@@ -25,6 +25,7 @@ function revalidateContactPaths(source: "enquiry" | "tester", id: string) {
   revalidatePath(`/admin/enquiries/${id}`);
   revalidatePath(`/admin/testers/${id}`);
   revalidatePath(source === "enquiry" ? "/admin" : "/admin/testers");
+  revalidatePath("/admin", "layout");
 }
 
 export async function updateEnquiry(formData: FormData): Promise<void> {
@@ -281,6 +282,7 @@ export async function deleteEnquiry(formData: FormData): Promise<void> {
   revalidatePath("/admin/pipeline");
   revalidatePath("/admin/contacts");
   revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   redirect("/admin/enquiries?deleted=1");
 }
 

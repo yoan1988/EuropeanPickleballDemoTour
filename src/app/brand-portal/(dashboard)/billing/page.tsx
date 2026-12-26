@@ -59,15 +59,19 @@ export default async function BrandPortalBillingPage({
     ),
   );
 
+  const eventById = new Map(events.map((event) => [event.id, event]));
   const invoicedEventIds = new Set(
     invoices
       .filter((invoice) => invoice.event_id)
       .map((invoice) => invoice.event_id as string),
   );
-  const eventsWithoutInvoice = requests.filter(
+  const upcomingRequests = requests.filter((request) => eventById.has(request.event_id));
+  const eventsWithoutInvoice = upcomingRequests.filter(
     (request) => !invoicedEventIds.has(request.event_id),
   );
-  const eventById = new Map(events.map((event) => [event.id, event]));
+  const unpaidInvoiceCount = invoices.filter(
+    (invoice) => invoice.status === "requested" || invoice.status === "sent",
+  ).length;
   const pendingTotalCents = eventsWithoutInvoice.reduce(
     (sum, request) => sum + (eventById.get(request.event_id)?.price_cents ?? 0),
     0,
@@ -98,11 +102,18 @@ export default async function BrandPortalBillingPage({
         </p>
 
         <div className="mt-5 rounded-xl border border-line p-4">
-          <p className="font-display text-lg font-800 uppercase text-navy">
-            Selected events
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-display text-lg font-800 uppercase text-navy">
+              Selected events
+            </p>
+            {eventsWithoutInvoice.length > 0 && (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-2 py-0.5 text-xs font-700 text-navy">
+                {eventsWithoutInvoice.length}
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-sm text-muted">
-            {requests.length === 0
+            {upcomingRequests.length === 0
               ? "Select events in Schedule first."
               : eventsWithoutInvoice.length === 0
                 ? "All selected events already have an invoice requested."
@@ -120,9 +131,16 @@ export default async function BrandPortalBillingPage({
         </div>
 
         <div className="mt-6">
-          <h3 className="font-display text-xl font-800 uppercase text-navy">
-            Your invoices
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-display text-xl font-800 uppercase text-navy">
+              Your invoices
+            </h3>
+            {unpaidInvoiceCount > 0 && (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-2 py-0.5 text-xs font-700 text-navy">
+                {unpaidInvoiceCount}
+              </span>
+            )}
+          </div>
           {invoices.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
               No invoice requested yet. Select events above, then request your invoice.

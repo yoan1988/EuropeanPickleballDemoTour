@@ -62,7 +62,9 @@ export default async function AdminAccountingPage({
   const filtered = expenses.filter((expense) => {
     if (filterEvent && expense.event_id !== filterEvent) return false;
     if (filterCategory && expense.category !== filterCategory) return false;
-    if (filterStatus && expense.status !== filterStatus) return false;
+    if (filterStatus === "pending_review") {
+      if (expense.status !== "recorded" && expense.status !== "submitted") return false;
+    } else if (filterStatus && expense.status !== filterStatus) return false;
     if (filterMonth && !expense.expense_date.startsWith(filterMonth)) return false;
     return true;
   });
@@ -262,6 +264,7 @@ export default async function AdminAccountingPage({
               <label className="admin-label" htmlFor="acc-filter-status">Status</label>
               <select id="acc-filter-status" name="status" defaultValue={filterStatus} className="admin-input h-9">
                 <option value="">All</option>
+                <option value="pending_review">Pending review</option>
                 {Object.entries(EXPENSE_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </div>

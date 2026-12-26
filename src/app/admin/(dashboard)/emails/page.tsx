@@ -34,6 +34,12 @@ export default async function AdminEmailsPage({
   const direction = ["inbound", "outbound"].includes(pick("direction"))
     ? (pick("direction") as "inbound" | "outbound")
     : "all";
+  const status = ["failed", "sent", "received"].includes(pick("status"))
+    ? (pick("status") as "failed" | "sent" | "received")
+    : "all";
+  const handled = ["unhandled", "handled"].includes(pick("handled"))
+    ? (pick("handled") as "unhandled" | "handled")
+    : "all";
   const allowedContacts =
     context.role === "admin"
       ? ["enquiry", "tester", "brand", "no_contact"]
@@ -62,6 +68,8 @@ export default async function AdminEmailsPage({
   const page = Math.max(1, Number(pick("page")) || 1);
   const filters: EmailInboxFilters = {
     direction,
+    status,
+    handled,
     contact,
     visibility,
     q: pick("q"),
@@ -95,6 +103,8 @@ export default async function AdminEmailsPage({
   const activeFilterCount = [
     Boolean(filters.q),
     direction !== "all",
+    status !== "all",
+    handled !== "all",
     contact !== "all",
     context.role === "admin" && visibility !== "all",
     period !== "all",
@@ -117,6 +127,29 @@ export default async function AdminEmailsPage({
         { value: "all", label: "All messages" },
         { value: "inbound", label: "Received (inbox)" },
         { value: "outbound", label: "Sent" },
+      ],
+    },
+    {
+      name: "status",
+      label: "Delivery status",
+      type: "select",
+      value: status,
+      options: [
+        { value: "all", label: "All statuses" },
+        { value: "failed", label: "Failed" },
+        { value: "sent", label: "Sent" },
+        { value: "received", label: "Received" },
+      ],
+    },
+    {
+      name: "handled",
+      label: "Handling",
+      type: "select",
+      value: handled,
+      options: [
+        { value: "all", label: "All handling states" },
+        { value: "unhandled", label: "Needs handling" },
+        { value: "handled", label: "Handled" },
       ],
     },
     {
@@ -171,7 +204,10 @@ export default async function AdminEmailsPage({
     const next = new URLSearchParams();
     if (filters.q) next.set("q", filters.q);
     if (direction !== "all") next.set("direction", direction);
+    if (status !== "all") next.set("status", status);
+    if (handled !== "all") next.set("handled", handled);
     if (contact && contact !== "all") next.set("contact", contact);
+    if (context.role === "admin" && visibility !== "all") next.set("visibility", visibility);
     if (period !== "all") next.set("period", period);
     if (target > 1) next.set("page", String(target));
     const query = next.toString();
@@ -240,6 +276,12 @@ export default async function AdminEmailsPage({
                               : "Assigned to you"
                             : "Admin only"}
                         </span>
+                      )}
+                      {isInbound && message.handled_at && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-emerald-700">Handled</span>
+                      )}
+                      {isInbound && message.assigned_staff_id && !message.handled_at && (
+                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-red-700">Needs handling</span>
                       )}
                     </div>
                     <h2 className="mt-2 font-display text-xl font-800 uppercase leading-tight text-navy">

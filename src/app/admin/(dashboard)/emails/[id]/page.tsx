@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ExternalLink, Trash2 } from "lucide-react";
 import { requireStaffContext } from "@/lib/auth";
 import {
   getComposeContacts,
@@ -21,6 +21,7 @@ import {
   attachEmailToContact,
   createContactFromEmail,
   deleteEmailMessage,
+  markEmailHandled,
   replyToEmail,
   retryEmailAttachment,
 } from "@/actions/emails";
@@ -43,6 +44,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   contact_scope: "This region/country is outside your assigned staff scope.",
   contact_save: "Could not create the contact. Please try again.",
   attachment: "An attachment is invalid, too large, or exceeds the 15 MB total limit.",
+  handled: "Could not update the handled state. Please try again.",
 };
 
 export default async function AdminEmailDetailPage({
@@ -50,7 +52,7 @@ export default async function AdminEmailDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ sent?: string; assigned?: string; attached?: string; attachment_retry?: string; error?: string }>;
+  searchParams: Promise<{ sent?: string; assigned?: string; attached?: string; attachment_retry?: string; handled?: string; error?: string }>;
 }) {
   const context = await requireStaffContext();
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -134,6 +136,8 @@ export default async function AdminEmailDetailPage({
       {query.assigned && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email visibility saved.</p>}
       {query.attached && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email attached to the contact.</p>}
       {query.attachment_retry && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Attachment download retried.</p>}
+      {query.handled === "1" && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email marked as handled.</p>}
+      {query.handled === "0" && <p className="rounded-xl border border-line bg-ice px-4 py-3 text-sm text-navy">Email marked as needing handling.</p>}
       {query.error && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {ERROR_MESSAGES[query.error] ?? "Something went wrong. Please try again."}
@@ -149,6 +153,24 @@ export default async function AdminEmailDetailPage({
           ) : (
             <>Visible to admin only. Assign it to one staff member below to share it with them.</>
           )}
+          <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] ${message.handled_at ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+              {message.handled_at ? <CheckCircle2 size={13} /> : null}
+              {message.handled_at ? "Handled" : "Needs handling"}
+            </span>
+            {message.handled_at && (
+              <span className="text-xs text-muted">
+                by {message.handled_by_email ?? "team"} · {formatDateTime(message.handled_at)}
+              </span>
+            )}
+            <form action={markEmailHandled} className="ml-auto">
+              <input type="hidden" name="id" value={message.id} />
+              <input type="hidden" name="handled" value={message.handled_at ? "0" : "1"} />
+              <button type="submit" className="btn btn-secondary btn-sm">
+                {message.handled_at ? "Mark unhandled" : "Mark handled"}
+              </button>
+            </form>
+          </div>
         </div>
       )}
 

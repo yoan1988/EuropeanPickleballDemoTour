@@ -118,6 +118,7 @@ export async function createExpense(
     if (attachError) console.error("Failed to link expense receipts:", attachError.message);
   }
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath("/admin");
   return { success: true, message: "Expense recorded." };
 }
@@ -156,6 +157,7 @@ export async function addExpenseReceipts(formData: FormData): Promise<void> {
     await admin.from("expenses").update({ status: "submitted", updated_at: new Date().toISOString() }).eq("id", expenseId);
   }
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/accounting/expenses/${expenseId}`);
   redirect(`/admin/accounting/expenses/${expenseId}?receipt_added=1`);
 }
@@ -203,6 +205,7 @@ export async function updateExpense(formData: FormData): Promise<void> {
     redirect(`/admin/accounting/expenses/${expenseId}?error=save`);
   }
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/accounting/expenses/${expenseId}`);
   redirect(`/admin/accounting/expenses/${expenseId}?saved=1`);
 }
@@ -232,6 +235,7 @@ export async function approveExpense(formData: FormData): Promise<void> {
     .eq("id", expenseId);
   if (error) console.error("Failed to approve expense:", error.message);
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/accounting/expenses/${expenseId}`);
   redirect(`/admin/accounting/expenses/${expenseId}?updated=1`);
 }
@@ -251,6 +255,7 @@ export async function rejectExpense(formData: FormData): Promise<void> {
     .eq("id", expenseId);
   if (error) console.error("Failed to reject expense:", error.message);
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/accounting/expenses/${expenseId}`);
   redirect(`/admin/accounting/expenses/${expenseId}?updated=1`);
 }
@@ -269,6 +274,7 @@ export async function markExpenseReimbursed(formData: FormData): Promise<void> {
     .eq("id", expenseId);
   if (error) console.error("Failed to mark expense reimbursed:", error.message);
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/admin/accounting/expenses/${expenseId}`);
   redirect(`/admin/accounting/expenses/${expenseId}?updated=1`);
 }
@@ -284,6 +290,7 @@ export async function deleteExpense(formData: FormData): Promise<void> {
   const admin = createAdminClient();
   await admin.from("expenses").delete().eq("id", expenseId);
   revalidatePath("/admin/accounting");
+  revalidatePath("/admin", "layout");
   revalidatePath("/admin");
   redirect("/admin/accounting?deleted=1");
 }

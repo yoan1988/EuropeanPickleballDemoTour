@@ -10,6 +10,8 @@ import {
   getBrandProducts,
   getPendingSubmissions,
 } from "@/lib/brand-portal";
+import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
+import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -25,10 +27,11 @@ export default async function BrandPortalProductsPage({
   const params = await searchParams;
   const { brand } = await requireBrand();
   const { t } = await getI18n("en");
-  const [demoPaddles, products, pending] = await Promise.all([
+  const [demoPaddles, products, pending, rejected] = await Promise.all([
     getAdminDemoPaddles(brand.id),
     getBrandProducts(brand.id),
     getPendingSubmissions(brand.id),
+    getBrandRejectedSubmissions(brand.id),
   ]);
 
   const items: BrandProductManagerItem[] = demoPaddles
@@ -112,6 +115,11 @@ export default async function BrandPortalProductsPage({
           revocation. Every change is reviewed by admin before publication.
         </p>
       </div>
+
+      <BrandRejectedNotice
+        items={rejected.products}
+        actionNote="Update the paddle details and submit them again for admin approval."
+      />
 
       <div className="flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">

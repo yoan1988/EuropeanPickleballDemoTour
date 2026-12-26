@@ -149,6 +149,7 @@ export async function submitBrandProfile(
 
   await notifySubmission(brand, "profile");
   revalidatePath("/brand-portal");
+  revalidatePath("/brand-portal", "layout");
   return {
     success: true,
     message: "Your brand page changes are pending admin approval.",
@@ -319,6 +320,7 @@ export async function submitBrandProduct(
     existingProduct ? "product_update" : "product_create",
   );
   revalidatePath("/brand-portal/products");
+  revalidatePath("/brand-portal", "layout");
   redirect("/brand-portal/products?submitted=1");
 }
 
@@ -360,6 +362,7 @@ export async function deleteBrandProduct(formData: FormData): Promise<void> {
   });
   await notifySubmission(brand, "product_delete");
   revalidatePath("/brand-portal/products");
+  revalidatePath("/brand-portal", "layout");
   redirect("/brand-portal/products?submitted=1");
 }
 
@@ -447,6 +450,7 @@ export async function submitBrandOffer(
     existingOffer ? "offer_update" : "offer_create",
   );
   revalidatePath("/brand-portal/offers");
+  revalidatePath("/brand-portal", "layout");
   redirect("/brand-portal/offers?submitted=1");
 }
 
@@ -483,6 +487,7 @@ export async function deleteBrandOffer(formData: FormData): Promise<void> {
   });
   await notifySubmission(brand, "offer_delete");
   revalidatePath("/brand-portal/offers");
+  revalidatePath("/brand-portal", "layout");
   redirect("/brand-portal/offers?submitted=1");
 }
 
@@ -529,6 +534,7 @@ export async function revokeBrandDemoPaddle(formData: FormData): Promise<void> {
   });
   await notifySubmission(brand, "product_delete");
   revalidatePath("/brand-portal/products");
+  revalidatePath("/brand-portal", "layout");
   redirect("/brand-portal/products?submitted=1");
 }
 
@@ -583,6 +589,7 @@ export async function requestEventParticipation(
     console.error("Event request email error:", emailError);
   }
   revalidatePath("/brand-portal/schedule");
+  revalidatePath("/brand-portal", "layout");
   revalidatePath("/admin/events");
   revalidatePath("/admin/invoices");
   redirect("/brand-portal/schedule?requested=1");
@@ -601,6 +608,7 @@ export async function updateBrandLocale(formData: FormData): Promise<void> {
     .eq("id", brand.id);
   if (error) console.error("Failed to update brand language:", error.message);
   revalidatePath("/brand-portal");
+  revalidatePath("/brand-portal", "layout");
 }
 
 
@@ -628,5 +636,6 @@ export async function saveBrandScheduleFilters(filters: {
     return { ok: false };
   }
   revalidatePath("/brand-portal/schedule");
+  revalidatePath("/brand-portal", "layout");
   return { ok: true };
 }

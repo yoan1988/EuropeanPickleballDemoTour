@@ -32,11 +32,13 @@ export default function BrandPortalShell({
   brandName,
   contactEmail,
   whatsappNumber,
+  badges = {},
   children,
 }: {
   brandName: string;
   contactEmail?: string;
   whatsappNumber?: string;
+  badges?: Record<string, number>;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -112,6 +114,7 @@ export default function BrandPortalShell({
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
+                const badge = badges[item.href];
                 return (
                   <Link
                     key={item.href}
@@ -124,6 +127,11 @@ export default function BrandPortalShell({
                   >
                     <Icon size={15} className="shrink-0" />
                     {item.label}
+                    {typeof badge === "number" && badge > 0 && (
+                      <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-1.5 py-0.5 text-[0.62rem] font-700 leading-none tracking-normal text-navy">
+                        {badge}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

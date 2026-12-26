@@ -75,6 +75,7 @@ export async function saveEventPricing(
 
   revalidatePath("/admin/settings");
   revalidatePath("/admin/events");
+  revalidatePath("/admin", "layout");
   revalidatePath("/admin/events/new");
   revalidatePath("/admin/invoices");
   revalidatePath("/brand-portal/schedule");

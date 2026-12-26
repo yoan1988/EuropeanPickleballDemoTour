@@ -15,6 +15,8 @@ import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { deleteEvent, moveEvent } from "@/actions/admin-events";
 import { getAdminEvents } from "@/lib/data";
 import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
+import { getShippingLocations } from "@/lib/shipping";
+import { eventNeedsSetup } from "@/lib/alerts";
 import { getRegions } from "@/lib/regions";
 import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
@@ -29,14 +31,15 @@ export const metadata: Metadata = {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; month?: string; category?: string; status?: string; region?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; month?: string; category?: string; status?: string; region?: string; needs_setup?: string }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const [allEvents, regions, payments] = await Promise.all([
+  const [allEvents, regions, payments, shippingLocations] = await Promise.all([
     getAdminEvents(),
     getRegions(),
     getEventBrandPayments(),
+    getShippingLocations(true),
   ]);
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
   const months = Array.from(
@@ -54,12 +57,14 @@ export default async function AdminEventsPage({
     params.region && regions.some((region) => region.code === params.region)
       ? params.region
       : "all";
+  const needsSetupOnly = params.needs_setup === "1";
   const events = allEvents.filter(
     (event) =>
       (monthFilter === "all" || event.start_date.startsWith(monthFilter)) &&
       (categoryFilter === "all" || event.category === categoryFilter) &&
       (statusFilter === "all" || event.status === statusFilter) &&
-      (regionFilter === "all" || event.region === regionFilter),
+      (regionFilter === "all" || event.region === regionFilter) &&
+      (!needsSetupOnly || (event.status === "upcoming" && eventNeedsSetup(event, shippingLocations))),
   );
   const eventsHref = (nextMonth: string) => {
     const search = new URLSearchParams();
@@ -67,6 +72,7 @@ export default async function AdminEventsPage({
     if (categoryFilter !== "all") search.set("category", categoryFilter);
     if (statusFilter !== "all") search.set("status", statusFilter);
     if (regionFilter !== "all") search.set("region", regionFilter);
+    if (needsSetupOnly) search.set("needs_setup", "1");
     const text = search.toString();
     return `/admin/events${text ? `?${text}` : ""}`;
   };
@@ -104,6 +110,13 @@ export default async function AdminEventsPage({
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
           <CheckCircle2 size={17} />
           Event deleted.
+        </div>
+      )}
+
+      {needsSetupOnly && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Showing upcoming events that need a participation price or shipping destination.</span>
+          <Link href="/admin/events" className="font-700 underline">Show all events</Link>
         </div>
       )}
 
@@ -165,8 +178,9 @@ export default async function AdminEventsPage({
           </select>
         </div>
         {monthFilter !== "all" && <input type="hidden" name="month" value={monthFilter} />}
+        {needsSetupOnly && <input type="hidden" name="needs_setup" value="1" />}
         <button type="submit" className="btn btn-secondary btn-sm">Apply filters</button>
-        {hasFilters && <Link href="/admin/events" className="btn btn-secondary btn-sm">Reset</Link>}
+        {(hasFilters || needsSetupOnly) && <Link href="/admin/events" className="btn btn-secondary btn-sm">Reset</Link>}
       </form>
 
       {allEvents.length === 0 ? (
@@ -190,10 +204,10 @@ export default async function AdminEventsPage({
       ) : events.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
           <h2 className="font-display text-2xl font-800 uppercase text-navy">
-            No events in this month
+            {needsSetupOnly ? "No events need setup" : "No events in this month"}
           </h2>
-          <Link href={eventsHref("all")} className="btn btn-secondary btn-sm mt-4">
-            Show all months
+          <Link href={needsSetupOnly ? "/admin/events" : eventsHref("all")} className="btn btn-secondary btn-sm mt-4">
+            {needsSetupOnly ? "Show all events" : "Show all months"}
           </Link>
         </div>
       ) : (
@@ -228,6 +242,11 @@ export default async function AdminEventsPage({
                     >
                       {event.status}
                     </span>
+                    {event.status === "upcoming" && eventNeedsSetup(event, shippingLocations) && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">
+                        Setup needed
+                      </span>
+                    )}
                   </div>
                   <h2 className="mt-2 truncate font-display text-2xl font-800 uppercase text-navy">
                     {event.title}

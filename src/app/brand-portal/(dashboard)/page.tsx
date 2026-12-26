@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import BrandProfileForm from "@/components/brand/BrandProfileForm";
 import { requireBrand } from "@/lib/brand-auth";
 import { getPendingSubmissions } from "@/lib/brand-portal";
+import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
+import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
 import { updateBrandLocale } from "@/actions/brand-portal";
 import { getI18n } from "@/lib/i18n";
 
@@ -13,9 +15,10 @@ export const metadata: Metadata = {
 
 export default async function BrandPortalProfilePage() {
   const { brand } = await requireBrand();
-  const [{ t, languages }, pending] = await Promise.all([
+  const [{ t, languages }, pending, rejected] = await Promise.all([
     getI18n("en"),
     getPendingSubmissions(brand.id),
+    getBrandRejectedSubmissions(brand.id),
   ]);
   const pendingProfile = pending.find((item) => item.type === "profile") ?? null;
 
@@ -33,6 +36,10 @@ export default async function BrandPortalProfilePage() {
           admin before it appears on your public brand page.
         </p>
       </div>
+      <BrandRejectedNotice
+        items={rejected.profile}
+        actionNote="Update your brand page below and submit it again for admin approval."
+      />
       <BrandProfileForm brand={brand} pendingProfile={pendingProfile} />
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">

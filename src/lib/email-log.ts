@@ -186,6 +186,8 @@ export interface EmailInboxFilters {
   contact?: "all" | "enquiry" | "tester" | "brand" | "no_contact";
   visibility?: string;
   q?: string;
+  status?: "all" | "failed" | "sent" | "received";
+  handled?: "all" | "unhandled" | "handled";
   from?: string;
   to?: string;
   page?: number;
@@ -290,11 +292,21 @@ async function getStaffEmailInbox(
     else rows.push(...((data ?? []) as EmailMessage[]));
   }
 
-  rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  const total = rows.length;
+  let filteredRows = filters.status && filters.status !== "all"
+    ? rows.filter((row) => row.status === filters.status)
+    : rows;
+  if (filters.handled && filters.handled !== "all") {
+    filteredRows = filteredRows.filter(
+      (row) =>
+        row.direction === "inbound" &&
+        (filters.handled === "handled" ? Boolean(row.handled_at) : !row.handled_at),
+    );
+  }
+  filteredRows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const total = filteredRows.length;
   const start = (page - 1) * EMAIL_PAGE_SIZE;
   return {
-    rows: rows.slice(start, start + EMAIL_PAGE_SIZE),
+    rows: filteredRows.slice(start, start + EMAIL_PAGE_SIZE),
     total,
     page,
     pages: Math.max(1, Math.ceil(total / EMAIL_PAGE_SIZE)),
@@ -330,6 +342,14 @@ export async function getEmailInbox(
     } else {
       query = query.eq("assigned_staff_id", filters.visibility);
     }
+  }
+  if (filters.status && filters.status !== "all") {
+    query = query.eq("status", filters.status);
+  }
+  if (filters.handled && filters.handled !== "all") {
+    query = query.eq("direction", "inbound");
+    if (filters.handled === "unhandled") query = query.is("handled_at", null);
+    else query = query.not("handled_at", "is", null);
   }
   query = applyInboxFilters(query, filters);
   const start = (page - 1) * EMAIL_PAGE_SIZE;

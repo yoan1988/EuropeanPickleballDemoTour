@@ -24,6 +24,8 @@ function revalidateBilling() {
   revalidatePath("/brand-portal/billing");
   revalidatePath("/brand-portal/how-it-works");
   revalidatePath("/admin/invoices");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/brand-portal", "layout");
   revalidatePath("/admin/events");
   revalidatePath("/");
   revalidatePath("/brands");

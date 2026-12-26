@@ -85,6 +85,7 @@ export default async function AdminPipelinePage({
   const status = STATUSES.includes(pick("status") as EnquiryStatus)
     ? (pick("status") as EnquiryStatus)
     : "all";
+  const unreadOnly = pick("unread") === "1";
   const rawNextAction = pick("next_action");
   const nextAction = ["overdue", "today", "upcoming", "none"].includes(rawNextAction)
     ? (rawNextAction as PipelineFilters["nextAction"])
@@ -119,6 +120,10 @@ export default async function AdminPipelinePage({
   const filteredNotes = hideNotes
     ? []
     : notes.filter((note) => {
+        if (unreadOnly) {
+          const unread = context.role === "admin" ? note.admin_unread : note.staff_unread;
+          if (!unread) return false;
+        }
         if (status !== "all" && note.status !== status) return false;
         if (context.role === "admin" && staffFilter !== "all") {
           if (staffFilter === "admin_only") {
@@ -148,6 +153,7 @@ export default async function AdminPipelinePage({
     period !== "all",
     Boolean(nextAction),
     context.role === "admin" && staffFilter !== "all",
+    unreadOnly,
   ].filter(Boolean).length;
   const detailsOpen = activeFilterCount > 0 || Boolean(pick("note_error"));
 
@@ -336,6 +342,15 @@ export default async function AdminPipelinePage({
           <AdminFilters fields={filterFields} />
         </div>
       </details>
+
+      {unreadOnly && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Showing unread internal notes only.</span>
+          <Link href={`/admin/pipeline?type=note${context.role === "admin" && staffFilter !== "all" ? `&staff=${staffFilter}` : ""}`} className="font-700 underline">
+            Show all notes
+          </Link>
+        </div>
+      )}
 
       {enquiries.length === 0 && filteredNotes.length === 0 ? (
         <div className="rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-soft">

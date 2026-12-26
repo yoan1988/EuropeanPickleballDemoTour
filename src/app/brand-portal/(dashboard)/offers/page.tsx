@@ -9,6 +9,8 @@ import {
   getPendingSubmissions,
   payloadString,
 } from "@/lib/brand-portal";
+import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
+import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
 import { formatShortDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +26,10 @@ export default async function BrandPortalOffersPage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
-  const [offers, pending] = await Promise.all([
+  const [offers, pending, rejected] = await Promise.all([
     getBrandOffers(brand.id),
     getPendingSubmissions(brand.id),
+    getBrandRejectedSubmissions(brand.id),
   ]);
   const offerSubmissions = pending.filter((item) =>
     item.type.startsWith("offer_"),
@@ -57,6 +60,11 @@ export default async function BrandPortalOffersPage({
           Add offer
         </Link>
       </div>
+
+      <BrandRejectedNotice
+        items={rejected.offers}
+        actionNote="Update the offer and submit it again for admin approval."
+      />
 
       {params.submitted && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

@@ -370,6 +370,8 @@ export interface EmailMessage {
   contact_id: string | null;
   assigned_staff_id: string | null;
   assigned_at: string | null;
+  handled_at?: string | null;
+  handled_by_email?: string | null;
   created_by_email: string | null;
   created_at: string;
 }

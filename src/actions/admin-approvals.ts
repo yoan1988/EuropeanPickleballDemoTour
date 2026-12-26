@@ -38,6 +38,7 @@ function revalidateAll() {
   revalidatePath("/");
   revalidatePath("/brands");
   revalidatePath("/admin/approvals");
+  revalidatePath("/admin", "layout");
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal/products");
   revalidatePath("/brand-portal/offers");

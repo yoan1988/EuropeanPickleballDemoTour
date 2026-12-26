@@ -18,7 +18,7 @@ import {
   ENQUIRY_TYPE_LABELS,
 } from "@/lib/data";
 import { formatDateTime, formatEventDate } from "@/lib/format";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getAdminAlertCounts } from "@/lib/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -36,64 +36,75 @@ export default async function AdminOverviewPage() {
     getSettings(),
   ]);
 
-  const today = new Date().toISOString().slice(0, 10);
-  const admin = createAdminClient();
-  const [
-    pendingApprovals,
-    requestedInvoices,
-    requestedSelections,
-    overdueEnquiries,
-    dueTodayEnquiries,
-    inboundAwaitingOwner,
-  ] = await Promise.all([
-    admin.from("brand_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    admin.from("brand_invoices").select("id", { count: "exact", head: true }).in("status", ["requested", "sent"]),
-    admin.from("brand_event_requests").select("id", { count: "exact", head: true }).eq("status", "requested"),
-    admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "done").lt("next_action_date", today),
-    admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "done").eq("next_action_date", today),
-    admin.from("email_messages").select("id", { count: "exact", head: true }).eq("direction", "inbound").is("assigned_staff_id", null),
-  ]);
+  const alerts = await getAdminAlertCounts();
   const attention = [
     {
+      label: "New enquiries to process",
+      value: alerts.newEnquiries,
+      href: "/admin/enquiries?status=new",
+      tone: "blue",
+    },
+    {
       label: "Approvals waiting",
-      value: pendingApprovals.count ?? 0,
+      value: alerts.approvals,
       href: "/admin/approvals",
       tone: "amber",
     },
     {
-      label: "Invoices waiting for payment",
-      value: requestedInvoices.count ?? 0,
-      href: "/admin/invoices",
+      label: "Documents to send",
+      value: alerts.documentsToSend,
+      href: "/admin/invoices?status=requested",
       tone: "amber",
     },
     {
-      label: "Event selections awaiting invoice",
-      value: requestedSelections.count ?? 0,
-      href: "/admin/invoices?tab=selections&status=requested",
-      tone: "blue",
-    },
-    {
       label: "Overdue follow-ups",
-      value: overdueEnquiries.count ?? 0,
-      href: "/admin/pipeline?status=in_progress",
+      value: alerts.overdueFollowups,
+      href: "/admin/pipeline?next_action=overdue",
       tone: "red",
     },
     {
       label: "Due today",
-      value: dueTodayEnquiries.count ?? 0,
-      href: "/admin/pipeline",
+      value: alerts.dueToday,
+      href: "/admin/pipeline?next_action=today",
+      tone: "amber",
+    },
+    {
+      label: "Unread internal notes",
+      value: alerts.unreadNotes,
+      href: "/admin/pipeline?type=note&unread=1",
       tone: "amber",
     },
     {
       label: "Inbound emails awaiting staff owner",
-      value: inboundAwaitingOwner.count ?? 0,
-      href: "/admin/emails?direction=inbound&visibility=admin_only",
+      value: alerts.inboxAwaitingOwner,
+      href: "/admin/emails?direction=inbound&visibility=admin_only&handled=unhandled",
       tone: "blue",
+    },
+    {
+      label: "Failed outbound emails",
+      value: alerts.failedEmails,
+      href: "/admin/emails?status=failed",
+      tone: "red",
+    },
+    {
+      label: "Expenses to review",
+      value: alerts.expensesToReview,
+      href: "/admin/accounting?status=pending_review",
+      tone: "amber",
+    },
+    {
+      label: "Setup to complete",
+      value: alerts.eventSetupMissing + alerts.invoicingSetupMissing,
+      href:
+        alerts.eventSetupMissing > 0
+          ? "/admin/events?needs_setup=1"
+          : "/admin/settings?tab=invoicing",
+      tone: "amber",
     },
   ].filter((item) => item.value > 0);
   const upcomingCount = events.filter((event) => event.status === "upcoming").length;
   const visibleBrands = brands.filter((brand) => brand.visible).length;
-  const newEnquiries = enquiries.filter((item) => item.status === "new").length;
+  const newEnquiries = alerts.newEnquiries;
   const hasEmailKey = Boolean(process.env.RESEND_API_KEY);
   const notificationRecipient = settings.notificationEmail || settings.contactEmail;
 

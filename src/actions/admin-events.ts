@@ -215,6 +215,7 @@ export async function saveEvent(
 
   revalidatePath("/");
   revalidatePath("/admin/events");
+  revalidatePath("/admin", "layout");
   revalidatePath("/admin/accounting");
   await notifyIndexNowPaths(["/"]);
   redirect("/admin/events?saved=1");
@@ -231,6 +232,7 @@ export async function deleteEvent(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/events");
+  revalidatePath("/admin", "layout");
   await notifyIndexNowPaths(["/"]);
   redirect("/admin/events?deleted=1");
 }
@@ -266,5 +268,6 @@ export async function moveEvent(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/admin/events");
+  revalidatePath("/admin", "layout");
   await notifyIndexNowPaths(["/"]);
 }
