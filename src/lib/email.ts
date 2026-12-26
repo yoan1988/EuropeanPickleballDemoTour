@@ -40,6 +40,11 @@ async function emailT(locale: string): Promise<Translator> {
   return makeTranslator(await getEmailMessages(validLocale));
 }
 
+export async function getEmailTranslator(locale = "en"): Promise<{ t: Translator; locale: string }> {
+  const [t, validLocale] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  return { t, locale: validLocale };
+}
+
 export interface MailResult {
   sent: boolean;
   error?: string;
@@ -149,38 +154,6 @@ async function sendMail({
   }
 }
 
-function layout({
-  title,
-  preheader,
-  content,
-}: {
-  title: string;
-  preheader?: string;
-  content: string;
-}) {
-  return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#f6f7f9">
-<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preheader ?? title)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f7f9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038">
-<tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e8ef;border-radius:14px;overflow:hidden">
-<tr><td style="height:4px;background:#285fbf;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f5">
-<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="Pickleball Demo Tour" height="30" style="display:block;height:30px;width:auto">
-</td></tr>
-<tr><td style="padding:26px 28px 6px">
-<h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#142038">${escapeHtml(title)}</h1>
-</td></tr>
-<tr><td style="padding:18px 28px 28px">
-${content}
-</td></tr>
-<tr><td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #eef1f5;color:#6b7788;font-size:12px;line-height:1.6">
-<p style="margin:0">Pickleball Demo Tour</p>
-<p style="margin:4px 0 0"><a href="${SITE_URL}/en/privacy" style="color:#285fbf;text-decoration:none">Privacy Policy</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf;text-decoration:none">${CONTACT_EMAIL}</a></p>
-</td></tr>
-</table>
-</td></tr></table></body></html>`;
-}
-
 function localizedLayout({
   t,
   locale,
@@ -253,42 +226,44 @@ export async function getBrandEmailContext(brandId: string) {
   };
 }
 
-// ---------- Admin notifications (English) ----------
+// ---------- Internal notifications (locale defaults to English) ----------
 
 export async function sendEnquiryNotification(
   enquiry: Enquiry,
   recipient: string,
+  locale = "en",
 ): Promise<MailResult> {
-  const labels: Record<string, string> = {
-    brand: "Brand enquiry",
-    club: "Club & organizer enquiry",
-    player: "Player enquiry",
-  };
-  const label = labels[enquiry.type] ?? enquiry.type;
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const typeLabel = t(`email.enquiryType.${enquiry.type}`);
   const content = `${rows([
-    ["Type", label],
-    ["Name", enquiry.contact_name],
-    ["Email", enquiry.email],
-    ["Phone", enquiry.phone],
-    ["WhatsApp", enquiry.whatsapp],
-    ["WeChat", enquiry.wechat],
-    ["Zalo", enquiry.zalo],
-    ["Organization", enquiry.organization],
-    ["Region", enquiry.region],
-    ["Country", enquiry.country],
-    ["City", enquiry.city],
-    ["Website", enquiry.website],
-    ["Instagram", enquiry.instagram],
-    ["TikTok", enquiry.tiktok],
-    ["Preferred dates", enquiry.preferred_dates],
-    ["Message", enquiry.message],
-    ["Submitted", enquiry.created_at],
-  ])}${button("Open admin enquiries", `${SITE_URL}/admin/enquiries`)}`;
+    [t("email.label.type"), typeLabel],
+    [t("email.label.name"), enquiry.contact_name],
+    [t("email.label.email"), enquiry.email],
+    [t("email.label.phone"), enquiry.phone],
+    [t("email.label.whatsapp"), enquiry.whatsapp],
+    [t("email.label.wechat"), enquiry.wechat],
+    [t("email.label.zalo"), enquiry.zalo],
+    [t("email.label.organization"), enquiry.organization],
+    [t("email.label.region"), enquiry.region],
+    [t("email.label.country"), enquiry.country],
+    [t("email.label.city"), enquiry.city],
+    [t("email.label.website"), enquiry.website],
+    [t("email.label.instagram"), enquiry.instagram],
+    [t("email.label.tiktok"), enquiry.tiktok],
+    [t("email.label.preferredDates"), enquiry.preferred_dates],
+    [t("email.label.message"), enquiry.message],
+    [t("email.label.submitted"), enquiry.created_at],
+  ])}${button(t("email.enquiryNotification.open"), `${SITE_URL}/admin/enquiries`)}`;
   return sendMail({
     to: recipient,
     replyTo: enquiry.email,
-    subject: `New ${label} — ${enquiry.contact_name}${enquiry.organization ? ` (${enquiry.organization})` : ""}`,
-    html: layout({ title: `New ${label}`, content }),
+    subject: `${t("email.enquiryNotification.subject", { type: typeLabel, name: enquiry.contact_name })}${enquiry.organization ? ` (${enquiry.organization})` : ""}`,
+    html: localizedLayout({
+      t,
+      locale: validLocale,
+      title: t("email.enquiryNotification.title", { type: typeLabel }),
+      content,
+    }),
     contact: { source: "enquiry", id: enquiry.id },
   });
 }
@@ -297,21 +272,23 @@ export async function sendAdminNewTester(
   tester: { full_name: string; email: string; country: string; region?: string | null; city: string; brands: string[]; eventTitle?: string | null },
   recipient: string,
   contactId?: string,
+  locale = "en",
 ): Promise<MailResult> {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Name", tester.full_name],
-    ["Email", tester.email],
-    ["Region", tester.region],
-    ["Country", tester.country],
-    ["City", tester.city],
-    ["Brands", tester.brands.join(", ")],
-    ["Event", tester.eventTitle || "Not specified"],
-  ])}${button("Open admin testers", `${SITE_URL}/admin/testers`)}`;
+    [t("email.label.name"), tester.full_name],
+    [t("email.label.email"), tester.email],
+    [t("email.label.region"), tester.region],
+    [t("email.label.country"), tester.country],
+    [t("email.label.city"), tester.city],
+    [t("email.label.brands"), tester.brands.join(", ")],
+    [t("email.label.event"), tester.eventTitle || t("email.label.notSpecified")],
+  ])}${button(t("email.testerNotification.open"), `${SITE_URL}/admin/testers`)}`;
   return sendMail({
     to: recipient,
     replyTo: tester.email,
-    subject: `New tester — ${tester.full_name}`,
-    html: layout({ title: "New tester registration", content }),
+    subject: t("email.testerNotification.subject", { name: tester.full_name }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.testerNotification.title"), content }),
     contact: contactId ? { source: "tester", id: contactId } : undefined,
   });
 }
@@ -322,23 +299,26 @@ export async function sendAdminNewJobApplication({
   applicantName,
   applicantEmail,
   offerTitle,
+  locale = "en",
 }: {
   recipient: string;
   applicationId: string;
   applicantName: string;
   applicantEmail: string;
   offerTitle: string;
+  locale?: string;
 }) {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Applicant", applicantName],
-    ["Email", applicantEmail],
-    ["Position", offerTitle],
-  ])}${button("Open application", `${SITE_URL}/admin/hiring/applications/${applicationId}`)}`;
+    [t("email.label.applicant"), applicantName],
+    [t("email.label.email"), applicantEmail],
+    [t("email.label.position"), offerTitle],
+  ])}${button(t("email.jobApplicationNotification.open"), `${SITE_URL}/admin/hiring/applications/${applicationId}`)}`;
   return sendMail({
     to: recipient,
     replyTo: applicantEmail,
-    subject: `New job application — ${applicantName} (${offerTitle})`,
-    html: layout({ title: "New job application", content }),
+    subject: t("email.jobApplicationNotification.subject", { name: applicantName, offer: offerTitle }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.jobApplicationNotification.title"), content }),
   });
 }
 
@@ -347,20 +327,23 @@ export async function sendAdminNewSubmission({
   brandId,
   type,
   recipient,
+  locale = "en",
 }: {
   brandName: string;
   brandId?: string;
   type: string;
   recipient: string;
+  locale?: string;
 }) {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Brand", brandName],
-    ["Type", type.replaceAll("_", " ")],
-  ])}${button("Review approvals", `${SITE_URL}/admin/approvals`)}`;
+    [t("email.label.brand"), brandName],
+    [t("email.label.type"), type.replaceAll("_", " ")],
+  ])}${button(t("email.submissionNotification.open"), `${SITE_URL}/admin/approvals`)}`;
   return sendMail({
     to: recipient,
-    subject: `New submission pending — ${brandName}`,
-    html: layout({ title: "New submission awaiting review", content }),
+    subject: t("email.submissionNotification.subject", { brand: brandName }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.submissionNotification.title"), content }),
     contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
@@ -370,20 +353,23 @@ export async function sendAdminInvoiceRequest({
   brandId,
   titles,
   recipient,
+  locale = "en",
 }: {
   brandName: string;
   brandId?: string;
   titles: string[];
   recipient: string;
+  locale?: string;
 }) {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Brand", brandName],
-    ["Invoices", titles.join(", ")],
-  ])}${button("Open admin invoices", `${SITE_URL}/admin/invoices`)}`;
+    [t("email.label.brand"), brandName],
+    [t("email.label.invoice"), titles.join(", ")],
+  ])}${button(t("email.invoiceRequestNotification.open"), `${SITE_URL}/admin/invoices`)}`;
   return sendMail({
     to: recipient,
-    subject: `New invoice request — ${brandName}`,
-    html: layout({ title: "New invoice request", content }),
+    subject: t("email.invoiceRequestNotification.subject", { brand: brandName }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.invoiceRequestNotification.title"), content }),
     contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
@@ -401,6 +387,7 @@ export async function sendAdminStaffPaymentRequest({
   invoiceNumber,
   invoiceDate,
   requestNote,
+  locale = "en",
 }: {
   recipient: string;
   staffEmail: string;
@@ -410,22 +397,24 @@ export async function sendAdminStaffPaymentRequest({
   invoiceNumber?: string | null;
   invoiceDate?: string | null;
   requestNote?: string | null;
+  locale?: string;
 }): Promise<MailResult> {
-  const typeLabel = requestType === "commission" ? "Commission invoice" : "Expense reimbursement";
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const typeLabel = t(requestType === "commission" ? "email.staffPaymentNotification.typeCommission" : "email.staffPaymentNotification.typeReimbursement");
   const content = `${rows([
-    ["Staff", staffEmail],
-    ["Event", eventTitle],
-    ["Request type", typeLabel],
-    ["Amount", euros(amountCents)],
-    ["Invoice number", invoiceNumber],
-    ["Invoice date", invoiceDate],
-    ["Staff note", requestNote],
-  ])}${button("Open staff payment requests", `${SITE_URL}/admin/accounting?tab=payments#staff-payment-requests`)}`;
+    [t("email.label.staff"), staffEmail],
+    [t("email.label.event"), eventTitle],
+    [t("email.label.requestType"), typeLabel],
+    [t("email.label.amount"), euros(amountCents)],
+    [t("email.label.invoiceNumber"), invoiceNumber],
+    [t("email.label.invoiceDate"), invoiceDate],
+    [t("email.label.note"), requestNote],
+  ])}${button(t("email.staffPaymentNotification.open"), `${SITE_URL}/admin/accounting?tab=payments#staff-payment-requests`)}`;
   return sendMail({
     to: recipient,
     replyTo: staffEmail,
-    subject: `New ${typeLabel.toLowerCase()} request — ${eventTitle}`,
-    html: layout({ title: "Staff payment request", content }),
+    subject: t("email.staffPaymentNotification.subject", { type: typeLabel, event: eventTitle }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.staffPaymentNotification.title"), content }),
   });
 }
 
@@ -439,6 +428,7 @@ export async function sendStaffPaymentRequestStatus({
   paymentReference,
   paidDate,
   rejectionReason,
+  locale = "en",
 }: {
   to: string;
   staffEmail: string;
@@ -449,26 +439,29 @@ export async function sendStaffPaymentRequestStatus({
   paymentReference?: string | null;
   paidDate?: string | null;
   rejectionReason?: string | null;
+  locale?: string;
 }): Promise<MailResult> {
-  const typeLabel = requestType === "commission" ? "Commission invoice" : "Expense reimbursement";
-  const content = `${p(
-    status === "paid"
-      ? "Your payment request has been paid offline by the admin team."
-      : "Your payment request was not approved. Review the reason below and submit a corrected request if appropriate.",
-  )}${rows([
-    ["Staff", staffEmail],
-    ["Event", eventTitle],
-    ["Request type", typeLabel],
-    ["Amount", euros(amountCents)],
-    ["Status", status === "paid" ? "Paid" : "Rejected"],
-    ["Payment date", paidDate],
-    ["Payment reference", paymentReference],
-    ["Reason", rejectionReason],
-  ])}${button("Open accounting", `${SITE_URL}/admin/accounting?tab=payments#payments`)}`;
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const typeLabel = t(requestType === "commission" ? "email.staffPaymentNotification.typeCommission" : "email.staffPaymentNotification.typeReimbursement");
+  const content = `${p(t(status === "paid" ? "email.staffPaymentStatus.paidIntro" : "email.staffPaymentStatus.rejectedIntro"))}${rows([
+    [t("email.label.staff"), staffEmail],
+    [t("email.label.event"), eventTitle],
+    [t("email.label.requestType"), typeLabel],
+    [t("email.label.amount"), euros(amountCents)],
+    [t("email.label.status"), t(status === "paid" ? "email.staffPaymentStatus.statusPaid" : "email.staffPaymentStatus.statusRejected")],
+    [t("email.label.paymentDate"), paidDate],
+    [t("email.label.paymentReference"), paymentReference],
+    [t("email.label.reason"), rejectionReason],
+  ])}${button(t("email.staffPaymentStatus.open"), `${SITE_URL}/admin/accounting?tab=payments#payments`)}`;
   return sendMail({
     to,
-    subject: `${status === "paid" ? "Payment request paid" : "Payment request rejected"} — ${eventTitle}`,
-    html: layout({ title: status === "paid" ? "Payment request paid" : "Payment request rejected", content }),
+    subject: t(status === "paid" ? "email.staffPaymentStatus.paidSubject" : "email.staffPaymentStatus.rejectedSubject", { event: eventTitle }),
+    html: localizedLayout({
+      t,
+      locale: validLocale,
+      title: t(status === "paid" ? "email.staffPaymentStatus.paidTitle" : "email.staffPaymentStatus.rejectedTitle"),
+      content,
+    }),
   });
 }
 
@@ -484,6 +477,7 @@ export async function sendAdminEventProposal({
   budgetCents,
   venue,
   estimatedPlayers,
+  locale = "en",
 }: {
   recipient: string;
   staffEmail: string;
@@ -496,22 +490,24 @@ export async function sendAdminEventProposal({
   budgetCents: number;
   venue?: string | null;
   estimatedPlayers?: number | null;
+  locale?: string;
 }): Promise<MailResult> {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Proposed by", staffEmail],
-    ["Event", title],
-    ["Category", category],
-    ["Location", `${city}, ${country}`],
-    ["Venue", venue],
-    ["Dates", endDate ? `${startDate} to ${endDate}` : startDate],
-    ["Estimated players", estimatedPlayers ? String(estimatedPlayers) : null],
-    ["Approved direct budget", euros(budgetCents)],
-  ])}${button("Review event proposals", `${SITE_URL}/admin/event-proposals`)}`;
+    [t("email.label.proposedBy"), staffEmail],
+    [t("email.label.event"), title],
+    [t("email.label.category"), category],
+    [t("email.label.location"), `${city}, ${country}`],
+    [t("email.label.venue"), venue],
+    [t("email.label.dates"), endDate ? t("email.label.dateRange", { start: startDate, end: endDate }) : startDate],
+    [t("email.label.estimatedPlayers"), estimatedPlayers ? String(estimatedPlayers) : null],
+    [t("email.label.budget"), euros(budgetCents)],
+  ])}${button(t("email.eventProposalNotification.open"), `${SITE_URL}/admin/event-proposals`)}`;
   return sendMail({
     to: recipient,
     replyTo: staffEmail,
-    subject: `New event proposal — ${title}`,
-    html: layout({ title: "New staff event proposal", content }),
+    subject: t("email.eventProposalNotification.subject", { title }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.eventProposalNotification.title"), content }),
   });
 }
 
@@ -521,7 +517,7 @@ export async function sendStaffEventProposalStatus({
   title,
   status,
   adminNote,
-  eventId,
+  locale = "en",
 }: {
   to: string;
   staffEmail: string;
@@ -529,26 +525,26 @@ export async function sendStaffEventProposalStatus({
   status: "approved" | "rejected";
   adminNote?: string | null;
   eventId?: string | null;
+  locale?: string;
 }): Promise<MailResult> {
-  const content = `${p(
-    status === "approved"
-      ? "Your event proposal has been approved and published to the tour schedule."
-      : "Your event proposal was not approved. Review the admin note below.",
-  )}${rows([
-    ["Staff", staffEmail],
-    ["Event", title],
-    ["Status", status === "approved" ? "Approved" : "Rejected"],
-    ["Admin note", adminNote],
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const content = `${p(t(status === "approved" ? "email.proposalStatus.approvedIntro" : "email.proposalStatus.rejectedIntro"))}${rows([
+    [t("email.label.staff"), staffEmail],
+    [t("email.label.event"), title],
+    [t("email.label.status"), t(status === "approved" ? "email.proposalStatus.statusApproved" : "email.proposalStatus.statusRejected")],
+    [t("email.label.adminNote"), adminNote],
   ])}${
-    status === "approved" && eventId
-      ? button("Open my events", `${SITE_URL}/admin/events/propose`)
-      : button("Open event proposals", `${SITE_URL}/admin/events/propose`)
+    status === "approved"
+      ? button(t("email.proposalStatus.openEvents"), `${SITE_URL}/admin/events/propose`)
+      : button(t("email.proposalStatus.openProposals"), `${SITE_URL}/admin/events/propose`)
   }`;
   return sendMail({
     to,
-    subject: `${status === "approved" ? "Event proposal approved" : "Event proposal rejected"} — ${title}`,
-    html: layout({
-      title: status === "approved" ? "Event proposal approved" : "Event proposal rejected",
+    subject: t(status === "approved" ? "email.proposalStatus.approvedSubject" : "email.proposalStatus.rejectedSubject", { title }),
+    html: localizedLayout({
+      t,
+      locale: validLocale,
+      title: t(status === "approved" ? "email.proposalStatus.approvedTitle" : "email.proposalStatus.rejectedTitle"),
       content,
     }),
   });
@@ -568,6 +564,7 @@ export async function sendAdminBrandBillingUpdated({
   billingContactName,
   billingEmail,
   updatedByEmail,
+  locale = "en",
 }: {
   recipient: string;
   brandName: string;
@@ -582,25 +579,27 @@ export async function sendAdminBrandBillingUpdated({
   billingContactName?: string | null;
   billingEmail?: string | null;
   updatedByEmail?: string | null;
+  locale?: string;
 }): Promise<MailResult> {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Brand", brandName],
-    ["Updated by", updatedByEmail],
-    ["Legal entity name", legalName],
-    ["VAT / tax number", vatNumber],
-    ["Billing address", billingAddress],
-    ["Billing city", billingCity],
-    ["Postal code", billingPostalCode],
-    ["Billing country", billingCountry],
-    ["Registration number", registrationNumber],
-    ["Billing contact name", billingContactName],
-    ["Billing email", billingEmail],
-  ])}${button("Open brand in admin", `${SITE_URL}/admin/brands/${brandId}`)}`;
+    [t("email.label.brand"), brandName],
+    [t("email.label.updatedBy"), updatedByEmail],
+    [t("email.label.legalName"), legalName],
+    [t("email.label.vatNumber"), vatNumber],
+    [t("email.label.billingAddress"), billingAddress],
+    [t("email.label.billingCity"), billingCity],
+    [t("email.label.postalCode"), billingPostalCode],
+    [t("email.label.billingCountry"), billingCountry],
+    [t("email.label.registrationNumber"), registrationNumber],
+    [t("email.label.billingContactName"), billingContactName],
+    [t("email.label.billingEmail"), billingEmail],
+  ])}${button(t("email.brandBillingNotification.open"), `${SITE_URL}/admin/brands/${brandId}`)}`;
   return sendMail({
     to: recipient,
     replyTo: billingEmail || undefined,
-    subject: `Brand invoicing information updated — ${brandName}`,
-    html: layout({ title: "Brand invoicing information updated", content }),
+    subject: t("email.brandBillingNotification.subject", { brand: brandName }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.brandBillingNotification.title"), content }),
     contact: { source: "brand", id: brandId },
   });
 }
@@ -610,20 +609,23 @@ export async function sendAdminBrandPortalCreated({
   brandId,
   email,
   recipient,
+  locale = "en",
 }: {
   brandName: string;
   brandId?: string;
   email: string;
   recipient: string;
+  locale?: string;
 }) {
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
   const content = `${rows([
-    ["Brand", brandName],
-    ["Portal email", email],
-  ])}${button("Open admin brands", `${SITE_URL}/admin/brands`)}`;
+    [t("email.label.brand"), brandName],
+    [t("email.label.portalEmail"), email],
+  ])}${button(t("email.brandPortalCreatedNotification.open"), `${SITE_URL}/admin/brands`)}`;
   return sendMail({
     to: recipient,
-    subject: `Brand portal access created — ${brandName}`,
-    html: layout({ title: "Brand portal access created", content }),
+    subject: t("email.brandPortalCreatedNotification.subject", { brand: brandName }),
+    html: localizedLayout({ t, locale: validLocale, title: t("email.brandPortalCreatedNotification.title"), content }),
     contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
@@ -892,26 +894,29 @@ export async function sendStaffInvite({
   to,
   password,
   reset = false,
+  locale = "en",
 }: {
   to: string;
   password: string;
   reset?: boolean;
+  locale?: string;
 }): Promise<MailResult> {
-  const content = `${p(`Hello,`)}${p(
-    reset
-      ? "Your Pickleball Demo Tour staff password has been reset. Use the credentials below to sign in to the admin dashboard."
-      : "A staff account has been created for you on Pickleball Demo Tour. Use the credentials below to sign in to the admin dashboard.",
+  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const content = `${p(t("email.staffInvite.hello"))}${p(
+    t(reset ? "email.staffInvite.resetIntro" : "email.staffInvite.intro"),
   )}${rows([
-    ["Email", to],
-    ["Temporary password", password],
-  ])}${button("Open staff dashboard", `${SITE_URL}/admin/login`)}${p(
-    "Keep these credentials private. Your access is limited to the regions and countries assigned by the administrator.",
+    [t("email.label.email"), to],
+    [t("email.label.password"), password],
+  ])}${button(t("email.staffInvite.open"), `${SITE_URL}/admin/login`)}${p(
+    t("email.staffInvite.security"),
   )}`;
   return sendMail({
     to,
-    subject: reset ? "Your staff password has been reset" : "Your Pickleball Demo Tour staff access",
-    html: layout({
-      title: reset ? "Staff password reset" : "Staff access",
+    subject: t(reset ? "email.staffInvite.resetSubject" : "email.staffInvite.subject"),
+    html: localizedLayout({
+      t,
+      locale: validLocale,
+      title: t(reset ? "email.staffInvite.resetTitle" : "email.staffInvite.title"),
       content,
     }),
   });
@@ -919,6 +924,24 @@ export async function sendStaffInvite({
 
 
 // ---------- Admin/staff manual reply ----------
+
+async function getContactEmailLocale(contact?: EmailContact | null): Promise<string> {
+  if (!contact) return "en";
+  const admin = createAdminClient();
+  if (contact.source === "brand") {
+    const { data } = await admin.from("brands").select("locale").eq("id", contact.id).maybeSingle();
+    return (data as { locale?: string | null } | null)?.locale || "en";
+  }
+  if (contact.source === "enquiry") {
+    const { data } = await admin.from("enquiries").select("locale").eq("id", contact.id).maybeSingle();
+    return (data as { locale?: string | null } | null)?.locale || "en";
+  }
+  if (contact.source === "tester") {
+    const { data } = await admin.from("testers").select("locale").eq("id", contact.id).maybeSingle();
+    return (data as { locale?: string | null } | null)?.locale || "en";
+  }
+  return "en";
+}
 
 export async function sendAdminReplyEmail({
   to,
@@ -929,6 +952,7 @@ export async function sendAdminReplyEmail({
   assignedStaffId,
   attachments,
   signature,
+  locale,
 }: {
   to: string;
   subject: string;
@@ -938,7 +962,10 @@ export async function sendAdminReplyEmail({
   assignedStaffId?: string | null;
   attachments?: StagedEmailAttachment[];
   signature?: EmailSignature | null;
+  locale?: string;
 }): Promise<MailResult> {
+  const resolvedLocale = locale || (await getContactEmailLocale(contact));
+  const { t, locale: validLocale } = await getEmailTranslator(resolvedLocale);
   const paragraphs = body
     .split(/\n{2,}/)
     .map((item) => item.trim())
@@ -965,11 +992,13 @@ export async function sendAdminReplyEmail({
     : [];
   const signatureHtml =
     signature && signature.enabled && signature.displayName
-      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#334155"><tr><td><p style="margin:0 0 4px">Kind regards,</p><p style="margin:0;font-size:15px;font-weight:700;color:#142038">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}${contactLines.length ? `<p style="margin:2px 0 0;color:#5b6675">${contactLines.join(" &nbsp;·&nbsp; ")}</p>` : ""}</td></tr></table>`
+      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#334155"><tr><td><p style="margin:0 0 4px">${escapeHtml(t("email.signatureRegards"))}</p><p style="margin:0;font-size:15px;font-weight:700;color:#142038">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}${contactLines.length ? `<p style="margin:2px 0 0;color:#5b6675">${contactLines.join(" &nbsp;·&nbsp; ")}</p>` : ""}</td></tr></table>`
       : "";
-  const html = layout({
+  const html = localizedLayout({
+    t,
+    locale: validLocale,
     title: subject,
-    content: `${paragraphs}${signatureHtml}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">Pickleball Demo Tour · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${CONTACT_EMAIL}</a></p>`,
+    content: `${paragraphs}${signatureHtml}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">${escapeHtml(t("email.brand"))} · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${escapeHtml(t("email.contact"))}</a></p>`,
   });
   return sendMail({
     to,

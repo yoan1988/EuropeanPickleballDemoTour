@@ -300,7 +300,7 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
             </div>
             <div>
               <label className="field-label" htmlFor="club-country">
-                Country *
+                {t("enquiry.countryRequired")}
               </label>
               <input
                 id="club-country"

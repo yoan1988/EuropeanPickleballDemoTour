@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
+import { getTranslator } from "@/lib/i18n";
 import { sendAdminNewJobApplication } from "@/lib/email";
 import { sanitizeFilename } from "@/lib/email-attachments";
 import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
@@ -306,12 +307,13 @@ export async function submitJobApplication(
   _prevState: CareerFormState,
   formData: FormData,
 ): Promise<CareerFormState> {
+  const t = await getTranslator(value(formData, "_locale"));
   if (value(formData, "website_hp")) {
-    return { success: true, message: "Thank you for your application." };
+    return { success: true, message: t("career.successMessage") };
   }
   const startedAt = Number(value(formData, "form_started_at"));
   if (startedAt && Date.now() - startedAt < 1000) {
-    return { error: "Please take a moment before submitting your application." };
+    return { error: t("form.error.takeMoment") };
   }
   const offerId = value(formData, "offer_id");
   const fullName = value(formData, "full_name");
@@ -333,31 +335,31 @@ export async function submitJobApplication(
     : { data: null };
   const offerRow = offer as { id: string; title: string; status: JobOfferStatus; expires_at: string | null } | null;
   if (!offerRow || !isOfferPubliclyOpen(offerRow)) {
-    return { error: "This position is no longer accepting applications." };
+    return { error: t("career.error.positionClosed") };
   }
-  if (fullName.length < 2) fieldErrors.full_name = "Enter your full name.";
-  if (!isEmail(email)) fieldErrors.email = "Enter a valid email address.";
-  if (phone.length > 60) fieldErrors.phone = "WhatsApp number is too long.";
-  if (country.length < 2) fieldErrors.country = "Enter your country.";
-  else if (country.length > 160) fieldErrors.country = "Country is too long.";
-  if (city.length < 2) fieldErrors.city = "Enter your city.";
-  else if (city.length > 160) fieldErrors.city = "City is too long.";
-  if (instagramAccount.length > 100) fieldErrors.instagram_account = "Instagram account is too long.";
-  if (tiktokAccount.length > 100) fieldErrors.tiktok_account = "TikTok account is too long.";
+  if (fullName.length < 2) fieldErrors.full_name = t("form.error.fullNameRequired");
+  if (!isEmail(email)) fieldErrors.email = t("form.error.emailInvalid");
+  if (phone.length > 60) fieldErrors.phone = t("career.error.whatsappTooLong");
+  if (country.length < 2) fieldErrors.country = t("form.error.countryRequired");
+  else if (country.length > 160) fieldErrors.country = t("career.error.countryTooLong");
+  if (city.length < 2) fieldErrors.city = t("form.error.cityRequired");
+  else if (city.length > 160) fieldErrors.city = t("career.error.cityTooLong");
+  if (instagramAccount.length > 100) fieldErrors.instagram_account = t("career.error.instagramTooLong");
+  if (tiktokAccount.length > 100) fieldErrors.tiktok_account = t("career.error.tiktokTooLong");
   if (playsPickleballRaw !== "yes" && playsPickleballRaw !== "no") {
-    fieldErrors.plays_pickleball = "Select whether you play pickleball.";
+    fieldErrors.plays_pickleball = t("career.error.playsRequired");
   }
   let duprRating: number | null = null;
   if (playsPickleballRaw === "yes") {
     const parsedDupr = Number(duprRaw);
     if (!duprRaw || !Number.isFinite(parsedDupr) || parsedDupr < 0 || parsedDupr > 10) {
-      fieldErrors.dupr_rating = "Enter a DUPR rating between 0 and 10.";
+      fieldErrors.dupr_rating = t("career.error.duprInvalid");
     } else {
       duprRating = Math.round(parsedDupr * 100) / 100;
     }
   }
-  if (coverNote.length > 4000) fieldErrors.cover_note = "Cover note is too long (4,000 characters max).";
-  if (!consent) fieldErrors.consent = "Please confirm you agree to the application privacy notice.";
+  if (coverNote.length > 4000) fieldErrors.cover_note = t("career.error.coverTooLong");
+  if (!consent) fieldErrors.consent = t("form.error.consentRequired");
 
   const cvEntry = formData.get("cv");
   const cvFile = cvEntry instanceof File && cvEntry.size > 0 ? cvEntry : null;
@@ -366,13 +368,13 @@ export async function submitJobApplication(
     const ext = cvFile.name.split(".").pop()?.toLowerCase() ?? "";
     const allowedExt = ["pdf", "doc", "docx"];
     if (!CV_TYPES.has(mime) && !allowedExt.includes(ext)) {
-      fieldErrors.cv = "Upload a PDF, DOC or DOCX file.";
+      fieldErrors.cv = t("career.error.cvType");
     } else if (cvFile.size > CV_MAX_BYTES) {
-      fieldErrors.cv = "CV is too large. Maximum size is 10 MB.";
+      fieldErrors.cv = t("career.error.cvTooLarge");
     }
   }
   if (Object.keys(fieldErrors).length > 0) {
-    return { error: "Please fix the highlighted fields.", fieldErrors };
+    return { error: t("form.error.checkFields"), fieldErrors };
   }
 
   let cvPath: string | null = null;
@@ -389,7 +391,7 @@ export async function submitJobApplication(
     });
     if (uploadError) {
       console.error("Failed to upload application CV:", uploadError.message);
-      return { error: "Could not upload your CV. Please try again." };
+      return { error: t("career.error.cvUpload") };
     }
   }
 
@@ -420,7 +422,7 @@ export async function submitJobApplication(
   if (error || !inserted) {
     console.error("Failed to create job application:", error?.message);
     if (cvPath) await admin.storage.from("hiring").remove([cvPath]);
-    return { error: "Could not submit your application. Please try again." };
+    return { error: t("form.error.genericSave") };
   }
   try {
     const settings = await getSettings();
@@ -438,5 +440,5 @@ export async function submitJobApplication(
     console.error("Job application admin email error:", emailError);
   }
   revalidateHiring();
-  return { success: true, message: "Your application has been sent to the tour team." };
+  return { success: true, message: t("career.successMessage") };
 }

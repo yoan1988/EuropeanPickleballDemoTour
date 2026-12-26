@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getInvoiceSettings, missingInvoiceSettings, type InvoiceSettings } from "@/lib/invoice-settings";
 import { formatEventDate } from "@/lib/format";
 import { pricingTrackForCategory, PRICING_TRACK_LABELS } from "@/lib/pricing";
-import { sendAdminReplyEmail } from "@/lib/email";
+import { getEmailTranslator, sendAdminReplyEmail } from "@/lib/email";
 import { resolveSignatureForContext } from "@/lib/email-signatures";
 import { EMAIL_ATTACHMENT_BUCKET } from "@/lib/email-attachments";
 import type { AdminContext } from "@/lib/auth";
@@ -598,11 +598,26 @@ export async function sendInvoicePdfToBrand(
     .upload(attachmentPath, buffer, { contentType: "application/pdf", upsert: false });
   if (attachUploadError) return { error: "Could not prepare the invoice email attachment." };
   const signature = await resolveSignatureForContext(context);
-  const label = documentType === "invoice" ? "Invoice" : "Quote";
+  const locale = brand?.locale || "en";
+  const { t } = await getEmailTranslator(locale);
+  const subject = t(
+    documentType === "invoice" ? "email.invoiceEmail.invoiceSubject" : "email.invoiceEmail.quoteSubject",
+    { number },
+  );
+  const body = [
+    t("email.greeting", { name: brand?.name ?? t("email.brand") }),
+    t(
+      documentType === "invoice" ? "email.invoiceEmail.invoiceBody" : "email.invoiceEmail.quoteBody",
+      { number },
+    ),
+    t("email.invoiceEmail.total", { amount: money(row.amount_cents) }),
+    t("email.invoiceEmail.signoff"),
+  ].join("\n\n");
   const result = await sendAdminReplyEmail({
     to,
-    subject: `${label} ${number} — Pickleball Demo Tour`,
-    body: `Hello ${brand?.name ?? "Brand"},\n\nPlease find attached ${documentType === "invoice" ? "your invoice" : "your quote"} ${number} for the selected event participation.\n\nThe total amount is ${money(row.amount_cents)}.\n\nThank you,\nPickleball Demo Tour`,
+    subject,
+    body,
+    locale,
     contact: { source: "brand", id: row.brand_id },
     createdByEmail: context.user.email ?? null,
     signature,

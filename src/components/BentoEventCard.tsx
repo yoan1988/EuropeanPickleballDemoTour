@@ -108,18 +108,18 @@ export default function BentoEventCard({
               </span>
               {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
                 <span className="mt-1 block text-xs font-600 text-brand">
-                  Participation: {formatEuros(event.price_cents, event.currency ?? "EUR")}
-                  {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament"}
+                  {t("event.participation")} {formatEuros(event.price_cents, event.currency ?? "EUR")}
+                   · {t(`category.${event.category.toLowerCase()}`)}
                 </span>
               )}
               {showEstimatedPlayers && event.estimated_players ? (
                 <span className="mt-1 block text-xs font-600 text-navy">
-                  Estimated players: {event.estimated_players.toLocaleString("en-GB")}
+                  {t("event.estimatedPlayers")} {event.estimated_players.toLocaleString("en-GB")}
                 </span>
               ) : null}
               {event.shipping_location ? (
                 <span className="mt-1 block text-xs font-600 text-navy">
-                  Ship to: {event.shipping_location.label} · {event.stock_received ? "Paddles received here" : "Send paddles here first"}
+                  {t("event.shipTo")} {event.shipping_location.label} · {event.stock_received ? t("event.stockReceivedHere") : t("event.sendPaddlesFirst")}
                 </span>
               ) : null}
               {badge && <span className="mt-2 inline-flex">{badge}</span>}
@@ -197,13 +197,13 @@ export default function BentoEventCard({
             </p>
             {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
               <p className="font-600 text-navy">
-                Participation fee: {formatEuros(event.price_cents, event.currency ?? "EUR")}
-                {event.category === "CLUB_DEMO" ? " · Club Demo" : " · Tournament"}
+                {t("event.participationFee")} {formatEuros(event.price_cents, event.currency ?? "EUR")}
+                 · {t(`category.${event.category.toLowerCase()}`)}
               </p>
             )}
             {showEstimatedPlayers && event.estimated_players ? (
               <p className="font-600 text-navy">
-                Estimated players: {event.estimated_players.toLocaleString("en-GB")}
+                {t("event.estimatedPlayers")} {event.estimated_players.toLocaleString("en-GB")}
               </p>
             ) : null}
           </div>
@@ -211,7 +211,7 @@ export default function BentoEventCard({
           {event.shipping_location && (
             <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed">
               <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand">
-                Shipping destination for demo paddles
+                {t("event.shippingDestination")}
               </p>
               <p className="mt-1.5 text-sm font-700 text-navy">{event.shipping_location.label}</p>
               {event.shipping_coverage && (
@@ -236,20 +236,20 @@ export default function BentoEventCard({
               </div>
               <p className={`mt-2 font-700 ${event.stock_received ? "text-emerald-700" : "text-navy"}`}>
                 {event.stock_received
-                  ? "Paddles received at this location — you can select events here."
-                  : "Paddles not received at this location yet."}
+                  ? t("event.stockReceivedSelect")
+                  : t("event.stockNotReceived")}
               </p>
               {!event.stock_received && (
                 <div className="mt-3 border-t border-line pt-3">
-                  <p className="font-700 text-navy">Send demo paddles first</p>
+                  <p className="font-700 text-navy">{t("event.sendDemoPaddlesFirst")}</p>
                   <p className="mt-1 text-muted">
-                    Ship your demo paddles to <strong>{event.shipping_location.label}</strong> using the shipping address above. Event selection unlocks automatically when admin records their receipt. You will then be able to fill in each paddle&apos;s information such as description, image and technical description.
+                    {t("event.shipPaddlesTo")} <strong>{event.shipping_location.label}</strong> {t("event.shipPaddlesToDetails")}
                   </p>
                 </div>
               )}
               {action && <div className="mt-3 border-t border-line pt-3">{action}</div>}
               <p className="mt-3 border-t border-line pt-3 text-muted">
-                Note: You can send additional paddles to the address above at any time, with no limit on quantity. Paddles received before the event date will be included in this event. Any paddles received afterwards will be kept for future events in the same country or region. Please send only the paddles you want players to test. Do not include any other products or promotional materials.
+                {t("event.additionalPaddlesNote")}
               </p>
             </div>
           )}
