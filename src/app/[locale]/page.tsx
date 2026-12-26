@@ -436,7 +436,7 @@ export default async function HomePage({
               </h2>
             </div>
 
-            <ContactForms only="player" />
+            <ContactForms />
 
           </div>
         </section>

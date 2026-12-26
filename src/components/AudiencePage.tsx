@@ -8,7 +8,6 @@ import type { SiteSettings } from "@/lib/types";
 export default function AudiencePage({
   settings,
   locale,
-  audience,
   eyebrow,
   title,
   text,
@@ -24,7 +23,6 @@ export default function AudiencePage({
 }: {
   settings: SiteSettings;
   locale: string;
-  audience: "brand" | "club";
   eyebrow: string;
   title: string;
   text: string;
@@ -104,7 +102,7 @@ export default function AudiencePage({
               <span className="eyebrow">{contactEyebrow}</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">{contactTitle}</h2>
             </div>
-            <ContactForms only={audience} defaultOpen />
+            <ContactForms />
           </div>
         </section>
       </main>

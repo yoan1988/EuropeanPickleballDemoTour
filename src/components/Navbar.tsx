@@ -13,10 +13,10 @@ import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings"
 
 const linkDefs = [
   { key: "nav.home", href: "#home" },
-  { key: "nav.concept", href: "#concept" },
   { key: "nav.brands", href: "/brands" },
   { key: "nav.clubs", href: "/clubs" },
   { key: "nav.schedule", href: "#schedule" },
+  { key: "footer.career", href: "/career" },
   { key: "nav.contact", href: "#contact" },
 ];
 

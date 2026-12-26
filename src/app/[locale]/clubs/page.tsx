@@ -33,7 +33,6 @@ export default async function ClubsPage({
     <AudiencePage
       settings={settings}
       locale={locale}
-      audience="club"
       eyebrow={t("home.clubs.eyebrow")}
       title={t("home.clubs.title")}
       text={t("home.clubs.text")}
