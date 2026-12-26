@@ -33,7 +33,7 @@ export default async function CareerPage({
   return (
     <>
       <Navbar settings={settings} />
-      <main className="bg-ice pb-16 pt-28 md:pt-36">
+      <main className="bg-white pb-16 pt-28 md:pt-36">
         <div className="container-page">
           <div className="max-w-3xl">
             <p className="font-display text-xs font-700 uppercase tracking-[0.18em] text-brand">Join the tour</p>
