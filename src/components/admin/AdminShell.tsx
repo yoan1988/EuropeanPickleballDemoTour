@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Briefcase,
   Calculator,
   CalendarDays,
   CalendarPlus,
@@ -54,6 +55,7 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: "/admin/events", label: "Events", icon: CalendarDays },
       { href: "/admin/event-proposals", label: "Event proposals", icon: CalendarPlus },
+      { href: "/admin/hiring", label: "Hiring", icon: Briefcase },
       { href: "/admin/invoices", label: "Billing & invoices", icon: Receipt },
       { href: "/admin/accounting", label: "Accounting", icon: Calculator },
     ],

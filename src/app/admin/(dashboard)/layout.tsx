@@ -30,6 +30,7 @@ export default async function AdminDashboardLayout({
     badges["/admin/accounting"] = counts.expensesToReview + counts.staffPaymentRequests + counts.readySettlements;
     badges["/admin/events"] = counts.eventSetupMissing;
     badges["/admin/event-proposals"] = counts.eventProposals;
+    badges["/admin/hiring"] = counts.newJobApplications;
     badges["/admin/settings"] = counts.invoicingSetupMissing;
   } else {
     const counts = await getStaffAlertCounts(context);

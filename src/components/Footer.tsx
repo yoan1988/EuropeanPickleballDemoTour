@@ -29,10 +29,12 @@ export default async function Footer({
     { label: t("nav.schedule"), href: `${home}/#schedule` },
     { label: t("nav.contact"), href: `${home}/#contact` },
   ];
+  const translatedCareer = t("footer.career");
   const businessLinks = [
     { label: t("nav.brands"), href: `${home}/#for-brands` },
     { label: t("nav.clubs"), href: `${home}/#for-clubs` },
     { label: t("nav.schedule"), href: `${home}/#schedule` },
+    { label: translatedCareer === "footer.career" ? "Career" : translatedCareer, href: `${home}/career` },
     { label: t("nav.contact"), href: `${home}/#contact` },
   ];
 

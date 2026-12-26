@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CalendarDays,
   Inbox,
+  ListTodo,
   Plus,
   Settings,
   Tags,
@@ -116,6 +117,12 @@ export default async function AdminOverviewPage() {
       tone: "amber",
     },
     {
+      label: "New job applications",
+      value: alerts.newJobApplications,
+      href: "/admin/hiring?tab=applications&status=new",
+      tone: "blue",
+    },
+    {
       label: "Expenses to review",
       value: alerts.expensesToReview,
       href: "/admin/accounting?tab=expenses&status=pending_review",
@@ -192,6 +199,10 @@ export default async function AdminOverviewPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/admin/pipeline" className="btn btn-secondary btn-sm">
+            <ListTodo size={16} />
+            Open pipeline
+          </Link>
           <Link href="/admin/events/new" className="btn btn-primary btn-sm">
             <Plus size={16} />
             New event
@@ -224,17 +235,15 @@ export default async function AdminOverviewPage() {
         </div>
       )}
 
-      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Action queue</p>
-            <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Needs attention</h2>
+      {attention.length > 0 && (
+        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Action queue</p>
+              <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Needs attention</h2>
+            </div>
+            <Link href="/admin/pipeline" className="text-sm font-600 text-brand hover:underline">Open pipeline</Link>
           </div>
-          <Link href="/admin/pipeline" className="text-sm font-600 text-brand hover:underline">Open pipeline</Link>
-        </div>
-        {attention.length === 0 ? (
-          <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm text-muted">Nothing needs immediate action right now.</p>
-        ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {attention.map((item) => (
               <Link
@@ -249,8 +258,8 @@ export default async function AdminOverviewPage() {
               </Link>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <div className="gap-4 sm:grid-cols-2 xl:grid-cols-4 grid">
         {stats.map((stat) => {

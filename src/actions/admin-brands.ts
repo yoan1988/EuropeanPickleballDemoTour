@@ -334,23 +334,6 @@ export async function moveBrand(formData: FormData): Promise<void> {
   await notifyIndexNowPaths(["/", "/brands"]);
 }
 
-export async function addDemoPaddle(formData: FormData): Promise<void> {
-  await requireAdmin();
-  const brandId = String(formData.get("brand_id") ?? "");
-  const modelName = String(formData.get("model_name") ?? "").trim();
-  if (!brandId || modelName.length < 2) return;
-
-  const supabase = createAdminClient();
-  const { error } = await supabase.from("demo_paddles").insert({
-    brand_id: brandId,
-    model_name: modelName.slice(0, 140),
-  });
-  if (error) console.error("Failed to add demo paddle:", error.message);
-
-  revalidatePath(`/admin/brands/${brandId}`);
-  await notifyIndexNowPaths(["/", "/brands"]);
-}
-
 export async function deleteDemoPaddle(formData: FormData): Promise<void> {
   await requireAdmin();
   const brandId = String(formData.get("brand_id") ?? "");

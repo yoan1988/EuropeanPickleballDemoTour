@@ -22,6 +22,7 @@ export interface AdminAlertCounts {
   eventProposals: number;
   eventSetupMissing: number;
   invoicingSetupMissing: number;
+  newJobApplications: number;
 }
 
 export interface StaffAlertCounts {
@@ -48,7 +49,7 @@ export function eventNeedsSetup(
 export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
   const admin = createAdminClient();
   const today = todayString();
-  const [approvalsRes, newEnquiriesRes, overdueRes, dueTodayRes, notesRes, inboxRes, failedRes, documentsRes, expensesRes, paymentRequestsRes, proposalsRes, unpaidInvoicesRes, pendingRefundsRes, readySettlementsRes, eventSetupMissing, invoiceSettings] = await Promise.all([
+  const [approvalsRes, newEnquiriesRes, overdueRes, dueTodayRes, notesRes, inboxRes, failedRes, documentsRes, expensesRes, paymentRequestsRes, proposalsRes, unpaidInvoicesRes, pendingRefundsRes, readySettlementsRes, eventSetupMissing, invoiceSettings, jobApplicationsRes] = await Promise.all([
     admin.from("brand_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
     admin.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new").is("assigned_staff_id", null),
     admin.from("enquiries").select("id", { count: "exact", head: true }).neq("status", "done").neq("status", "archived").not("next_action_date", "is", null).lt("next_action_date", today),
@@ -73,6 +74,7 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
         .filter((event) => eventNeedsSetup(event, locations)).length;
     })(),
     getInvoiceSettings(),
+    admin.from("job_applications").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
   for (const [label, result] of [
     ["approvals", approvalsRes],
@@ -89,6 +91,7 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     ["unpaid invoices", unpaidInvoicesRes],
     ["pending refunds", pendingRefundsRes],
     ["ready settlements", readySettlementsRes],
+    ["new job applications", jobApplicationsRes],
   ] as const) {
     if (result.error) console.error(`Failed to count ${label}:`, result.error.message);
   }
@@ -109,6 +112,7 @@ export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {
     eventProposals: proposalsRes.count ?? 0,
     eventSetupMissing,
     invoicingSetupMissing: missingInvoiceSettings(invoiceSettings).length > 0 ? 1 : 0,
+    newJobApplications: jobApplicationsRes.count ?? 0,
   };
 }
 

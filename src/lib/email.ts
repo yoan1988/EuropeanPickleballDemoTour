@@ -316,6 +316,32 @@ export async function sendAdminNewTester(
   });
 }
 
+export async function sendAdminNewJobApplication({
+  recipient,
+  applicationId,
+  applicantName,
+  applicantEmail,
+  offerTitle,
+}: {
+  recipient: string;
+  applicationId: string;
+  applicantName: string;
+  applicantEmail: string;
+  offerTitle: string;
+}) {
+  const content = `${rows([
+    ["Applicant", applicantName],
+    ["Email", applicantEmail],
+    ["Position", offerTitle],
+  ])}${button("Open application", `${SITE_URL}/admin/hiring/applications/${applicationId}`)}`;
+  return sendMail({
+    to: recipient,
+    replyTo: applicantEmail,
+    subject: `New job application — ${applicantName} (${offerTitle})`,
+    html: layout({ title: "New job application", content }),
+  });
+}
+
 export async function sendAdminNewSubmission({
   brandName,
   brandId,
