@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2, Plus, RotateCcw, Save, Trash2, UserPlus } from "lucide-react";
+import { Loader2, Plus, RotateCcw, Save, Trash2, UserPlus, UserRound } from "lucide-react";
 import {
   createStaff,
   deleteStaff,
@@ -118,34 +118,45 @@ export default function StaffManager({
         {staff.length === 0 && (
           <p className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">No staff accounts yet.</p>
         )}
-        {staff.map((member) => (
-          <article key={member.id} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-display text-xl font-800 uppercase text-navy">{member.email}</p>
-                <p className="mt-1 text-xs text-muted">{member.active ? "Active" : "Deactivated"}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <form action={resetAction}>
-                  <input type="hidden" name="id" value={member.id} />
-                  <button type="submit" className="btn btn-secondary btn-sm" disabled={resetting}>
-                    {resetting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}
-                    Reset password
-                  </button>
-                </form>
-                <form action={deleteStaff}>
-                  <input type="hidden" name="id" value={member.id} />
-                  <ConfirmSubmitButton
-                    message={`Delete staff account ${member.email}? This removes their login and cannot be undone.`}
-                    ariaLabel={`Delete staff ${member.email}`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 size={14} /> Delete
-                  </ConfirmSubmitButton>
-                </form>
-              </div>
+        {staff.map((member) => {
+          const regionNames = regions
+            .filter((region) => (member.regions ?? []).includes(region.code))
+            .map((region) => region.name)
+            .join(", ");
+          const scopeSummary = [
+            member.active ? "Active" : "Deactivated",
+            regionNames || "No region",
+            (member.countries ?? []).length > 0 ? (member.countries ?? []).join(", ") : "All countries in region",
+          ].join(" · ");
+          return (
+          <CollapsibleCard
+            key={member.id}
+            title={member.email}
+            description={scopeSummary}
+            icon={UserRound}
+            openLabel="Manage account"
+            closeLabel="Close account"
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-end gap-2 border-b border-line pb-4">
+              <form action={resetAction}>
+                <input type="hidden" name="id" value={member.id} />
+                <button type="submit" className="btn btn-secondary btn-sm" disabled={resetting}>
+                  {resetting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}
+                  Reset password
+                </button>
+              </form>
+              <form action={deleteStaff}>
+                <input type="hidden" name="id" value={member.id} />
+                <ConfirmSubmitButton
+                  message={`Delete staff account ${member.email}? This removes their login and cannot be undone.`}
+                  ariaLabel={`Delete staff ${member.email}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50"
+                >
+                  <Trash2 size={14} /> Delete
+                </ConfirmSubmitButton>
+              </form>
             </div>
-            <form action={updateStaffScope} className="mt-4 grid gap-4 lg:grid-cols-12">
+            <form action={updateStaffScope} className="grid gap-4 lg:grid-cols-12">
               <input type="hidden" name="id" value={member.id} />
               <div className="lg:col-span-5">
                 <span className="admin-label">Regions *</span>
@@ -232,8 +243,9 @@ export default function StaffManager({
                 </button>
               </div>
             </form>
-          </article>
-        ))}
+          </CollapsibleCard>
+          );
+        })}
       </section>
     </div>
   );

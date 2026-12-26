@@ -40,7 +40,7 @@ function anchor(role: "admin" | "staff"): string {
 }
 
 function accountingError(role: "admin" | "staff", code: string): never {
-  redirect(`/admin/accounting?payment_error=${encodeURIComponent(code)}#${anchor(role)}`);
+  redirect(`/admin/accounting?tab=payments&payment_error=${encodeURIComponent(code)}#${anchor(role)}`);
 }
 
 function revalidatePayments() {
@@ -204,7 +204,7 @@ export async function createStaffPaymentRequest(formData: FormData): Promise<voi
       requestNote,
     });
     revalidatePayments();
-    redirect("/admin/accounting?payment_requested=reimbursement#payments");
+    redirect("/admin/accounting?tab=payments&payment_requested=reimbursement#payments");
   }
 
   if (event?.status !== "completed") accountingError("staff", "not_completed");
@@ -286,7 +286,7 @@ export async function createStaffPaymentRequest(formData: FormData): Promise<voi
     requestNote,
   });
   revalidatePayments();
-  redirect("/admin/accounting?payment_requested=commission#payments");
+  redirect("/admin/accounting?tab=payments&payment_requested=commission#payments");
 }
 
 export async function markStaffPaymentRequestPaid(formData: FormData): Promise<void> {
@@ -295,21 +295,21 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
   const paymentReference = value(formData, "payment_reference");
   const paidDate = value(formData, "paid_date");
   const adminNote = value(formData, "admin_note");
-  if (!requestId) redirect("/admin/accounting?payment_error=request#staff-payment-requests");
+  if (!requestId) redirect("/admin/accounting?tab=payments&payment_error=request#staff-payment-requests");
   if (paymentReference.length < 2 || paymentReference.length > 200) {
-    redirect("/admin/accounting?payment_error=reference#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=reference#staff-payment-requests");
   }
   if (!isValidDateString(paidDate)) {
-    redirect("/admin/accounting?payment_error=paid_date#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=paid_date#staff-payment-requests");
   }
   if (adminNote.length > 1000) {
-    redirect("/admin/accounting?payment_error=note#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=note#staff-payment-requests");
   }
 
   const request = await getStaffPaymentRequest(requestId);
-  if (!request) redirect("/admin/accounting?payment_error=request#staff-payment-requests");
+  if (!request) redirect("/admin/accounting?tab=payments&payment_error=request#staff-payment-requests");
   if (request.status !== "pending") {
-    redirect("/admin/accounting?payment_error=invalid#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=invalid#staff-payment-requests");
   }
 
   const admin = createAdminClient();
@@ -324,9 +324,9 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
     status: string;
     settlement_status: string | null;
   } | null;
-  if (!event) redirect("/admin/accounting?payment_error=event#staff-payment-requests");
+  if (!event) redirect("/admin/accounting?tab=payments&payment_error=event#staff-payment-requests");
   if (event?.status === "cancelled") {
-    redirect("/admin/accounting?payment_error=event_cancelled#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=event_cancelled#staff-payment-requests");
   }
 
   const now = new Date().toISOString();
@@ -343,13 +343,13 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
   if (request.request_type === "commission") {
     const [settlement] = await getEventSettlements({ eventIds: [request.event_id] });
     if (!settlement || !settlement.ready) {
-      redirect("/admin/accounting?payment_error=not_ready#staff-payment-requests");
+      redirect("/admin/accounting?tab=payments&payment_error=not_ready#staff-payment-requests");
     }
     if (settlement.storedStatus === "paid") {
-      redirect("/admin/accounting?payment_error=event_paid#staff-payment-requests");
+      redirect("/admin/accounting?tab=payments&payment_error=event_paid#staff-payment-requests");
     }
     if (settlement.staffShareCents !== request.amount_cents) {
-      redirect("/admin/accounting?payment_error=commission_changed#staff-payment-requests");
+      redirect("/admin/accounting?tab=payments&payment_error=commission_changed#staff-payment-requests");
     }
     const { data: updated, error } = await admin
       .from("staff_payment_requests")
@@ -359,7 +359,7 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
       .select("id");
     if (error || !updated || updated.length === 0) {
       console.error("Failed to mark commission request paid:", error?.message);
-      redirect("/admin/accounting?payment_error=save#staff-payment-requests");
+      redirect("/admin/accounting?tab=payments&payment_error=save#staff-payment-requests");
     }
     await admin
       .from("events")
@@ -369,12 +369,12 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
     await syncEventSettlementPaid(request.event_id);
     await notifyStaffStatus({ ...request, ...paymentUpdate }, event?.title ?? "Event", "paid");
     revalidatePayments();
-    redirect("/admin/accounting?payment_paid=1#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_paid=1#staff-payment-requests");
   }
 
   const expenseIds = Array.from(new Set(request.reimbursement_expense_ids ?? []));
   if (expenseIds.length === 0) {
-    redirect("/admin/accounting?payment_error=mismatch#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=mismatch#staff-payment-requests");
   }
   const { data: expenseData, error: expenseLoadError } = await admin
     .from("expenses")
@@ -382,7 +382,7 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
     .in("id", expenseIds);
   if (expenseLoadError) {
     console.error("Failed to validate reimbursement expenses:", expenseLoadError.message);
-    redirect("/admin/accounting?payment_error=save#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=save#staff-payment-requests");
   }
   const expenses = (expenseData ?? []) as {
     id: string;
@@ -403,7 +403,7 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
     ) &&
     expenses.reduce((sum, expense) => sum + expense.amount_cents, 0) === request.amount_cents;
   if (!validExpenses) {
-    redirect("/admin/accounting?payment_error=mismatch#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=mismatch#staff-payment-requests");
   }
 
   const { data: paidRows, error: paidError } = await admin
@@ -414,7 +414,7 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
     .select("id");
   if (paidError || !paidRows || paidRows.length === 0) {
     console.error("Failed to mark reimbursement request paid:", paidError?.message);
-    redirect("/admin/accounting?payment_error=save#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=save#staff-payment-requests");
   }
   const { data: reimbursedRows, error: reimbursedError } = await admin
     .from("expenses")
@@ -436,7 +436,7 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
         updated_at: new Date().toISOString(),
       })
       .eq("id", request.id);
-    redirect("/admin/accounting?payment_error=mismatch#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=mismatch#staff-payment-requests");
   }
   const [settlement] = await getEventSettlements({ eventIds: [request.event_id] });
   if (settlement?.ready && settlement.storedStatus === "pending") {
@@ -450,7 +450,7 @@ export async function markStaffPaymentRequestPaid(formData: FormData): Promise<v
   await notifyStaffStatus({ ...request, ...paymentUpdate }, event?.title ?? "Event", "paid");
   revalidatePayments();
   for (const expenseId of expenseIds) revalidatePath(`/admin/accounting/expenses/${expenseId}`);
-  redirect("/admin/accounting?payment_paid=1#staff-payment-requests");
+  redirect("/admin/accounting?tab=payments&payment_paid=1#staff-payment-requests");
 }
 
 export async function rejectStaffPaymentRequest(formData: FormData): Promise<void> {
@@ -458,17 +458,17 @@ export async function rejectStaffPaymentRequest(formData: FormData): Promise<voi
   const requestId = value(formData, "request_id");
   const rejectionReason = value(formData, "rejection_reason");
   const adminNote = value(formData, "admin_note");
-  if (!requestId) redirect("/admin/accounting?payment_error=request#staff-payment-requests");
+  if (!requestId) redirect("/admin/accounting?tab=payments&payment_error=request#staff-payment-requests");
   if (rejectionReason.length < 2 || rejectionReason.length > 1000) {
-    redirect("/admin/accounting?payment_error=rejection#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=rejection#staff-payment-requests");
   }
   if (adminNote.length > 1000) {
-    redirect("/admin/accounting?payment_error=note#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=note#staff-payment-requests");
   }
   const request = await getStaffPaymentRequest(requestId);
-  if (!request) redirect("/admin/accounting?payment_error=request#staff-payment-requests");
+  if (!request) redirect("/admin/accounting?tab=payments&payment_error=request#staff-payment-requests");
   if (request.status !== "pending") {
-    redirect("/admin/accounting?payment_error=invalid#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=invalid#staff-payment-requests");
   }
   const admin = createAdminClient();
   const { data: updated, error } = await admin
@@ -484,7 +484,7 @@ export async function rejectStaffPaymentRequest(formData: FormData): Promise<voi
     .select("id");
   if (error || !updated || updated.length === 0) {
     console.error("Failed to reject payment request:", error?.message);
-    redirect("/admin/accounting?payment_error=save#staff-payment-requests");
+    redirect("/admin/accounting?tab=payments&payment_error=save#staff-payment-requests");
   }
   const { data: eventData } = await admin
     .from("events")
@@ -498,5 +498,5 @@ export async function rejectStaffPaymentRequest(formData: FormData): Promise<voi
     "rejected",
   );
   revalidatePayments();
-  redirect("/admin/accounting?payment_rejected=1#staff-payment-requests");
+  redirect("/admin/accounting?tab=payments&payment_rejected=1#staff-payment-requests");
 }

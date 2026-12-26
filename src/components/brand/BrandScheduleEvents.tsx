@@ -9,7 +9,6 @@ import {
   X,
 } from "lucide-react";
 import BentoEventCard from "@/components/BentoEventCard";
-import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { requestEventParticipation, saveBrandScheduleFilters } from "@/actions/brand-portal";
 import { useI18n } from "@/components/I18nProvider";
 import { formatMonthKey } from "@/lib/format";
@@ -160,22 +159,24 @@ export default function BrandScheduleEvents({
           <span className="text-xs font-600 text-brand">{t("brandPortal.filtersSaved")}</span>
         </div>
       )}
-      <CollapsibleCard
-        title="Filters"
-        description="Filter events by type, month, region and country."
-        icon={SlidersHorizontal}
-        defaultOpen={hasFilters || hasSavedFilters}
-        openLabel="Show filters"
-        closeLabel="Hide filters"
-        badge={
-          hasFilters ? (
-            <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white group-open:bg-white/20">
-              {[category !== "all", month !== "all", region !== "all", country !== "all"].filter(Boolean).length}
-            </span>
-          ) : undefined
-        }
-      >
-        <div id="brand-schedule-filters">
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ice text-brand">
+            <SlidersHorizontal size={20} />
+          </span>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-xl font-800 uppercase text-navy">Filters</h2>
+              {hasFilters && (
+                <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-700 text-white">
+                  {[category !== "all", month !== "all", region !== "all", country !== "all"].filter(Boolean).length}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-muted">Filter events by type, month, region and country.</p>
+          </div>
+        </div>
+        <div id="brand-schedule-filters" className="mt-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div
               className="flex flex-wrap items-center gap-2"
@@ -302,7 +303,7 @@ export default function BrandScheduleEvents({
             </div>
           </div>
         </div>
-      </CollapsibleCard>
+      </section>
 
       {hasSavedFilters && (
         <div className="mt-4 flex flex-wrap items-center gap-2">

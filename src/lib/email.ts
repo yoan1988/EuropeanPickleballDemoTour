@@ -379,7 +379,7 @@ export async function sendAdminStaffPaymentRequest({
     ["Invoice number", invoiceNumber],
     ["Invoice date", invoiceDate],
     ["Staff note", requestNote],
-  ])}${button("Open staff payment requests", `${SITE_URL}/admin/accounting#staff-payment-requests`)}`;
+  ])}${button("Open staff payment requests", `${SITE_URL}/admin/accounting?tab=payments#staff-payment-requests`)}`;
   return sendMail({
     to: recipient,
     replyTo: staffEmail,
@@ -423,11 +423,93 @@ export async function sendStaffPaymentRequestStatus({
     ["Payment date", paidDate],
     ["Payment reference", paymentReference],
     ["Reason", rejectionReason],
-  ])}${button("Open accounting", `${SITE_URL}/admin/accounting#payments`)}`;
+  ])}${button("Open accounting", `${SITE_URL}/admin/accounting?tab=payments#payments`)}`;
   return sendMail({
     to,
     subject: `${status === "paid" ? "Payment request paid" : "Payment request rejected"} — ${eventTitle}`,
     html: layout({ title: status === "paid" ? "Payment request paid" : "Payment request rejected", content }),
+  });
+}
+
+export async function sendAdminEventProposal({
+  recipient,
+  staffEmail,
+  title,
+  category,
+  city,
+  country,
+  startDate,
+  endDate,
+  budgetCents,
+  venue,
+  estimatedPlayers,
+}: {
+  recipient: string;
+  staffEmail: string;
+  title: string;
+  category: string;
+  city: string;
+  country: string;
+  startDate: string;
+  endDate?: string | null;
+  budgetCents: number;
+  venue?: string | null;
+  estimatedPlayers?: number | null;
+}): Promise<MailResult> {
+  const content = `${rows([
+    ["Proposed by", staffEmail],
+    ["Event", title],
+    ["Category", category],
+    ["Location", `${city}, ${country}`],
+    ["Venue", venue],
+    ["Dates", endDate ? `${startDate} to ${endDate}` : startDate],
+    ["Estimated players", estimatedPlayers ? String(estimatedPlayers) : null],
+    ["Approved direct budget", euros(budgetCents)],
+  ])}${button("Review event proposals", `${SITE_URL}/admin/event-proposals`)}`;
+  return sendMail({
+    to: recipient,
+    replyTo: staffEmail,
+    subject: `New event proposal — ${title}`,
+    html: layout({ title: "New staff event proposal", content }),
+  });
+}
+
+export async function sendStaffEventProposalStatus({
+  to,
+  staffEmail,
+  title,
+  status,
+  adminNote,
+  eventId,
+}: {
+  to: string;
+  staffEmail: string;
+  title: string;
+  status: "approved" | "rejected";
+  adminNote?: string | null;
+  eventId?: string | null;
+}): Promise<MailResult> {
+  const content = `${p(
+    status === "approved"
+      ? "Your event proposal has been approved and published to the tour schedule."
+      : "Your event proposal was not approved. Review the admin note below.",
+  )}${rows([
+    ["Staff", staffEmail],
+    ["Event", title],
+    ["Status", status === "approved" ? "Approved" : "Rejected"],
+    ["Admin note", adminNote],
+  ])}${
+    status === "approved" && eventId
+      ? button("Open event in admin", `${SITE_URL}/admin/events/${eventId}`)
+      : button("Open event proposals", `${SITE_URL}/admin/events/propose`)
+  }`;
+  return sendMail({
+    to,
+    subject: `${status === "approved" ? "Event proposal approved" : "Event proposal rejected"} — ${title}`,
+    html: layout({
+      title: status === "approved" ? "Event proposal approved" : "Event proposal rejected",
+      content,
+    }),
   });
 }
 

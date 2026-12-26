@@ -7,6 +7,7 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
+  CalendarPlus,
   ClipboardCheck,
   Contact,
   ExternalLink,
@@ -52,6 +53,7 @@ const adminGroups: NavGroup[] = [
     label: "Operations",
     items: [
       { href: "/admin/events", label: "Events", icon: CalendarDays },
+      { href: "/admin/event-proposals", label: "Event proposals", icon: CalendarPlus },
       { href: "/admin/invoices", label: "Billing & invoices", icon: Receipt },
       { href: "/admin/accounting", label: "Accounting", icon: Calculator },
     ],
@@ -84,6 +86,7 @@ const staffGroups: NavGroup[] = [
   {
     label: "Workspace",
     items: [
+      { href: "/admin/events/propose", label: "Propose event", icon: CalendarPlus },
       { href: "/admin/enquiries", label: "Website enquiries", icon: Inbox },
       { href: "/admin/emails", label: "Mailbox", icon: Mail },
       { href: "/admin/pipeline", label: "Follow-up pipeline", icon: ListTodo },

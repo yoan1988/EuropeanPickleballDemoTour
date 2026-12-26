@@ -27,7 +27,7 @@ export default function StaffGuideContent() {
           You develop the Pickleball Demo Tour in your territory, organize events and earn 50% of the remaining event revenue after approved direct expenses.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          This guide explains your responsibilities, which expenses are covered and exactly how your payout is calculated.
+          This guide explains your responsibilities, which expenses are covered and exactly how your payout is calculated. Use <strong className="text-navy">Propose event</strong> in your workspace to submit a complete new event proposal for admin approval.
         </p>
       </section>
 

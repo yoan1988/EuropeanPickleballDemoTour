@@ -4,14 +4,13 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Download,
-  FileText,
   Receipt,
   SlidersHorizontal,
 } from "lucide-react";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
+import InvoiceActionsDropdown from "@/components/admin/InvoiceActionsDropdown";
 import InvoicePaidCheckbox from "@/components/admin/InvoicePaidCheckbox";
 import AdminFilters, { type AdminFilterField } from "@/components/admin/AdminFilters";
-import { generateInvoiceDocument, sendInvoiceDocument } from "@/actions/admin-invoicing";
 import { getInvoiceSettings, missingInvoiceSettings } from "@/lib/invoice-settings";
 import AdminAlert from "@/components/admin/AdminAlert";
 import { generateRefundDocument, markRefundRefunded } from "@/actions/refunds";
@@ -261,8 +260,7 @@ export default async function AdminInvoicesPage({
         description="Search and filter invoices or event selections."
         icon={SlidersHorizontal}
         defaultOpen={Boolean(q || currentStatus !== "all")}
-        openLabel="Show filters"
-        closeLabel="Hide filters"
+        hideToggleLabel
         badge={
           q || currentStatus !== "all" ? (
             <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white group-open:bg-white/20">
@@ -392,56 +390,27 @@ export default async function AdminInvoicesPage({
                   </div>
 
                   {invoice.status !== "cancelled" && (
-                  <div className="mt-5 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
-                    <div>
-                      <div className="flex flex-wrap gap-2">
-                        {pdfLinks[index]?.quote && (
-                          <a href={pdfLinks[index].quote as string} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                            <Download size={15} /> Download quote PDF
-                          </a>
-                        )}
-                        {pdfLinks[index]?.invoice && (
-                          <a href={pdfLinks[index].invoice as string} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                            <Download size={15} /> Download invoice PDF
-                          </a>
-                        )}
-                        {!pdfLinks[index]?.quote && !pdfLinks[index]?.invoice && (
-                          <p className="flex items-center gap-2 text-sm text-muted">
-                            <FileText size={16} /> No PDF generated yet.
-                          </p>
-                        )}
-                      </div>
+                  <div className="mt-5 flex flex-wrap items-start justify-between gap-4 border-t border-line pt-4">
+                    <div className="min-w-0">
+                      <InvoiceActionsDropdown
+                        invoiceId={invoice.id}
+                        quoteUrl={pdfLinks[index]?.quote}
+                        invoiceUrl={pdfLinks[index]?.invoice}
+                      />
                       {invoice.document_error && (
                         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{invoice.document_error}</p>
                       )}
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <form action={generateInvoiceDocument}>
-                          <input type="hidden" name="invoice_id" value={invoice.id} />
-                          <button type="submit" className="btn btn-secondary btn-sm">
-                            {invoice.status === "paid" ? "Generate / regenerate invoice PDF" : "Generate / regenerate quote PDF"}
-                          </button>
-                        </form>
-                        <form action={sendInvoiceDocument}>
-                          <input type="hidden" name="invoice_id" value={invoice.id} />
-                          <button type="submit" className="btn btn-primary btn-sm">
-                            {invoice.status === "paid" ? "Send invoice to brand" : "Send quote to brand"}
-                          </button>
-                        </form>
-                      </div>
-                      <p className="mt-2 text-xs text-muted">
-                        PDFs use Settings → Invoicing legal/bank details and the brand billing details. Quotes and invoices are stored in the private invoices bucket.
-                      </p>
                     </div>
-                    <div className="flex flex-col items-start justify-center gap-2 rounded-xl bg-ice p-4 lg:items-end">
+                    <div className="flex flex-col items-start gap-1 lg:items-end">
                       <InvoicePaidCheckbox
                         invoiceId={invoice.id}
                         paid={invoice.status === "paid"}
                       />
-                      <p className="text-xs text-muted">
-                        {invoice.status === "paid"
-                          ? "Payment confirmed. The document is now a final invoice."
-                          : "Tick once payment is confirmed. This converts the quote into an invoice and generates the final invoice PDF."}
-                      </p>
+                      {invoice.status !== "paid" && (
+                        <p className="max-w-xs text-xs text-muted">
+                          Tick once payment is confirmed. This converts the quote into an invoice and generates the final invoice PDF.
+                        </p>
+                      )}
                     </div>
                   </div>
                   )}

@@ -87,6 +87,9 @@ export default async function AdminAccountingPage({
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
   const isAdmin = context.role === "admin";
+  const rawTab = pick("tab");
+  const tab: "expenses" | "settlements" | "payments" =
+    rawTab === "settlements" || rawTab === "payments" ? rawTab : "expenses";
   const guideHref = isAdmin ? "/admin/staff?guide=open#staff-guide" : "/admin/how-it-works";
   const [expenses, eventsForForm, settlements, regions, paymentRequests, invoiceSettings] = await Promise.all([
     getScopedExpenses(context),
@@ -122,6 +125,9 @@ export default async function AdminAccountingPage({
   const visibleSettlements = filterEvent
     ? settlements.filter((item) => item.event.id === filterEvent)
     : settlements;
+  const visibleEventPaymentRows = filterEvent
+    ? eventPaymentRows.filter(({ event }) => event.id === filterEvent)
+    : eventPaymentRows;
   const exportQuery = expenseFiltersToQuery(filters);
   const exportHref = `/admin/accounting/export${exportQuery ? `?${exportQuery}` : ""}`;
 
@@ -198,16 +204,51 @@ export default async function AdminAccountingPage({
       )}
       {pick("error") && <AdminAlert tone="error">{pick("error")}</AdminAlert>}
 
-      <PayoutRulesPanel guideHref={guideHref} />
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["expenses", "Expenses", expenses.length],
+            ["settlements", "Settlements", settlements.length],
+            ["payments", "Payments", paymentRequests.length],
+          ] as const
+        ).map(([value, label, count]) => (
+          <Link
+            key={value}
+            href={`/admin/accounting?tab=${value}`}
+            className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] ${
+              tab === value ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"
+            }`}
+          >
+            {label} ({count})
+          </Link>
+        ))}
+      </div>
 
+      {tab === "settlements" && <PayoutRulesPanel guideHref={guideHref} />}
+
+      {tab === "settlements" && (
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-800 uppercase text-navy">Event settlement</h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 max-w-3xl text-sm text-muted">
               Paid brand fees − approved deductible direct expenses = net event pool. Remaining pool is split 50/50 between company and event manager. Staff payouts are requested after the event is completed and finalized automatically when all due requests are paid.
             </p>
           </div>
+          <form method="get" className="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="tab" value="settlements" />
+            <div>
+              <label className="admin-label" htmlFor="settlement-filter-event">Event</label>
+              <select id="settlement-filter-event" name="event" defaultValue={filterEvent} className="admin-input h-9">
+                <option value="">All events</option>
+                {settlements.map((item) => (
+                  <option key={item.event.id} value={item.event.id}>{item.event.title}</option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" className="btn btn-secondary btn-sm">Filter</button>
+            {filterEvent && <Link href="/admin/accounting?tab=settlements" className="btn btn-secondary btn-sm">Reset</Link>}
+          </form>
         </div>
         {visibleSettlements.length === 0 ? (
           <p className="mt-4 rounded-xl bg-ice px-4 py-4 text-sm text-muted">
@@ -309,16 +350,19 @@ export default async function AdminAccountingPage({
           </div>
         )}
       </section>
+      )}
 
-      <StaffPaymentsPanel
-        role={isAdmin ? "admin" : "staff"}
-        staffId={context.staff?.id}
-        settlements={settlements}
-        requests={paymentRequests}
-        invoiceSettings={invoiceSettings}
-      />
+      {tab === "payments" && (
+        <StaffPaymentsPanel
+          role={isAdmin ? "admin" : "staff"}
+          staffId={context.staff?.id}
+          settlements={settlements}
+          requests={paymentRequests}
+          invoiceSettings={invoiceSettings}
+        />
+      )}
 
-      {eventPaymentRows.length > 0 && (
+      {tab === "settlements" && visibleEventPaymentRows.length > 0 && (
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <h2 className="font-display text-xl font-800 uppercase text-navy">Brand payments for {isAdmin ? "events" : "your events"}</h2>
           <p className="mt-1 text-sm text-muted">Only Paid brand invoices count in event revenue. Open invoices are shown for follow-up but are not included in payout.</p>
@@ -328,7 +372,7 @@ export default async function AdminAccountingPage({
                 <tr><th className="py-2 pr-3">Event</th><th className="py-2 pr-3">Brand</th><th className="py-2 pr-3">Payment</th><th className="py-2">Invoice / quote</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {eventPaymentRows.map(({ event, payment }) => (
+                {visibleEventPaymentRows.map(({ event, payment }) => (
                   <tr key={`${event.id}-${payment.brandId}`}>
                     <td className="py-2.5 pr-3 text-xs font-600 text-navy">{event.title}</td>
                     <td className="py-2.5 pr-3 text-navy">{payment.brandName}</td>
@@ -344,6 +388,8 @@ export default async function AdminAccountingPage({
         </section>
       )}
 
+      {tab === "expenses" && (
+      <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
           <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Total recorded expenses</p>
@@ -440,7 +486,7 @@ export default async function AdminAccountingPage({
               <input id="acc-filter-month" name="month" type="month" defaultValue={filterMonth} className="admin-input h-9" />
             </div>
             <button type="submit" className="btn btn-secondary btn-sm">Filter</button>
-            {hasActiveFilters && <Link href="/admin/accounting" className="btn btn-secondary btn-sm">Reset</Link>}
+            {hasActiveFilters && <Link href="/admin/accounting?tab=expenses" className="btn btn-secondary btn-sm">Reset</Link>}
           </form>
         </div>
 
@@ -502,6 +548,8 @@ export default async function AdminAccountingPage({
           </div>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 }

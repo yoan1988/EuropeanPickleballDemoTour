@@ -92,15 +92,21 @@ export default async function AdminOverviewPage() {
       tone: "red",
     },
     {
+      label: "Event proposals to review",
+      value: alerts.eventProposals,
+      href: "/admin/event-proposals",
+      tone: "amber",
+    },
+    {
       label: "Expenses to review",
       value: alerts.expensesToReview,
-      href: "/admin/accounting?status=pending_review",
+      href: "/admin/accounting?tab=expenses&status=pending_review",
       tone: "amber",
     },
     {
       label: "Staff payment requests to pay",
       value: alerts.staffPaymentRequests,
-      href: "/admin/accounting#staff-payment-requests",
+      href: "/admin/accounting?tab=payments#staff-payment-requests",
       tone: "amber",
     },
     {

@@ -72,7 +72,7 @@ export async function markEventFinanciallyCleared(formData: FormData): Promise<v
   const [settlement] = await getEventSettlements({ eventIds: [eventId] });
   if (!settlement) redirect("/admin/events");
   const back = returnTo === "accounting"
-    ? `/admin/accounting?event=${eventId}`
+    ? `/admin/accounting?tab=settlements&event=${eventId}`
     : `/admin/events/${eventId}`;
   if (!settlement.clearanceReady) {
     redirect(`${back}${back.includes("?") ? "&" : "?"}settlement_error=not_clearable`);
@@ -89,7 +89,7 @@ export async function markEventFinanciallyCleared(formData: FormData): Promise<v
   revalidateRefundFlow(eventId);
   redirect(
     returnTo === "accounting"
-      ? `/admin/accounting?event=${eventId}&cleared=1`
+      ? `/admin/accounting?tab=settlements&event=${eventId}&cleared=1`
       : `/admin/events/${eventId}?cleared=1`,
   );
 }

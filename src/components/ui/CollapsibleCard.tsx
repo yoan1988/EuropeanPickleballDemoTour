@@ -8,6 +8,7 @@ export default function CollapsibleCard({
   defaultOpen = false,
   openLabel = "Open",
   closeLabel = "Close",
+  hideToggleLabel = false,
   badge,
   compact = false,
   children,
@@ -18,6 +19,7 @@ export default function CollapsibleCard({
   defaultOpen?: boolean;
   openLabel?: string;
   closeLabel?: string;
+  hideToggleLabel?: boolean;
   badge?: ReactNode;
   compact?: boolean;
   children: ReactNode;
@@ -58,10 +60,12 @@ export default function CollapsibleCard({
                   {description}
                 </span>
               )}
-              <span className="mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand group-open:text-white">
-                <span className="group-open:hidden">{openLabel}</span>
-                <span className="hidden group-open:inline">{closeLabel}</span>
-              </span>
+              {!hideToggleLabel && (
+                <span className="mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand group-open:text-white">
+                  <span className="group-open:hidden">{openLabel}</span>
+                  <span className="hidden group-open:inline">{closeLabel}</span>
+                </span>
+              )}
             </span>
           </span>
           <span

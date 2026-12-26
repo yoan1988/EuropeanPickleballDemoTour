@@ -20,6 +20,7 @@ import { eventNeedsSetup } from "@/lib/alerts";
 import { getRegions } from "@/lib/regions";
 import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
+import { getPendingEventProposalCount } from "@/lib/event-proposals";
 
 export const dynamic = "force-dynamic";
 
@@ -35,11 +36,12 @@ export default async function AdminEventsPage({
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const [allEvents, regions, payments, shippingLocations] = await Promise.all([
+  const [allEvents, regions, payments, shippingLocations, pendingProposals] = await Promise.all([
     getAdminEvents(),
     getRegions(),
     getEventBrandPayments(),
     getShippingLocations(true),
+    getPendingEventProposalCount(),
   ]);
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
   const months = Array.from(
@@ -94,11 +96,23 @@ export default async function AdminEventsPage({
             immediately.
           </p>
         </div>
-        <Link href="/admin/events/new" className="btn btn-primary btn-sm">
-          <Plus size={16} />
-          Add event
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/event-proposals" className="btn btn-secondary btn-sm">
+            Event proposals{pendingProposals > 0 ? ` (${pendingProposals})` : ""}
+          </Link>
+          <Link href="/admin/events/new" className="btn btn-primary btn-sm">
+            <Plus size={16} />
+            Add event
+          </Link>
+        </div>
       </div>
+
+      {pendingProposals > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 needs-action">
+          <span><strong>{pendingProposals}</strong> staff event proposal(s) waiting for admin review.</span>
+          <Link href="/admin/event-proposals" className="btn btn-primary btn-sm">Review proposals</Link>
+        </div>
+      )}
 
       {params.saved && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

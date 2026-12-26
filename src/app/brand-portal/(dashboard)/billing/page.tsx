@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Download, FileText } from "lucide-react";
+import { AlertTriangle, Download, FileText } from "lucide-react";
 import { requestEventInvoices } from "@/actions/invoices";
 import { requireBrand } from "@/lib/brand-auth";
 import { getBrandInvoices, getBrandSchedule } from "@/lib/brand-portal";
@@ -102,6 +102,26 @@ export default async function BrandPortalBillingPage({
         </div>
       )}
 
+      {eventsWithoutInvoice.length > 0 && (
+        <div className="needs-action flex flex-wrap items-start justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-700" />
+            <div>
+              <p className="font-700">
+                Action required: {eventsWithoutInvoice.length} selected event(s) need an invoice request.
+              </p>
+              <p className="mt-1">
+                Request your invoice below so the tour team can issue the quote and invoice for{" "}
+                {formatEuros(pendingTotalCents)}.
+              </p>
+            </div>
+          </div>
+          <a href="#selected-events" className="btn btn-primary btn-sm shrink-0">
+            Request invoice
+          </a>
+        </div>
+      )}
+
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-2xl font-800 uppercase text-navy">
           Billing &amp; invoices
@@ -110,7 +130,7 @@ export default async function BrandPortalBillingPage({
           Each selected event is invoiced at the participation price set for its region and event category.
         </p>
 
-        <div className={`mt-5 rounded-xl border border-line p-4 ${eventsWithoutInvoice.length > 0 ? "needs-action" : ""}`}>
+        <div id="selected-events" className={`mt-5 scroll-mt-24 rounded-xl border border-line p-4 ${eventsWithoutInvoice.length > 0 ? "needs-action" : ""}`}>
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-display text-lg font-800 uppercase text-navy">
               Selected events
@@ -201,14 +221,18 @@ export default async function BrandPortalBillingPage({
           )}
         </div>
 
-        {refunds.length > 0 && (
-          <div className="mt-6">
-            <h3 className="font-display text-xl font-800 uppercase text-navy">
-              Refunds
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              Refund documents for cancelled events. Refunds are processed manually by the tour team.
+        <div className="mt-6">
+          <h3 className="font-display text-xl font-800 uppercase text-navy">
+            Refunds
+          </h3>
+          <p className="mt-1 text-sm text-muted">
+            Refund documents for cancelled events. Refunds are processed manually by the tour team.
+          </p>
+          {refunds.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+              No refunds. Refund documents appear here if an event with paid participation fees is cancelled.
             </p>
+          ) : (
             <div className="mt-3 space-y-2">
               {refunds.map((refund, index) => (
                 <article
@@ -248,8 +272,8 @@ export default async function BrandPortalBillingPage({
                 </article>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </div>
   );
