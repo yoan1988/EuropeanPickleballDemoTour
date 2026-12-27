@@ -10,6 +10,7 @@ import {
 } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -19,14 +20,24 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const { t } = await getI18n(locale);
-  return buildPageMetadata({
+  const [{ t }, { count }] = await Promise.all([
+    getI18n(locale),
+    createAdminClient()
+      .from("brands")
+      .select("id", { count: "exact", head: true })
+      .eq("visible", true),
+  ]);
+  const meta = await buildPageMetadata({
     locale,
     path: "/brands/directory",
     title: t("meta.brands.title"),
     description: t("meta.brands.description"),
     siteName: t("site.name"),
   });
+  if (!count) {
+    return { ...meta, robots: { index: false, follow: true } };
+  }
+  return meta;
 }
 
 export default async function BrandsPage({

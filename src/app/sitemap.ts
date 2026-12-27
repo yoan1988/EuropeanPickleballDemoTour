@@ -35,15 +35,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     admin
       .from("brands")
       .select("slug, updated_at")
-      .eq("visible", true)
-      .not("slug", "is", null),
+      .eq("visible", true),
   ]);
   const brands = ((brandsResult.data ?? []) as { slug: string; updated_at?: string }[]);
   const staticPaths = [
     { path: "", changeFrequency: "weekly" as const, priority: 1 },
     { path: "/brands", changeFrequency: "weekly" as const, priority: 0.8 },
     { path: "/clubs", changeFrequency: "monthly" as const, priority: 0.7 },
-    { path: "/brands/directory", changeFrequency: "weekly" as const, priority: 0.6 },
+    ...(brands.length > 0
+      ? [{ path: "/brands/directory", changeFrequency: "weekly" as const, priority: 0.6 }]
+      : []),
     { path: "/career", changeFrequency: "weekly" as const, priority: 0.7 },
     { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3 },
     { path: "/cookies", changeFrequency: "yearly" as const, priority: 0.3 },

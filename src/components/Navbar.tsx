@@ -26,7 +26,11 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   const homePath = `/${locale}`;
   const isHome = pathname === homePath || pathname === `${homePath}/`;
   const hrefFor = (href: string) =>
-    href.startsWith("/") ? localePath(locale, href) : isHome ? href : `${homePath}/${href}`;
+    href.startsWith("/")
+      ? localePath(locale, href)
+      : isHome
+        ? href
+        : `${homePath}${href.startsWith("#") ? href : `/${href}`}`;
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     t("common.whatsAppGreeting"),
