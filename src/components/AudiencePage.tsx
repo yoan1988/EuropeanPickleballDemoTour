@@ -154,15 +154,13 @@ export default function AudiencePage({
             </div>
             <div className="flex justify-center lg:col-span-6">
               <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
-                <div className="absolute inset-[2.5%]">
-                  <Image
-                    src={image}
-                    alt={imageAlt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
-                    className="object-cover object-center"
-                  />
-                </div>
+                <Image
+                  src={image}
+                  alt={imageAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
+                  className="object-cover object-center"
+                />
               </div>
             </div>
             </div>
