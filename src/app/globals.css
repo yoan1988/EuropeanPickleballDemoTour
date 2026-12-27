@@ -404,19 +404,20 @@
   0%,
   100% {
     border-color: #f7d34b;
-    border-width: 2px;
+    box-shadow: 0 0 0 0 #f7d34b;
   }
   50% {
     border-color: #f7d34b;
-    border-width: 4px;
+    box-shadow: 0 0 0 12px #f7d34b;
   }
 }
 
 .step-pulse {
   border-color: #f7d34b !important;
   border-width: 2px !important;
-  box-shadow: none !important;
+  box-shadow: 0 0 0 0 #f7d34b !important;
   animation: stepPulse 1.8s ease-in-out infinite;
+  will-change: box-shadow;
 }
 
 @media (prefers-reduced-motion: reduce) {

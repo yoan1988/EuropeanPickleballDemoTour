@@ -14,7 +14,8 @@ export interface Step {
 export default function StepsSlider({ steps }: { steps: Step[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const [pulse, setPulse] = useState<number[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -23,28 +24,24 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
 
     const update = () => {
       frame = 0;
-      const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      if (!isMobile) {
-        setPulse((prev) => (prev.length ? [] : prev));
-        return;
-      }
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      setIsMobile(mobile);
+      if (!mobile) return;
       const containerRect = container.getBoundingClientRect();
-      const rightSideStart = containerRect.left + containerRect.width * 0.35;
-      const next: number[] = [];
+      const center = containerRect.left + containerRect.width / 2;
+      let bestIndex = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
       cardRefs.current.forEach((el, index) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        const visible =
-          rect.right > containerRect.left + 8 &&
-          rect.left < containerRect.right - 8;
-        const onRightSide = rect.left > rightSideStart;
-        if (visible && onRightSide) next.push(index);
+        const cardCenter = rect.left + rect.width / 2;
+        const distance = Math.abs(cardCenter - center);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIndex = index;
+        }
       });
-      setPulse((prev) =>
-        prev.length === next.length && prev.every((value, i) => value === next[i])
-          ? prev
-          : next,
-      );
+      setActiveIndex(bestIndex);
     };
 
     const onScroll = () => {
@@ -62,6 +59,7 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
   }, []);
 
   return (
+    <div className="relative">
     <div
       ref={scrollRef}
       className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-3 no-scrollbar sm:mx-0 sm:px-0 md:mt-10 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0 md:pt-0 lg:grid-cols-4"
@@ -73,7 +71,7 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
             cardRefs.current[index] = el;
           }}
           className={`w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40 sm:w-[62%] md:w-auto md:shrink ${
-            pulse.includes(index) ? "step-pulse" : ""
+            isMobile && activeIndex === index ? "step-pulse relative z-10" : ""
           }`}
         >
           <div className="relative aspect-[4/3] overflow-hidden bg-ice">
@@ -98,6 +96,17 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
           </div>
         </article>
       ))}
+    </div>
+    <div className="mt-4 flex items-center justify-center gap-1.5 md:hidden" aria-hidden="true">
+      {steps.map((step, index) => (
+        <span
+          key={step.number}
+          className={`h-1.5 rounded-full transition-all duration-300 ${
+            activeIndex === index ? "w-5 bg-brand" : "w-1.5 bg-line"
+          }`}
+        />
+      ))}
+    </div>
     </div>
   );
 }

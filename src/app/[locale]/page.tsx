@@ -260,7 +260,7 @@ export default async function HomePage({
                     fill
                     priority
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
-                    className="origin-right scale-[1.05] object-cover md:scale-100"
+                    className="object-cover"
                   />
                 </div>
               </div>
@@ -284,14 +284,6 @@ export default async function HomePage({
             </div>
 
             <StepsSlider steps={steps} />
-            <div className="mt-5 flex items-center justify-center gap-1.5 md:hidden" aria-hidden="true">
-              {[0, 1, 2, 3].map((index) => (
-                <span
-                  key={index}
-                  className={`h-1.5 rounded-full ${index === 0 ? "w-5 bg-brand" : "w-1.5 bg-line"}`}
-                />
-              ))}
-            </div>
           </div>
         </section>
 

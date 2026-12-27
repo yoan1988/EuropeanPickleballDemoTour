@@ -108,7 +108,7 @@ export default function ScheduleSection({
           onClick={() => setFiltersOpen((value) => !value)}
           aria-expanded={filtersOpen}
           aria-controls="schedule-filters"
-          className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:border-brand/40"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:border-brand/40 md:w-auto"
         >
           {t("schedule.filters")}
           <span
