@@ -14,6 +14,8 @@ export default function AudiencePage({
   eyebrow,
   title,
   text,
+  heroImage,
+  heroImageAlt,
   panelTitle1,
   panelTitle2,
   panelText,
@@ -36,6 +38,8 @@ export default function AudiencePage({
   eyebrow: string;
   title: string;
   text: string;
+  heroImage: string;
+  heroImageAlt: string;
   panelTitle1?: string;
   panelTitle2?: string;
   panelText?: string;
@@ -82,20 +86,41 @@ export default function AudiencePage({
       />
       <Navbar settings={settings} />
       <main className="bg-white">
-        <section className="container-page section pt-28 md:pt-[7.5rem]">
-          <div className="grid items-end gap-8 border-b border-line pb-14 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <span className="eyebrow">{eyebrow}</span>
-              <h1 className="display-section mt-4 max-w-4xl text-4xl text-navy sm:text-5xl lg:text-6xl">
-                {title}
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">{text}</p>
+        <section className="bg-white">
+          <div className="container-page flex min-h-[680px] items-center pb-[clamp(3.5rem,6vw,5.5rem)] pt-28 md:min-h-[760px] md:pt-[7.5rem]">
+            <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="min-w-0 lg:col-span-6">
+                <span className="eyebrow">{eyebrow}</span>
+                <h1 className="display-hero mt-4 text-[clamp(2.2rem,5.8vw,5.38rem)] text-navy">
+                  {title}
+                </h1>
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">{text}</p>
+              </div>
+              <div className="flex justify-center lg:col-span-6">
+                <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
+                  <Image
+                    src={heroImage}
+                    alt={heroImageAlt}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="grid items-center gap-8 pt-[clamp(3.5rem,6vw,5.5rem)] lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl bg-white p-0">
+        <div className="container-page" aria-hidden="true">
+          <div className="border-t border-line" />
+        </div>
+
+        <section className="section bg-white">
+          <div className="container-page">
+            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl bg-white p-0">
                 {panelTitle1 && (
                   <h2 className="display-section text-3xl text-navy sm:text-4xl">
                     {panelTitle1}
@@ -131,6 +156,7 @@ export default function AudiencePage({
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ice">
                 <Image src={image} alt={imageAlt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               </div>
+            </div>
             </div>
           </div>
         </section>

@@ -37,12 +37,14 @@ export default async function BrandsPage({
       eyebrow={t("home.brandsSection.eyebrow")}
       title={t("home.brandsSection.title")}
       text={t("home.brandsSection.text")}
+      heroImage="/images/pickleball-demo-tour-paddle-handover.png"
+      heroImageAlt={t("brands.heroAlt")}
       panelTitle1={t("home.brandsSection.cardTitle1")}
       panelTitle2={t("home.brandsSection.cardTitle2")}
       panelText={t("home.brandsSection.cardText")}
       features={[1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`))}
-      image="/images/pickleball-paddles-brand-demo-kit.webp"
-      imageAlt={t("brands.pageImageAlt")}
+      image="/images/pickleball-players-unboxing-paddles.png"
+      imageAlt={t("brands.panelImageAlt")}
       cta={t("home.brandsSection.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}

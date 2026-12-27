@@ -37,12 +37,14 @@ export default async function ClubsPage({
       eyebrow={t("clubs.eyebrow")}
       title={t("clubs.title")}
       text={t("clubs.text")}
+      heroImage="/images/pickleball-court-facility.png"
+      heroImageAlt={t("clubs.heroAlt")}
       panelTitle1={t("clubs.panelTitle1")}
       panelTitle2={t("clubs.panelTitle2")}
       panelText={t("clubs.panelText")}
       features={[1, 2, 3, 4].map((index) => t(`clubs.item${index}`))}
-      image="/images/pickleball-aerial-match-blue-court.png"
-      imageAlt={t("clubs.pageImageAlt")}
+      image="/images/pickleball-winning-smile-court.png"
+      imageAlt={t("home.step.3.alt")}
       cta={t("clubs.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}

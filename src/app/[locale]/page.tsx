@@ -265,12 +265,12 @@ export default async function HomePage({
                   />
                 </div>
                 <div className="lg:col-span-7">
-                  <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+                  <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
                     <Image
                       src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.png"
                       alt={t("home.brands.tourImageAlt")}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      sizes="(max-width: 768px) 100vw, 260px"
                       className="object-contain"
                     />
                   </div>
