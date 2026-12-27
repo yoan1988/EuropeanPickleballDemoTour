@@ -55,49 +55,6 @@ export default async function HomePage({
     question: t(`faq.q${index}`),
     answer: t(`faq.a${index}`),
   }));
-  const destinations = [
-    {
-      title: t("home.destination.ppa"),
-      logo: "/images/ppa-tour-logo.webp",
-      zoomClass: "scale-[1.1025]",
-    },
-    {
-      title: t("home.destination.app"),
-      logo: "/images/app-tour-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-    {
-      title: t("home.destination.epf"),
-      logo: "/images/european-pickleball-federation-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-    {
-      title: t("home.destination.mlp"),
-      logo: "/images/major-league-pickleball-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-    {
-      title: t("home.destination.england"),
-      logo: "/images/pickleball-england-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-    {
-      title: t("home.destination.usa"),
-      logo: "/images/usa-pickleball-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-    {
-      title: t("home.destination.cnpl"),
-      logo: "/images/cnpl-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-    {
-      title: t("home.destination.npl"),
-      logo: "/images/npl-australia-logo.webp",
-      zoomClass: "scale-[1.155]",
-    },
-  ];
-
   return (
     <>
       <a
@@ -298,50 +255,28 @@ export default async function HomePage({
 
             {/* Tournament references */}
             <div className="mt-20 border-t border-line pt-16">
-              <div className="max-w-2xl">
-                <span className="eyebrow">{t("home.brands.tourEyebrow")}</span>
-                <h3 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                  {t("home.brands.tourTitle")}
-                </h3>
-              </div>
-              <div className="marquee-wrap marquee-fade mt-16 overflow-hidden">
-                <div className="animate-marquee flex w-max items-start">
-                  {[0, 1].map((copy) => (
-                    <div
-                      key={copy}
-                      className="flex items-start gap-10 pr-10 sm:gap-16 sm:pr-16"
-                      aria-hidden={copy === 1 ? "true" : undefined}
-                    >
-                      {destinations.map((item) => (
-                        <div
-                          key={item.title}
-                          className="flex w-[150px] shrink-0 flex-col items-center gap-3 sm:w-[180px]"
-                        >
-                          <div
-                            className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-soft sm:h-24 sm:w-24"
-                          >
-                            <Image
-                              src={item.logo}
-                              alt={t("common.brandLogoAlt", { name: item.title })}
-                              width={512}
-                              height={512}
-                              loading="eager"
-                              unoptimized
-                              className={`h-full w-full rounded-full object-cover ${item.zoomClass}`}
-                            />
-                          </div>
-                          <span className="text-center font-display text-sm font-700 uppercase leading-tight tracking-[0.04em] text-navy sm:text-base">
-                            {item.title}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                <div className="lg:col-span-5">
+                  <span className="eyebrow">{t("home.brands.tourEyebrow")}</span>
+                  <h3 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
+                    {t("home.brands.tourTitle")}
+                  </h3>
+                  <p className="mt-5 max-w-md text-xs leading-relaxed text-muted">
+                    {t("home.brands.disclaimer")}
+                  </p>
+                </div>
+                <div className="lg:col-span-7">
+                  <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+                    <Image
+                      src="/images/logo-bicolore-app-ppa-raye.png"
+                      alt={t("home.brands.tourTitle")}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-contain"
+                    />
+                  </div>
                 </div>
               </div>
-              <p className="mt-16 max-w-xl text-xs leading-relaxed text-muted">
-                {t("home.brands.disclaimer")}
-              </p>
             </div>
           </div>
         </section>
