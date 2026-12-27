@@ -230,7 +230,7 @@ export default async function HomePage({
         <section id="home" className="bg-white">
           <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-40">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="min-w-0 lg:col-span-7">
+              <div className="min-w-0 lg:col-span-6">
                 <TypingHeroTitle
                   template={settings.heroTitle}
                   regions={regions.map((region) => t(`region.${region.code}`))}
@@ -253,8 +253,8 @@ export default async function HomePage({
                 </p>
               </div>
 
-              <div className="flex justify-center lg:col-span-5">
-                <div className="relative aspect-square w-full max-w-[500px] overflow-hidden rounded-2xl bg-ice">
+              <div className="flex justify-center lg:col-span-6">
+                <div className="relative aspect-square w-full max-w-[600px] overflow-hidden rounded-2xl bg-ice">
                   <Image
                     src="/images/match-de-pickleball-dynamique-en-panneaux-arrondis.png"
                     alt={t("home.hero.heroAlt")}
