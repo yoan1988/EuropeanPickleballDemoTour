@@ -16,6 +16,8 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const pulseIndex =
+    steps.length === 0 ? -1 : Math.min(activeIndex + 1, steps.length - 1);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -62,7 +64,7 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
     <div className="relative">
     <div
       ref={scrollRef}
-      className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-3 no-scrollbar sm:mx-0 sm:px-0 md:mt-10 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0 md:pt-0 lg:grid-cols-4"
+      className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 pt-5 no-scrollbar sm:mx-0 sm:px-0 md:mt-10 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0 md:pt-0 lg:grid-cols-4"
     >
       {steps.map((step, index) => (
         <article
@@ -71,7 +73,7 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
             cardRefs.current[index] = el;
           }}
           className={`w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40 sm:w-[62%] md:w-auto md:shrink ${
-            isMobile && activeIndex === index ? "step-pulse relative z-10" : ""
+            isMobile && pulseIndex === index ? "step-pulse relative z-10" : ""
           }`}
         >
           <div className="relative aspect-[4/3] overflow-hidden bg-ice">

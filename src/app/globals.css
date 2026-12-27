@@ -404,20 +404,22 @@
   0%,
   100% {
     border-color: #f7d34b;
-    box-shadow: 0 0 0 0 #f7d34b;
+    outline-color: #f7d34b;
+    outline-width: 2px;
   }
   50% {
     border-color: #f7d34b;
-    box-shadow: 0 0 0 12px #f7d34b;
+    outline-color: #f7d34b;
+    outline-width: 12px;
   }
 }
 
 .step-pulse {
-  border-color: #f7d34b !important;
-  border-width: 2px !important;
-  box-shadow: 0 0 0 0 #f7d34b !important;
+  border-color: #f7d34b;
+  outline: 2px solid #f7d34b;
+  outline-offset: 0;
   animation: stepPulse 1.8s ease-in-out infinite;
-  will-change: box-shadow;
+  will-change: outline-width;
 }
 
 @media (prefers-reduced-motion: reduce) {
