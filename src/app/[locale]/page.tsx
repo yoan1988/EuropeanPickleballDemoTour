@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Check, Trophy } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
+import BrandBrowseLink from "@/components/BrandBrowseLink";
 import StepsSlider from "@/components/StepsSlider";
 import ScheduleSection from "@/components/ScheduleSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
@@ -343,20 +343,17 @@ export default async function HomePage({
             )}
 
             <div className="mt-16 flex justify-center">
-              <Link
+              <BrandBrowseLink
                 href={localePath(locale, "/brands/directory")}
-                className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy underline decoration-ball decoration-2 underline-offset-4 transition-colors hover:text-brand"
-              >
-                {t("home.brands.browse")}
-                <ArrowRight size={15} />
-              </Link>
+                label={t("home.brands.browse")}
+              />
             </div>
 
             {/* Tournament references */}
             <div className="mt-20 border-t border-line pt-16">
-              <div className="flex items-center gap-4">
-                <Trophy className="h-9 w-9 shrink-0 text-brand sm:h-11 sm:w-11" strokeWidth={1.8} />
-                <h3 className="display-section text-4xl text-navy sm:text-5xl">
+              <div className="max-w-2xl">
+                <span className="eyebrow">{t("home.brands.tourEyebrow")}</span>
+                <h3 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
                   {t("home.brands.tourTitle")}
                 </h3>
               </div>
