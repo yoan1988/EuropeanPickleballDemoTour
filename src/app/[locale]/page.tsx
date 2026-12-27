@@ -227,25 +227,16 @@ export default async function HomePage({
 
       <main>
         {/* HERO */}
-        <section id="home" className="relative isolate overflow-hidden bg-navy">
-          <Image
-            src="/images/match-de-pickleball-sur-court-bleu.png"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="-z-20 h-full w-full object-cover object-[50%_center]"
-          />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/15" />
+        <section id="home" className="bg-white">
           <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-40">
-            <div className="w-full min-w-0">
-              <div className="min-w-0 max-w-4xl">
+            <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="min-w-0 lg:col-span-7">
                 <TypingHeroTitle
                   template={settings.heroTitle}
                   regions={regions.map((region) => t(`region.${region.code}`))}
-                  className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-white"
+                  className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy"
                 />
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
                   {settings.heroSubtitle}
                 </p>
 
@@ -256,10 +247,23 @@ export default async function HomePage({
                   </a>
                 </div>
 
-                <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-white">
+                <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
                   <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
                   {t("common.freeForPlayers")}
                 </p>
+              </div>
+
+              <div className="flex justify-center lg:col-span-5">
+                <div className="relative aspect-square w-full max-w-[500px] overflow-hidden rounded-2xl bg-ice">
+                  <Image
+                    src="/images/affrontement-de-pickleball-en-trois-panneaux.png"
+                    alt={t("home.hero.heroAlt")}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>
