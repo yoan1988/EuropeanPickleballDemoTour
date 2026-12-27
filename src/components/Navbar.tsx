@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Mail, Menu, MessageCircle, X } from "lucide-react";
 import Logo from "./Logo";
-import { InstagramIcon } from "./InstagramIcon";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "@/components/I18nProvider";
 import { localePath } from "@/lib/i18n-shared";
 import type { SiteSettings } from "@/lib/types";
-import { buildWhatsAppUrl, instagramHandle, isConfigured } from "@/lib/settings";
+import { buildWhatsAppUrl, isConfigured } from "@/lib/settings";
 
 const linkDefs = [
   { key: "nav.home", href: "#home" },
@@ -88,14 +87,6 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                 {t(link.key)}
               </a>
             ))}
-            <a
-              href={hrefFor("#schedule")}
-              onClick={() => setOpen(false)}
-              className="btn btn-primary mt-3 w-full"
-            >
-              {t("nav.findEvent")}
-            </a>
-
             <div className="mt-3 border-t border-line pt-3">
               <p className="px-1 text-[0.62rem] font-700 uppercase tracking-[0.14em] text-muted">
                 {t("nav.contact")}
@@ -121,17 +112,6 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                     <span className="truncate">{settings.contactEmail}</span>
                   </a>
                 )}
-                <a
-                  href={settings.instagramTourUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
-                >
-                  <InstagramIcon size={16} />
-                  <span className="truncate">
-                    {instagramHandle(settings.instagramTourUrl)}
-                  </span>
-                </a>
               </div>
             </div>
           </nav>
