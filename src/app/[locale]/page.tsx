@@ -234,7 +234,7 @@ export default async function HomePage({
                 <TypingHeroTitle
                   template={settings.heroTitle}
                   regions={regions.map((region) => t(`region.${region.code}`))}
-                  className="display-hero text-[clamp(2.6rem,4.2vw,3.9rem)] text-navy"
+                  className="display-hero text-[clamp(3.12rem,5.04vw,4.68rem)] text-navy"
                 />
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
                   {settings.heroSubtitle}
