@@ -234,7 +234,7 @@ export default async function HomePage({
                 <TypingHeroTitle
                   template={settings.heroTitle}
                   regions={regions.map((region) => t(`region.${region.code}`))}
-                  className="display-hero text-[clamp(2.8rem,6.5vw,4.9rem)] text-navy"
+                  className="display-hero text-[clamp(2.6rem,4.2vw,3.9rem)] text-navy"
                 />
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
                   {settings.heroSubtitle}
@@ -256,7 +256,7 @@ export default async function HomePage({
               <div className="flex justify-center lg:col-span-5">
                 <div className="relative aspect-square w-full max-w-[500px] overflow-hidden rounded-2xl bg-ice">
                   <Image
-                    src="/images/affrontement-de-pickleball-en-trois-panneaux.png"
+                    src="/images/match-de-pickleball-dynamique-en-panneaux-arrondis.png"
                     alt={t("home.hero.heroAlt")}
                     fill
                     priority
