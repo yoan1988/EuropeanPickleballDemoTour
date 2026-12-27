@@ -3,6 +3,7 @@ import AudiencePage from "@/components/AudiencePage";
 import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
+import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
 
 export const dynamic = "force-dynamic";
 
@@ -43,12 +44,16 @@ export default async function BrandsPage({
       image="/images/pickleball-paddles-brand-demo-kit.webp"
       imageAlt={t("brands.pageImageAlt")}
       cta={t("home.brandsSection.cta")}
+      ctaNote={{
+        line1: t("brands.ctaNote1"),
+        line2: t("brands.ctaNote2"),
+      }}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}
       pagePath="/brands"
-      faqItems={[1, 2, 3, 4, 5].map((index) => ({
-        question: t(`brands.faq.q${index}`),
-        answer: t(`brands.faq.a${index}`),
+      faqItems={BRANDS_FAQ_KEYS.map(({ question, answer }) => ({
+        question: t(question),
+        answer: t(answer),
       }))}
       faqEyebrow={t("faq.eyebrow")}
       faqTitle={t("faq.title")}

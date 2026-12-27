@@ -21,6 +21,7 @@ export default function AudiencePage({
   image,
   imageAlt,
   cta,
+  ctaNote,
   contactEyebrow,
   contactTitle,
   pagePath,
@@ -43,6 +44,7 @@ export default function AudiencePage({
   image: string;
   imageAlt: string;
   cta: string;
+  ctaNote?: { line1: string; line2: string };
   contactEyebrow: string;
   contactTitle: string;
   pagePath: string;
@@ -118,7 +120,16 @@ export default function AudiencePage({
                     </li>
                   ))}
                 </ul>
-                <a href="#contact" className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95">
+                {ctaNote && (
+                  <div className="mt-8 space-y-1.5 text-sm font-600 leading-relaxed text-navy">
+                    <p>{ctaNote.line1}</p>
+                    <p>{ctaNote.line2}</p>
+                  </div>
+                )}
+                <a
+                  href="#contact"
+                  className={`btn bg-ball text-navy ${ctaNote ? "mt-5" : "mt-8"} shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95`}
+                >
                   {cta}
                   <ArrowRight size={16} />
                 </a>
