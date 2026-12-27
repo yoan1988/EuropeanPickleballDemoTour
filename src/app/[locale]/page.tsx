@@ -252,8 +252,8 @@ export default async function HomePage({
                 </p>
               </div>
 
-              <div className="flex justify-end md:justify-center lg:col-span-6">
-                <div className="relative mx-0 aspect-square w-[102vw] max-w-none overflow-hidden rounded-none bg-ice md:mx-auto md:w-full md:max-w-[600px] md:rounded-2xl">
+              <div className="flex justify-start md:justify-center lg:col-span-6">
+                <div className="relative mx-0 aspect-square w-[102vw] max-w-none -translate-x-[calc(2vw+2rem)] overflow-hidden rounded-none bg-ice md:mx-auto md:w-full md:max-w-[600px] md:translate-x-0 md:rounded-2xl">
                   <Image
                     src="/images/match-de-pickleball-dynamique-en-panneaux-arrondis.png"
                     alt={t("home.hero.heroAlt")}
