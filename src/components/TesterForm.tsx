@@ -101,7 +101,7 @@ export default function TesterForm({
                 name="brand_ids"
                 value={brand.id}
                 defaultChecked={brand.id === defaultBrandId}
-                className="h-4 w-4 accent-[#285fbf]"
+                className="h-4 w-4 accent-[#52b1e8]"
               />
               {brand.name}
             </label>
@@ -215,7 +215,7 @@ export default function TesterForm({
           name="consent_marketing"
           value="yes"
           required
-          className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
+          className="mt-1 h-4 w-4 shrink-0 accent-[#52b1e8]"
         />
         <span>
           {t("tester.consent")}{" "}

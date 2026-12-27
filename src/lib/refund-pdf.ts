@@ -5,7 +5,7 @@ import { INVOICE_LOGO_PNG_BASE64 } from "@/lib/invoice-logo";
 import type { BrandRefund } from "@/lib/types";
 
 const NAVY = "#142038";
-const BRAND = "#285fbf";
+const BRAND = "#52b1e8";
 const MUTED = "#5b6675";
 const LINE = "#dfe5ee";
 const ICE = "#f4f6fa";

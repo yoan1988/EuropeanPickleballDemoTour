@@ -349,7 +349,7 @@ export default function BrandScheduleEvents({
             const action = request ? (
               <div>
                 <label className="flex cursor-not-allowed items-center gap-2.5 text-sm font-600 text-navy">
-                  <input type="checkbox" checked readOnly disabled className="h-5 w-5 accent-[#285fbf]" />
+                  <input type="checkbox" checked readOnly disabled className="h-5 w-5 accent-[#52b1e8]" />
                   Participation selected - locked
                 </label>
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand">

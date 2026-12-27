@@ -183,9 +183,9 @@ function localizedLayout({
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f7f9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038" dir="${direction}">
 <tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e8ef;border-radius:14px;overflow:hidden">
-<tr><td style="height:4px;background:#285fbf;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="height:4px;background:#52b1e8;font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f5">
-<img src="${SITE_URL}/images/logo-pickleball-demo-tour.webp" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
+<img src="${SITE_URL}/images/pickleball-demo-tour-logo.png" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
 </td></tr>
 <tr><td style="padding:26px 28px 6px">
 <h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#142038">${escapeHtml(title)}</h1>
@@ -196,7 +196,7 @@ ${content}
 <tr><td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #eef1f5;color:#6b7788;font-size:12px;line-height:1.6">
 <p style="margin:0">${escapeHtml(t("email.footer"))}</p>
 <p style="margin:4px 0 0">${escapeHtml(t("email.automated"))}</p>
-<p style="margin:4px 0 0"><a href="${privateUrl}" style="color:#285fbf;text-decoration:none">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf;text-decoration:none">${escapeHtml(t("email.contact"))}</a></p>
+<p style="margin:4px 0 0"><a href="${privateUrl}" style="color:#52b1e8;text-decoration:none">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#52b1e8;text-decoration:none">${escapeHtml(t("email.contact"))}</a></p>
 </td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -207,7 +207,7 @@ function p(text: string) {
 }
 
 function button(label: string, href: string) {
-  return `<p style="margin:22px 0 8px"><a href="${escapeHtml(href)}" style="display:inline-block;background:#285fbf;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 20px;border-radius:10px">${escapeHtml(label)}</a></p>`;
+  return `<p style="margin:22px 0 8px"><a href="${escapeHtml(href)}" style="display:inline-block;background:#52b1e8;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 20px;border-radius:10px">${escapeHtml(label)}</a></p>`;
 }
 
 function rows(items: [string, string | null | undefined][]) {
@@ -988,12 +988,12 @@ export async function sendAdminReplyEmail({
     ? [
         signature.email ? `<a href="mailto:${escapeHtml(signature.email)}" style="color:#5b6675;text-decoration:none">${escapeHtml(signature.email)}</a>` : "",
         signature.whatsapp && whatsappDigits
-          ? `WhatsApp: <a href="https://wa.me/${whatsappDigits}" style="color:#285fbf;text-decoration:none">${escapeHtml(signature.whatsapp)}</a>`
+          ? `WhatsApp: <a href="https://wa.me/${whatsappDigits}" style="color:#52b1e8;text-decoration:none">${escapeHtml(signature.whatsapp)}</a>`
           : signature.whatsapp
             ? `WhatsApp: ${escapeHtml(signature.whatsapp)}`
             : "",
         signature.zalo && zaloId
-          ? `Zalo: <a href="https://zalo.me/${encodeURIComponent(zaloId)}" style="color:#285fbf;text-decoration:none">${escapeHtml(signature.zalo)}</a>`
+          ? `Zalo: <a href="https://zalo.me/${encodeURIComponent(zaloId)}" style="color:#52b1e8;text-decoration:none">${escapeHtml(signature.zalo)}</a>`
           : signature.zalo
             ? `Zalo: ${escapeHtml(signature.zalo)}`
             : "",
@@ -1008,7 +1008,7 @@ export async function sendAdminReplyEmail({
     t,
     locale: validLocale,
     title: subject,
-    content: `${paragraphs}${signatureHtml}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">${escapeHtml(t("email.brand"))} · <a href="mailto:${CONTACT_EMAIL}" style="color:#285fbf">${escapeHtml(t("email.contact"))}</a></p>`,
+    content: `${paragraphs}${signatureHtml}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">${escapeHtml(t("email.brand"))} · <a href="mailto:${CONTACT_EMAIL}" style="color:#52b1e8">${escapeHtml(t("email.contact"))}</a></p>`,
   });
   return sendMail({
     to,

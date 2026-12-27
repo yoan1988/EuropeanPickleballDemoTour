@@ -36,7 +36,7 @@ export default function InvoicePaidCheckbox({
             }
             event.currentTarget.form?.requestSubmit();
           }}
-          className="h-5 w-5 accent-[#285fbf]"
+          className="h-5 w-5 accent-[#52b1e8]"
         />
         Paid
       </label>

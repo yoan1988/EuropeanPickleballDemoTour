@@ -1,7 +1,4 @@
-"use client";
-
-import { useState } from "react";
-import { ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 
 interface FaqItem {
   question: string;
@@ -12,89 +9,60 @@ export default function FaqSection({
   eyebrow,
   title,
   items,
-  showLabel,
-  hideLabel,
   cta,
 }: {
   eyebrow: string;
   title: string;
   items: FaqItem[];
-  showLabel: string;
-  hideLabel: string;
+  showLabel?: string;
+  hideLabel?: string;
   cta?: { label: string; href: string };
 }) {
-  const [active, setActive] = useState<number | null>(null);
   return (
     <section id="faq" className="section bg-white">
       <div className="container-page">
-        <div className="max-w-2xl">
-          <span className="eyebrow">{eyebrow}</span>
-          <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-            {title}
-          </h2>
-        </div>
-        <div className="mt-8 flex flex-col gap-4">
-          {items.map((item, index) => {
-            const isActive = active === index;
-            return (
-              <article key={item.question}>
-                <button
-                  type="button"
-                  onClick={() => setActive(isActive ? null : index)}
-                  aria-expanded={isActive}
-                  aria-controls={`faq-answer-${index}`}
-                  className={`block h-full w-full rounded-2xl border p-5 text-left transition-colors ${
-                    isActive
-                      ? "border-brand bg-brand text-white"
-                      : "border-line bg-white hover:border-brand/40"
-                  }`}
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span
-                      className={`min-w-0 font-display text-xl font-800 uppercase leading-tight ${
-                        isActive ? "text-white" : "text-navy"
-                      }`}
-                    >
-                      {item.question}
-                    </span>
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                        isActive
-                          ? "bg-white text-brand"
-                          : `bg-brand text-white ${active === null ? "pulse-plus" : ""}`
-                      }`}
-                    >
-                      {isActive ? <Minus size={15} /> : <Plus size={15} />}
-                    </span>
+        <details className="faq-main group">
+          <summary className="flex cursor-pointer list-none items-start justify-between gap-5 [&::-webkit-details-marker]:hidden">
+            <div className="max-w-2xl">
+              <span className="eyebrow">{eyebrow}</span>
+              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+                {title}
+              </h2>
+            </div>
+            <span className="faq-toggle-icon mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+              <Plus size={22} strokeWidth={2.4} />
+            </span>
+          </summary>
+          <div className="mt-8 flex flex-col gap-4">
+            {items.map((item) => (
+              <details
+                key={item.question}
+                className="faq-item rounded-2xl border border-line bg-white transition-colors open:border-brand"
+                open
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 font-display text-xl font-800 uppercase leading-tight text-navy">
+                    {item.question}
                   </span>
-                  {isActive && (
-                    <span
-                      id={`faq-answer-${index}`}
-                      className="mt-4 block border-t border-white/20 pt-4 text-sm leading-relaxed text-white/85"
-                    >
-                      {item.answer}
-                    </span>
-                  )}
-                  <span
-                    className={`mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] ${
-                      isActive ? "text-white" : "text-brand"
-                    }`}
-                  >
-                    {isActive ? hideLabel : showLabel}
+                  <span className="faq-toggle-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                    <Plus size={15} strokeWidth={2.6} />
                   </span>
-                </button>
-              </article>
-            );
-          })}
-        </div>
-        {cta && (
-          <div className="mt-8">
-            <a href={cta.href} className="btn btn-secondary">
-              {cta.label}
-              <ArrowRight size={16} />
-            </a>
+                </summary>
+                <div className="border-t border-line px-5 pb-5 pt-4 text-sm leading-relaxed text-muted">
+                  {item.answer}
+                </div>
+              </details>
+            ))}
+            {cta && (
+              <div className="mt-4">
+                <a href={cta.href} className="btn btn-secondary">
+                  {cta.label}
+                  <ArrowRight size={16} />
+                </a>
+              </div>
+            )}
           </div>
-        )}
+        </details>
       </div>
     </section>
   );

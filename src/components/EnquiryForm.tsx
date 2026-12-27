@@ -327,7 +327,7 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
                   step={10}
                   value={participants}
                   onChange={(event) => setParticipants(Number(event.target.value))}
-                  className="h-2 w-full cursor-pointer accent-[#285fbf]"
+                  className="h-2 w-full cursor-pointer accent-[#52b1e8]"
                   required
                 />
                 <span className="flex h-10 min-w-[4rem] shrink-0 items-center justify-center rounded-lg bg-brand px-3 font-display text-lg font-800 text-white">
@@ -417,7 +417,7 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
           name="consent"
           value="yes"
           required
-          className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
+          className="mt-1 h-4 w-4 shrink-0 accent-[#52b1e8]"
         />
         <span>
           {t("enquiry.consent")}{" "}

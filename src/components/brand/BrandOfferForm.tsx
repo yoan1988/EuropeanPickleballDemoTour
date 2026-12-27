@@ -147,7 +147,7 @@ export default function BrandOfferForm({
                 type="checkbox"
                 name="active"
                 defaultChecked={pick<boolean>("active", offer?.active ?? true)}
-                className="h-4 w-4 accent-[#285fbf]"
+                className="h-4 w-4 accent-[#52b1e8]"
               />
               Offer active on the public brand page
             </label>

@@ -205,7 +205,7 @@ export default function EventProposalForm({
               <Image src={proposal.image_url} alt="Current proposal image" fill sizes="384px" className="object-cover" />
             </div>
             <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-navy">
-              <input type="checkbox" name="remove_image" value="yes" className="h-4 w-4 accent-[#285fbf]" />
+              <input type="checkbox" name="remove_image" value="yes" className="h-4 w-4 accent-[#52b1e8]" />
               Remove current image
             </label>
           </div>

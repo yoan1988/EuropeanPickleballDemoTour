@@ -396,7 +396,7 @@ export default function EventForm({
                 type="checkbox"
                 name="remove_image"
                 value="yes"
-                className="h-4 w-4 accent-[#285fbf]"
+                className="h-4 w-4 accent-[#52b1e8]"
               />
               Remove current image
             </label>

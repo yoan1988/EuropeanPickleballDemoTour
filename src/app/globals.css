@@ -5,10 +5,10 @@
   --color-navy-900: #081a33;
   --color-navy-800: #102c52;
   --color-navy-700: #173a68;
-  --color-brand: #285fbf;
-  --color-brand-dark: #1B3F7D;
-  --color-brand-bright: #3B6DBD;
-  --color-sky: #8fc0ff;
+  --color-brand: #52b1e8;
+  --color-brand-dark: #52b1e8;
+  --color-brand-bright: #52b1e8;
+  --color-sky: #52b1e8;
   --color-ice: #f4f5f6;
   --color-mist: #e8eaee;
   --color-muted: #5b6675;
@@ -143,11 +143,12 @@
   .btn-primary {
     background: var(--color-brand);
     color: #ffffff;
-    box-shadow: 0 10px 22px -14px rgba(40, 95, 191, 0.65);
+    box-shadow: 0 10px 22px -14px rgba(82, 177, 232, 0.65);
   }
 
   .btn-primary:hover {
-    background: var(--color-brand-dark);
+    background: var(--color-brand);
+    filter: brightness(0.95);
   }
 
   .btn-secondary {
@@ -229,7 +230,7 @@
   .field-input:focus {
     outline: none;
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 4px rgba(40, 95, 191, 0.14);
+    box-shadow: 0 0 0 4px rgba(82, 177, 232, 0.14);
   }
 
   textarea.field-input {
@@ -258,7 +259,7 @@
   .admin-input:focus {
     outline: none;
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(40, 95, 191, 0.13);
+    box-shadow: 0 0 0 3px rgba(82, 177, 232, 0.13);
   }
 
   .admin-label {
@@ -320,7 +321,7 @@
   z-index: -1;
   background-image:
     radial-gradient(circle at 85% 15%, rgba(79, 147, 255, 0.55), transparent 55%),
-    linear-gradient(135deg, #112047 0%, #0d2f63 60%, #285fbf 140%);
+    linear-gradient(135deg, #112047 0%, #0d2f63 60%, #52b1e8 140%);
 }
 
 .destination-card::after {
@@ -386,11 +387,11 @@
 @keyframes pulsePlus {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(40, 95, 191, 0.45);
+    box-shadow: 0 0 0 0 rgba(82, 177, 232, 0.45);
     transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(40, 95, 191, 0);
+    box-shadow: 0 0 0 7px rgba(82, 177, 232, 0);
     transform: scale(1.08);
   }
 }
@@ -512,4 +513,20 @@ tr.needs-action > td:first-child {
 
 tr.needs-action > td:last-child {
   border-right: 2px solid #eab308 !important;
+}
+
+.faq-main > summary,
+.faq-item > summary {
+  list-style: none;
+}
+.faq-main > summary::-webkit-details-marker,
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-toggle-icon {
+  transition: transform 0.3s ease;
+}
+.faq-main[open] > summary .faq-toggle-icon,
+.faq-item[open] > summary .faq-toggle-icon {
+  transform: rotate(45deg);
 }

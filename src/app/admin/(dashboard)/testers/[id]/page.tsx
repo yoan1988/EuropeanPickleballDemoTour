@@ -150,7 +150,7 @@ export default async function AdminTesterDetailPage({
                         name="brand_ids"
                         value={brand.id}
                         defaultChecked={(tester.brand_ids ?? []).includes(brand.id)}
-                        className="h-4 w-4 accent-[#285fbf]"
+                        className="h-4 w-4 accent-[#52b1e8]"
                       />
                       {brand.name}
                     </label>
@@ -163,7 +163,7 @@ export default async function AdminTesterDetailPage({
                   name="consent_marketing"
                   value="yes"
                   defaultChecked={tester.consent_marketing}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[#285fbf]"
+                  className="mt-1 h-4 w-4 shrink-0 accent-[#52b1e8]"
                 />
                 <span>Marketing consent given</span>
               </label>

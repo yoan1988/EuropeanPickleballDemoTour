@@ -4,6 +4,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
+import TourNoticeHeading from "@/components/TourNoticeHeading";
 import BrandLogoFader from "@/components/BrandLogoFader";
 import StepsSlider from "@/components/StepsSlider";
 import ScheduleSection from "@/components/ScheduleSection";
@@ -91,7 +92,7 @@ export default async function HomePage({
                 "@id": `${SITE_URL}/#organization`,
                 name: "Pickleball Demo Tour",
                 url: SITE_URL,
-                logo: `${SITE_URL}/images/logo-pickleball-demo-tour.webp`,
+                logo: `${SITE_URL}/images/pickleball-demo-tour-logo.png`,
               },
               performer: {
                 "@type": "PerformingGroup",
@@ -257,13 +258,11 @@ export default async function HomePage({
             <div className="mt-20 border-t border-line pt-16">
               <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
                 <div className="lg:col-span-5">
-                  <span className="eyebrow">{t("home.brands.tourEyebrow")}</span>
-                  <h3 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                    {t("home.brands.tourTitle")}
-                  </h3>
-                  <p className="mt-5 max-w-md text-xs leading-relaxed text-muted">
-                    {t("home.brands.disclaimer")}
-                  </p>
+                  <TourNoticeHeading
+                    eyebrow={t("home.brands.tourEyebrow")}
+                    title={t("home.brands.tourTitle")}
+                    notice={t("home.brands.disclaimer")}
+                  />
                 </div>
                 <div className="lg:col-span-7">
                   <div className="relative mx-auto aspect-square w-full max-w-[520px]">

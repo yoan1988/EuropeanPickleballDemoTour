@@ -345,7 +345,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                                   required
                                   checked={playsPickleball === "yes"}
                                   onChange={() => setPlaysPickleball("yes")}
-                                  className="h-4 w-4 accent-[#285fbf]"
+                                  className="h-4 w-4 accent-[#52b1e8]"
                                 />
                                 {t("career.yes")}
                               </label>
@@ -359,7 +359,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                                     setPlaysPickleball("no");
                                     setDupr("");
                                   }}
-                                  className="h-4 w-4 accent-[#285fbf]"
+                                  className="h-4 w-4 accent-[#52b1e8]"
                                 />
                                 {t("career.no")}
                               </label>
@@ -403,7 +403,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                         </div>
                         <div className="sm:col-span-2">
                           <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-navy">
-                            <input type="checkbox" name="consent" value="yes" required className="mt-1 h-4 w-4 accent-[#285fbf]" />
+                            <input type="checkbox" name="consent" value="yes" required className="mt-1 h-4 w-4 accent-[#52b1e8]" />
                             <span>{t("career.consent")}</span>
                           </label>
                           <FieldError errors={state.fieldErrors} name="consent" />

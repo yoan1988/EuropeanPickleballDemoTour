@@ -66,7 +66,7 @@ export default async function LocaleLayout({
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      url: `${SITE_URL}/images/logo-pickleball-demo-tour.webp`,
+      url: `${SITE_URL}/images/pickleball-demo-tour-logo.png`,
     },
     email: CONTACT_EMAIL,
     description: t("meta.home.description"),

@@ -68,7 +68,7 @@ export default function StaffManager({
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               {regions.map((region) => (
                 <label key={region.code} className="flex items-center gap-2 text-sm text-navy">
-                  <input type="checkbox" name="regions" value={region.code} className="h-4 w-4 accent-[#285fbf]" />
+                  <input type="checkbox" name="regions" value={region.code} className="h-4 w-4 accent-[#52b1e8]" />
                   {region.name}
                 </label>
               ))}
@@ -169,7 +169,7 @@ export default function StaffManager({
                 <div className="mt-2 flex flex-wrap gap-2">
                   {regions.map((region) => (
                     <label key={region.code} className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-600 text-navy">
-                      <input type="checkbox" name="regions" value={region.code} defaultChecked={(member.regions ?? []).includes(region.code)} className="h-3.5 w-3.5 accent-[#285fbf]" />
+                      <input type="checkbox" name="regions" value={region.code} defaultChecked={(member.regions ?? []).includes(region.code)} className="h-3.5 w-3.5 accent-[#52b1e8]" />
                       {region.name}
                     </label>
                   ))}
@@ -237,11 +237,11 @@ export default function StaffManager({
               </div>
               <div className="flex flex-wrap items-end gap-3 lg:col-span-12">
                 <label className="flex h-10 items-center gap-2 text-sm font-600 text-navy">
-                  <input type="checkbox" name="signature_enabled" defaultChecked={signatures[member.id]?.enabled !== false} className="h-4 w-4 accent-[#285fbf]" />
+                  <input type="checkbox" name="signature_enabled" defaultChecked={signatures[member.id]?.enabled !== false} className="h-4 w-4 accent-[#52b1e8]" />
                   Signature enabled
                 </label>
                 <label className="flex h-10 items-center gap-2 text-sm font-600 text-navy">
-                  <input type="checkbox" name="active" defaultChecked={member.active} className="h-4 w-4 accent-[#285fbf]" />
+                  <input type="checkbox" name="active" defaultChecked={member.active} className="h-4 w-4 accent-[#52b1e8]" />
                   Active
                 </label>
                 <button type="submit" className="btn btn-primary btn-sm">
