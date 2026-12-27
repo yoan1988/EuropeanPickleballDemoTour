@@ -91,22 +91,11 @@ export default function AudiencePage({
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">{text}</p>
             </div>
-            <div className="lg:col-span-4 lg:text-right">
-              <a href="#contact" className="btn btn-primary">
-                {cta}
-                <ArrowRight size={17} />
-              </a>
-            </div>
           </div>
 
           <div className="grid items-center gap-8 pt-16 lg:grid-cols-12 lg:gap-12 lg:pt-20">
             <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ice">
-                <Image src={image} alt={imageAlt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-              </div>
-            </div>
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl bg-ice p-7 sm:p-10">
+              <div className="rounded-2xl bg-white p-0">
                 {panelTitle1 && (
                   <h2 className="display-section text-3xl text-navy sm:text-4xl">
                     {panelTitle1}
@@ -129,10 +118,15 @@ export default function AudiencePage({
                     </li>
                   ))}
                 </ul>
-                <a href="#contact" className="btn btn-secondary mt-8">
+                <a href="#contact" className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95">
                   {cta}
                   <ArrowRight size={16} />
                 </a>
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ice">
+                <Image src={image} alt={imageAlt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               </div>
             </div>
           </div>

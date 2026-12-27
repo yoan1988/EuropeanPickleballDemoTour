@@ -515,18 +515,18 @@ tr.needs-action > td:last-child {
   border-right: 2px solid #eab308 !important;
 }
 
-.faq-main > summary,
-.faq-item > summary {
+.faq-main > summary {
   list-style: none;
 }
-.faq-main > summary::-webkit-details-marker,
-.faq-item > summary::-webkit-details-marker {
+.faq-main > summary::-webkit-details-marker {
   display: none;
 }
-.faq-toggle-icon {
+.faq-main > summary .faq-toggle-icon {
   transition: transform 0.3s ease;
 }
-.faq-main[open] > summary .faq-toggle-icon,
-.faq-item[open] > summary .faq-toggle-icon {
+.faq-main[open] > summary .faq-toggle-icon {
   transform: rotate(45deg);
+}
+.faq-main[open] > summary .pulse-plus {
+  animation: none;
 }

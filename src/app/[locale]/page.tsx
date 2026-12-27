@@ -171,7 +171,7 @@ export default async function HomePage({
               <div className="flex justify-center lg:col-span-6">
                 <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
                   <Image
-                    src="/images/echange-intense-sur-court-bleu.png"
+                    src="/images/hero-section-image.png"
                     alt={t("home.hero.heroAlt")}
                     fill
                     priority
