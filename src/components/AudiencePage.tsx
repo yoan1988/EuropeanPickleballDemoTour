@@ -16,12 +16,16 @@ export default function AudiencePage({
   text,
   heroImage,
   heroImageAlt,
+  heroImageWidth,
+  heroImageHeight,
   panelTitle1,
   panelTitle2,
   panelText,
   features,
   image,
   imageAlt,
+  imageWidth,
+  imageHeight,
   cta,
   contactEyebrow,
   contactTitle,
@@ -40,12 +44,16 @@ export default function AudiencePage({
   text: string;
   heroImage: string;
   heroImageAlt: string;
+  heroImageWidth: number;
+  heroImageHeight: number;
   panelTitle1?: string;
   panelTitle2?: string;
   panelText?: string;
   features: string[];
   image: string;
   imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
   cta: string;
   contactEyebrow: string;
   contactTitle: string;
@@ -97,14 +105,17 @@ export default function AudiencePage({
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">{text}</p>
               </div>
               <div className="flex justify-center lg:col-span-6">
-                <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
+                <div
+                  className="relative mx-auto w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]"
+                  style={{ aspectRatio: `${heroImageWidth} / ${heroImageHeight}` }}
+                >
                   <Image
                     src={heroImage}
                     alt={heroImageAlt}
                     fill
                     priority
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
-                    className="object-cover object-center"
+                    className="object-contain"
                   />
                 </div>
               </div>
@@ -153,13 +164,16 @@ export default function AudiencePage({
               </div>
             </div>
             <div className="flex justify-center lg:col-span-6">
-              <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
+              <div
+                className="relative mx-auto w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]"
+                style={{ aspectRatio: `${imageWidth} / ${imageHeight}` }}
+              >
                 <Image
                   src={image}
                   alt={imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
-                  className="object-cover object-center"
+                  className="object-contain"
                 />
               </div>
             </div>
