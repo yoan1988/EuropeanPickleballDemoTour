@@ -34,6 +34,7 @@ export default async function PrivacyPage({
   const { locale } = await params;
   const [{ t }, settings] = await Promise.all([getI18n(locale), getSettings(locale)]);
   const heading = "font-display text-2xl font-800 uppercase text-navy";
+  const subheading = "font-display text-lg font-800 uppercase text-navy";
 
   return (
     <>
@@ -50,6 +51,7 @@ export default async function PrivacyPage({
             <section>
               <h2 className={heading}>{t("privacy.who.title")}</h2>
               <p className="mt-2">{t("privacy.who.p1")}</p>
+              <p className="mt-2">{t("privacy.who.p2")}</p>
               <p className="mt-2">
                 {t("privacy.who.contact")}{" "}
                 {isConfigured(settings.contactEmail) ? (
@@ -71,13 +73,32 @@ export default async function PrivacyPage({
             <section>
               <h2 className={heading}>{t("privacy.data.title")}</h2>
               <p className="mt-2">{t("privacy.data.p1")}</p>
-              <p className="mt-2">{t("privacy.data.p2")}</p>
+              {(
+                [
+                  ["visitors", 1],
+                  ["players", 2],
+                  ["clubs", 1],
+                  ["brands", 2],
+                  ["career", 2],
+                  ["comms", 1],
+                  ["events", 1],
+                ] as const
+              ).map(([key, count]) => (
+                <div key={key} className="mt-5">
+                  <h3 className={subheading}>{t(`privacy.data.${key}.title`)}</h3>
+                  {Array.from({ length: count }, (_, index) => (
+                    <p key={index} className="mt-2">
+                      {t(`privacy.data.${key}.p${index + 1}`)}
+                    </p>
+                  ))}
+                </div>
+              ))}
             </section>
 
             <section>
               <h2 className={heading}>{t("privacy.use.title")}</h2>
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                {[1, 2, 3, 4].map((index) => (
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => (
                   <li key={index}>{t(`privacy.use.li${index}`)}</li>
                 ))}
               </ul>
@@ -85,14 +106,30 @@ export default async function PrivacyPage({
             </section>
 
             <section>
-              <h2 className={heading}>{t("privacy.sharing.title")}</h2>
-              <p className="mt-2">{t("privacy.sharing.p1")}</p>
-              <p className="mt-2">{t("privacy.sharing.p2")}</p>
+              <h2 className={heading}>{t("privacy.legal.title")}</h2>
+              <p className="mt-2">{t("privacy.legal.p1")}</p>
+              <p className="mt-2">{t("privacy.legal.p2")}</p>
             </section>
 
             <section>
-              <h2 className={heading}>{t("privacy.rights.title")}</h2>
-              <p className="mt-2">{t("privacy.rights.p1")}</p>
+              <h2 className={heading}>{t("privacy.sharing.title")}</h2>
+              <p className="mt-2">{t("privacy.sharing.p1")}</p>
+              <p className="mt-2">{t("privacy.sharing.p2")}</p>
+              <p className="mt-2">{t("privacy.sharing.p3")}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>{t("privacy.retention.title")}</h2>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                {[1, 2, 3, 4, 5].map((index) => (
+                  <li key={index}>{t(`privacy.retention.li${index}`)}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 className={heading}>{t("privacy.security.title")}</h2>
+              <p className="mt-2">{t("privacy.security.p1")}</p>
             </section>
 
             <section>
@@ -110,8 +147,44 @@ export default async function PrivacyPage({
             </section>
 
             <section>
+              <h2 className={heading}>{t("privacy.rights.title")}</h2>
+              <p className="mt-2">{t("privacy.rights.p1")}</p>
+              <p className="mt-2">{t("privacy.rights.p2")}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>{t("privacy.automated.title")}</h2>
+              <p className="mt-2">{t("privacy.automated.p1")}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>{t("privacy.children.title")}</h2>
+              <p className="mt-2">{t("privacy.children.p1")}</p>
+            </section>
+
+            <section>
               <h2 className={heading}>{t("privacy.changes.title")}</h2>
               <p className="mt-2">{t("privacy.changes.p1")}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>{t("privacy.contact.title")}</h2>
+              <p className="mt-2">
+                {t("privacy.contact.p1")}{" "}
+                {isConfigured(settings.contactEmail) ? (
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="font-600 text-brand underline underline-offset-2"
+                  >
+                    {settings.contactEmail}
+                  </a>
+                ) : (
+                  <span className="rounded border border-dashed border-line bg-ice px-2 py-0.5 text-sm text-navy">
+                    {t("privacy.emailPlaceholder")}
+                  </span>
+                )}
+                .
+              </p>
             </section>
           </div>
         </div>

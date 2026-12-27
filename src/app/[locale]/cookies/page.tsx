@@ -61,6 +61,11 @@ export default async function CookiePolicyPage({
                   </thead>
                   <tbody className="divide-y divide-line bg-white">
                     <tr>
+                      <td className="px-4 py-3 font-500 text-navy">NEXT_LOCALE</td>
+                      <td className="px-4 py-3">{t("cookies.table.localePurpose")}</td>
+                      <td className="px-4 py-3">{t("cookies.table.localeDuration")}</td>
+                    </tr>
+                    <tr>
                       <td className="px-4 py-3 font-500 text-navy">
                         {t("cookies.table.session")}
                       </td>
