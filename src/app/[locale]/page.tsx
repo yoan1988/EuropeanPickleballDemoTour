@@ -234,14 +234,14 @@ export default async function HomePage({
                 <TypingHeroTitle
                   template={settings.heroTitle}
                   regions={regions.map((region) => t(`region.${region.code}`))}
-                  className="display-hero text-[clamp(3.12rem,5.04vw,4.68rem)] text-navy"
+                  className="display-hero text-[clamp(3.59rem,5.8vw,5.38rem)] text-navy"
                 />
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
                   {settings.heroSubtitle}
                 </p>
 
                 <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
-                  <a href="#schedule" className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(249,214,72,0.85)] hover:bg-[#f1cc3c]">
+                  <a href="#schedule" className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95">
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
                   </a>
@@ -359,7 +359,7 @@ export default async function HomePage({
               </Link>
               <Link
                 href={`${localePath(locale, "/brands")}#contact`}
-                className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f1cc3c]"
+                className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f7d34b] hover:brightness-95"
               >
                 {t("home.brands.yourBrand")}
                 <ArrowRight size={15} />

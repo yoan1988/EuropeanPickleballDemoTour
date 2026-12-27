@@ -13,7 +13,7 @@
   --color-mist: #e8eaee;
   --color-muted: #5b6675;
   --color-line: #e2e5ea;
-  --color-ball: #f9d648;
+  --color-ball: #f7d34b;
   --shadow-card: 0 20px 45px -34px rgba(10, 31, 60, 0.38);
   --shadow-soft: 0 10px 24px -20px rgba(10, 31, 60, 0.22);
 }
@@ -403,17 +403,17 @@
 @keyframes stepPulse {
   0%,
   100% {
-    border-color: #f9d648;
-    box-shadow: 0 0 0 0 rgba(249, 214, 72, 0.55);
+    border-color: #f7d34b;
+    box-shadow: 0 0 0 0 rgba(247, 211, 75, 0.55);
   }
   50% {
-    border-color: #f9d648;
-    box-shadow: 0 0 0 6px rgba(249, 214, 72, 0.28);
+    border-color: #f7d34b;
+    box-shadow: 0 0 0 6px rgba(247, 211, 75, 0.28);
   }
 }
 
 .step-pulse {
-  border-color: #f9d648 !important;
+  border-color: #f7d34b !important;
   animation: stepPulse 1.8s ease-in-out infinite;
 }
 
