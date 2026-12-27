@@ -3,6 +3,7 @@ import { getRegions } from "@/lib/regions";
 import { getSettings, getEvents, getBrands } from "@/lib/data";
 import { makeTranslator } from "@/lib/i18n-shared";
 import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
+import { CLUBS_FAQ_KEYS } from "@/lib/clubs-faq";
 
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import { getPublicCatalogOffers, getPublicCatalogProducts } from "@/lib/brand-portal";
@@ -51,9 +52,9 @@ export async function buildLlmsText(full = false): Promise<string> {
   lines.push(t("brands.faq.cta"));
   lines.push("");
   lines.push(`## ${t("clubs.eyebrow")} — ${t("faq.title")}`);
-  for (let i = 1; i <= 5; i += 1) {
-    lines.push(`### ${t(`clubs.faq.q${i}`)}`);
-    lines.push(t(`clubs.faq.a${i}`));
+  for (const { question, answer } of CLUBS_FAQ_KEYS) {
+    lines.push(`### ${t(question)}`);
+    lines.push(t(answer));
     lines.push("");
   }
   lines.push(t("clubs.faq.cta"));

@@ -3,6 +3,7 @@ import AudiencePage from "@/components/AudiencePage";
 import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
+import { CLUBS_FAQ_KEYS } from "@/lib/clubs-faq";
 
 export const dynamic = "force-dynamic";
 
@@ -39,16 +40,16 @@ export default async function ClubsPage({
       panelTitle1={t("clubs.panelTitle1")}
       panelTitle2={t("clubs.panelTitle2")}
       panelText={t("clubs.panelText")}
-      features={[1, 2, 3].map((index) => t(`clubs.item${index}`))}
+      features={[1, 2, 3, 4].map((index) => t(`clubs.item${index}`))}
       image="/images/pickleball-aerial-match-blue-court.png"
       imageAlt={t("clubs.pageImageAlt")}
       cta={t("clubs.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}
       pagePath="/clubs"
-      faqItems={[1, 2, 3, 4, 5].map((index) => ({
-        question: t(`clubs.faq.q${index}`),
-        answer: t(`clubs.faq.a${index}`),
+      faqItems={CLUBS_FAQ_KEYS.map(({ question, answer }) => ({
+        question: t(question),
+        answer: t(answer),
       }))}
       faqEyebrow={t("faq.eyebrow")}
       faqTitle={t("faq.title")}
