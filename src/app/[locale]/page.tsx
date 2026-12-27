@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowRight, Check, Trophy } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
@@ -107,17 +107,17 @@ export default async function HomePage({
 
   const renderBrandCard = (item: (typeof brandItems)[number]) => {
     const card = (
-      <div className="flex h-20 min-w-[150px] items-center justify-center rounded-xl border border-line bg-white px-6 transition-colors hover:border-brand/40">
+      <div className="flex h-24 min-w-[180px] items-center justify-center rounded-xl px-4">
         {item.logo ? (
           <Image
             src={item.logo}
             alt={t("common.brandLogoAlt", { name: item.name })}
-            width={160}
-            height={56}
-            className="h-10 w-auto max-w-[130px] object-contain"
+            width={320}
+            height={120}
+            className="h-20 w-auto max-w-[260px] object-contain"
           />
         ) : (
-          <span className="font-display text-base font-800 uppercase tracking-[0.08em] text-navy">
+          <span className="font-display text-xl font-800 uppercase tracking-[0.08em] text-navy">
             {item.name}
           </span>
         )}
@@ -230,7 +230,7 @@ export default async function HomePage({
           <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-[7.5rem]">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
-                <h1 className="display-hero text-[clamp(3.59rem,5.8vw,5.38rem)] text-navy">
+                <h1 className="display-hero text-[clamp(2.2rem,5.8vw,5.38rem)] text-navy">
                   {settings.heroTitle}
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
@@ -245,20 +245,22 @@ export default async function HomePage({
                 </div>
 
                 <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
-                  <Image src="/images/pickleball-yellow-ball-check-transparent.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 object-contain" />
+                  <span aria-hidden="true" className="pulse-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                    <Check size={14} strokeWidth={3} />
+                  </span>
                   {t("common.freeForPlayers")}
                 </p>
               </div>
 
-              <div className="flex justify-center lg:col-span-6">
-                <div className="relative aspect-square w-full max-w-[600px] overflow-hidden rounded-2xl bg-ice">
+              <div className="-mx-[clamp(1rem,1.6vw,2rem)] flex justify-center md:mx-0 lg:col-span-6">
+                <div className="relative aspect-square w-full max-w-none overflow-hidden rounded-none bg-ice md:max-w-[600px] md:rounded-2xl">
                   <Image
                     src="/images/match-de-pickleball-dynamique-en-panneaux-arrondis.png"
                     alt={t("home.hero.heroAlt")}
                     fill
                     priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
+                    className="origin-right scale-[1.05] object-cover md:scale-100"
                   />
                 </div>
               </div>
@@ -282,9 +284,14 @@ export default async function HomePage({
             </div>
 
             <StepsSlider steps={steps} />
-            <p className="mt-2 text-xs text-muted md:hidden">
-              {t("home.concept.swipe")}
-            </p>
+            <div className="mt-5 flex items-center justify-center gap-1.5 md:hidden" aria-hidden="true">
+              {[0, 1, 2, 3].map((index) => (
+                <span
+                  key={index}
+                  className={`h-1.5 rounded-full ${index === 0 ? "w-5 bg-brand" : "w-1.5 bg-line"}`}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
@@ -298,9 +305,6 @@ export default async function HomePage({
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
                 {t("home.schedule.title")}
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-muted">
-                {t("home.schedule.text")}
-              </p>
             </div>
             <div className="mt-8">
               <ScheduleSection events={events} />
@@ -346,7 +350,7 @@ export default async function HomePage({
               </div>
             )}
 
-            <div className="mt-16 flex flex-wrap items-center gap-4">
+            <div className="mt-16 flex justify-center">
               <Link
                 href={localePath(locale, "/brands/directory")}
                 className="inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy underline decoration-ball decoration-2 underline-offset-4 transition-colors hover:text-brand"
@@ -354,20 +358,13 @@ export default async function HomePage({
                 {t("home.brands.browse")}
                 <ArrowRight size={15} />
               </Link>
-              <Link
-                href={`${localePath(locale, "/brands")}#contact`}
-                className="inline-flex items-center gap-2 rounded-lg bg-ball px-4 py-2.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-navy transition-colors hover:bg-[#f7d34b] hover:brightness-95"
-              >
-                {t("home.brands.yourBrand")}
-                <ArrowRight size={15} />
-              </Link>
             </div>
 
             {/* Tournament references */}
             <div className="mt-20 border-t border-line pt-16">
-              <div className="flex items-center gap-3">
-                <Trophy size={22} className="text-brand" />
-                <h3 className="font-display text-2xl font-800 uppercase text-navy sm:text-3xl">
+              <div className="flex items-center gap-4">
+                <Trophy className="h-9 w-9 shrink-0 text-brand sm:h-11 sm:w-11" strokeWidth={1.8} />
+                <h3 className="display-section text-4xl text-navy sm:text-5xl">
                   {t("home.brands.tourTitle")}
                 </h3>
               </div>

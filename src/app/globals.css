@@ -404,16 +404,18 @@
   0%,
   100% {
     border-color: #f7d34b;
-    box-shadow: 0 0 0 0 rgba(247, 211, 75, 0.55);
+    border-width: 2px;
   }
   50% {
     border-color: #f7d34b;
-    box-shadow: 0 0 0 6px rgba(247, 211, 75, 0.28);
+    border-width: 4px;
   }
 }
 
 .step-pulse {
   border-color: #f7d34b !important;
+  border-width: 2px !important;
+  box-shadow: none !important;
   animation: stepPulse 1.8s ease-in-out infinite;
 }
 

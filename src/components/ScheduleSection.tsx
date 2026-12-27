@@ -87,6 +87,7 @@ export default function ScheduleSection({
   const completedTotal = events.filter(
     (event) => event.status === "completed",
   ).length;
+  const hasListableEvents = upcomingAll.length > 0 || completedTotal > 0;
 
   const hasFilters =
     category !== "all" || region !== "all" || country !== "all" || month !== "all";
@@ -99,7 +100,7 @@ export default function ScheduleSection({
 
   return (
     <div>
-      {events.length > 0 && (
+      {hasListableEvents && (
         <>
       <div className="flex justify-end">
         <button
@@ -256,7 +257,7 @@ export default function ScheduleSection({
       )}
 
       {upcoming.length > 0 ? (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {upcoming.map((event) => (
             <BentoEventCard key={event.id} event={event} />
           ))}
