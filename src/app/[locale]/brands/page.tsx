@@ -44,10 +44,6 @@ export default async function BrandsPage({
       image="/images/pickleball-paddles-brand-demo-kit.webp"
       imageAlt={t("brands.pageImageAlt")}
       cta={t("home.brandsSection.cta")}
-      ctaNote={{
-        line1: t("brands.ctaNote1"),
-        line2: t("brands.ctaNote2"),
-      }}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}
       pagePath="/brands"
