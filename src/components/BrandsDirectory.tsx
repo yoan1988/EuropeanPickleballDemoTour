@@ -299,7 +299,7 @@ export default function BrandsDirectory({
                   : product.image_url
                     ? [product.image_url]
                     : [];
-              const placeholder = "/images/event-placeholder.svg";
+              const placeholder = "/images/pickleball-event-placeholder.svg";
               const isExpanded = expandedProductId === product.id;
               const selectedImage =
                 selectedImages[product.id] || images[0] || placeholder;
@@ -410,7 +410,10 @@ export default function BrandsDirectory({
                               >
                                 <Image
                                   src={url}
-                                  alt=""
+                                  alt={t("brands.showImage", {
+                                    name: product.name,
+                                    number: index + 1,
+                                  })}
                                   fill
                                   sizes="96px"
                                   className="object-contain p-1"

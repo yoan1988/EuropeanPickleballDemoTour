@@ -52,7 +52,7 @@ export default function BrandLogoFader({ brands }: { brands: BrandLogoItem[] }) 
           {brand.logo ? (
             <Image
               src={brand.logo}
-              alt=""
+              alt={brand.name}
               width={960}
               height={384}
               priority={i === 0}

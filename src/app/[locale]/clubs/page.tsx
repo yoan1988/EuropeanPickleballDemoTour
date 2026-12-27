@@ -40,8 +40,8 @@ export default async function ClubsPage({
       panelTitle2={t("clubs.panelTitle2")}
       panelText={t("clubs.panelText")}
       features={[1, 2, 3].map((index) => t(`clubs.item${index}`))}
-      image="/images/pickleball-club-court.webp"
-      imageAlt={t("clubs.title")}
+      image="/images/pickleball-demo-event-club-court.webp"
+      imageAlt={t("clubs.pageImageAlt")}
       cta={t("clubs.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}

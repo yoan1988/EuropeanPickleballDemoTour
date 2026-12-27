@@ -35,8 +35,8 @@ export default async function CareerPage({
   return (
     <>
       <Navbar settings={settings} />
-      <main className="bg-white pb-0 pt-28 md:pt-36">
-        <section className="container-page pb-20 sm:pb-24">
+      <main className="bg-white">
+        <section className="container-page section pt-28 md:pt-[7.5rem]">
           <div className="grid items-end gap-8 border-b border-line pb-14 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <span className="eyebrow">{t("career.eyebrow")}</span>
@@ -50,7 +50,7 @@ export default async function CareerPage({
               </div>
             </div>
           </div>
-          <div className="pt-16 lg:pt-20">
+          <div className="pt-[clamp(3.5rem,6vw,5.5rem)]">
             <CareerOffers offers={offers} />
           </div>
         </section>

@@ -242,7 +242,7 @@ export default async function AdminEventsPage({
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                 <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-mist sm:h-24 sm:w-40">
                   <Image
-                    src={event.image_url || "/images/event-placeholder.svg"}
+                    src={event.image_url || "/images/pickleball-event-placeholder.svg"}
                     alt={event.title}
                     fill
                     sizes="160px"

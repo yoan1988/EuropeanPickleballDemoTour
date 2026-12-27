@@ -219,7 +219,7 @@ export default async function BrandDetailPage({
                     : product.image_url
                       ? [product.image_url]
                       : [];
-                  const image = images[0] || "/images/event-placeholder.svg";
+                  const image = images[0] || "/images/pickleball-event-placeholder.svg";
                   const specs = SPEC_FIELDS.map((field) => ({
                     label: t(`spec.${field.key}`),
                     value: product.specifications?.[field.key],

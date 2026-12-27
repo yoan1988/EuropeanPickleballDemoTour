@@ -81,8 +81,8 @@ export default function AudiencePage({
         }}
       />
       <Navbar settings={settings} />
-      <main className="bg-white pb-0 pt-28 md:pt-36">
-        <section className="container-page pb-20 sm:pb-24">
+      <main className="bg-white">
+        <section className="container-page section pt-28 md:pt-[7.5rem]">
           <div className="grid items-end gap-8 border-b border-line pb-14 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <span className="eyebrow">{eyebrow}</span>
@@ -93,7 +93,7 @@ export default function AudiencePage({
             </div>
           </div>
 
-          <div className="grid items-center gap-8 pt-16 lg:grid-cols-12 lg:gap-12 lg:pt-20">
+          <div className="grid items-center gap-8 pt-[clamp(3.5rem,6vw,5.5rem)] lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
               <div className="rounded-2xl bg-white p-0">
                 {panelTitle1 && (
@@ -143,7 +143,7 @@ export default function AudiencePage({
           />
         </div>
 
-        <section id="contact" className="scroll-mt-24 border-t border-line bg-white py-20 sm:py-24">
+        <section id="contact" className="section scroll-mt-24 border-t border-line bg-white">
           <div className="container-page">
             <div className="max-w-2xl">
               <span className="eyebrow">{contactEyebrow}</span>

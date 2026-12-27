@@ -40,8 +40,8 @@ export default async function BrandsPage({
       panelTitle2={t("home.brandsSection.cardTitle2")}
       panelText={t("home.brandsSection.cardText")}
       features={[1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`))}
-      image="/images/brand-how-it-works-demo-paddles.webp"
-      imageAlt={t("home.brandsSection.title")}
+      image="/images/pickleball-paddles-brand-demo-kit.webp"
+      imageAlt={t("brands.pageImageAlt")}
       cta={t("home.brandsSection.cta")}
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}

@@ -45,10 +45,10 @@ export default async function HomePage({
     title: t(`home.step.${index}.title`),
     text: t(`home.step.${index}.text`),
     image: [
-      "/images/pickleball-demo-tour-exchange.webp",
-      "/images/pickleball-demo-tour-find-us.webp",
-      "/images/find-your-pickleball-paddle.webp",
-      "/images/pickleball-demo-tour-discount-code-smartphone.webp",
+      "/images/pickleball-players-smiling-exchange-court.png",
+      "/images/pickleball-match-blue-sky-court.png",
+      "/images/pickleball-winning-smile-court.png",
+      "/images/pickleball-court-promotion-discount.png",
     ][index - 1],
     alt: t(`home.step.${index}.alt`),
   }));
@@ -143,7 +143,7 @@ export default async function HomePage({
       <main>
         {/* HERO */}
         <section id="home" className="bg-white">
-          <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-[7.5rem]">
+          <div className="container-page flex min-h-[680px] items-center pb-[clamp(3.5rem,6vw,5.5rem)] pt-28 md:min-h-[760px] md:pt-[7.5rem]">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
                 <h1 className="display-hero text-[clamp(2.2rem,5.8vw,5.38rem)] text-navy">
@@ -171,7 +171,7 @@ export default async function HomePage({
               <div className="flex justify-center lg:col-span-6">
                 <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
                   <Image
-                    src="/images/hero-section-image.png"
+                    src="/images/pickleball-demo-tour-hero-match.png"
                     alt={t("home.hero.heroAlt")}
                     fill
                     priority
@@ -267,8 +267,8 @@ export default async function HomePage({
                 <div className="lg:col-span-7">
                   <div className="relative mx-auto aspect-square w-full max-w-[520px]">
                     <Image
-                      src="/images/logo-bicolore-app-ppa-raye.png"
-                      alt={t("home.brands.tourTitle")}
+                      src="/images/app-tour-ppa-tour-pickleball-logos.png"
+                      alt={t("home.brands.tourImageAlt")}
                       fill
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-contain"

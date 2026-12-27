@@ -61,7 +61,7 @@ export default function BentoEventCard({
   const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
   const categoryLabel = t(`category.${event.category.toLowerCase()}`);
   const [open, setOpen] = useState(false);
-  const imageSrc = event.image_url || "/images/event-placeholder.svg";
+  const imageSrc = event.image_url || "/images/pickleball-event-placeholder.svg";
 
   if (!open) {
     return (
@@ -69,7 +69,7 @@ export default function BentoEventCard({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex w-full flex-col text-left"
+          className="group flex w-full flex-col text-left"
           aria-label={t("event.viewDetails", { title: event.title })}
         >
           <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white">
@@ -80,8 +80,11 @@ export default function BentoEventCard({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover"
             />
+            <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-card transition-transform duration-200 group-hover:scale-110">
+              <Plus size={18} />
+            </span>
           </span>
-          <span className="flex w-full items-center justify-between gap-3 p-5">
+          <span className="block w-full p-5">
             <span className="min-w-0">
               <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
                 {categoryLabel}
@@ -123,9 +126,6 @@ export default function BentoEventCard({
                 </span>
               ) : null}
               {badge && <span className="mt-2 inline-flex">{badge}</span>}
-            </span>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-              <Plus size={17} />
             </span>
           </span>
         </button>
