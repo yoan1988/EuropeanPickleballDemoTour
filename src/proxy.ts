@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 interface LangRow {
   code: string;
+  locale: string;
   aliases: string[];
   is_default: boolean;
 }
@@ -13,10 +14,10 @@ async function getLanguages(): Promise<LangRow[]> {
   if (languageCache && languageCache.expires > Date.now()) return languageCache.rows;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return [{ code: "en", aliases: ["en"], is_default: true }];
+  if (!url || !key) return [{ code: "en", locale: "en-GB", aliases: ["en"], is_default: true }];
   try {
     const response = await fetch(
-      `${url}/rest/v1/languages?select=code,aliases,is_default&is_active=eq.true&order=sort_order.asc`,
+      `${url}/rest/v1/languages?select=code,locale,aliases,is_default&is_active=eq.true&order=sort_order.asc`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         cache: "no-store",
@@ -27,8 +28,21 @@ async function getLanguages(): Promise<LangRow[]> {
     languageCache = { expires: Date.now() + 5 * 60 * 1000, rows };
     return rows;
   } catch {
-    return [{ code: "en", aliases: ["en"], is_default: true }];
+    return [{ code: "en", locale: "en-GB", aliases: ["en"], is_default: true }];
   }
+}
+
+function canonicalLocale(segment: string, languages: LangRow[]): string | null {
+  const value = segment.trim().toLowerCase().replace(/_/g, "-");
+  if (!value) return null;
+  const exact = languages.find((language) => language.code.toLowerCase() === value);
+  if (exact) return exact.code;
+  const alias = languages.find(
+    (language) =>
+      language.locale?.toLowerCase() === value ||
+      (language.aliases ?? []).some((item) => item.toLowerCase() === value),
+  );
+  return alias?.code ?? null;
 }
 
 function matchLocale(
@@ -109,9 +123,20 @@ export async function proxy(request: NextRequest) {
   }
 
   const languages = await getLanguages();
-  const codes = new Set(languages.map((language) => language.code));
   const firstSegment = pathname.split("/").filter(Boolean)[0] ?? "";
-  if (codes.has(firstSegment)) {
+  const canonical = canonicalLocale(firstSegment, languages);
+  if (canonical) {
+    if (firstSegment !== canonical) {
+      const rest = pathname.split("/").slice(2).join("/");
+      const targetPath = `/${canonical}${rest ? `/${rest}` : ""}${search}`;
+      const response = NextResponse.redirect(new URL(targetPath, request.url), 308);
+      response.cookies.set("NEXT_LOCALE", canonical, {
+        path: "/",
+        maxAge: 31536000,
+        sameSite: "lax",
+      });
+      return response;
+    }
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", firstSegment);
     const response = NextResponse.next({ request: { headers: requestHeaders } });

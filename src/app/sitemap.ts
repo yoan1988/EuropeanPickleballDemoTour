@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getLanguages } from "@/lib/i18n";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { hreflangCode } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -52,36 +51,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
   for (const language of languages) {
     for (const item of staticPaths) {
-      const languagesMap: Record<string, string> = {};
-      for (const alt of languages) {
-        languagesMap[hreflangCode(alt.code)] =
-          `${SITE_URL}/${alt.code}${item.path}`;
-      }
-      languagesMap["x-default"] = `${SITE_URL}/en${item.path}`;
       entries.push({
         url: `${SITE_URL}/${language.code}${item.path}`,
         lastModified,
         changeFrequency: item.changeFrequency,
         priority: item.priority,
-        alternates: { languages: languagesMap },
       });
     }
   }
   for (const brand of brands) {
     if (!brand.slug) continue;
     for (const language of languages) {
-      const languagesMap: Record<string, string> = {};
-      for (const alt of languages) {
-        languagesMap[hreflangCode(alt.code)] =
-          `${SITE_URL}/${alt.code}/brands/${brand.slug}`;
-      }
-      languagesMap["x-default"] = `${SITE_URL}/en/brands/${brand.slug}`;
       entries.push({
         url: `${SITE_URL}/${language.code}/brands/${brand.slug}`,
         lastModified: brand.updated_at ? new Date(brand.updated_at) : lastModified,
         changeFrequency: "weekly",
         priority: 0.7,
-        alternates: { languages: languagesMap },
       });
     }
   }
