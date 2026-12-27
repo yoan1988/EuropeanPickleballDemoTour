@@ -228,7 +228,7 @@ export default async function HomePage({
       <main>
         {/* HERO */}
         <section id="home" className="bg-white">
-          <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-40">
+          <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-[7.5rem]">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
                 <TypingHeroTitle
@@ -268,6 +268,8 @@ export default async function HomePage({
             </div>
           </div>
         </section>
+
+        <SectionSeparator />
 
         {/* HOW IT WORKS */}
         <section id="concept" className="section bg-white">

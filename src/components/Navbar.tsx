@@ -43,7 +43,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-[0_1px_0_0_var(--color-line)]">
+    <header className="fixed inset-x-0 top-0 z-50 bg-white">
       <div className="container-page flex h-16 items-center justify-between gap-2 md:h-[4.25rem]">
         <a
           href={hrefFor("#home")}
