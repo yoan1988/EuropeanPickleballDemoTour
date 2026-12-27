@@ -5,7 +5,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
 import StepsSlider from "@/components/StepsSlider";
-import TypingHeroTitle from "@/components/TypingHeroTitle";
 import ScheduleSection from "@/components/ScheduleSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import StructuredData from "@/components/StructuredData";
@@ -32,7 +31,7 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const { t, regions } = await getI18n(locale);
+  const { t } = await getI18n(locale);
   const [settings, brands, events] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
@@ -231,11 +230,9 @@ export default async function HomePage({
           <div className="container-page flex min-h-[680px] items-center pb-20 pt-32 md:min-h-[760px] md:pb-24 md:pt-[7.5rem]">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
-                <TypingHeroTitle
-                  template={settings.heroTitle}
-                  regions={regions.map((region) => t(`region.${region.code}`))}
-                  className="display-hero text-[clamp(3.59rem,5.8vw,5.38rem)] text-navy"
-                />
+                <h1 className="display-hero text-[clamp(3.59rem,5.8vw,5.38rem)] text-navy">
+                  {settings.heroTitle}
+                </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
                   {settings.heroSubtitle}
                 </p>
