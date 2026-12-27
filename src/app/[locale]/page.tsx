@@ -253,14 +253,14 @@ export default async function HomePage({
               </div>
 
               <div className="-mx-[clamp(1rem,1.6vw,2rem)] flex justify-center md:mx-0 lg:col-span-6">
-                <div className="relative aspect-square w-full max-w-none overflow-hidden rounded-none bg-ice md:max-w-[600px] md:rounded-2xl">
+                <div className="relative mx-auto aspect-square w-full max-w-none overflow-hidden rounded-none bg-ice md:max-w-[600px] md:rounded-2xl">
                   <Image
                     src="/images/match-de-pickleball-dynamique-en-panneaux-arrondis.png"
                     alt={t("home.hero.heroAlt")}
                     fill
                     priority
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
               </div>
