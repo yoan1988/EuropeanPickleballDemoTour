@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
-import BrandBrowseLink from "@/components/BrandBrowseLink";
+import BrandLogoFader from "@/components/BrandLogoFader";
 import StepsSlider from "@/components/StepsSlider";
 import ScheduleSection from "@/components/ScheduleSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
@@ -96,49 +97,6 @@ export default async function HomePage({
       zoomClass: "scale-[1.155]",
     },
   ];
-
-  const brandItems = brands.map((brand) => ({
-    key: brand.id,
-    brandId: brand.id,
-    slug: brand.slug ?? null,
-    name: brand.name,
-    logo: brand.logo_url,
-  }));
-
-  const renderBrandCard = (item: (typeof brandItems)[number]) => {
-    const card = (
-      <div className="flex h-24 min-w-[180px] items-center justify-center rounded-xl px-4">
-        {item.logo ? (
-          <Image
-            src={item.logo}
-            alt={t("common.brandLogoAlt", { name: item.name })}
-            width={320}
-            height={120}
-            className="h-20 w-auto max-w-[260px] object-contain"
-          />
-        ) : (
-          <span className="font-display text-xl font-800 uppercase tracking-[0.08em] text-navy">
-            {item.name}
-          </span>
-        )}
-      </div>
-    );
-    return item.brandId ? (
-      <a
-        key={item.key}
-        href={
-          item.slug
-            ? localePath(locale, `/brands/${item.slug}`)
-            : `${localePath(locale, "/brands/directory")}?brand=${item.brandId}`
-        }
-        aria-label={t("common.discoverBrand", { name: item.name })}
-      >
-        {card}
-      </a>
-    ) : (
-      <div key={item.key}>{card}</div>
-    );
-  };
 
   return (
     <>
@@ -309,44 +267,33 @@ export default async function HomePage({
         {/* BRANDS */}
         <section className="section bg-white">
           <div className="container-page">
-            <div>
-              <span className="eyebrow">{t("home.brands.eyebrow")}</span>
-              <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                {t("home.brands.title")}
-              </h2>
-            </div>
-
-            {brands.length === 0 ? (
-              <LaunchAnnouncement text={t("home.brands.empty")} className="mt-16" />
-            ) : (
-              <div className="mt-16">
-                {brandItems.length > 4 ? (
-                  <div className="marquee-wrap overflow-hidden py-1">
-                    <div className="animate-marquee flex w-max">
-                      {[0, 1].map((copy) => (
-                        <div
-                          key={copy}
-                          className="flex gap-3 pr-3"
-                          aria-hidden={copy === 1 ? "true" : undefined}
-                        >
-                          {brandItems.map((item) => renderBrandCard(item))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-5">
+                <span className="eyebrow">{t("home.brands.eyebrow")}</span>
+                <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
+                  {t("home.brands.title")}
+                </h2>
+                <Link
+                  href={localePath(locale, "/brands/directory")}
+                  className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+                >
+                  {t("home.brands.browse")}
+                  <ArrowRight size={17} />
+                </Link>
+              </div>
+              <div className="lg:col-span-7">
+                {brands.length === 0 ? (
+                  <LaunchAnnouncement text={t("home.brands.empty")} />
                 ) : (
-                  <div className="flex flex-wrap justify-center gap-3">
-                    {brandItems.map((item) => renderBrandCard(item))}
-                  </div>
+                  <BrandLogoFader
+                    brands={brands.map((brand) => ({
+                      id: brand.id,
+                      name: brand.name,
+                      logo: brand.logo_url,
+                    }))}
+                  />
                 )}
               </div>
-            )}
-
-            <div className="mt-16 flex justify-center">
-              <BrandBrowseLink
-                href={localePath(locale, "/brands/directory")}
-                label={t("home.brands.browse")}
-              />
             </div>
 
             {/* Tournament references */}
