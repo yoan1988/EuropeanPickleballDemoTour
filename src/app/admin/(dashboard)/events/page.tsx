@@ -14,13 +14,29 @@ import {
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { deleteEvent, moveEvent } from "@/actions/admin-events";
 import { getAdminEvents } from "@/lib/data";
-import { formatCategory, formatEventDate, formatMonthKey } from "@/lib/format";
+import { formatCategory, formatEventDate } from "@/lib/format";
 import { getShippingLocations } from "@/lib/shipping";
 import { eventNeedsSetup } from "@/lib/alerts";
 import { getRegions } from "@/lib/regions";
 import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
 import { brandPaymentLabel, brandPaymentStyle, getEventBrandPayments } from "@/lib/event-payments";
 import { getPendingEventProposalCount } from "@/lib/event-proposals";
+import EventFilterBar from "@/components/events/EventFilterBar";
+import EventCalendar, { type CalendarEventItem } from "@/components/events/EventCalendar";
+import ScheduleViewToggle from "@/components/events/ScheduleViewToggle";
+import {
+  buildCountryOptions,
+  buildScheduleHref,
+  EVENT_STATUS_BADGE_STYLES,
+  EVENT_STATUS_LABELS,
+  filterEvents,
+  getEventDisplayStatus,
+  getTodayIso,
+  normalizeEventFilters,
+  parseScheduleView,
+  readEventFilters,
+  toUrlSearchParams,
+} from "@/lib/event-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +48,18 @@ export const metadata: Metadata = {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; error?: string; month?: string; category?: string; status?: string; region?: string; needs_setup?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    deleted?: string;
+    error?: string;
+    view?: string;
+    month?: string;
+    category?: string;
+    status?: string;
+    region?: string;
+    country?: string;
+    needs_setup?: string;
+  }>;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -44,42 +71,43 @@ export default async function AdminEventsPage({
     getPendingEventProposalCount(),
   ]);
   const regionNames = Object.fromEntries(regions.map((region) => [region.code, region.name]));
-  const months = Array.from(
-    new Set(allEvents.map((event) => event.start_date.slice(0, 7))),
-  ).sort();
-  const monthFilter =
-    params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : "all";
-  const categoryFilter = ["TOURNAMENT", "CLUB_DEMO"].includes(params.category ?? "")
-    ? (params.category as "TOURNAMENT" | "CLUB_DEMO")
-    : "all";
-  const statusFilter = ["upcoming", "completed", "cancelled"].includes(params.status ?? "")
-    ? (params.status as "upcoming" | "completed" | "cancelled")
-    : "all";
-  const regionFilter =
-    params.region && regions.some((region) => region.code === params.region)
-      ? params.region
-      : "all";
-  const needsSetupOnly = params.needs_setup === "1";
-  const events = allEvents.filter(
-    (event) =>
-      (monthFilter === "all" || event.start_date.startsWith(monthFilter)) &&
-      (categoryFilter === "all" || event.category === categoryFilter) &&
-      (statusFilter === "all" || event.status === statusFilter) &&
-      (regionFilter === "all" || event.region === regionFilter) &&
-      (!needsSetupOnly || (event.status === "upcoming" && eventNeedsSetup(event, shippingLocations))),
+  const search = toUrlSearchParams(params);
+  const todayIso = getTodayIso();
+  const view = parseScheduleView(search);
+  const countryOptions = buildCountryOptions(allEvents);
+  const filters = normalizeEventFilters(
+    readEventFilters(search),
+    regions.map((region) => region.code),
+    countryOptions,
   );
-  const eventsHref = (nextMonth: string) => {
-    const search = new URLSearchParams();
-    if (nextMonth !== "all") search.set("month", nextMonth);
-    if (categoryFilter !== "all") search.set("category", categoryFilter);
-    if (statusFilter !== "all") search.set("status", statusFilter);
-    if (regionFilter !== "all") search.set("region", regionFilter);
-    if (needsSetupOnly) search.set("needs_setup", "1");
-    const text = search.toString();
-    return `/admin/events${text ? `?${text}` : ""}`;
-  };
-  const hasFilters =
-    monthFilter !== "all" || categoryFilter !== "all" || statusFilter !== "all" || regionFilter !== "all";
+  const needsSetupOnly = params.needs_setup === "1";
+  const events = filterEvents(allEvents, filters, todayIso).filter(
+    (event) =>
+      !needsSetupOnly ||
+      (event.status === "upcoming" && eventNeedsSetup(event, shippingLocations)),
+  );
+  const currentUrl = `/admin/events${search.toString() ? `?${search.toString()}` : ""}`;
+  const calendarItems: CalendarEventItem[] = events.map((event) => ({
+    id: event.id,
+    title: event.title,
+    start_date: event.start_date,
+    end_date: event.end_date,
+    category: event.category,
+    displayStatus: getEventDisplayStatus(event, todayIso),
+    href: `/admin/events/${event.id}?returnTo=${encodeURIComponent(currentUrl)}`,
+    city: event.city,
+    country: event.country,
+  }));
+  const clearFiltersHref = buildScheduleHref("/admin/events", search, {
+    category: null,
+    status: null,
+    region: null,
+    country: null,
+    needs_setup: null,
+  });
+  const clearNeedsSetupHref = buildScheduleHref("/admin/events", search, {
+    needs_setup: null,
+  });
 
   return (
     <div className="space-y-6">
@@ -100,6 +128,7 @@ export default async function AdminEventsPage({
           <Link href="/admin/event-proposals" className="btn btn-secondary btn-sm">
             Event proposals{pendingProposals > 0 ? ` (${pendingProposals})` : ""}
           </Link>
+          <ScheduleViewToggle />
           <Link href="/admin/events/new" className="btn btn-primary btn-sm">
             <Plus size={16} />
             Add event
@@ -137,73 +166,29 @@ export default async function AdminEventsPage({
       {needsSetupOnly && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span>Showing upcoming events that need a participation price or shipping destination.</span>
-          <Link href="/admin/events" className="font-700 underline">Show all events</Link>
+          <Link href={clearNeedsSetupHref} className="font-700 underline">Show all events</Link>
         </div>
       )}
 
-      {months.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-display text-xs font-700 uppercase tracking-[0.12em] text-muted">
-            Month
-          </span>
-          <Link
-            href={eventsHref("all")}
-            className={`rounded-lg px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
-              monthFilter === "all"
-                ? "bg-navy text-white"
-                : "bg-white text-navy shadow-soft hover:bg-ice"
-            }`}
-          >
-            All months
-          </Link>
-          {months.map((item) => (
-            <Link
-              key={item}
-              href={eventsHref(item)}
-              className={`rounded-lg px-3 py-1.5 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${
-                monthFilter === item
-                  ? "bg-navy text-white"
-                  : "bg-white text-navy shadow-soft hover:bg-ice"
-              }`}
-            >
-              {formatMonthKey(item)}
-            </Link>
-          ))}
-        </div>
-      )}
+      <EventFilterBar regions={regions} countries={countryOptions} />
 
-      <form method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft">
-        <div>
-          <label className="admin-label" htmlFor="events-filter-category">Category</label>
-          <select id="events-filter-category" name="category" defaultValue={categoryFilter} className="admin-input h-10">
-            <option value="all">All categories</option>
-            <option value="TOURNAMENT">Tournament</option>
-            <option value="CLUB_DEMO">Club Demo</option>
-          </select>
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="events-filter-status">Status</label>
-          <select id="events-filter-status" name="status" defaultValue={statusFilter} className="admin-input h-10">
-            <option value="all">All statuses</option>
-            <option value="upcoming">Upcoming</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </div>
-        <div>
-          <label className="admin-label" htmlFor="events-filter-region">Region</label>
-          <select id="events-filter-region" name="region" defaultValue={regionFilter} className="admin-input h-10">
-            <option value="all">All regions</option>
-            {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
-          </select>
-        </div>
-        {monthFilter !== "all" && <input type="hidden" name="month" value={monthFilter} />}
-        {needsSetupOnly && <input type="hidden" name="needs_setup" value="1" />}
-        <button type="submit" className="btn btn-secondary btn-sm">Apply filters</button>
-        {(hasFilters || needsSetupOnly) && <Link href="/admin/events" className="btn btn-secondary btn-sm">Reset</Link>}
-      </form>
-
-      {allEvents.length === 0 ? (
+      {view === "calendar" ? (
+        <>
+          <EventCalendar events={calendarItems} todayIso={todayIso} />
+          {allEvents.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-8 text-center">
+              <h2 className="font-display text-2xl font-800 uppercase text-navy">No events yet</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+                Add your first event when a date and location are confirmed. It will appear on the public website.
+              </p>
+              <Link href="/admin/events/new" className="btn btn-primary btn-sm mt-4">
+                <Plus size={16} />
+                Add event
+              </Link>
+            </div>
+          )}
+        </>
+      ) : allEvents.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
             <Plus size={22} />
@@ -224,16 +209,17 @@ export default async function AdminEventsPage({
       ) : events.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
           <h2 className="font-display text-2xl font-800 uppercase text-navy">
-            {needsSetupOnly ? "No events need setup" : "No events in this month"}
+            {needsSetupOnly ? "No events need setup" : "No events match these filters"}
           </h2>
-          <Link href={needsSetupOnly ? "/admin/events" : eventsHref("all")} className="btn btn-secondary btn-sm mt-4">
-            {needsSetupOnly ? "Show all events" : "Show all months"}
+          <Link href={clearFiltersHref} className="btn btn-secondary btn-sm mt-4">
+            {needsSetupOnly ? "Show all events" : "Reset filters"}
           </Link>
         </div>
       ) : (
         <div className="space-y-3">
           {events.map((event, index) => {
             const needsSetup = event.status === "upcoming" && eventNeedsSetup(event, shippingLocations);
+            const displayStatus = getEventDisplayStatus(event, todayIso);
             return (
             <article
               key={event.id}
@@ -256,15 +242,9 @@ export default async function AdminEventsPage({
                       {formatCategory(event.category)}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${
-                        event.status === "upcoming"
-                          ? "bg-emerald-100 text-emerald-700"
-                          : event.status === "cancelled"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-slate-100 text-slate-600"
-                      }`}
+                      className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${EVENT_STATUS_BADGE_STYLES[displayStatus]}`}
                     >
-                      {event.status}
+                      {EVENT_STATUS_LABELS[displayStatus]}
                     </span>
                     {needsSetup && (
                       <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">

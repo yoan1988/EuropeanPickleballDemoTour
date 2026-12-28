@@ -25,9 +25,33 @@ import {
 import type { BrandOffer, BrandPasswordState, BrandProduct, BrandPortalState } from "@/lib/types";
 import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 import { allocateStockForEvent, getBrandAvailableStockAtLocation, getEventAllocatedStock } from "@/lib/stock-ledger";
+import {
+  getEventDisplayStatus,
+  getTodayIso,
+  normalizeSavedEventCategory,
+} from "@/lib/event-schedule";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
+}
+
+function brandScheduleReturnPath(formData: FormData): string {
+  const raw = value(formData, "return_to");
+  if (
+    !raw ||
+    !raw.startsWith("/brand-portal/schedule") ||
+    raw.startsWith("//") ||
+    raw.includes("\\")
+  ) {
+    return "/brand-portal/schedule";
+  }
+  return raw;
+}
+
+function withQueryParam(path: string, key: string, value: string): string {
+  const url = new URL(path, "https://www.pickleballdemotour.com");
+  url.searchParams.set(key, value);
+  return `${url.pathname}${url.search}`;
 }
 
 async function upsertPending(
@@ -652,26 +676,47 @@ export async function requestEventParticipation(
   const { brand } = await requireBrand();
   const eventId = String(formData.get("event_id") ?? "");
   if (!eventId) return;
+  const returnPath = brandScheduleReturnPath(formData);
+  const fail = (code: string): never =>
+    redirect(withQueryParam(returnPath, "error", code));
   const admin = createAdminClient();
   const { data: event } = await admin
     .from("events")
-    .select("id, status, title, region, country, price_cents")
+    .select("id, status, start_date, end_date, title, region, country, price_cents")
     .eq("id", eventId)
     .maybeSingle();
-  if (!event || (event as { status: string }).status !== "upcoming") {
-    redirect("/brand-portal/schedule?error=unavailable");
+  const eventRowBase = event as {
+    status: string;
+    start_date: string;
+    end_date: string | null;
+    title: string;
+    region: string;
+    country: string;
+    price_cents: number | null;
+  } | null;
+  if (
+    !eventRowBase ||
+    getEventDisplayStatus(
+      {
+        status: eventRowBase.status,
+        start_date: eventRowBase.start_date,
+        end_date: eventRowBase.end_date,
+      },
+      getTodayIso(),
+    ) !== "upcoming"
+  ) {
+    return fail("unavailable");
   }
-  const eventRowBase = event as { status: string; title: string; region: string; country: string; price_cents: number | null };
   if (typeof eventRowBase.price_cents !== "number" || eventRowBase.price_cents <= 0) {
-    redirect("/brand-portal/schedule?error=unavailable");
+    return fail("unavailable");
   }
   const locations = await getShippingLocations(true);
   const location = resolveShippingLocation(locations, eventRowBase.region, eventRowBase.country);
-  if (!location) redirect("/brand-portal/schedule?error=shipping");
+  if (!location) return fail("shipping");
   const available = await getBrandAvailableStockAtLocation(brand.id, location.id);
   const existingAllocation = await getEventAllocatedStock([eventId]);
   const alreadyAllocated = Array.from(existingAllocation.get(eventId)?.values() ?? []).some((qty) => qty < 0);
-  if (!alreadyAllocated && available < 1) redirect("/brand-portal/schedule?error=paddles");
+  if (!alreadyAllocated && available < 1) fail("paddles");
   const { error } = await admin.from("brand_event_requests").upsert(
     {
       brand_id: brand.id,
@@ -682,7 +727,7 @@ export async function requestEventParticipation(
   );
   if (error) {
     console.error("Failed to request event participation:", error.message);
-    redirect("/brand-portal/schedule?error=request");
+    return fail("request");
   }
   if (!alreadyAllocated) {
     const allocated = await allocateStockForEvent({
@@ -693,11 +738,10 @@ export async function requestEventParticipation(
     });
     if (allocated.allocated === 0) {
       await admin.from("brand_event_requests").delete().eq("brand_id", brand.id).eq("event_id", eventId).eq("status", "requested");
-      redirect("/brand-portal/schedule?error=paddles");
+      return fail("paddles");
     }
   }
   try {
-    const eventRow = event as { title?: string; region?: string };
     if (brand.contact_email) {
       await sendEventRequestConfirmation({
         to: brand.contact_email,
@@ -705,7 +749,7 @@ export async function requestEventParticipation(
         locale: brand.locale || "en",
         events: [
           {
-            title: eventRow.title ?? "Event",
+            title: eventRowBase.title ?? "Event",
           },
         ],
       });
@@ -717,9 +761,8 @@ export async function requestEventParticipation(
   revalidatePath("/brand-portal", "layout");
   revalidatePath("/admin/events");
   revalidatePath("/admin/invoices");
-  redirect("/brand-portal/schedule?requested=1");
+  redirect(withQueryParam(returnPath, "requested", "1"));
 }
-
 
 export async function updateBrandLocale(formData: FormData): Promise<void> {
   const { brand } = await requireBrand();
@@ -747,9 +790,7 @@ export async function saveBrandScheduleFilters(filters: {
   country: string;
 }): Promise<{ ok: boolean }> {
   const { brand } = await requireBrand();
-  const category = ["all", "tournaments", "club"].includes(filters.category)
-    ? filters.category
-    : "all";
+  const category = normalizeSavedEventCategory(filters.category);
   const admin = createAdminClient();
   const { error } = await admin
     .from("brands")

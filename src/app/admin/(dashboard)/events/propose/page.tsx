@@ -19,12 +19,24 @@ import {
   PROPOSAL_STATUS_STYLES,
 } from "@/lib/event-proposals";
 import StaffEventProposalPanel from "@/components/admin/StaffEventProposalPanel";
+import EventDetails, { DetailItem } from "@/components/admin/EventDetails";
+import EventFilterBar from "@/components/events/EventFilterBar";
+import EventCalendar, { type CalendarEventItem } from "@/components/events/EventCalendar";
+import ScheduleViewToggle from "@/components/events/ScheduleViewToggle";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { withdrawEventProposal } from "@/actions/event-proposals";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { formatCategory, formatDateTime, formatEventDate } from "@/lib/format";
-import { formatEuros, PRICING_TRACK_LABELS } from "@/lib/pricing";
-import type { EventRow } from "@/lib/types";
+import { formatEuros } from "@/lib/pricing";
+import {
+  EVENT_STATUS_LABELS,
+  filterEvents,
+  getEventDisplayStatus,
+  getTodayIso,
+  parseEventStatusFilter,
+  parseScheduleView,
+  toUrlSearchParams,
+} from "@/lib/event-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -42,101 +54,18 @@ const ERROR_MESSAGES: Record<string, string> = {
   save: "Could not save the event proposal. Please try again.",
 };
 
-function DetailItem({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-[0.68rem] font-700 uppercase tracking-[0.06em] text-muted">{label}</p>
-      <p className="mt-1 text-sm text-navy">{value}</p>
-    </div>
-  );
-}
-
-function EventDetails({ event }: { event: EventRow }) {
-  return (
-    <div className="space-y-4">
-      {event.image_url && (
-        <div className="relative h-44 w-full overflow-hidden rounded-xl bg-mist sm:max-w-md">
-          <Image src={event.image_url} alt={event.title} fill sizes="448px" className="object-cover" />
-        </div>
-      )}
-      <div className="grid gap-4 rounded-xl bg-ice/60 p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <DetailItem label="Status" value={event.status} />
-        <DetailItem label="Category" value={formatCategory(event.category)} />
-        <DetailItem label="Dates" value={formatEventDate(event.start_date, event.end_date)} />
-        <DetailItem label="Region" value={event.region} />
-        <DetailItem label="City" value={event.city} />
-        <DetailItem label="Country" value={event.country} />
-        <DetailItem label="Venue" value={event.venue || "Not specified"} />
-        <DetailItem label="Estimated players" value={event.estimated_players ?? "Not specified"} />
-        <DetailItem
-          label="Participation price"
-          value={
-            typeof event.price_cents === "number" && event.price_cents > 0
-              ? `${formatEuros(event.price_cents, event.currency ?? "EUR")}${
-                  event.pricing_track ? ` · ${PRICING_TRACK_LABELS[event.pricing_track]}` : ""
-                }`
-              : "Not configured"
-          }
-        />
-        <DetailItem label="Approved direct budget" value={formatEuros(event.budget_cents ?? 0)} />
-        <DetailItem label="Financial status" value={event.financial_status ?? "pending"} />
-        <DetailItem label="Settlement status" value={event.settlement_status ?? "pending"} />
-        <DetailItem label="Manager" value={`You${event.manager_staff_id ? "" : " (not assigned)"}`} />
-        <DetailItem
-          label="Settlement paid"
-          value={event.settlement_paid_at ? formatDateTime(event.settlement_paid_at) : "Not paid yet"}
-        />
-        <DetailItem
-          label="Staff payout"
-          value={
-            typeof event.staff_payout_amount_cents === "number"
-              ? formatEuros(event.staff_payout_amount_cents)
-              : "Not finalized"
-          }
-        />
-        <DetailItem
-          label="Company share"
-          value={
-            typeof event.company_share_cents === "number"
-              ? formatEuros(event.company_share_cents)
-              : "Not finalized"
-          }
-        />
-        <DetailItem label="Created" value={event.created_at ? formatDateTime(event.created_at) : "—"} />
-        <DetailItem label="Updated" value={event.updated_at ? formatDateTime(event.updated_at) : "—"} />
-        {event.description && (
-          <div className="sm:col-span-2 lg:col-span-4">
-            <DetailItem label="Description" value={<span className="whitespace-pre-wrap">{event.description}</span>} />
-          </div>
-        )}
-        <div className="sm:col-span-2 lg:col-span-4">
-          <DetailItem
-            label="Event information link"
-            value={
-              event.external_url ? (
-                <a href={event.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand-ink hover:underline">
-                  {event.external_url} <ExternalLink size={13} className="ml-1 shrink-0" />
-                </a>
-              ) : (
-                "Not provided"
-              )
-            }
-          />
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/admin/accounting?tab=settlements&event=${event.id}`} className="btn btn-secondary btn-sm">
-          Open in Accounting
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default async function StaffEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ submitted?: string; updated?: string; withdrawn?: string; error?: string }>;
+  searchParams: Promise<{
+    submitted?: string;
+    updated?: string;
+    withdrawn?: string;
+    error?: string;
+    status?: string;
+    view?: string;
+    month?: string;
+  }>;
 }) {
   const context = await requireStaffContext();
   if (context.role !== "staff" || !context.staff) {
@@ -150,6 +79,27 @@ export default async function StaffEventsPage({
     getStaffAssignedEvents(context.staff.id),
     getStaffEffectiveScope(context.staff),
   ]);
+  const search = toUrlSearchParams(params);
+  const todayIso = getTodayIso();
+  const statusFilter = parseEventStatusFilter(search.get("status"));
+  const view = parseScheduleView(search);
+  const filteredAssigned = filterEvents(
+    assignedEvents,
+    { category: "all", status: statusFilter, region: "all", country: "all" },
+    todayIso,
+  );
+  const currentUrl = `/admin/events/propose${search.toString() ? `?${search.toString()}` : ""}`;
+  const calendarItems: CalendarEventItem[] = filteredAssigned.map((event) => ({
+    id: event.id,
+    title: event.title,
+    start_date: event.start_date,
+    end_date: event.end_date,
+    category: event.category,
+    displayStatus: getEventDisplayStatus(event, todayIso),
+    href: `/admin/events/assigned/${event.id}?returnTo=${encodeURIComponent(currentUrl)}`,
+    city: event.city,
+    country: event.country,
+  }));
 
   const allowedRegions = pricing.rows.filter((region) =>
     staffScope.regions.includes(region.regionCode),
@@ -215,30 +165,40 @@ export default async function StaffEventsPage({
       />
 
       <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-2xl font-800 uppercase text-navy">
-            Assigned events ({assignedEvents.length})
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            Events where you are assigned as event manager. Expand each event to see all data.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-800 uppercase text-navy">
+              Assigned events ({assignedEvents.length})
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Events where you are assigned as event manager. Expand each event to see all data, or switch to the calendar view.
+            </p>
+          </div>
+          <ScheduleViewToggle />
         </div>
-        {assignedEvents.length === 0 ? (
+        <EventFilterBar fields={["status"]} />
+        {view === "calendar" ? (
+          <EventCalendar events={calendarItems} todayIso={todayIso} />
+        ) : assignedEvents.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center text-sm text-muted">
             No events assigned yet. Approved proposals and admin-assigned events appear here.
           </p>
+        ) : filteredAssigned.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center text-sm text-muted">
+            No assigned events match this status filter.
+          </p>
         ) : (
           <div className="space-y-3">
-            {assignedEvents.map((event) => (
+            {filteredAssigned.map((event) => (
               <CollapsibleCard
                 key={event.id}
                 title={event.title}
-                description={`${formatEventDate(event.start_date, event.end_date)} · ${event.city}, ${event.country} · ${formatCategory(event.category)} · ${event.status}`}
+                description={`${formatEventDate(event.start_date, event.end_date)} · ${event.city}, ${event.country} · ${formatCategory(event.category)} · ${EVENT_STATUS_LABELS[getEventDisplayStatus(event, todayIso)]}`}
                 icon={CalendarDays}
                 openLabel="View event details"
                 closeLabel="Hide event details"
               >
-                <EventDetails event={event} />
+                <EventDetails event={event} todayIso={todayIso} />
               </CollapsibleCard>
             ))}
           </div>

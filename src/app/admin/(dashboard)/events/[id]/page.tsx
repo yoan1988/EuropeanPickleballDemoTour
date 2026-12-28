@@ -14,6 +14,7 @@ import { eventNeedsSetup } from "@/lib/alerts";
 import { getEventSettlements } from "@/lib/settlements";
 import { cancelEventWithRefunds, markEventFinanciallyCleared } from "@/actions/refunds";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { safeInternalReturn } from "@/lib/event-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function EditEventPage({
     const value = query[key];
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
+  const backHref = safeInternalReturn(pick("returnTo"), ["/admin/events"], "/admin/events");
   const [event, countries, pricing, staffList, shippingLocations] = await Promise.all([
     getAdminEvent(id),
     getMarketCountries(),
@@ -52,7 +54,7 @@ export default async function EditEventPage({
     <div className="space-y-6">
       <div>
         <Link
-          href="/admin/events"
+          href={backHref}
           className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
         >
           <ArrowLeft size={16} />

@@ -444,32 +444,20 @@ export const getPublicCatalogOffers = unstable_cache(loadPublicCatalogOffers, ["
   revalidate: 3600,
 });
 
-export async function getBrandSchedule(brandId: string): Promise<{
-  events: EventWithBrands[];
-  requests: BrandEventRequest[];
-}> {
-  const admin = createAdminClient();
-  const [eventsRes, requestsRes, locations, receivedLocationIds, regions, stockSummary] = await Promise.all([
-    admin
-      .from("events")
-      .select("id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at")
-      .eq("status", "upcoming")
-      .order("start_date", { ascending: true }),
-    admin
-      .from("brand_event_requests")
-      .select("*")
-      .eq("brand_id", brandId)
-      .order("created_at", { ascending: false }),
+const BRAND_EVENT_COLUMNS =
+  "id, title, city, country, venue, region, start_date, end_date, category, description, image_url, external_url, status, sort_order, estimated_players, price_cents, pricing_track, currency, created_at, updated_at";
+
+async function decorateBrandEvents(rows: EventRow[], brandId: string): Promise<EventWithBrands[]> {
+  if (rows.length === 0) return [];
+  const [locations, receivedLocationIds, regions, stockSummary] = await Promise.all([
     getShippingLocations(true),
     getBrandReceivedLocationIds(brandId),
     getRegions(),
     getBrandStockSummary(brandId),
   ]);
   const regionNames = new Map(regions.map((region) => [region.code, region.name]));
-  if (eventsRes.error) throw new Error(eventsRes.error.message);
-  if (requestsRes.error) throw new Error(requestsRes.error.message);
-  const withCollections = await attachAutoEventCollections((eventsRes.data ?? []) as EventRow[]);
-  const events = withCollections.map((event) => {
+  const withCollections = await attachAutoEventCollections(rows);
+  return withCollections.map((event) => {
     const location = resolveShippingLocation(locations, event.region, event.country);
     const regionName = regionNames.get(event.region) ?? event.region;
     let shippingCoverage: string | null = null;
@@ -504,10 +492,118 @@ export async function getBrandSchedule(brandId: string): Promise<{
           (stockSummary.find((item) => item.locationId === location.id && item.available > 0)?.available ?? 0) > 0,
       ),
     };
-  });
+  }) as EventWithBrands[];
+}
+
+export async function getBrandSchedule(
+  brandId: string,
+  options?: { scope?: "all" | "mine" },
+): Promise<{
+  events: EventWithBrands[];
+  requests: BrandEventRequest[];
+}> {
+  const admin = createAdminClient();
+  const scope = options?.scope;
+
+  if (scope === "mine") {
+    const [paidRequestsRes, paidInvoicesRes] = await Promise.all([
+      admin
+        .from("brand_event_requests")
+        .select("*")
+        .eq("brand_id", brandId)
+        .eq("status", "paid")
+        .order("created_at", { ascending: false }),
+      admin
+        .from("brand_invoices")
+        .select("event_id")
+        .eq("brand_id", brandId)
+        .eq("status", "paid")
+        .not("event_id", "is", null),
+    ]);
+    if (paidRequestsRes.error) throw new Error(paidRequestsRes.error.message);
+    if (paidInvoicesRes.error) throw new Error(paidInvoicesRes.error.message);
+    const paidInvoiceEventIds = new Set(
+      ((paidInvoicesRes.data ?? []) as { event_id: string | null }[])
+        .map((row) => row.event_id)
+        .filter((eventId): eventId is string => Boolean(eventId)),
+    );
+    const paidRequests = ((paidRequestsRes.data ?? []) as BrandEventRequest[]).filter(
+      (request) => paidInvoiceEventIds.has(request.event_id),
+    );
+    if (paidRequests.length === 0) return { events: [], requests: [] };
+    const eventIds = Array.from(new Set(paidRequests.map((request) => request.event_id)));
+    const { data, error } = await admin
+      .from("events")
+      .select(BRAND_EVENT_COLUMNS)
+      .in("id", eventIds)
+      .order("start_date", { ascending: true });
+    if (error) throw new Error(error.message);
+    const events = await decorateBrandEvents((data ?? []) as EventRow[], brandId);
+    return { events, requests: paidRequests };
+  }
+
+  let eventsQuery = admin
+    .from("events")
+    .select(BRAND_EVENT_COLUMNS)
+    .order("start_date", { ascending: true });
+  if (!scope) eventsQuery = eventsQuery.eq("status", "upcoming");
+  const [eventsRes, requestsRes] = await Promise.all([
+    eventsQuery,
+    admin
+      .from("brand_event_requests")
+      .select("*")
+      .eq("brand_id", brandId)
+      .order("created_at", { ascending: false }),
+  ]);
+  if (eventsRes.error) throw new Error(eventsRes.error.message);
+  if (requestsRes.error) throw new Error(requestsRes.error.message);
+  const events = await decorateBrandEvents((eventsRes.data ?? []) as EventRow[], brandId);
   return {
     events,
     requests: (requestsRes.data ?? []) as BrandEventRequest[],
+  };
+}
+
+export async function getBrandEventDetail(
+  brandId: string,
+  eventId: string,
+): Promise<{
+  event: EventWithBrands;
+  request: BrandEventRequest | null;
+  paidInvoice: BrandInvoice | null;
+} | null> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("events")
+    .select(BRAND_EVENT_COLUMNS)
+    .eq("id", eventId)
+    .maybeSingle();
+  if (error || !data) return null;
+  const [event] = await decorateBrandEvents([data as EventRow], brandId);
+  if (!event) return null;
+  const [requestRes, paidInvoiceRes] = await Promise.all([
+    admin
+      .from("brand_event_requests")
+      .select("*")
+      .eq("brand_id", brandId)
+      .eq("event_id", eventId)
+      .maybeSingle(),
+    admin
+      .from("brand_invoices")
+      .select("*")
+      .eq("brand_id", brandId)
+      .eq("event_id", eventId)
+      .eq("status", "paid")
+      .order("paid_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (requestRes.error) console.error("Failed to load brand event request:", requestRes.error.message);
+  if (paidInvoiceRes.error) console.error("Failed to load paid brand invoice:", paidInvoiceRes.error.message);
+  return {
+    event,
+    request: (requestRes.data as BrandEventRequest | null) ?? null,
+    paidInvoice: (paidInvoiceRes.data as BrandInvoice | null) ?? null,
   };
 }
 
