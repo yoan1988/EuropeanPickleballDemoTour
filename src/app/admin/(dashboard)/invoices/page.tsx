@@ -42,18 +42,18 @@ const STATUS_META = {
     label: "Quote requested",
     className: "bg-amber-100 text-amber-800",
   },
-  sent: { label: "Quote sent", className: "bg-blue-100 text-blue-800" },
+  sent: { label: "Quote sent", className: "bg-brand text-white" },
   paid: { label: "Invoice paid", className: "bg-emerald-100 text-emerald-700" },
   partially_refunded: { label: "Partially refunded", className: "bg-orange-100 text-orange-800" },
-  refunded: { label: "Refunded", className: "bg-slate-100 text-slate-600" },
-  cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
+  refunded: { label: "Refunded", className: "bg-ice text-muted" },
+  cancelled: { label: "Cancelled", className: "bg-ice text-muted" },
 } as const;
 
 const REQUEST_STATUS_META = {
   requested: { label: "Requested", className: "bg-amber-100 text-amber-800" },
-  invoiced: { label: "Invoiced", className: "bg-blue-100 text-blue-800" },
+  invoiced: { label: "Invoiced", className: "bg-brand text-white" },
   paid: { label: "Paid", className: "bg-emerald-100 text-emerald-700" },
-  cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
+  cancelled: { label: "Cancelled", className: "bg-ice text-muted" },
 } as const;
 
 const STATUS_ORDER: Record<BrandInvoice["status"], number> = {

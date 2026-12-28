@@ -139,7 +139,7 @@ export default async function BrandPortalOffersPage({
                         className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${
                           offer.active
                             ? "bg-emerald-100 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
+                            : "bg-ice text-muted"
                         }`}
                       >
                         {offer.active ? "Active" : "Inactive"}
@@ -173,7 +173,7 @@ export default async function BrandPortalOffersPage({
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/brand-portal/offers/${offer.id}`}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy"
                       >
                         <Pencil size={15} />
                         {rejectedChange ? "Edit rejected" : "Edit"}

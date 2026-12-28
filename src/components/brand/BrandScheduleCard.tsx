@@ -22,9 +22,9 @@ const PARTICIPATION_LABELS: Record<BrandEventRequest["status"], string> = {
 
 const PARTICIPATION_STYLES: Record<BrandEventRequest["status"], string> = {
   requested: "bg-amber-100 text-amber-800",
-  invoiced: "bg-blue-100 text-blue-800",
+  invoiced: "bg-brand text-white",
   paid: "bg-emerald-100 text-emerald-700",
-  cancelled: "bg-slate-100 text-slate-600",
+  cancelled: "bg-ice text-muted",
 };
 
 export default function BrandScheduleCard({

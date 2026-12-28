@@ -171,7 +171,7 @@ export default function ExpenseForm({
         </div>
         <div className="sm:col-span-2">
           <label className="admin-label" htmlFor="exp-receipts">Receipts / justificatifs *</label>
-          <input id="exp-receipts" name="receipts" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+          <input id="exp-receipts" name="receipts" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy" />
           <p className="mt-1 text-xs text-muted">Required. Up to 8 files, max 15 MB total. Expenses cannot be saved without a receipt.</p>
         </div>
       </div>

@@ -36,9 +36,9 @@ export const metadata: Metadata = { title: "Admin - Accounting", robots: { index
 
 const SETTLEMENT_STATUS_STYLE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
-  ready: "bg-blue-100 text-blue-800",
+  ready: "bg-brand text-white",
   paid: "bg-emerald-100 text-emerald-700",
-  cancelled: "bg-slate-100 text-slate-600",
+  cancelled: "bg-ice text-muted",
 };
 const SETTLEMENT_STATUS_LABEL: Record<string, string> = {
   pending: "Pending",
@@ -595,7 +595,7 @@ export default async function AdminAccountingPage({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] ${isCompany ? "bg-slate-100 text-slate-600" : "bg-emerald-100 text-emerald-700"}`}>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] ${isCompany ? "bg-ice text-muted" : "bg-emerald-100 text-emerald-700"}`}>
                           {EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type}
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] ${EXPENSE_STATUS_STYLES[expense.status]}`}>{EXPENSE_STATUS_LABELS[expense.status]}</span>

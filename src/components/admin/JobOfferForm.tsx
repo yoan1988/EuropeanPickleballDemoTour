@@ -70,7 +70,7 @@ export default function JobOfferForm({
             name="image"
             type="file"
             accept=".jpg,.jpeg,.png,.webp,.gif"
-            className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700"
+            className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy"
           />
           <p className="mt-1 text-xs text-muted">Optional. JPG, PNG, WebP or GIF, max 5 MB. If empty, the default Career image is used.</p>
           <AdminFieldError errors={state.fieldErrors} name="image" />

@@ -35,7 +35,7 @@ const STATUS_HEADS: Record<EnquiryStatus, string> = {
   new: "bg-brand-ink text-white",
   in_progress: "bg-amber-500 text-white",
   done: "bg-emerald-600 text-white",
-  archived: "bg-slate-600 text-white",
+  archived: "bg-ice text-navy",
 };
 const TYPES: EnquiryType[] = ["brand", "club", "player", "other"];
 const TYPE_FILTERS = ["all", ...TYPES, "note"] as const;
@@ -336,7 +336,7 @@ export default async function AdminPipelinePage({
               type="file"
               multiple
               accept={ATTACHMENT_ACCEPT}
-              className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700"
+              className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy"
             />
             <p className="mt-1 text-xs text-muted">Up to 5 files per note, 10 MB total. PDF, images, Word, Excel, CSV, TXT or ZIP.</p>
           </div>
@@ -382,9 +382,9 @@ export default async function AdminPipelinePage({
         </div>
       ) : status === "archived" ? (
         <section className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5">
-          <div className="flex items-center justify-between rounded-xl bg-slate-600 px-4 py-3 text-white">
+          <div className="flex items-center justify-between rounded-xl bg-ice px-4 py-3 text-navy">
             <h2 className="font-display text-sm font-800 uppercase tracking-[0.08em]">Archived enquiries</h2>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-display text-xs font-700">{enquiries.length}</span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-700 text-navy">{enquiries.length}</span>
           </div>
           <div className="mt-3 space-y-3">
             {enquiries.map((enquiry) => (
@@ -497,7 +497,7 @@ export default async function AdminPipelinePage({
                                 <option value="">No time</option>
                                 {NEXT_ACTION_TIME_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                               </select>
-                              <button type="submit" className="h-9 shrink-0 rounded-lg bg-navy px-3 text-xs font-600 text-white hover:bg-navy-800">Save</button>
+                              <button type="submit" className="h-9 shrink-0 rounded-lg bg-navy px-3 text-xs font-600 text-white hover:bg-navy">Save</button>
                             </div>
                           </div>
                           {(overdue || dueToday) && (

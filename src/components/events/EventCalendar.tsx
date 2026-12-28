@@ -27,8 +27,8 @@ export interface CalendarEventItem {
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const STATUS_DOT: Record<EventDisplayStatus, string> = {
   upcoming: "bg-emerald-500",
-  past: "bg-slate-400",
-  completed: "bg-blue-500",
+  past: "bg-muted",
+  completed: "bg-brand",
   cancelled: "bg-red-500",
 };
 const STATUS_NAMES: Record<EventDisplayStatus, string> = {

@@ -222,7 +222,7 @@ export default async function AdminApprovalsPage({
         </div>
       )}
       {params.done === "rejected" && (
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-500 text-slate-700">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-ice px-4 py-3 text-sm font-500 text-muted">
           <XCircle size={17} />
           Submission rejected. The brand will see it was not approved.
         </div>

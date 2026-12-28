@@ -26,7 +26,7 @@ export default function TourNoticeHeading({
           aria-expanded={open}
           aria-controls="tour-disclaimer"
           aria-label={notice}
-          className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-2xl font-800 leading-none text-[#b7c0cc] transition-colors hover:bg-ice hover:text-muted"
+          className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-2xl font-800 leading-none text-muted transition-colors hover:bg-ice hover:text-muted"
         >
           !
         </button>

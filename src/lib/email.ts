@@ -178,22 +178,22 @@ function localizedLayout({
   const privateUrl = `${SITE_URL}/${locale}/privacy`;
   const rtl = /^(ar|he|fa|ur)(-|$)/i.test(locale);
   const direction = rtl ? "rtl" : "ltr";
-  return `<!doctype html><html lang="${escapeHtml(locale)}" dir="${direction}"><body style="margin:0;padding:0;background:#f6f7f9" dir="${direction}">
+  return `<!doctype html><html lang="${escapeHtml(locale)}" dir="${direction}"><body style="margin:0;padding:0;background:#f4f5f6" dir="${direction}">
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(title)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f7f9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#142038" dir="${direction}">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0d2650" dir="${direction}">
 <tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e8ef;border-radius:14px;overflow:hidden">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e5ea;border-radius:14px;overflow:hidden">
 <tr><td style="height:4px;background:#52b1e8;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f5">
+<tr><td style="padding:20px 28px;border-bottom:1px solid #e2e5ea">
 <img src="${SITE_URL}/images/pickleball-demo-tour-logo.webp" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
 </td></tr>
 <tr><td style="padding:26px 28px 6px">
-<h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#142038">${escapeHtml(title)}</h1>
+<h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#0d2650">${escapeHtml(title)}</h1>
 </td></tr>
 <tr><td style="padding:18px 28px 28px">
 ${content}
 </td></tr>
-<tr><td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #eef1f5;color:#6b7788;font-size:12px;line-height:1.6">
+<tr><td style="padding:16px 28px;background:#f4f5f6;border-top:1px solid #e2e5ea;color:#5b6675;font-size:12px;line-height:1.6">
 <p style="margin:0">${escapeHtml(t("email.footer"))}</p>
 <p style="margin:4px 0 0">${escapeHtml(t("email.automated"))}</p>
 <p style="margin:4px 0 0"><a href="${privateUrl}" style="color:#52b1e8;text-decoration:none">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#52b1e8;text-decoration:none">${escapeHtml(t("email.contact"))}</a></p>
@@ -203,7 +203,7 @@ ${content}
 }
 
 function p(text: string) {
-  return `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155">${escapeHtml(text)}</p>`;
+  return `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#0d2650">${escapeHtml(text)}</p>`;
 }
 
 function button(label: string, href: string) {
@@ -216,7 +216,7 @@ function rows(items: [string, string | null | undefined][]) {
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;border:1px solid #e2e5ea;border-radius:12px;border-collapse:separate;overflow:hidden;font-size:14px">${filtered
     .map(
       ([label, value]) =>
-        `<tr><td style="padding:10px 14px;background:#f4f5f6;color:#5b6675;width:36%;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 14px;color:#142038;font-weight:600">${escapeHtml(String(value))}</td></tr>`,
+        `<tr><td style="padding:10px 14px;background:#f4f5f6;color:#5b6675;width:36%;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 14px;color:#0d2650;font-weight:600">${escapeHtml(String(value))}</td></tr>`,
     )
     .join("")}</table>`;
 }
@@ -980,7 +980,7 @@ export async function sendAdminReplyEmail({
     .split(/\n{2,}/)
     .map((item) => item.trim())
     .filter(Boolean)
-    .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155">${escapeHtml(item).replaceAll("\n", "<br>")}</p>`)
+    .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#0d2650">${escapeHtml(item).replaceAll("\n", "<br>")}</p>`)
     .join("");
   const whatsappDigits = signature?.whatsapp ? signature.whatsapp.replace(/[^\d]/g, "") : "";
   const zaloId = signature?.zalo ? signature.zalo.replace(/[\s+()\-.]/g, "") : "";
@@ -1002,7 +1002,7 @@ export async function sendAdminReplyEmail({
     : [];
   const signatureHtml =
     signature && signature.enabled && signature.displayName
-      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#334155"><tr><td><p style="margin:0 0 4px">${escapeHtml(t("email.signatureRegards"))}</p><p style="margin:0;font-size:15px;font-weight:700;color:#142038">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}${contactLines.length ? `<p style="margin:2px 0 0;color:#5b6675">${contactLines.join(" &nbsp;·&nbsp; ")}</p>` : ""}</td></tr></table>`
+      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#0d2650"><tr><td><p style="margin:0 0 4px">${escapeHtml(t("email.signatureRegards"))}</p><p style="margin:0;font-size:15px;font-weight:700;color:#0d2650">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}${contactLines.length ? `<p style="margin:2px 0 0;color:#5b6675">${contactLines.join(" &nbsp;·&nbsp; ")}</p>` : ""}</td></tr></table>`
       : "";
   const html = localizedLayout({
     t,

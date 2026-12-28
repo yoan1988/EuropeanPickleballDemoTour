@@ -11,11 +11,11 @@ import type { AdminContext } from "@/lib/auth";
 import type { Brand, EventRow } from "@/lib/types";
 import { INVOICE_LOGO_PNG_BASE64 } from "@/lib/invoice-logo";
 
-const NAVY = "#142038";
+const NAVY = "#0d2650";
 const BRAND = "#52b1e8";
 const MUTED = "#5b6675";
-const LINE = "#dfe5ee";
-const ICE = "#f4f6fa";
+const LINE = "#e2e5ea";
+const ICE = "#f4f5f6";
 const EURO = "EUR";
 
 interface SellerSnapshot {

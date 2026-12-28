@@ -107,6 +107,6 @@ export function brandPaymentLabel(status: BrandPaymentStatus): string {
 
 export function brandPaymentStyle(status: BrandPaymentStatus): string {
   if (status === "paid") return "bg-emerald-100 text-emerald-700";
-  if (status === "invoiced") return "bg-blue-100 text-blue-800";
+  if (status === "invoiced") return "bg-brand text-white";
   return "bg-amber-100 text-amber-800";
 }

@@ -24,7 +24,7 @@ export default function AuthLayout({
           <Logo variant="light" alt="Pickleball Demo Tour" />
         </div>
         <div className="relative max-w-md">
-          <p className="font-display text-sm font-700 uppercase tracking-[0.2em] text-sky">
+          <p className="font-display text-sm font-700 uppercase tracking-[0.2em] text-white">
             {eyebrow}
           </p>
           <h2 className="display-section mt-3 text-5xl">{title}</h2>

@@ -334,7 +334,7 @@ export default async function AdminEventsPage({
                   )}
                   <Link
                     href={`/admin/events/${event.id}`}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy"
                   >
                     <Pencil size={15} />
                     Edit

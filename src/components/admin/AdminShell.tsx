@@ -199,7 +199,7 @@ export default function AdminShell({
           )}
         </div>
         <nav
-          className="mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(20,32,56,0.25)_transparent] [scrollbar-width:thin]"
+          className="mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(91,102,117,0.25)_transparent] [scrollbar-width:thin]"
           aria-label="Admin navigation"
         >
           {renderNav()}

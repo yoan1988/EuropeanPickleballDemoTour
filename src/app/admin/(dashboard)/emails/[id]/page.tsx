@@ -309,7 +309,7 @@ export default async function AdminEmailDetailPage({
                 </div>
                 <div>
                   <label className="admin-label" htmlFor="reply-attachments">Attachments (optional)</label>
-                  <input id="reply-attachments" name="attachments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+                  <input id="reply-attachments" name="attachments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy" />
                   <p className="mt-1 text-xs text-muted">Up to 5 files, max 15 MB total. PDF, images, Office files, CSV, TXT or ZIP.</p>
                 </div>
                 <button type="submit" className="btn btn-primary btn-sm">Send reply</button>

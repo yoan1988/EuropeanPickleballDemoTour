@@ -30,7 +30,7 @@ export default function EnquiryAssignForm({
             </option>
           ))}
         </select>
-        <button type="submit" className="h-8 shrink-0 rounded-lg bg-navy px-2.5 text-xs font-600 text-white hover:bg-navy-800">
+        <button type="submit" className="h-8 shrink-0 rounded-lg bg-navy px-2.5 text-xs font-600 text-white hover:bg-navy">
           Save
         </button>
       </div>

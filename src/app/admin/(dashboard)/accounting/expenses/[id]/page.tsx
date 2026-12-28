@@ -87,7 +87,7 @@ export default async function AdminExpenseDetailPage({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] ${expense.expense_type === "company_non_deductible" ? "bg-slate-100 text-slate-600" : "bg-emerald-100 text-emerald-700"}`}>
+            <span className={`rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] ${expense.expense_type === "company_non_deductible" ? "bg-ice text-muted" : "bg-emerald-100 text-emerald-700"}`}>
               {EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type}
             </span>
             <span className={`rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] ${EXPENSE_STATUS_STYLES[expense.status]}`}>
@@ -118,7 +118,7 @@ export default async function AdminExpenseDetailPage({
               </div>
             </div>
             {expense.expense_type === "company_non_deductible" ? (
-              <p className="mt-3 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700">
+              <p className="mt-3 rounded-xl bg-ice px-3 py-2 text-xs text-muted">
                 Non-deductible company cost — never deducted from event revenue or staff payout.
               </p>
             ) : (
@@ -228,7 +228,7 @@ export default async function AdminExpenseDetailPage({
                 <input type="hidden" name="expense_id" value={expense.id} />
                 <div>
                   <label className="admin-label" htmlFor="add-receipts">Add receipts / justificatifs</label>
-                  <input id="add-receipts" name="receipts" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+                  <input id="add-receipts" name="receipts" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy" />
                 </div>
                 <button type="submit" className="btn btn-primary btn-sm">Upload receipts</button>
               </form>

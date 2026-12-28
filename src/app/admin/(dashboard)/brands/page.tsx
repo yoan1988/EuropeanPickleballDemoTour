@@ -128,7 +128,7 @@ export default async function AdminBrandsPage({
                       className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${
                         brand.visible
                           ? "bg-emerald-100 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
+                          : "bg-ice text-muted"
                       }`}
                     >
                       {brand.visible ? "Visible" : "Hidden"}
@@ -184,7 +184,7 @@ export default async function AdminBrandsPage({
                   </form>
                   <Link
                     href={`/admin/brands/${brand.id}`}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy"
                   >
                     <Pencil size={15} />
                     Edit

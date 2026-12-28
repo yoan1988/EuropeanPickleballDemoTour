@@ -400,7 +400,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                         </div>
                         <div className="sm:col-span-2">
                           <label className="field-label" htmlFor="career-cv">{t("career.cvLabel")}</label>
-                          <input id="career-cv" name="cv" type="file" accept=".pdf,.doc,.docx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy-700" />
+                          <input id="career-cv" name="cv" type="file" accept=".pdf,.doc,.docx" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-2 file:font-display file:text-xs file:font-700 file:uppercase file:tracking-[0.06em] file:text-white hover:file:bg-navy" />
                           <FieldError errors={state.fieldErrors} name="cv" />
                         </div>
                         <div className="sm:col-span-2">

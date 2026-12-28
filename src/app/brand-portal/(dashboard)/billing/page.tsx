@@ -22,7 +22,7 @@ const INVOICE_STATUS = {
   },
   sent: {
     label: "Quote sent",
-    className: "bg-blue-100 text-blue-800",
+    className: "bg-brand text-white",
   },
   paid: {
     label: "Invoice paid",
@@ -34,11 +34,11 @@ const INVOICE_STATUS = {
   },
   refunded: {
     label: "Refunded",
-    className: "bg-slate-100 text-slate-600",
+    className: "bg-ice text-muted",
   },
   cancelled: {
     label: "Cancelled",
-    className: "bg-slate-100 text-slate-600",
+    className: "bg-ice text-muted",
   },
 } as const;
 

@@ -58,9 +58,9 @@ export const EVENT_STATUS_LABELS: Record<EventDisplayStatus, string> = {
 };
 
 export const EVENT_STATUS_BADGE_STYLES: Record<EventDisplayStatus, string> = {
-  past: "bg-slate-100 text-slate-600",
+  past: "bg-ice text-muted",
   upcoming: "bg-emerald-100 text-emerald-700",
-  completed: "bg-blue-100 text-blue-800",
+  completed: "bg-brand text-white",
   cancelled: "bg-red-100 text-red-700",
 };
 

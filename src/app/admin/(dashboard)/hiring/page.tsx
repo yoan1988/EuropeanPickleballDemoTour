@@ -31,9 +31,9 @@ const PAGE_SIZE = 30;
 const APPLICATION_STATUSES: ApplicationStatus[] = ["new", "reviewing", "shortlisted", "rejected", "hired"];
 
 const STATUS_META = {
-  draft: "bg-slate-100 text-slate-600",
+  draft: "bg-ice text-muted",
   open: "bg-emerald-100 text-emerald-700",
-  closed: "bg-slate-100 text-slate-600",
+  closed: "bg-ice text-muted",
 } as const;
 
 export default async function AdminHiringPage({

@@ -4,11 +4,11 @@ import { getInvoiceSettings } from "@/lib/invoice-settings";
 import { INVOICE_LOGO_PNG_BASE64 } from "@/lib/invoice-logo";
 import type { BrandRefund } from "@/lib/types";
 
-const NAVY = "#142038";
+const NAVY = "#0d2650";
 const BRAND = "#52b1e8";
 const MUTED = "#5b6675";
-const LINE = "#dfe5ee";
-const ICE = "#f4f6fa";
+const LINE = "#e2e5ea";
+const ICE = "#f4f5f6";
 
 function one<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null;

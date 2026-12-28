@@ -35,7 +35,7 @@ const STATUS_STYLES: Record<EnquiryStatus, string> = {
   new: "bg-brand/10 text-brand-ink",
   in_progress: "bg-amber-100 text-amber-800",
   done: "bg-emerald-100 text-emerald-700",
-  archived: "bg-slate-100 text-slate-600",
+  archived: "bg-ice text-muted",
 };
 
 export default async function AdminEnquiriesPage({

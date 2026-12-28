@@ -1,13 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #112047;
-  --color-navy-900: #081a33;
-  --color-navy-800: #102c52;
-  --color-navy-700: #173a68;
+  --color-navy: #0d2650;
   --color-brand: #52b1e8;
-  --color-brand-dark: #0b6fb8;
-  --color-brand-ink: #0b6fb8;
+  --color-brand-dark: #0d2650;
+  --color-brand-ink: #52b1e8;
   --color-brand-bright: #52b1e8;
   --color-sky: #52b1e8;
   --color-ice: #f4f5f6;
@@ -15,8 +12,8 @@
   --color-muted: #5b6675;
   --color-line: #e2e5ea;
   --color-ball: #f7d34b;
-  --shadow-card: 0 20px 45px -34px rgba(10, 31, 60, 0.38);
-  --shadow-soft: 0 10px 24px -20px rgba(10, 31, 60, 0.22);
+  --shadow-card: 0 20px 45px -34px rgba(13, 38, 80, 0.38);
+  --shadow-soft: 0 10px 24px -20px rgba(13, 38, 80, 0.22);
 }
 
 @theme inline {
@@ -44,7 +41,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-brand-ink);
+    outline: 3px solid var(--color-navy);
     outline-offset: 3px;
   }
 
@@ -143,13 +140,13 @@
 
   .btn-primary {
     background: var(--color-brand);
-    color: var(--color-navy);
+    color: #ffffff;
     box-shadow: 0 10px 22px -14px rgba(82, 177, 232, 0.65);
   }
 
   .btn-primary:hover {
-    background: var(--color-brand);
-    filter: brightness(0.95);
+    background: var(--color-navy);
+    color: #ffffff;
   }
 
   .btn-ball {
@@ -180,7 +177,8 @@
   }
 
   .btn-navy:hover {
-    background: var(--color-navy-700);
+    background: var(--color-navy);
+    color: #ffffff;
   }
 
   .btn-white {
@@ -189,7 +187,8 @@
   }
 
   .btn-white:hover {
-    background: var(--color-sky);
+    background: var(--color-navy);
+    color: #ffffff;
   }
 
   .btn-outline-white {
@@ -236,7 +235,7 @@
   }
 
   .field-input::placeholder {
-    color: #8494a9;
+    color: var(--color-muted);
   }
 
   .field-input:focus {
@@ -261,7 +260,7 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 0.6rem 0.85rem;
-    border: 1px solid #d5dfec;
+    border: 1px solid var(--color-line);
     border-radius: 0.7rem;
     background: #ffffff;
     color: var(--color-navy);
@@ -281,7 +280,7 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #3d5069;
+    color: var(--color-muted);
   }
 
   .logo-chip {
@@ -332,8 +331,8 @@
   inset: 0;
   z-index: -1;
   background-image:
-    radial-gradient(circle at 85% 15%, rgba(79, 147, 255, 0.55), transparent 55%),
-    linear-gradient(135deg, #112047 0%, #0d2f63 60%, #52b1e8 140%);
+    radial-gradient(circle at 85% 15%, rgba(82, 177, 232, 0.55), transparent 55%),
+    linear-gradient(135deg, #0d2650 0%, #0d2650 50%, #52b1e8 140%);
 }
 
 .destination-card::after {
@@ -460,7 +459,7 @@
 .rich-editor:empty::before,
 .rich-editor:has(> ul > li:only-child > br:only-child)::before {
   content: attr(data-placeholder);
-  color: #8494a9;
+  color: var(--color-muted);
   pointer-events: none;
 }
 

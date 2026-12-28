@@ -329,7 +329,7 @@ export default async function AdminOverviewPage() {
                         ? "bg-brand/10 text-brand-ink"
                         : enquiry.status === "done"
                           ? "bg-emerald-100 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
+                          : "bg-ice text-muted"
                     }`}
                   >
                     {enquiry.status}

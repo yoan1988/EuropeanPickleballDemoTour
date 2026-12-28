@@ -110,7 +110,7 @@ export default function ShippingLocationsManager({
             openLabel="Edit location"
             closeLabel="Close"
             badge={
-              <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-700 uppercase tracking-[0.06em] ${location.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-700 uppercase tracking-[0.06em] ${location.active ? "bg-emerald-100 text-emerald-700" : "bg-ice text-muted"}`}>
                 {location.active ? "Active" : "Inactive"}
               </span>
             }

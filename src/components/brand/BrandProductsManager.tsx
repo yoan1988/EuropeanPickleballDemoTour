@@ -31,7 +31,7 @@ const STATUS_META: Record<ProductStatus, { label: string; className: string }> =
   },
   submission_pending: {
     label: "Submission pending",
-    className: "bg-blue-100 text-blue-800",
+    className: "bg-brand text-white",
   },
   update_pending: {
     label: "Update pending",
@@ -146,7 +146,7 @@ export default function BrandProductsManager({
                     onClick={() =>
                       setEditingId(isEditing ? null : demoPaddle.id)
                     }
-                    className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy-700"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-navy px-3.5 text-sm font-600 text-white transition-colors hover:bg-navy"
                   >
                     {status === "description_required" ? (
                       <Plus size={15} />
