@@ -112,6 +112,9 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/images/") ||
     pathname === "/favicon.ico" ||
     pathname === "/icon.png" ||
+    pathname === "/icon-192.png" ||
+    pathname === "/icon-512.png" ||
+    pathname === "/apple-icon.png" ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
     pathname === "/manifest.webmanifest" ||
@@ -180,6 +183,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.png|images/|robots.txt|sitemap.xml|api/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|icon-192.png|icon-512.png|apple-icon.png|images/|robots.txt|sitemap.xml|api/).*)",
   ],
 };
