@@ -45,6 +45,9 @@ export default async function BrandLoginPage() {
         <Link href="/en/terms" className="underline underline-offset-2 hover:text-brand-ink">
           Terms &amp; Conditions
         </Link>
+        <Link href="/en/accessibility" className="underline underline-offset-2 hover:text-brand-ink">
+          Accessibility
+        </Link>
       </div>
     </AuthLayout>
   );
