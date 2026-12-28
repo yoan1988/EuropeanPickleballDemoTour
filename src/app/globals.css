@@ -152,6 +152,17 @@
     filter: brightness(0.95);
   }
 
+  .btn-ball {
+    background: var(--color-ball);
+    color: var(--color-navy);
+    box-shadow: 0 10px 22px -14px rgba(247, 211, 75, 0.8);
+  }
+
+  .btn-ball:hover {
+    background: var(--color-ball);
+    filter: brightness(0.95);
+  }
+
   .btn-secondary {
     background: #ffffff;
     border-color: var(--color-navy);
