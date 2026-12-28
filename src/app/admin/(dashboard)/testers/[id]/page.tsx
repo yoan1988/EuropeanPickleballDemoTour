@@ -47,12 +47,12 @@ export default async function AdminTesterDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/contacts?tab=tester" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/contacts?tab=tester" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
           <ArrowLeft size={16} /> Back to testers
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Tester record</p>
+            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Tester record</p>
             <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">{tester.full_name}</h1>
             <p className="mt-2 text-xs text-muted">Received {formatDateTime(tester.created_at)}{tester.locale ? ` · ${tester.locale}` : ""}</p>
           </div>

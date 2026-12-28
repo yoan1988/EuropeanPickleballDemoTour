@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 import SiteAnalytics from "@/components/SiteAnalytics";
@@ -8,7 +7,7 @@ import { makeTranslator } from "@/lib/i18n-shared";
 
 const barlow = Barlow_Condensed({
   subsets: ["latin", "latin-ext"],
-  weight: ["600", "700", "800"],
+  weight: ["700", "800"],
   variable: "--font-barlow",
   display: "swap",
 });
@@ -59,13 +58,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const requestHeaders = await headers();
-  const lang = requestHeaders.get("x-locale") || "en";
   return (
-    <html lang={lang} dir={/^(ar|he|fa|ur)(-|$)/i.test(lang) ? "rtl" : "ltr"} className={`${barlow.variable} ${inter.variable}`}>
+    <html lang="en" className={`${barlow.variable} ${inter.variable}`}>
       <body className="font-sans antialiased">
         {children}
         <SiteAnalytics />

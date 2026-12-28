@@ -272,6 +272,7 @@ export interface Tester {
   locale?: string;
   consent_marketing: boolean;
   consent_at?: string | null;
+  consent_version?: string | null;
   created_at: string;
   events?: TesterEventOption | null;
 }

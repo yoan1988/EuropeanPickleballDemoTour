@@ -147,7 +147,7 @@ export default function AudiencePage({
                 <ul className={`grid gap-3.5 ${panelTitle1 || panelText ? "mt-7" : ""}`}>
                   {features.map((feature) => (
                     <li key={feature} className="flex items-start gap-3 text-sm font-600 text-navy sm:text-base">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
                         <Check size={14} strokeWidth={3} />
                       </span>
                       {feature}

@@ -40,7 +40,7 @@ export default async function AdminBrandsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">
             Partners
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">

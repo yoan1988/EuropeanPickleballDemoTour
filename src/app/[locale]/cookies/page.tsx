@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import { localePath } from "@/lib/i18n-shared";
 import { isConfigured } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -61,6 +61,11 @@ export default async function CookiePolicyPage({
                   </thead>
                   <tbody className="divide-y divide-line bg-white">
                     <tr>
+                      <td className="px-4 py-3 font-500 text-navy">pdt_cookie_consent</td>
+                      <td className="px-4 py-3">{t("cookies.table.consentPurpose")}</td>
+                      <td className="px-4 py-3">{t("cookies.table.consentDuration")}</td>
+                    </tr>
+                    <tr>
                       <td className="px-4 py-3 font-500 text-navy">NEXT_LOCALE</td>
                       <td className="px-4 py-3">{t("cookies.table.localePurpose")}</td>
                       <td className="px-4 py-3">{t("cookies.table.localeDuration")}</td>
@@ -95,7 +100,7 @@ export default async function CookiePolicyPage({
                 {isConfigured(settings.contactEmail) ? (
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="font-600 text-brand underline underline-offset-2"
+                    className="font-600 text-brand-ink underline underline-offset-2"
                   >
                     {settings.contactEmail}
                   </a>
@@ -107,7 +112,7 @@ export default async function CookiePolicyPage({
                 . {t("cookies.contact.p2")}{" "}
                 <Link
                   href={localePath(locale, "/privacy")}
-                  className="font-600 text-brand underline underline-offset-2"
+                  className="font-600 text-brand-ink underline underline-offset-2"
                 >
                   {t("cookies.contact.privacy")}
                 </Link>

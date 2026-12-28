@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import type {
   Brand,
   Enquiry,
@@ -24,7 +25,7 @@ export const ENQUIRY_TYPE_LABELS = {
 } as const;
 
 
-export async function getSettings(locale = "en"): Promise<SiteSettings> {
+async function loadSettings(locale: string): Promise<SiteSettings> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("site_settings")
@@ -50,10 +51,16 @@ export async function getSettings(locale = "en"): Promise<SiteSettings> {
   return settings as unknown as SiteSettings;
 }
 
-export async function getBrands(options?: {
-  includeHidden?: boolean;
-  locale?: string;
-}): Promise<Brand[]> {
+const getSettingsCached = unstable_cache(loadSettings, ["settings"], {
+  tags: ["public", "settings", "content"],
+  revalidate: 3600,
+});
+
+export function getSettings(locale = "en"): Promise<SiteSettings> {
+  return getSettingsCached(locale);
+}
+
+async function loadBrands(locale: string, includeHidden: boolean): Promise<Brand[]> {
   const supabase = createAdminClient();
   let query = supabase
     .from("brands")
@@ -61,7 +68,7 @@ export async function getBrands(options?: {
       "id, slug, name, description, website_url, logo_url, visible, sort_order, created_at, updated_at",
     )
     .order("sort_order", { ascending: true });
-  if (!options?.includeHidden) {
+  if (!includeHidden) {
     query = query.eq("visible", true);
   }
   const { data, error } = await query;
@@ -70,12 +77,21 @@ export async function getBrands(options?: {
     return [];
   }
   const brands = (data ?? []) as Brand[];
-  if (!options?.locale || options.locale === "en") return brands;
-  const lookup = await getContentTranslations(options.locale);
+  if (locale === "en") return brands;
+  const lookup = await getContentTranslations(locale);
   return localizeRecords(lookup, "brand", brands, ["description"]);
 }
 
-export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
+const getBrandsCached = unstable_cache(loadBrands, ["brands"], {
+  tags: ["public", "brands"],
+  revalidate: 3600,
+});
+
+export function getBrands(options?: { includeHidden?: boolean; locale?: string }): Promise<Brand[]> {
+  return getBrandsCached(options?.locale ?? "en", Boolean(options?.includeHidden));
+}
+
+async function loadEvents(locale: string): Promise<EventWithBrands[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("events")
@@ -99,6 +115,15 @@ export async function getEvents(locale = "en"): Promise<EventWithBrands[]> {
     "description",
     "country",
   ]);
+}
+
+const getEventsCached = unstable_cache(loadEvents, ["events"], {
+  tags: ["public", "events"],
+  revalidate: 3600,
+});
+
+export function getEvents(locale = "en"): Promise<EventWithBrands[]> {
+  return getEventsCached(locale);
 }
 
 export async function getAdminBrands(): Promise<Brand[]> {

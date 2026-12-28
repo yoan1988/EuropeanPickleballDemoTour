@@ -18,7 +18,7 @@ export default function ContactEmails({
           {composeHref && (
             <Link href={composeHref} className="btn btn-secondary btn-sm">Send email</Link>
           )}
-          <Link href="/admin/emails" className="text-xs font-600 text-brand hover:underline">
+          <Link href="/admin/emails" className="text-xs font-600 text-brand-ink hover:underline">
             Open email inbox
           </Link>
         </div>
@@ -30,8 +30,8 @@ export default function ContactEmails({
         <ul className="mt-4 divide-y divide-line">
           {messages.map((message) => (
             <li key={message.id}>
-              <Link href={`/admin/emails/${message.id}`} className="flex items-start gap-3 py-3 hover:text-brand">
-                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${message.direction === "inbound" ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand"}`}>
+              <Link href={`/admin/emails/${message.id}`} className="flex items-start gap-3 py-3 hover:text-brand-ink">
+                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${message.direction === "inbound" ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand-ink"}`}>
                   {message.direction === "inbound" ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}
                 </span>
                 <span className="min-w-0 flex-1">

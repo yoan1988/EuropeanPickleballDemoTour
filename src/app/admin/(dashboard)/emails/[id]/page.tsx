@@ -104,12 +104,12 @@ export default async function AdminEmailDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/emails" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/emails" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
           <ArrowLeft size={16} /> Back to emails
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Email message</p>
+            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Email message</p>
             <h1 className="mt-1 break-words font-display text-3xl font-800 uppercase leading-tight text-navy sm:text-4xl">
               {message.subject || "(No subject)"}
             </h1>
@@ -119,7 +119,7 @@ export default async function AdminEmailDetailPage({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.08em] ${isInbound ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-700 uppercase tracking-[0.08em] ${isInbound ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand-ink"}`}>
               {isInbound ? <ArrowDownLeft size={14} /> : <ArrowUpRight size={14} />}
               {isInbound ? "Received" : "Sent"}
             </span>
@@ -201,7 +201,7 @@ export default async function AdminEmailDetailPage({
                   {item.id === message.id ? (
                     item.subject || "(No subject)"
                   ) : (
-                    <Link href={`/admin/emails/${item.id}`} className="text-brand underline underline-offset-2">
+                    <Link href={`/admin/emails/${item.id}`} className="text-brand-ink underline underline-offset-2">
                       {item.subject || "(No subject)"}
                     </Link>
                   )}
@@ -353,7 +353,7 @@ export default async function AdminEmailDetailPage({
             <h2 className="font-display text-xl font-800 uppercase text-navy">Attached contact</h2>
             {contact ? (
               <div className="mt-4 space-y-2 text-sm">
-                <p className="inline-block rounded-full bg-ice px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] text-brand">{contact.label}</p>
+                <p className="inline-block rounded-full bg-ice px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] text-brand-ink">{contact.label}</p>
                 <p className="font-700 text-navy">{contact.name}</p>
                 <p className="break-all text-xs text-muted">{contact.email || "No email on record"}</p>
                 {contactAccessible ? (

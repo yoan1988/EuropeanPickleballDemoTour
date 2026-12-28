@@ -29,7 +29,7 @@ export default function FaqSection({
                 {title}
               </h2>
             </div>
-            <span className="pulse-plus flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+            <span className="pulse-plus flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
               <span className="faq-toggle-icon inline-flex">
                 <Plus size={22} strokeWidth={2.4} />
               </span>

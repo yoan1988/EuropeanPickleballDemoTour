@@ -47,7 +47,7 @@ export default function PricingForm({ rows }: { rows: RegionPricing[] }) {
               Every event receives its price automatically from its region and category. Existing invoices keep their issued amount.
             </p>
           </div>
-          <span className="rounded-full bg-ice px-3 py-1 text-xs font-700 uppercase tracking-[0.08em] text-brand">Admin only</span>
+          <span className="rounded-full bg-ice px-3 py-1 text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">Admin only</span>
         </div>
 
         <div className="mt-4 rounded-xl bg-ice px-4 py-3 text-xs leading-relaxed text-navy">

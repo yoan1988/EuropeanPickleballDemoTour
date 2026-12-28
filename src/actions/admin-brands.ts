@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   ensureBrandPortalAccount,
@@ -176,6 +177,7 @@ export async function saveBrand(
   });
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath(`/admin/brands/${brandId}`);
@@ -256,6 +258,7 @@ export async function deleteBrand(formData: FormData): Promise<void> {
     await supabase.auth.admin.deleteUser(link.user_id).catch(() => undefined);
   }
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
   revalidatePath("/admin/approvals");
@@ -296,6 +299,7 @@ export async function toggleBrandVisibility(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/brands");
   revalidatePath("/admin/brands");
   await notifyIndexNowPaths(["/", "/brands"]);
@@ -330,6 +334,7 @@ export async function moveBrand(formData: FormData): Promise<void> {
   );
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/admin/brands");
   await notifyIndexNowPaths(["/", "/brands"]);
 }

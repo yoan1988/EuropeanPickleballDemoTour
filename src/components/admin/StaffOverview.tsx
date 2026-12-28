@@ -62,7 +62,7 @@ export default async function StaffOverview({
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Staff dashboard</p>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Staff dashboard</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Welcome back</h1>
           <p className="mt-2 text-sm text-muted">
             Managed events, event costs and your 50/50 payout at a glance.
@@ -113,7 +113,7 @@ export default async function StaffOverview({
       <section id="payments" className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Your payments</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Your payments</p>
             <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Payment requests</h2>
             <p className="mt-1 text-sm text-muted">Request reimbursement after event completion and commission with an invoice once settlement is ready.</p>
           </div>

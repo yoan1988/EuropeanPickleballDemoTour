@@ -55,7 +55,6 @@ export default function BrandLogoFader({ brands }: { brands: BrandLogoItem[] }) 
               alt={brand.name}
               width={960}
               height={384}
-              priority={i === 0}
               className="h-auto max-h-full w-auto max-w-full object-contain"
             />
           ) : (

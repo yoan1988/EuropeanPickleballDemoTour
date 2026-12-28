@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import { localePath } from "@/lib/i18n-shared";
 import { isConfigured } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -57,7 +57,7 @@ export default async function PrivacyPage({
                 {isConfigured(settings.contactEmail) ? (
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="font-600 text-brand underline underline-offset-2"
+                    className="font-600 text-brand-ink underline underline-offset-2"
                   >
                     {settings.contactEmail}
                   </a>
@@ -138,7 +138,7 @@ export default async function PrivacyPage({
                 {t("privacy.cookies.p1")}{" "}
                 <Link
                   href={localePath(locale, "/cookies")}
-                  className="font-600 text-brand underline underline-offset-2"
+                  className="font-600 text-brand-ink underline underline-offset-2"
                 >
                   {t("privacy.cookies.link")}
                 </Link>{" "}
@@ -174,7 +174,7 @@ export default async function PrivacyPage({
                 {isConfigured(settings.contactEmail) ? (
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="font-600 text-brand underline underline-offset-2"
+                    className="font-600 text-brand-ink underline underline-offset-2"
                   >
                     {settings.contactEmail}
                   </a>

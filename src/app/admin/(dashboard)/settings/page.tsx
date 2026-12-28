@@ -50,7 +50,7 @@ export default async function AdminSettingsPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Administration</p>
+        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Administration</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Settings</h1>
         <p className="mt-2 text-sm text-muted">Admin-only configuration for contact details, event pricing, invoicing, shipping locations and signatures.</p>
       </div>

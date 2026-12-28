@@ -10,7 +10,7 @@ export default function LocalizedNotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-ice px-5 text-center">
       <Logo alt={t("site.name")} />
-      <p className="mt-8 font-display text-sm font-700 uppercase tracking-[0.2em] text-brand">
+      <p className="mt-8 font-display text-sm font-700 uppercase tracking-[0.2em] text-brand-ink">
         {t("notFound.eyebrow")}
       </p>
       <h1 className="mt-2 font-display text-4xl font-800 uppercase text-navy sm:text-5xl">

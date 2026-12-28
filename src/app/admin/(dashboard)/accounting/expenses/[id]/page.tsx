@@ -74,12 +74,12 @@ export default async function AdminExpenseDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/accounting" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/accounting" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
           <ArrowLeft size={16} /> Back to accounting
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Expense</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Expense</p>
             <h1 className="mt-1 font-display text-3xl font-800 uppercase text-navy">{expense.description}</h1>
             <p className="mt-2 text-xs text-muted">
               {expense.expense_date} · {event ? `${event.title} · ${event.country}` : "General / non-event"}

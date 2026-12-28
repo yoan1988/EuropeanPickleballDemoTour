@@ -27,7 +27,7 @@ export default async function EditJobOfferPage({ params }: { params: Promise<{ i
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/hiring?tab=offers" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/hiring?tab=offers" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
           <ArrowLeft size={16} /> Back to hiring
         </Link>
         <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">Edit job offer</h1>

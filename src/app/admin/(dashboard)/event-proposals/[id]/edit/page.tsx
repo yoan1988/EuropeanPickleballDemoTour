@@ -20,7 +20,7 @@ export default async function AdminEditEventProposalPage({ params }: { params: P
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/event-proposals" className="text-sm font-600 text-muted hover:text-brand">← Back to proposals</Link>
+        <Link href="/admin/event-proposals" className="text-sm font-600 text-muted hover:text-brand-ink">← Back to proposals</Link>
         <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">Edit event proposal</h1>
         <p className="mt-2 text-sm text-muted">Correct the proposal before approving it for {proposal.staff_email ?? "staff"}.</p>
       </div>

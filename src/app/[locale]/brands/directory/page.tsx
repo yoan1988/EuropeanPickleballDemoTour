@@ -10,9 +10,8 @@ import {
 } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
-import { createAdminClient } from "@/lib/supabase/admin";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -20,12 +19,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const [{ t }, { count }] = await Promise.all([
+  const [{ t }, visibleBrands] = await Promise.all([
     getI18n(locale),
-    createAdminClient()
-      .from("brands")
-      .select("id", { count: "exact", head: true })
-      .eq("visible", true),
+    getBrands(),
   ]);
   const meta = await buildPageMetadata({
     locale,
@@ -34,7 +30,7 @@ export async function generateMetadata({
     description: t("meta.brands.description"),
     siteName: t("site.name"),
   });
-  if (!count) {
+  if (visibleBrands.length === 0) {
     return { ...meta, robots: { index: false, follow: true } };
   }
   return meta;
@@ -42,12 +38,10 @@ export async function generateMetadata({
 
 export default async function BrandsPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ brand?: string }>;
 }) {
-  const [{ locale }, search] = await Promise.all([params, searchParams]);
+  const { locale } = await params;
   const [settings, brands, products, offers, allEvents, eventsByBrand] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
@@ -76,7 +70,7 @@ export default async function BrandsPage({
             offers={offers}
             events={events}
             eventsByBrand={eventsByBrand}
-            initialBrandId={search.brand ?? null}
+            initialBrandId={null}
           />
         </div>
       </main>

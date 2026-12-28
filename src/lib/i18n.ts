@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRegions } from "@/lib/regions";
 import {
@@ -10,7 +10,7 @@ import {
 
 const FALLBACK_LOCALE = "en";
 
-export const getLanguages = cache(async (): Promise<LanguageRow[]> => {
+async function loadLanguages(): Promise<LanguageRow[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("languages")
@@ -22,6 +22,11 @@ export const getLanguages = cache(async (): Promise<LanguageRow[]> => {
     return [];
   }
   return (data ?? []) as LanguageRow[];
+}
+
+export const getLanguages = unstable_cache(loadLanguages, ["languages"], {
+  tags: ["public", "languages"],
+  revalidate: 3600,
 });
 
 export async function getDefaultLocale(): Promise<string> {
@@ -43,15 +48,7 @@ export async function resolveLocale(value: string | null | undefined): Promise<s
   );
 }
 
-export async function getLocaleFromRequest(): Promise<string> {
-  const { headers, cookies } = await import("next/headers");
-  const headersList = await cookies();
-  const fromCookie = headersList.get("NEXT_LOCALE")?.value;
-  const headerLocale = (await headers()).get("x-locale");
-  return resolveLocale(fromCookie || headerLocale || undefined);
-}
-
-export const getUiMessages = cache(async (locale: string): Promise<Messages> => {
+async function loadUiMessages(locale: string): Promise<Messages> {
   const admin = createAdminClient();
   const locales = Array.from(new Set([FALLBACK_LOCALE, locale]));
   const rows: { key: string; locale: string; value: string }[] = [];
@@ -79,6 +76,11 @@ export const getUiMessages = cache(async (locale: string): Promise<Messages> => 
     if (row.locale === locale) messages[row.key] = row.value;
   }
   return messages;
+}
+
+export const getUiMessages = unstable_cache(loadUiMessages, ["ui-messages"], {
+  tags: ["public", "translations"],
+  revalidate: 3600,
 });
 
 export async function getTranslator(locale: string): Promise<Translator> {
@@ -101,7 +103,7 @@ export async function getI18n(locale: string) {
   };
 }
 
-export const getContentTranslations = cache(async (locale: string) => {
+async function loadContentTranslations(locale: string) {
   const admin = createAdminClient();
   const rows: { entity_type: string; entity_id: string; field: string; value: string }[] = [];
   for (let from = 0; ; from += 1000) {
@@ -126,6 +128,11 @@ export const getContentTranslations = cache(async (locale: string) => {
     map.set(`${row.entity_type}:${row.entity_id}:${row.field}`, row.value);
   }
   return map;
+}
+
+export const getContentTranslations = unstable_cache(loadContentTranslations, ["content-translations"], {
+  tags: ["public", "translations", "content"],
+  revalidate: 3600,
 });
 
 export function contentKey(entityType: string, entityId: string, field: string): string {

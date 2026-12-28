@@ -421,17 +421,18 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
         />
         <span>
           {t("enquiry.consent")}{" "}
-          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
+          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand-ink underline underline-offset-2">
             {t("enquiry.privacy")}
           </Link>{" "}
           {t("enquiry.consentAnd")}{" "}
-          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand underline underline-offset-2">
+          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand-ink underline underline-offset-2">
             {t("enquiry.cookies")}
           </Link>
           . *
         </span>
       </label>
       <FieldError errors={errors} name="consent" />
+      <p className="mt-2 text-xs leading-relaxed text-muted">{t("forms.ageNotice")}</p>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button type="submit" className="btn btn-primary" disabled={pending}>

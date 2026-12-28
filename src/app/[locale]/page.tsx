@@ -17,7 +17,7 @@ import { getI18n } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n-shared";
 
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 function SectionSeparator() {
   return (
@@ -45,10 +45,10 @@ export default async function HomePage({
     title: t(`home.step.${index}.title`),
     text: t(`home.step.${index}.text`),
     image: [
-      "/images/pickleball-players-smiling-exchange-court.png",
-      "/images/pickleball-match-blue-sky-court.png",
-      "/images/pickleball-winning-smile-court.png",
-      "/images/pickleball-court-promotion-discount.png",
+      "/images/pickleball-players-smiling-exchange-court.webp",
+      "/images/pickleball-match-blue-sky-court.webp",
+      "/images/pickleball-winning-smile-court.webp",
+      "/images/pickleball-court-promotion-discount.webp",
     ][index - 1],
     alt: t(`home.step.${index}.alt`),
   }));
@@ -92,7 +92,7 @@ export default async function HomePage({
                 "@id": `${SITE_URL}/#organization`,
                 name: "Pickleball Demo Tour",
                 url: SITE_URL,
-                logo: `${SITE_URL}/images/pickleball-demo-tour-logo.png`,
+                logo: `${SITE_URL}/images/pickleball-demo-tour-logo.webp`,
               },
               performer: {
                 "@type": "PerformingGroup",
@@ -161,7 +161,7 @@ export default async function HomePage({
                 </div>
 
                 <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
-                  <span aria-hidden="true" className="pulse-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                  <span aria-hidden="true" className="pulse-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
                     <Check size={14} strokeWidth={3} />
                   </span>
                   {t("common.freeForPlayers")}
@@ -171,7 +171,7 @@ export default async function HomePage({
               <div className="flex justify-center lg:col-span-6">
                 <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
                   <Image
-                    src="/images/pickleball-demo-tour-hero-match.png"
+                    src="/images/pickleball-demo-tour-hero-match.webp"
                     alt={t("home.hero.heroAlt")}
                     fill
                     priority
@@ -267,7 +267,7 @@ export default async function HomePage({
                 <div className="lg:col-span-7">
                   <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
                     <Image
-                      src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.png"
+                      src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.webp"
                       alt={t("home.brands.tourImageAlt")}
                       fill
                       sizes="(max-width: 768px) 100vw, 260px"

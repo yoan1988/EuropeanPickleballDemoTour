@@ -9,7 +9,7 @@ import StructuredData from "@/components/StructuredData";
 import BentoEventCard from "@/components/BentoEventCard";
 import { getPublicBrandBySlug } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
-import { getSettings } from "@/lib/data";
+import { getBrands, getSettings } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/seo";
 import { localePath } from "@/lib/i18n-shared";
 import { formatShortDate } from "@/lib/format";
@@ -17,7 +17,12 @@ import { SPEC_FIELDS } from "@/lib/specs";
 import { richTextForDisplay } from "@/lib/rich-text";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const brands = await getBrands();
+  return brands.filter((brand) => brand.slug).map((brand) => ({ slug: brand.slug as string }));
+}
 
 export async function generateMetadata({
   params,
@@ -105,7 +110,7 @@ export default async function BrandDetailPage({
         <div className="container-page">
           <Link
             href={localePath(locale, "/brands/directory")}
-            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand-ink hover:underline"
           >
             ← {t("brands.allBrands")}
           </Link>
@@ -139,7 +144,7 @@ export default async function BrandDetailPage({
                     href={brand.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand hover:underline"
+                    className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand-ink hover:underline"
                   >
                     {brand.website_url}
                     <ExternalLink size={15} className="shrink-0" />

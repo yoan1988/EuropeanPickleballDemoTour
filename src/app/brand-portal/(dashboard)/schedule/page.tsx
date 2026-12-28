@@ -37,7 +37,7 @@ export default async function BrandPortalSchedulePage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
-          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
             Event calendar
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -71,7 +71,7 @@ export default async function BrandPortalSchedulePage({
 
       {events.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
             <CalendarDays size={24} />
           </span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">

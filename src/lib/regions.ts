@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface RegionRow {
@@ -7,7 +7,7 @@ export interface RegionRow {
   sort_order: number;
 }
 
-export const getRegions = cache(async (): Promise<RegionRow[]> => {
+async function loadRegions(): Promise<RegionRow[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("regions")
@@ -19,6 +19,11 @@ export const getRegions = cache(async (): Promise<RegionRow[]> => {
     return [];
   }
   return (data ?? []) as RegionRow[];
+}
+
+export const getRegions = unstable_cache(loadRegions, ["regions"], {
+  tags: ["public", "regions"],
+  revalidate: 3600,
 });
 
 export function isValidRegion(

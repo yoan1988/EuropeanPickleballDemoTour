@@ -5,7 +5,7 @@ import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -37,7 +37,7 @@ export default async function BrandsPage({
       eyebrow={t("home.brandsSection.eyebrow")}
       title={t("home.brandsSection.title")}
       text={t("home.brandsSection.text")}
-      heroImage="/images/pickleball-demo-tour-paddle-handover.png"
+      heroImage="/images/pickleball-demo-tour-paddle-handover.webp"
       heroImageAlt={t("brands.heroAlt")}
       heroImageWidth={1328}
       heroImageHeight={1348}
@@ -45,7 +45,7 @@ export default async function BrandsPage({
       panelTitle2={t("home.brandsSection.cardTitle2")}
       panelText={t("home.brandsSection.cardText")}
       features={[1, 2, 3, 4].map((index) => t(`home.brandsSection.service${index}`))}
-      image="/images/pickleball-players-unboxing-paddles.png"
+      image="/images/pickleball-players-unboxing-paddles.webp"
       imageAlt={t("brands.panelImageAlt")}
       imageWidth={1312}
       imageHeight={1272}

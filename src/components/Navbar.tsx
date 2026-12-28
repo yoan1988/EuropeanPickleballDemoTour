@@ -86,7 +86,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                 key={link.href}
                 href={hrefFor(link.href)}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-3 font-display text-lg font-700 uppercase tracking-[0.06em] text-navy transition-colors hover:bg-ice hover:text-brand"
+                className="rounded-xl px-3 py-3 font-display text-lg font-700 uppercase tracking-[0.06em] text-navy transition-colors hover:bg-ice hover:text-brand-ink"
               >
                 {t(link.key)}
               </a>
@@ -103,7 +103,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
                   >
-                    <MessageCircle size={16} className="shrink-0 text-brand" />
+                    <MessageCircle size={16} className="shrink-0 text-brand-ink" />
                     {t("common.chatWhatsApp")}
                   </a>
                 ) : null}
@@ -112,7 +112,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
                     href={`mailto:${settings.contactEmail}`}
                     className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-600 text-navy"
                   >
-                    <Mail size={16} className="shrink-0 text-brand" />
+                    <Mail size={16} className="shrink-0 text-brand-ink" />
                     <span className="truncate">{settings.contactEmail}</span>
                   </a>
                 )}

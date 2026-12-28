@@ -188,7 +188,7 @@ export default async function AdminOverviewPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">
             Dashboard
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -239,10 +239,10 @@ export default async function AdminOverviewPage() {
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Action queue</p>
+              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Action queue</p>
               <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Needs attention</h2>
             </div>
-            <Link href="/admin/pipeline" className="text-sm font-600 text-brand hover:underline">Open pipeline</Link>
+            <Link href="/admin/pipeline" className="text-sm font-600 text-brand-ink hover:underline">Open pipeline</Link>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {attention.map((item) => (
@@ -271,7 +271,7 @@ export default async function AdminOverviewPage() {
               className="rounded-2xl border border-line bg-white p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-card"
             >
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand-ink">
                   <Icon size={20} />
                 </span>
                 <ArrowRight size={16} className="text-muted" />
@@ -296,7 +296,7 @@ export default async function AdminOverviewPage() {
             </h2>
             <Link
               href="/admin/enquiries"
-              className="text-sm font-600 text-brand hover:underline"
+              className="text-sm font-600 text-brand-ink hover:underline"
             >
               View all
             </Link>
@@ -326,7 +326,7 @@ export default async function AdminOverviewPage() {
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.68rem] font-700 uppercase tracking-wide ${
                       enquiry.status === "new"
-                        ? "bg-brand/10 text-brand"
+                        ? "bg-brand/10 text-brand-ink"
                         : enquiry.status === "done"
                           ? "bg-emerald-100 text-emerald-700"
                           : "bg-slate-100 text-slate-600"
@@ -347,7 +347,7 @@ export default async function AdminOverviewPage() {
             </h2>
             <Link
               href="/admin/events"
-              className="text-sm font-600 text-brand hover:underline"
+              className="text-sm font-600 text-brand-ink hover:underline"
             >
               Manage events
             </Link>
@@ -387,7 +387,7 @@ export default async function AdminOverviewPage() {
                     </div>
                     <Link
                       href={`/admin/events/${event.id}`}
-                      className="shrink-0 text-sm font-600 text-brand hover:underline"
+                      className="shrink-0 text-sm font-600 text-brand-ink hover:underline"
                     >
                       Edit
                     </Link>

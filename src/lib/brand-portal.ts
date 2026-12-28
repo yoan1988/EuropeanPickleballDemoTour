@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { randomBytes } from "crypto";
 import { createAdminClient } from "./supabase/admin";
 import { getContentTranslations, localizeRecords } from "./i18n";
@@ -300,7 +301,7 @@ export function payloadStringArray(payload: Record<string, unknown>, key: string
   return value.filter((item): item is string => typeof item === "string");
 }
 
-export async function getPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[]> {
+async function loadPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("brand_products")
@@ -394,7 +395,12 @@ export async function getEventOptions(): Promise<TesterEventOption[]> {
   return (data ?? []) as TesterEventOption[];
 }
 
-export async function getPublicCatalogOffers(locale = "en"): Promise<CatalogOffer[]> {
+export const getPublicCatalogProducts = unstable_cache(loadPublicCatalogProducts, ["public-catalog-products"], {
+  tags: ["public", "brands", "products"],
+  revalidate: 3600,
+});
+
+async function loadPublicCatalogOffers(locale = "en"): Promise<CatalogOffer[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("brand_offers")
@@ -432,6 +438,11 @@ export async function getPublicCatalogOffers(locale = "en"): Promise<CatalogOffe
   const lookup = await getContentTranslations(locale);
   return localizeRecords(lookup, "offer", catalog, ["title", "description"]);
 }
+
+export const getPublicCatalogOffers = unstable_cache(loadPublicCatalogOffers, ["public-catalog-offers"], {
+  tags: ["public", "brands", "offers"],
+  revalidate: 3600,
+});
 
 export async function getBrandSchedule(brandId: string): Promise<{
   events: EventWithBrands[];
@@ -535,6 +546,11 @@ export async function getAllInvoices(): Promise<BrandInvoice[]> {
   return (data ?? []) as BrandInvoice[];
 }
 
+export const getPublicUpcomingEventsByBrand = unstable_cache(loadPublicUpcomingEventsByBrand, ["public-upcoming-events-by-brand"], {
+  tags: ["public", "brands", "events"],
+  revalidate: 3600,
+});
+
 export async function getPublicBrandBySlug(slug: string, locale = "en") {
   const supabase = createAdminClient();
   const { data, error } = await supabase
@@ -622,7 +638,7 @@ export async function getPublicBrandBySlug(slug: string, locale = "en") {
   };
 }
 
-export async function getPublicUpcomingEventsByBrand(
+async function loadPublicUpcomingEventsByBrand(
   locale = "en",
 ): Promise<Record<string, EventWithBrands[]>> {
   const admin = createAdminClient();

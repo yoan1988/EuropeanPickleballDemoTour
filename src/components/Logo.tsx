@@ -9,11 +9,10 @@ export default function Logo({
 }) {
   const image = (
     <Image
-      src="/images/pickleball-demo-tour-logo.png"
+      src="/images/pickleball-demo-tour-logo.webp"
       alt={alt}
       width={966}
       height={234}
-      priority
       className="h-7 w-auto sm:h-8 md:h-9 lg:h-10"
     />
   );

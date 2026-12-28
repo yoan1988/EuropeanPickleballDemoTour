@@ -7,7 +7,7 @@ import { getI18n } from "@/lib/i18n";
 import { getPublicJobOffers } from "@/lib/hiring";
 import { buildPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

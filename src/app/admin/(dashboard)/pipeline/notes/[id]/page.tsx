@@ -60,12 +60,12 @@ export default async function AdminPipelineNotePage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/pipeline" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/pipeline" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
           <ArrowLeft size={16} /> Back to pipeline
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Internal note · Pipeline</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Internal note · Pipeline</p>
             <h1 className="mt-1 font-display text-3xl font-800 uppercase text-navy">{thread.subject}</h1>
             <p className="mt-2 text-xs text-muted">
               {thread.created_by_email ?? (thread.created_by_role === "admin" ? "Admin" : "Staff")} → {thread.to_staff_id ? thread.to_staff_email ?? "Staff" : "Admin"} · Only admin and concerned staff can see this thread.

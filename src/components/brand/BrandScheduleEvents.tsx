@@ -157,12 +157,12 @@ export default function BrandScheduleEvents({
     <div>
       {savedNotice && (
         <div className="mb-2 flex justify-end">
-          <span className="text-xs font-600 text-brand">{t("brandPortal.filtersSaved")}</span>
+          <span className="text-xs font-600 text-brand-ink">{t("brandPortal.filtersSaved")}</span>
         </div>
       )}
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ice text-brand">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ice text-brand-ink">
             <SlidersHorizontal size={20} />
           </span>
           <div>
@@ -295,7 +295,7 @@ export default function BrandScheduleEvents({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand-ink transition-colors hover:bg-ice"
                 >
                   <RotateCcw size={14} />
                   Reset
@@ -352,7 +352,7 @@ export default function BrandScheduleEvents({
                   <input type="checkbox" checked readOnly disabled className="h-5 w-5 accent-[#52b1e8]" />
                   Participation selected - locked
                 </label>
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand">
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">
                   <CheckCircle2 size={14} />
                   {STATUS_LABELS[request.status]}
                 </p>
@@ -385,7 +385,7 @@ export default function BrandScheduleEvents({
             );
 
             const badge = request ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-700 uppercase tracking-[0.08em] text-brand">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">
                 <CheckCircle2 size={13} />
                 {STATUS_LABELS[request.status]}
               </span>

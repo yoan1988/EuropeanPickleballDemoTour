@@ -122,7 +122,7 @@ export default function BrandPortalShell({
                     href={item.href}
                     className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-display text-[0.72rem] font-700 uppercase tracking-[0.04em] transition-colors sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm sm:tracking-[0.06em] ${
                       active
-                        ? "bg-brand text-white"
+                        ? "bg-brand-ink text-white"
                         : "bg-ice text-navy hover:bg-mist"
                     }`}
                   >
@@ -148,7 +148,7 @@ export default function BrandPortalShell({
                   aria-haspopup="menu"
                   className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-display text-[0.72rem] font-700 uppercase tracking-[0.04em] transition-colors sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm sm:tracking-[0.06em] ${
                     contactOpen
-                      ? "bg-brand text-white"
+                      ? "bg-brand-ink text-white"
                       : "bg-ice text-navy hover:bg-mist"
                   }`}
                 >
@@ -173,7 +173,7 @@ export default function BrandPortalShell({
                         onClick={() => setContactOpen(false)}
                         className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-600 text-navy transition-colors hover:bg-ice"
                       >
-                        <Mail size={16} className="shrink-0 text-brand" />
+                        <Mail size={16} className="shrink-0 text-brand-ink" />
                         <span className="min-w-0">
                           <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
                             Email
@@ -198,7 +198,7 @@ export default function BrandPortalShell({
                       >
                         <MessageCircle
                           size={16}
-                          className="shrink-0 text-brand"
+                          className="shrink-0 text-brand-ink"
                         />
                         <span className="min-w-0">
                           <span className="block text-[0.62rem] font-700 uppercase tracking-[0.12em] text-muted">
@@ -219,7 +219,7 @@ export default function BrandPortalShell({
               <form action={brandSignOutAction} className="hidden lg:block">
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-display text-[0.72rem] font-700 uppercase tracking-[0.04em] text-muted transition-colors hover:text-brand sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm sm:tracking-[0.06em]"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-display text-[0.72rem] font-700 uppercase tracking-[0.04em] text-muted transition-colors hover:text-brand-ink sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm sm:tracking-[0.06em]"
                 >
                   <LogOut size={15} className="shrink-0" />
                   Sign out
@@ -231,6 +231,22 @@ export default function BrandPortalShell({
       </header>
 
       <main className="container-page py-8 lg:py-10">{children}</main>
+      <footer className="border-t border-line">
+        <div className="container-page flex flex-wrap items-center gap-x-4 gap-y-1 py-5 text-xs text-muted">
+          <Link href="/en/privacy" className="underline underline-offset-2 hover:text-brand-ink">
+            Privacy Policy
+          </Link>
+          <Link href="/en/cookies" className="underline underline-offset-2 hover:text-brand-ink">
+            Cookie Policy
+          </Link>
+          <Link href="/en/terms" className="underline underline-offset-2 hover:text-brand-ink">
+            Terms &amp; Conditions
+          </Link>
+          <Link href="/en/accessibility" className="underline underline-offset-2 hover:text-brand-ink">
+            Accessibility
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }

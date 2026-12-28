@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { I18nProvider } from "@/components/I18nProvider";
 import StructuredData from "@/components/StructuredData";
+import CookieConsent from "@/components/CookieConsent";
 import { getI18n } from "@/lib/i18n";
+import { STATIC_LANGUAGES } from "@/lib/languages-static";
 import { buildPageMetadata, buildAlternates } from "@/lib/seo";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import { getSettings } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return STATIC_LANGUAGES.map((language) => ({ locale: language.code }));
+}
 
 export async function generateMetadata({
   params,
@@ -66,7 +72,7 @@ export default async function LocaleLayout({
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      url: `${SITE_URL}/images/pickleball-demo-tour-logo.png`,
+      url: `${SITE_URL}/images/pickleball-demo-tour-logo.webp`,
     },
     email: CONTACT_EMAIL,
     description: t("meta.home.description"),
@@ -96,8 +102,11 @@ export default async function LocaleLayout({
   };
   return (
     <I18nProvider locale={locale} languages={languages} regions={regions} messages={messages}>
-      <StructuredData data={{ "@context": "https://schema.org", "@graph": [organization, website] }} />
-      {children}
+      <div lang={locale} dir={/^(ar|he|fa|ur)(-|$)/i.test(locale) ? "rtl" : "ltr"}>
+        <StructuredData data={{ "@context": "https://schema.org", "@graph": [organization, website] }} />
+        {children}
+        <CookieConsent />
+      </div>
     </I18nProvider>
   );
 }

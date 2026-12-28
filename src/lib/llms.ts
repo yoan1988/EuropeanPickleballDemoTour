@@ -94,6 +94,10 @@ export async function buildLlmsText(full = false): Promise<string> {
     lines.push(`- ${language.native_name} brands directory: ${SITE_URL}/${language.code}/brands/directory`);
     lines.push(`- ${language.native_name} for clubs & organizers: ${SITE_URL}/${language.code}/clubs`);
     lines.push(`- ${language.native_name} career: ${SITE_URL}/${language.code}/career`);
+    lines.push(`- ${language.native_name} privacy policy: ${SITE_URL}/${language.code}/privacy`);
+    lines.push(`- ${language.native_name} cookie policy: ${SITE_URL}/${language.code}/cookies`);
+    lines.push(`- ${language.native_name} terms & conditions: ${SITE_URL}/${language.code}/terms`);
+    lines.push(`- ${language.native_name} accessibility: ${SITE_URL}/${language.code}/accessibility`);
   }
   lines.push("");
   lines.push(`## ${t("ai.llms.machineHeading")}`);

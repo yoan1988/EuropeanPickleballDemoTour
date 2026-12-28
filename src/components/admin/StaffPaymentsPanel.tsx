@@ -51,7 +51,7 @@ function RequestDetails({ request }: { request: StaffPaymentRequestRow }) {
         <span
           className={`rounded-full px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] ${
             request.request_type === "commission"
-              ? "bg-brand/10 text-brand"
+              ? "bg-brand/10 text-brand-ink"
               : "bg-ice text-navy"
           }`}
         >
@@ -85,7 +85,7 @@ function RequestDetails({ request }: { request: StaffPaymentRequestRow }) {
             {request.invoice_file_name && <span className="text-muted">{request.invoice_file_name}</span>}
             <a
               href={`/api/staff-payment-invoices/${request.id}`}
-              className="inline-flex items-center gap-1 font-600 text-brand hover:underline"
+              className="inline-flex items-center gap-1 font-600 text-brand-ink hover:underline"
             >
               <Download size={13} /> Download invoice
             </a>
@@ -103,7 +103,7 @@ function RequestDetails({ request }: { request: StaffPaymentRequestRow }) {
                 <li key={expense.id} className="flex items-center justify-between gap-3">
                   <Link
                     href={`/admin/accounting/expenses/${expense.id}`}
-                    className="min-w-0 font-600 text-brand underline-offset-2 hover:underline"
+                    className="min-w-0 font-600 text-brand-ink underline-offset-2 hover:underline"
                   >
                     {expense.description}
                   </Link>
@@ -154,7 +154,7 @@ function CompanyInvoiceBlock({ settings }: { settings: InvoiceSettings }) {
   return (
     <div className="rounded-xl border border-line bg-ice/60 p-3 text-xs leading-relaxed text-navy">
       <p className="flex items-center gap-2 font-700 uppercase tracking-[0.06em] text-muted">
-        <Building2 size={14} className="text-brand" /> Invoice addressed to
+        <Building2 size={14} className="text-brand-ink" /> Invoice addressed to
       </p>
       <p className="mt-2 whitespace-pre-wrap font-600">{lines.join("\n")}</p>
     </div>
@@ -213,7 +213,7 @@ function StaffRequestSection({
               <div className="mt-4 grid gap-4 xl:grid-cols-2">
                 <div className="rounded-xl border border-line p-4">
                   <h4 className="flex items-center gap-2 font-display text-base font-800 uppercase text-navy">
-                    <Receipt size={16} className="text-brand" /> Expense reimbursement
+                    <Receipt size={16} className="text-brand-ink" /> Expense reimbursement
                   </h4>
                   {pendingReimbursement ? (
                     <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
@@ -277,7 +277,7 @@ function StaffRequestSection({
 
                 <div className="rounded-xl border border-line p-4">
                   <h4 className="flex items-center gap-2 font-display text-base font-800 uppercase text-navy">
-                    <FileText size={16} className="text-brand" /> Commission invoice
+                    <FileText size={16} className="text-brand-ink" /> Commission invoice
                   </h4>
                   {pendingCommission ? (
                     <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
@@ -289,7 +289,7 @@ function StaffRequestSection({
                       </p>
                       <a
                         href={`/api/staff-payment-invoices/${pendingCommission.id}`}
-                        className="mt-2 inline-flex items-center gap-1 font-600 text-brand hover:underline"
+                        className="mt-2 inline-flex items-center gap-1 font-600 text-brand-ink hover:underline"
                       >
                         <Download size={13} /> Download submitted invoice
                       </a>
@@ -434,7 +434,7 @@ export default function StaffPaymentsPanel({
       <section id="payments" className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Your payments</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Your payments</p>
             <h2 className="mt-1 font-display text-xl font-800 uppercase text-navy">Request a payment</h2>
             <p className="mt-1 max-w-3xl text-sm text-muted">
               Request reimbursement for approved expenses you paid after admin marks the event completed. Request commission with your invoice once the event is completed and settlement is ready. Admin pays offline and marks the request paid; the event settlement is finalized automatically when all due requests are paid.
@@ -481,7 +481,7 @@ export default function StaffPaymentsPanel({
     <section id="staff-payment-requests" className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Staff payouts</p>
+          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Staff payouts</p>
           <h2 className="mt-1 font-display text-xl font-800 uppercase text-navy">Staff payment requests</h2>
           <p className="mt-1 max-w-3xl text-sm text-muted">
             Reimbursement requests unlock after an event is completed. Commission requests require a staff invoice addressed to the company once settlement is ready. Pay offline, record the reference and mark the request paid. Event settlements are finalized automatically when all due requests are paid.

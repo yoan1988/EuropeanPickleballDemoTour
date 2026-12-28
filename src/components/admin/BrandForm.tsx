@@ -64,7 +64,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
                   href={state.portal.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all font-600 text-brand underline"
+                  className="break-all font-600 text-brand-ink underline"
                 >
                   {state.portal.link}
                 </a>

@@ -6,7 +6,8 @@
   --color-navy-800: #102c52;
   --color-navy-700: #173a68;
   --color-brand: #52b1e8;
-  --color-brand-dark: #52b1e8;
+  --color-brand-dark: #0b6fb8;
+  --color-brand-ink: #0b6fb8;
   --color-brand-bright: #52b1e8;
   --color-sky: #52b1e8;
   --color-ice: #f4f5f6;
@@ -38,12 +39,12 @@
   }
 
   ::selection {
-    background: var(--color-brand);
+    background: var(--color-brand-ink);
     color: #ffffff;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-brand-bright);
+    outline: 3px solid var(--color-brand-ink);
     outline-offset: 3px;
   }
 
@@ -78,7 +79,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
   }
 
   .eyebrow::before {
@@ -142,7 +143,7 @@
 
   .btn-primary {
     background: var(--color-brand);
-    color: #ffffff;
+    color: var(--color-navy);
     box-shadow: 0 10px 22px -14px rgba(82, 177, 232, 0.65);
   }
 

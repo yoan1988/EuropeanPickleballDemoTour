@@ -81,12 +81,15 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
               src={step.image}
               alt={step.alt}
               fill
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
               sizes="(max-width: 768px) 82vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover object-[center_30%]"
             />
           </div>
           <div className="p-5">
-            <span className="font-display text-sm font-700 tracking-[0.12em] text-brand">
+            <span className="font-display text-sm font-700 tracking-[0.12em] text-brand-ink">
               {step.number}
             </span>
             <h3 className="mt-1 font-display text-2xl font-800 uppercase text-navy">

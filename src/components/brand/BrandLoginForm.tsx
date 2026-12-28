@@ -16,7 +16,7 @@ export default function BrandLoginForm() {
       action={formAction}
       className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8"
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand-ink">
         <Store size={24} />
       </span>
       <h1 className="mt-5 font-display text-3xl font-800 uppercase text-navy">

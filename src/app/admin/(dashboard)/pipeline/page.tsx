@@ -32,7 +32,7 @@ const STATUS_LABELS: Record<EnquiryStatus, string> = {
   archived: "Archived",
 };
 const STATUS_HEADS: Record<EnquiryStatus, string> = {
-  new: "bg-brand text-white",
+  new: "bg-brand-ink text-white",
   in_progress: "bg-amber-500 text-white",
   done: "bg-emerald-600 text-white",
   archived: "bg-slate-600 text-white",
@@ -252,7 +252,7 @@ export default async function AdminPipelinePage({
           </span>
           <span className="text-[0.65rem] text-muted">{formatDateTime(note.updated_at)}</span>
         </div>
-        <Link href={`/admin/pipeline/notes/${note.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">
+        <Link href={`/admin/pipeline/notes/${note.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand-ink">
           {note.subject}
         </Link>
         <p className="mt-1 text-xs text-muted">
@@ -268,7 +268,7 @@ export default async function AdminPipelinePage({
         {note.next_action_date && (
           <p className="mt-2 text-xs font-600 text-navy">Due {formatNextAction(note.next_action_date, note.next_action_time)}</p>
         )}
-        <Link href={`/admin/pipeline/notes/${note.id}`} className="mt-3 inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
+        <Link href={`/admin/pipeline/notes/${note.id}`} className="mt-3 inline-flex items-center gap-1.5 text-xs font-600 text-brand-ink hover:underline">
           Open note <ExternalLink size={13} />
         </Link>
       </article>
@@ -279,7 +279,7 @@ export default async function AdminPipelinePage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Lead follow-up &amp; team notes</p>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Lead follow-up &amp; team notes</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Follow-up pipeline</h1>
           <p className="mt-2 max-w-3xl text-sm text-muted">Every new enquiry arrives as Not done. Update status and next action due date/time here; internal admin ↔ staff notes appear as pipeline cards too.</p>
         </div>
@@ -375,7 +375,7 @@ export default async function AdminPipelinePage({
 
       {enquiries.length === 0 && filteredNotes.length === 0 ? (
         <div className="rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-soft">
-          <CalendarCheck className="mx-auto text-brand" size={28} />
+          <CalendarCheck className="mx-auto text-brand-ink" size={28} />
           <p className="mt-4 font-display text-2xl font-800 uppercase text-navy">No pipeline items</p>
           <p className="mt-2 text-sm text-muted">New website enquiries, manually added contacts and internal notes appear here.</p>
           {activeFilterCount > 0 && <Link href="/admin/pipeline" className="btn btn-secondary btn-sm mt-4">Reset filters</Link>}
@@ -391,8 +391,8 @@ export default async function AdminPipelinePage({
               <article key={enquiry.id} className="rounded-xl border border-line bg-white p-4 shadow-soft">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
-                    <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">{enquiry.contact_name}</Link>
+                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand-ink">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
+                    <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand-ink">{enquiry.contact_name}</Link>
                     {enquiry.organization && <p className="text-xs text-muted">{enquiry.organization}</p>}
                     <p className="mt-1 text-xs text-muted">{enquiry.email}</p>
                     {(enquiry.phone || enquiry.whatsapp || enquiry.wechat || enquiry.zalo) && (
@@ -438,7 +438,7 @@ export default async function AdminPipelinePage({
                     return (
                       <article key={enquiry.id} className={`rounded-xl border bg-white p-4 shadow-soft ${overdue ? "border-red-300" : "border-line"} ${needsAction ? "needs-action" : ""}`}>
                         <div className="flex items-start justify-between gap-2">
-                          <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">
+                          <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand-ink">
                             {ENQUIRY_TYPE_LABELS[enquiry.type]}
                           </span>
                           <span className="text-[0.65rem] text-muted">{formatDateTime(enquiry.created_at)}</span>
@@ -450,7 +450,7 @@ export default async function AdminPipelinePage({
                               : "Assigned to you"
                             : "Admin only"}
                         </span>
-                        <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">
+                        <Link href={`/admin/enquiries/${enquiry.id}`} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand-ink">
                           {enquiry.contact_name}
                         </Link>
                         {enquiry.organization && <p className="mt-0.5 text-xs text-muted">{enquiry.organization}</p>}
@@ -509,7 +509,7 @@ export default async function AdminPipelinePage({
                         </form>
 
                         <div className="mt-3 flex flex-col gap-2">
-                          <Link href={`/admin/enquiries/${enquiry.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
+                          <Link href={`/admin/enquiries/${enquiry.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand-ink hover:underline">
                             Edit record &amp; notes <ExternalLink size={13} />
                           </Link>
                           <form action={quickUpdateEnquiryStatus} className="flex items-center gap-1.5">

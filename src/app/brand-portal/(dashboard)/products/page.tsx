@@ -116,7 +116,7 @@ export default async function BrandPortalProductsPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
           Product management
         </p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -135,7 +135,7 @@ export default async function BrandPortalProductsPage({
       />
 
       <div className="flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
-        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
           <CheckCircle2 size={13} />
         </span>
         <p>

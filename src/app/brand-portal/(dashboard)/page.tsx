@@ -35,7 +35,7 @@ export default async function BrandPortalProfilePage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
           Brand page
         </p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">

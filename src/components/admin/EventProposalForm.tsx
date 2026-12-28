@@ -153,7 +153,7 @@ export default function EventProposalForm({
             </p>
           </div>
           <div className="rounded-xl border border-brand/25 bg-brand/5 p-4 sm:col-span-2">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Automatic event price</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">Automatic event price</p>
             {previewPrice !== null ? (
               <>
                 <p className="mt-1 font-display text-2xl font-800 text-navy">

@@ -427,7 +427,7 @@ export default async function AdminContactsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Central database</p>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Central database</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Contact directory</h1>
           <p className="mt-2 text-sm text-muted">
             Players, brands, clubs and testers in one workspace. Filter, export and open any record.
@@ -453,7 +453,7 @@ export default async function AdminContactsPage({
             }`}
           >
             {tab.label}
-            <span className={`rounded-full px-2 py-0.5 text-xs ${filters.tab === tab.value ? "bg-white/15 text-white" : "bg-ice text-brand"}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs ${filters.tab === tab.value ? "bg-white/15 text-white" : "bg-ice text-brand-ink"}`}>
               {tabCounts.get(tab.value) ?? 0}
             </span>
           </Link>
@@ -519,7 +519,7 @@ export default async function AdminContactsPage({
                 {chip}
               </span>
             ))}
-            <Link href={resetHref} className="text-xs font-700 text-brand underline">
+            <Link href={resetHref} className="text-xs font-700 text-brand-ink underline">
               Reset all
             </Link>
           </div>
@@ -547,7 +547,7 @@ export default async function AdminContactsPage({
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-700 uppercase text-brand">{row.source}</span>
+                <span className="shrink-0 rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-700 uppercase text-brand-ink">{row.source}</span>
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                 <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Type</dt><dd className="mt-0.5 text-navy">{row.type}</dd></div>
@@ -622,7 +622,7 @@ export default async function AdminContactsPage({
                       )}
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-full bg-ice px-2 py-0.5 font-700 uppercase text-brand">{row.source}</span>
+                      <span className="rounded-full bg-ice px-2 py-0.5 font-700 uppercase text-brand-ink">{row.source}</span>
                       <span className="mt-1 block text-muted">{row.type}</span>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted">
@@ -659,7 +659,7 @@ export default async function AdminContactsPage({
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={row.source === "enquiry" ? `/admin/enquiries/${row.id}` : `/admin/testers/${row.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
+                      <Link href={row.source === "enquiry" ? `/admin/enquiries/${row.id}` : `/admin/testers/${row.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand-ink hover:underline">
                         Open <ExternalLink size={13} />
                       </Link>
                     </td>

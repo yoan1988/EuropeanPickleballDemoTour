@@ -1,36 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-interface LangRow {
-  code: string;
-  locale: string;
-  aliases: string[];
-  is_default: boolean;
-}
-
-let languageCache: { expires: number; rows: LangRow[] } | null = null;
-
-async function getLanguages(): Promise<LangRow[]> {
-  if (languageCache && languageCache.expires > Date.now()) return languageCache.rows;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return [{ code: "en", locale: "en-GB", aliases: ["en"], is_default: true }];
-  try {
-    const response = await fetch(
-      `${url}/rest/v1/languages?select=code,locale,aliases,is_default&is_active=eq.true&order=sort_order.asc`,
-      {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
-        cache: "no-store",
-      },
-    );
-    if (!response.ok) throw new Error(response.statusText);
-    const rows = (await response.json()) as LangRow[];
-    languageCache = { expires: Date.now() + 5 * 60 * 1000, rows };
-    return rows;
-  } catch {
-    return [{ code: "en", locale: "en-GB", aliases: ["en"], is_default: true }];
-  }
-}
+import { STATIC_LANGUAGES, type StaticLanguage as LangRow } from "@/lib/languages-static";
 
 function canonicalLocale(segment: string, languages: LangRow[]): string | null {
   const value = segment.trim().toLowerCase().replace(/_/g, "-");
@@ -125,32 +96,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const languages = await getLanguages();
+  const languages = STATIC_LANGUAGES;
   const firstSegment = pathname.split("/").filter(Boolean)[0] ?? "";
   const canonical = canonicalLocale(firstSegment, languages);
   if (canonical) {
     if (firstSegment !== canonical) {
       const rest = pathname.split("/").slice(2).join("/");
       const targetPath = `/${canonical}${rest ? `/${rest}` : ""}${search}`;
-      const response = NextResponse.redirect(new URL(targetPath, request.url), 308);
-      response.cookies.set("NEXT_LOCALE", canonical, {
-        path: "/",
-        maxAge: 31536000,
-        sameSite: "lax",
-      });
-      return response;
+      return NextResponse.redirect(new URL(targetPath, request.url), 308);
     }
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", firstSegment);
-    const response = NextResponse.next({ request: { headers: requestHeaders } });
-    if (request.cookies.get("NEXT_LOCALE")?.value !== firstSegment) {
-      response.cookies.set("NEXT_LOCALE", firstSegment, {
-        path: "/",
-        maxAge: 31536000,
-        sameSite: "lax",
-      });
-    }
-    return response;
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
@@ -170,15 +127,7 @@ export async function proxy(request: NextRequest) {
   const redirectUrl = request.nextUrl.clone();
   redirectUrl.pathname = pathname === "/" ? `/${target}` : `/${target}${pathname}`;
   redirectUrl.search = search;
-  const response = NextResponse.redirect(redirectUrl);
-  if (!cookieLocale) {
-    response.cookies.set("NEXT_LOCALE", target, {
-      path: "/",
-      maxAge: 31536000,
-      sameSite: "lax",
-    });
-  }
-  return response;
+  return NextResponse.redirect(redirectUrl);
 }
 
 export const config = {

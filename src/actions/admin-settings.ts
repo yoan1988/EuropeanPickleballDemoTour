@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { SettingsFormState } from "@/lib/types";
@@ -81,6 +82,7 @@ export async function saveSettings(
   }
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/admin/settings");
 
   return {

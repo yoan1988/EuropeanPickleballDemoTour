@@ -185,7 +185,7 @@ function localizedLayout({
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e8ef;border-radius:14px;overflow:hidden">
 <tr><td style="height:4px;background:#52b1e8;font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f5">
-<img src="${SITE_URL}/images/pickleball-demo-tour-logo.png" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
+<img src="${SITE_URL}/images/pickleball-demo-tour-logo.webp" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
 </td></tr>
 <tr><td style="padding:26px 28px 6px">
 <h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#142038">${escapeHtml(title)}</h1>

@@ -137,7 +137,7 @@ export default function BrandHowItWorksSteps() {
                 />
               </div>
               <div className="p-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand-ink">
                   <Icon size={20} />
                 </span>
                 <h3 className="mt-4 font-display text-xl font-800 uppercase text-navy">

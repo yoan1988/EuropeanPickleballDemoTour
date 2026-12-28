@@ -34,7 +34,7 @@ export default async function AdminStaffPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Team access</p>
+        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Team access</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Staff</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           Create restricted staff logins. Staff only see enquiries and pipeline records assigned to them, email threads assigned to them or linked to their contacts, and testers in their assigned regions/countries. New contacts can only be created inside their assigned scope and are automatically assigned to the creator + admin.

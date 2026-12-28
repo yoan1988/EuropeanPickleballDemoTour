@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type JobOfferStatus = "draft" | "open" | "closed";
@@ -82,7 +83,7 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
 };
 
 export const APPLICATION_STATUS_STYLES: Record<ApplicationStatus, string> = {
-  new: "bg-brand/10 text-brand",
+  new: "bg-brand/10 text-brand-ink",
   reviewing: "bg-amber-100 text-amber-800",
   shortlisted: "bg-blue-100 text-blue-800",
   rejected: "bg-slate-100 text-slate-600",
@@ -118,7 +119,7 @@ export function isOfferPubliclyOpen(offer: Pick<JobOffer, "status" | "expires_at
   return !offer.expires_at || offer.expires_at >= today;
 }
 
-export async function getPublicJobOffers(): Promise<JobOffer[]> {
+async function loadPublicJobOffers(): Promise<JobOffer[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("job_offers")
@@ -133,6 +134,11 @@ export async function getPublicJobOffers(): Promise<JobOffer[]> {
   }
   return ((data ?? []) as JobOffer[]).filter((offer) => isOfferPubliclyOpen(offer));
 }
+
+export const getPublicJobOffers = unstable_cache(loadPublicJobOffers, ["public-job-offers"], {
+  tags: ["public", "jobs"],
+  revalidate: 3600,
+});
 
 export async function getAllJobOffers(): Promise<JobOffer[]> {
   const admin = createAdminClient();

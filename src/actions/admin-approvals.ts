@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 import { normalizeSpecs } from "@/lib/specs";
@@ -37,6 +38,7 @@ function fail(message: string): never {
 
 function revalidateAll() {
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/brands");
   revalidatePath("/admin/approvals");
   revalidatePath("/admin", "layout");

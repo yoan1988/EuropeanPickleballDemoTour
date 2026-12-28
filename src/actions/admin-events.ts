@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
 import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
@@ -312,6 +313,7 @@ export async function saveEvent(
   }
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/admin/events");
   revalidatePath("/admin", "layout");
   revalidatePath("/admin/accounting");
@@ -347,6 +349,7 @@ export async function deleteEvent(formData: FormData): Promise<void> {
   await deleteMediaUrls([(event as { image_url?: string | null } | null)?.image_url]).catch(() => undefined);
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/admin/events");
   revalidatePath("/admin", "layout");
   await notifyIndexNowPaths(["/"]);
@@ -383,6 +386,7 @@ export async function moveEvent(formData: FormData): Promise<void> {
   );
 
   revalidatePath("/");
+  revalidatePublicContent();
   revalidatePath("/admin/events");
   revalidatePath("/admin", "layout");
   await notifyIndexNowPaths(["/"]);

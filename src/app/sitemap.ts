@@ -48,6 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/career", changeFrequency: "weekly" as const, priority: 0.7 },
     { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3 },
     { path: "/cookies", changeFrequency: "yearly" as const, priority: 0.3 },
+    { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3 },
+    { path: "/accessibility", changeFrequency: "yearly" as const, priority: 0.3 },
   ];
   const entries: MetadataRoute.Sitemap = [];
   for (const language of languages) {

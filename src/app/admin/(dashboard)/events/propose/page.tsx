@@ -114,7 +114,7 @@ function EventDetails({ event }: { event: EventRow }) {
             label="Event information link"
             value={
               event.external_url ? (
-                <a href={event.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand hover:underline">
+                <a href={event.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand-ink hover:underline">
                   {event.external_url} <ExternalLink size={13} className="ml-1 shrink-0" />
                 </a>
               ) : (
@@ -172,7 +172,7 @@ export default async function StaffEventsPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
+        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">
           Staff workspace
         </p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -315,7 +315,7 @@ export default async function StaffEventsPage({
                         label="Event information link"
                         value={
                           proposal.external_url ? (
-                            <a href={proposal.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand hover:underline">
+                            <a href={proposal.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand-ink hover:underline">
                               {proposal.external_url} <ExternalLink size={13} className="ml-1 shrink-0" />
                             </a>
                           ) : (

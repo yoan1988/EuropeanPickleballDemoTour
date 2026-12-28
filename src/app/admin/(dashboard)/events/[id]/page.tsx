@@ -53,7 +53,7 @@ export default async function EditEventPage({
       <div>
         <Link
           href="/admin/events"
-          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand"
+          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
         >
           <ArrowLeft size={16} />
           Back to events

@@ -84,12 +84,12 @@ export default async function AdminEnquiryDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/enquiries" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
+        <Link href="/admin/enquiries" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
           <ArrowLeft size={16} /> Back to enquiries
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Enquiry record</p>
+            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Enquiry record</p>
             <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">{enquiry.contact_name}</h1>
             <p className="mt-2 text-xs text-muted">
               {enquiry.type} · received {formatDateTime(enquiry.created_at)}
@@ -142,7 +142,7 @@ export default async function AdminEnquiryDetailPage({
                   <h2 className="font-display text-xl font-800 uppercase text-navy">Submitted by contact</h2>
                   <p className="mt-1 text-xs text-muted">Original form data is locked and stays exactly as the contact sent it. Only internal CRM fields below can be edited.</p>
                 </div>
-                <span className="rounded-full bg-ice px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] text-brand">Read-only</span>
+                <span className="rounded-full bg-ice px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] text-brand-ink">Read-only</span>
               </div>
               <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                 <div><dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Type</dt><dd className="mt-1 font-600 text-navy">{TYPE_LABELS[enquiry.type] ?? enquiry.type}</dd></div>

@@ -95,7 +95,7 @@ export default function ContactForms({
           <button
             type="button"
             onClick={() => setActive(null)}
-            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand transition-colors hover:text-brand-dark"
+            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand-ink transition-colors hover:text-brand-dark"
           >
             {t("common.close")}
             <Minus size={15} />
@@ -119,7 +119,7 @@ export default function ContactForms({
               aria-controls="contact-form-panel"
               className={`group rounded-2xl border p-5 text-left transition-colors ${
                 isActive
-                  ? "border-brand bg-brand text-white"
+                  ? "border-brand bg-brand-ink text-white"
                   : "border-line bg-white hover:border-brand/40"
               }`}
             >
@@ -127,7 +127,7 @@ export default function ContactForms({
                 <span className="flex min-w-0 items-center gap-3">
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                      isActive ? "bg-white/15 text-white" : "bg-ice text-brand"
+                      isActive ? "bg-white/15 text-white" : "bg-ice text-brand-ink"
                     }`}
                   >
                     <Icon size={20} />
@@ -143,8 +143,8 @@ export default function ContactForms({
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
                     isActive
-                      ? "bg-white text-brand"
-                      : `bg-brand text-white ${active === null ? "pulse-plus" : ""}`
+                      ? "bg-white text-brand-ink"
+                      : `bg-brand-ink text-white ${active === null ? "pulse-plus" : ""}`
                   }`}
                 >
                   {isActive ? <Minus size={15} /> : <Plus size={15} />}
@@ -159,7 +159,7 @@ export default function ContactForms({
               </span>
               <span
                 className={`mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] ${
-                  isActive ? "text-white" : "text-brand"
+                  isActive ? "text-white" : "text-brand-ink"
                 }`}
               >
                 {isActive ? t("common.closeForm") : card.cta}

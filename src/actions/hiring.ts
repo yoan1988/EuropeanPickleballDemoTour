@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
@@ -134,6 +135,7 @@ function revalidateHiring() {
   revalidatePath("/admin/hiring");
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
+  revalidatePublicContent();
 }
 
 async function allocateOfferSlug(title: string, excludeId?: string): Promise<string> {

@@ -20,7 +20,7 @@ export default async function NewBrandOfferPage() {
       <div>
         <Link
           href="/brand-portal/offers"
-          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand"
+          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
         >
           <ArrowLeft size={16} />
           Back to offers
@@ -35,7 +35,7 @@ export default async function NewBrandOfferPage() {
           At events, players interested in purchasing your paddles are directed
           to your own website to complete their orders. You can optionally
           offer discount codes by adding them in the{" "}
-          <Link href="/brand-portal/offers" className="font-600 text-brand underline underline-offset-2">
+          <Link href="/brand-portal/offers" className="font-600 text-brand-ink underline underline-offset-2">
             Offers
           </Link>{" "}
           tab.
@@ -47,7 +47,7 @@ export default async function NewBrandOfferPage() {
         </p>
         <p className="mt-4">
           Visit the{" "}
-          <Link href="/brand-portal/schedule" className="font-600 text-brand underline underline-offset-2">
+          <Link href="/brand-portal/schedule" className="font-600 text-brand-ink underline underline-offset-2">
             Schedule
           </Link>{" "}
           to see upcoming events and select the ones you would like to
@@ -57,7 +57,7 @@ export default async function NewBrandOfferPage() {
           Use the links to <strong>Offers</strong> and{" "}
           <strong>Schedule</strong> to go directly to those sections of your
           portal or to the{" "}
-          <Link href="/#schedule" target="_blank" className="font-600 text-brand underline underline-offset-2">
+          <Link href="/#schedule" target="_blank" className="font-600 text-brand-ink underline underline-offset-2">
             event calendar
           </Link>
           .

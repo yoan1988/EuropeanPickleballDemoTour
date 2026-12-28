@@ -110,7 +110,7 @@ export default function BrandsDirectory({
           aria-pressed={!selectedBrandId}
           className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
             !selectedBrandId
-              ? "bg-brand text-white"
+              ? "bg-brand-ink text-white"
               : "border border-line bg-white text-navy hover:border-brand/40"
           }`}
         >
@@ -157,7 +157,7 @@ export default function BrandsDirectory({
                   href={selectedBrand.website_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand hover:underline"
+                  className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand-ink hover:underline"
                 >
                   {selectedBrand.website_url}
                   <ExternalLink size={15} className="shrink-0" />
@@ -331,14 +331,14 @@ export default function BrandsDirectory({
                       </span>
                       <span className="flex w-full items-center justify-between gap-3 p-5">
                         <span className="min-w-0">
-                          <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
+                          <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
                             {product.brand_name}
                           </span>
                           <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
                             {product.name}
                           </span>
                         </span>
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
                           <Plus size={17} />
                         </span>
                       </span>
@@ -354,7 +354,7 @@ export default function BrandsDirectory({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
                     <div className="min-w-0">
-                      <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
+                      <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
                         {product.brand_name}
                       </p>
                       <h3 className="mt-0.5 font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl">
@@ -463,7 +463,7 @@ export default function BrandsDirectory({
                       )}
                       {product.features && (
                         <div className="mt-5">
-                          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
+                          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand-ink">
                             {t("brands.features")}
                           </p>
                           <div

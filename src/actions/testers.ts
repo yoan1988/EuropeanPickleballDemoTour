@@ -12,6 +12,7 @@ import type { TesterFormState } from "@/lib/types";
 import { getTranslator, resolveLocale } from "@/lib/i18n";
 import { sendAdminNewTester, sendTesterConfirmation } from "@/lib/email";
 import { getSettings } from "@/lib/data";
+import { COOKIE_CONSENT_VERSION } from "@/lib/cookie-consent";
 import { getScopedTester } from "@/lib/admin-crm";
 import { resolveContactLocation } from "@/lib/contact-location";
 import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
@@ -134,6 +135,7 @@ export async function submitTester(
     event_id: validEventId,
     consent_marketing: true,
     consent_at: new Date().toISOString(),
+    consent_version: COOKIE_CONSENT_VERSION,
     ip_hash: ipHash,
     user_agent: (headersList.get("user-agent") ?? "").slice(0, 500),
   }).select("id").single();

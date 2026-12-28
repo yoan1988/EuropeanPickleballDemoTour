@@ -5,7 +5,7 @@ import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { CLUBS_FAQ_KEYS } from "@/lib/clubs-faq";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -37,7 +37,7 @@ export default async function ClubsPage({
       eyebrow={t("clubs.eyebrow")}
       title={t("clubs.title")}
       text={t("clubs.text")}
-      heroImage="/images/pickleball-court-facility.png"
+      heroImage="/images/pickleball-court-facility.webp"
       heroImageAlt={t("clubs.heroAlt")}
       heroImageWidth={1300}
       heroImageHeight={1300}
@@ -45,7 +45,7 @@ export default async function ClubsPage({
       panelTitle2={t("clubs.panelTitle2")}
       panelText={t("clubs.panelText")}
       features={[1, 2, 3, 4].map((index) => t(`clubs.item${index}`))}
-      image="/images/pickleball-woman-happy-on-court.png"
+      image="/images/pickleball-woman-happy-on-court.webp"
       imageAlt={t("home.step.3.alt")}
       imageWidth={1304}
       imageHeight={1244}

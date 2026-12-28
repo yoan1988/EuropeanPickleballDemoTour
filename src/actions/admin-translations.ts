@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 function text(formData: FormData, key: string): string {
@@ -24,6 +25,7 @@ export async function saveUiTranslation(formData: FormData): Promise<void> {
   if (error) console.error("Failed to update UI translation:", error.message);
   revalidatePath("/admin/translations");
   revalidatePath(`/${locale}`, "layout");
+  revalidatePublicContent();
   void notifyIndexNowPaths(["/", "/brands", "/privacy", "/cookies"]);
 }
 
@@ -52,5 +54,6 @@ export async function saveContentTranslation(formData: FormData): Promise<void> 
   if (error) console.error("Failed to update content translation:", error.message);
   revalidatePath("/admin/translations");
   revalidatePath(`/${locale}`, "layout");
+  revalidatePublicContent();
   void notifyIndexNowPaths(["/", "/brands", "/privacy", "/cookies"]);
 }

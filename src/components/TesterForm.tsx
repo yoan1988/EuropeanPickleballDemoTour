@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitTester } from "@/actions/testers";
@@ -37,6 +37,9 @@ export default function TesterForm({
   const [state, formAction, pending] = useActionState(
     submitTester,
     initialState,
+  );
+  const [selectedBrandIds, setSelectedBrandIds] = useState<string[]>(
+    defaultBrandId ? [defaultBrandId] : [],
   );
   const startedRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -100,7 +103,14 @@ export default function TesterForm({
                 type="checkbox"
                 name="brand_ids"
                 value={brand.id}
-                defaultChecked={brand.id === defaultBrandId}
+                checked={selectedBrandIds.includes(brand.id)}
+                onChange={(event) =>
+                  setSelectedBrandIds((current) =>
+                    event.target.checked
+                      ? Array.from(new Set([...current, brand.id]))
+                      : current.filter((id) => id !== brand.id),
+                  )
+                }
                 className="h-4 w-4 accent-[#52b1e8]"
               />
               {brand.name}
@@ -209,7 +219,17 @@ export default function TesterForm({
         </div>
       </div>
 
-      <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted">
+      {selectedBrandIds.length > 0 && (
+        <p className="mt-5 text-sm font-600 leading-relaxed text-navy">
+          {t("tester.selectedBrands")}{" "}
+          {brands
+            .filter((brand) => selectedBrandIds.includes(brand.id))
+            .map((brand) => brand.name)
+            .join(", ")}
+        </p>
+      )}
+
+      <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted">
         <input
           type="checkbox"
           name="consent_marketing"
@@ -219,13 +239,18 @@ export default function TesterForm({
         />
         <span>
           {t("tester.consent")}{" "}
-          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
+          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand-ink underline underline-offset-2">
             {t("tester.privacy")}
+          </Link>{" "}
+          {t("enquiry.consentAnd")}{" "}
+          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand-ink underline underline-offset-2">
+            {t("cookies.title")}
           </Link>
           . *
         </span>
       </label>
       <FieldError errors={errors} name="consent_marketing" />
+      <p className="mt-2 text-xs leading-relaxed text-muted">{t("forms.ageNotice")}</p>
 
       <button type="submit" className="btn btn-primary mt-6" disabled={pending}>
         {pending ? (

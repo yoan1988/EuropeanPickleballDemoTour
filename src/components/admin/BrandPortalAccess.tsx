@@ -47,7 +47,7 @@ export default function BrandPortalAccess({
           <Link
             href="/brand-portal/login"
             target="_blank"
-            className="text-sm font-600 text-brand hover:underline"
+            className="text-sm font-600 text-brand-ink hover:underline"
           >
             Open brand portal login
           </Link>
