@@ -129,7 +129,7 @@ export default function BrandPortalShell({
                     <Icon size={15} className="shrink-0" />
                     {item.label}
                     {typeof badge === "number" && badge > 0 && (
-                      <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-1.5 py-0.5 text-[0.62rem] font-700 leading-none tracking-normal text-white">
+                      <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-1.5 py-0.5 text-[0.62rem] font-700 leading-none tracking-normal text-navy">
                         {badge}
                       </span>
                     )}

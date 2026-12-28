@@ -175,7 +175,7 @@ export default function EventCalendar({
                         className={`block rounded-md px-1.5 py-1 text-[11px] font-600 leading-tight transition-transform hover:-translate-y-px ${
                           event.category === "TOURNAMENT"
                             ? "bg-navy text-white"
-                            : "bg-ball text-white"
+                            : "bg-ball text-navy"
                         }`}
                       >
                         <span className="flex items-start gap-1">

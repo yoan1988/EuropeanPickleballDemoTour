@@ -151,7 +151,7 @@ export default function AdminShell({
                   <Icon size={18} className="shrink-0" />
                   <span className="min-w-0 flex-1 leading-tight">{item.label}</span>
                   {typeof badge === "number" && badge > 0 && (
-                    <span className="shrink-0 rounded-full bg-ball px-2 py-0.5 text-[0.65rem] font-700 text-white">
+                    <span className="shrink-0 rounded-full bg-ball px-2 py-0.5 text-[0.65rem] font-700 text-navy">
                       {badge}
                     </span>
                   )}

@@ -154,7 +154,7 @@ export default async function HomePage({
                 </p>
 
                 <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
-                  <a href="#schedule" className="btn bg-ball text-white shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95">
+                  <a href="#schedule" className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95">
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
                   </a>
@@ -233,7 +233,7 @@ export default async function HomePage({
                 </h2>
                 <Link
                   href={localePath(locale, "/brands/directory")}
-                  className="btn bg-ball text-white mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+                  className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
                 >
                   {t("home.brands.browse")}
                   <ArrowRight size={17} />

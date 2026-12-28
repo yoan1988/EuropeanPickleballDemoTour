@@ -99,7 +99,7 @@ export default async function BrandHowItWorksPage() {
                 "Invoice requested from your Billing section.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-white">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ball text-navy">
                     <Check size={12} strokeWidth={3} />
                   </span>
                   {item}

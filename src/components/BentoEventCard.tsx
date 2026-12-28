@@ -16,7 +16,7 @@ import { useI18n } from "@/components/I18nProvider";
 
 const categoryStyles: Record<EventCategory, string> = {
   TOURNAMENT: "bg-navy text-white",
-  CLUB_DEMO: "bg-ball text-white",
+  CLUB_DEMO: "bg-ball text-navy",
 };
 
 function BrandBadge({ brand }: { brand: Brand }) {

@@ -59,7 +59,7 @@ export default function BrandScheduleCard({
         <span className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span
             className={`rounded-full px-2.5 py-1 font-display text-[0.68rem] font-700 uppercase tracking-[0.08em] ${
-              event.category === "TOURNAMENT" ? "bg-navy text-white" : "bg-ball text-white"
+              event.category === "TOURNAMENT" ? "bg-navy text-white" : "bg-ball text-navy"
             }`}
           >
             {categoryLabel}
