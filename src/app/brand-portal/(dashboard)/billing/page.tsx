@@ -154,7 +154,7 @@ export default async function BrandPortalBillingPage({
               Selected events
             </p>
             {eventsWithoutInvoice.length > 0 && (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-2 py-0.5 text-xs font-700 text-navy">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-2 py-0.5 text-xs font-700 text-white">
                 {eventsWithoutInvoice.length}
               </span>
             )}
@@ -183,7 +183,7 @@ export default async function BrandPortalBillingPage({
               Your invoices
             </h3>
             {unpaidInvoiceCount > 0 && (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-2 py-0.5 text-xs font-700 text-navy">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ball px-2 py-0.5 text-xs font-700 text-white">
                 {unpaidInvoiceCount}
               </span>
             )}

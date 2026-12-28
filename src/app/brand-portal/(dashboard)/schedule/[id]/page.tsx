@@ -130,7 +130,7 @@ export default async function BrandScheduleEventPage({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span
             className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.08em] ${
-              event.category === "TOURNAMENT" ? "bg-navy text-white" : "bg-ball text-navy"
+              event.category === "TOURNAMENT" ? "bg-navy text-white" : "bg-ball text-white"
             }`}
           >
             {event.category === "TOURNAMENT" ? "Tournament" : "Club Demo"}

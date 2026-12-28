@@ -156,7 +156,7 @@ export default function AudiencePage({
                 </ul>
                 <a
                   href="#contact"
-                  className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+                  className="btn bg-ball text-white mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
                 >
                   {cta}
                   <ArrowRight size={16} />
