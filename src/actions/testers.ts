@@ -16,6 +16,8 @@ import { COOKIE_CONSENT_VERSION } from "@/lib/cookie-consent";
 import { getScopedTester } from "@/lib/admin-crm";
 import { resolveContactLocation } from "@/lib/contact-location";
 import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
+import { getTesterCatalog, isTesterEventOngoing } from "@/lib/tester-catalog";
+import { getTodayIso } from "@/lib/event-schedule";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -43,16 +45,16 @@ export async function submitTester(
   const country = value(formData, "country");
   const rawRegion = value(formData, "region");
   const city = value(formData, "city");
-  const brandIds = Array.from(
+  const eventId = value(formData, "event_id");
+  const modelIds = Array.from(
     new Set(
       formData
-        .getAll("brand_ids")
+        .getAll("model_ids")
         .map((item) => String(item))
         .filter(Boolean),
     ),
   );
   const consent = formData.get("consent_marketing") === "yes";
-  const eventId = value(formData, "event_id");
   const fieldErrors: Record<string, string> = {};
 
   if (fullName.length < 2) fieldErrors.full_name = t("form.error.fullNameRequired");
@@ -62,26 +64,49 @@ export async function submitTester(
   if (location.error === "country") fieldErrors.country = t("form.error.countryRequired");
   if (location.error === "region") fieldErrors.region = t("form.error.regionInvalid");
   if (!city) fieldErrors.city = t("form.error.cityRequired");
-  if (brandIds.length === 0) fieldErrors.brand_ids = t("form.error.brandRequired");
   if (!consent) {
     fieldErrors.consent_marketing = t("form.error.marketingRequired");
   }
-  let validEventId: string | null = null;
-  if (eventId) {
-    const adminEventCheck = createAdminClient();
-    const { data: event } = await adminEventCheck
+
+  const admin = createAdminClient();
+  type OngoingEventCheck = {
+    id: string;
+    title: string | null;
+    start_date: string;
+    end_date: string | null;
+    status: string;
+  };
+  let validEvent: OngoingEventCheck | null = null;
+  if (!eventId) {
+    fieldErrors.event_id = t("tester.eventRequired");
+  } else {
+    const { data: event } = await admin
       .from("events")
-      .select("id, status")
+      .select("id, title, status, start_date, end_date")
       .eq("id", eventId)
       .maybeSingle();
-    if (!event || (event as { status: string }).status !== "upcoming") {
+    const eventRow = event as OngoingEventCheck | null;
+    if (!eventRow || !isTesterEventOngoing(eventRow, getTodayIso())) {
       fieldErrors.event_id = t("form.error.invalidEvent");
     } else {
-      validEventId = eventId;
+      validEvent = eventRow;
     }
   }
 
-  if (Object.keys(fieldErrors).length > 0) {
+  if (modelIds.length === 0) {
+    fieldErrors.model_ids = t("tester.modelRequired");
+  }
+
+  const catalog = await getTesterCatalog();
+  const selectedModels = modelIds
+    .map((id) => catalog.models.find((model) => model.demo_paddle_id === id))
+    .filter((model): model is NonNullable<typeof model> => Boolean(model));
+  if (modelIds.length > 0 && selectedModels.length !== modelIds.length) {
+    fieldErrors.model_ids = t("form.error.brandsUnavailable");
+  }
+  const brandIds = Array.from(new Set(selectedModels.map((model) => model.brand_id)));
+
+  if (Object.keys(fieldErrors).length > 0 || !validEvent) {
     return {
       status: "error",
       message: t("form.error.checkFields"),
@@ -89,19 +114,7 @@ export async function submitTester(
     };
   }
 
-  const admin = createAdminClient();
-  const { data: brands } = await admin
-    .from("brands")
-    .select("id")
-    .in("id", brandIds)
-    .eq("visible", true);
-  if ((brands ?? []).length !== brandIds.length) {
-    return {
-      status: "error",
-      message: t("form.error.brandsUnavailable"),
-    };
-  }
-
+  const activeEvent = validEvent;
   const headersList = await headers();
   const forwardedFor = headersList.get("x-forwarded-for") ?? "";
   const ip = forwardedFor.split(",")[0]?.trim() || "unknown";
@@ -123,7 +136,17 @@ export async function submitTester(
   }
 
   const locale = await resolveLocale(value(formData, "_locale"));
-  const { data: insertedTester, error } = await admin.from("testers").insert({
+  const { data: existingTester } = await admin
+    .from("testers")
+    .select("id, brand_ids")
+    .eq("email_normalized", email)
+    .eq("event_id", activeEvent.id)
+    .maybeSingle();
+  const existingRow = existingTester as { id: string; brand_ids: string[] | null } | null;
+  const existingBrandIds = Array.from(
+    new Set([...(existingRow?.brand_ids ?? []), ...brandIds]),
+  );
+  const testerFields = {
     full_name: fullName.slice(0, 200),
     email: email.slice(0, 254),
     phone: phone ? phone.slice(0, 40) : null,
@@ -131,45 +154,112 @@ export async function submitTester(
     region: location.region ?? null,
     city: city.slice(0, 120),
     locale,
-    brand_ids: brandIds,
-    event_id: validEventId,
+    brand_ids: existingBrandIds,
+    event_id: activeEvent.id,
     consent_marketing: true,
     consent_at: new Date().toISOString(),
     consent_version: COOKIE_CONSENT_VERSION,
     ip_hash: ipHash,
     user_agent: (headersList.get("user-agent") ?? "").slice(0, 500),
-  }).select("id").single();
+  };
 
-  if (error || !insertedTester) {
-    console.error("Failed to save tester:", error.message);
-    return {
-      status: "error",
-      message: t("form.error.genericSave"),
-    };
+  let testerId: string;
+  let createdNewTester = false;
+  if (existingRow) {
+    testerId = existingRow.id;
+    const { error } = await admin.from("testers").update(testerFields).eq("id", testerId);
+    if (error) {
+      console.error("Failed to update tester:", error.message);
+      return { status: "error", message: t("form.error.genericSave") };
+    }
+  } else {
+    const { data: insertedTester, error } = await admin
+      .from("testers")
+      .insert(testerFields)
+      .select("id")
+      .single();
+    if (error || !insertedTester) {
+      console.error("Failed to save tester:", error?.message);
+      return { status: "error", message: t("form.error.genericSave") };
+    }
+    testerId = (insertedTester as { id: string }).id;
+    createdNewTester = true;
+  }
+
+  const testRows = selectedModels.map((model) => ({
+    tester_id: testerId,
+    brand_id: model.brand_id,
+    product_id: model.product_id,
+    demo_paddle_id: model.demo_paddle_id,
+    model_name: model.name,
+  }));
+  const { error: testsError } = await admin
+    .from("tester_tests")
+    .upsert(testRows, { onConflict: "tester_id,brand_id,model_name", ignoreDuplicates: true });
+  if (testsError) {
+    console.error("Failed to save tester tests:", testsError.message);
+    if (createdNewTester) await admin.from("testers").delete().eq("id", testerId);
+    return { status: "error", message: t("form.error.genericSave") };
   }
 
   revalidatePath("/admin/contacts");
+  revalidatePath("/admin/events");
+  revalidatePath("/brand-portal/testers");
+  revalidatePath("/brand-portal");
   try {
-    const [settings, brandsRes, eventRes] = await Promise.all([
+    const [settings, brandsRes, offersRes] = await Promise.all([
       getSettings(),
-      admin.from("brands").select("id, name").in("id", brandIds),
-      validEventId
-        ? admin.from("events").select("title").eq("id", validEventId).maybeSingle()
-        : Promise.resolve({ data: null }),
+      admin
+        .from("brands")
+        .select("id, name, logo_url, website_url")
+        .in("id", brandIds),
+      admin
+        .from("brand_offers")
+        .select("brand_id, title, code, expires_at")
+        .in("brand_id", brandIds)
+        .eq("active", true)
+        .order("created_at", { ascending: false }),
     ]);
-    const brandNames = ((brandsRes.data ?? []) as { id: string; name: string }[])
-      .map((item) => item.name);
-    const eventTitle =
-      (eventRes.data as { title?: string } | null)?.title ?? null;
+    const todayIso = getTodayIso();
+    const brandRows = new Map(
+      ((brandsRes.data ?? []) as {
+        id: string;
+        name: string;
+        logo_url: string | null;
+        website_url: string | null;
+      }[]).map((brand) => [brand.id, brand]),
+    );
+    const offerRows = ((offersRes.data ?? []) as {
+      brand_id: string;
+      title: string;
+      code: string;
+      expires_at: string | null;
+    }[]).filter((offer) => !offer.expires_at || offer.expires_at >= todayIso);
+    const emailBrands = brandIds.map((brandId) => {
+      const brand = brandRows.get(brandId);
+      return {
+        id: brandId,
+        name: brand?.name ?? "Brand",
+        logoUrl: brand?.logo_url ?? null,
+        models: selectedModels
+          .filter((model) => model.brand_id === brandId)
+          .map((model) => ({
+            name: model.name,
+            url: model.product_url || brand?.website_url || null,
+          })),
+        offers: offerRows.filter((offer) => offer.brand_id === brandId),
+      };
+    });
+    const brandNames = emailBrands.map((brand) => brand.name);
     const recipient = settings.notificationEmail || settings.contactEmail;
     await Promise.allSettled([
       sendTesterConfirmation({
         to: email,
         name: fullName,
         locale,
-        brands: brandNames,
-        eventTitle,
-        contactId: (insertedTester as { id: string }).id,
+        brands: emailBrands,
+        eventTitle: activeEvent.title,
+        contactId: testerId,
       }),
       recipient
         ? sendAdminNewTester(
@@ -180,10 +270,10 @@ export async function submitTester(
               region: rawRegion || null,
               city,
               brands: brandNames,
-              eventTitle,
+              eventTitle: activeEvent.title,
             },
             recipient,
-            (insertedTester as { id: string }).id,
+            testerId,
           )
         : Promise.resolve({ sent: false }),
     ]);
@@ -256,9 +346,38 @@ export async function updateTester(formData: FormData): Promise<void> {
     console.error("Failed to update tester:", error.message);
     redirect(`${back}?error=save`);
   }
+  const { data: currentTests } = await admin
+    .from("tester_tests")
+    .select("id, brand_id")
+    .eq("tester_id", id);
+  const removed = ((currentTests ?? []) as { id: string; brand_id: string }[]).filter(
+    (row) => !brandIds.includes(row.brand_id),
+  );
+  if (removed.length > 0) {
+    await admin.from("tester_tests").delete().in("id", removed.map((row) => row.id));
+  }
+  const existingBrands = new Set(
+    ((currentTests ?? []) as { brand_id: string }[])
+      .filter((row) => brandIds.includes(row.brand_id))
+      .map((row) => row.brand_id),
+  );
+  const added = brandIds.filter((brandId) => !existingBrands.has(brandId));
+  if (added.length > 0) {
+    await admin.from("tester_tests").upsert(
+      added.map((brandId) => ({
+        tester_id: id,
+        brand_id: brandId,
+        product_id: null,
+        demo_paddle_id: null,
+        model_name: "Model not specified",
+      })),
+      { onConflict: "tester_id,brand_id,model_name", ignoreDuplicates: true },
+    );
+  }
   revalidatePath("/admin/contacts");
   revalidatePath(back);
-  revalidatePath("/admin/contacts");
+  revalidatePath("/brand-portal/testers");
+  revalidatePath("/brand-portal");
   revalidatePath("/admin", "layout");
   redirect(`${back}?saved=1`);
 }

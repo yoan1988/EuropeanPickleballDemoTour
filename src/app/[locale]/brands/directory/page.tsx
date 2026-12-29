@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BrandsDirectory from "@/components/BrandsDirectory";
-import { getBrands, getEvents, getSettings } from "@/lib/data";
+import { getBrands, getSettings } from "@/lib/data";
 import {
   getPublicCatalogOffers,
   getPublicCatalogProducts,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
+import { getOngoingTesterEvents, getTesterCatalog } from "@/lib/tester-catalog";
 
 export const revalidate = 3600;
 
@@ -42,22 +43,15 @@ export default async function BrandsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [settings, brands, products, offers, allEvents, eventsByBrand] = await Promise.all([
+  const [settings, brands, products, offers, testerCatalog, testerEvents, eventsByBrand] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
     getPublicCatalogProducts(locale),
     getPublicCatalogOffers(locale),
-    getEvents(locale),
+    getTesterCatalog(),
+    getOngoingTesterEvents(),
     getPublicUpcomingEventsByBrand(locale),
   ]);
-  const events = allEvents.map((event) => ({
-    id: event.id,
-    title: event.title,
-    start_date: event.start_date,
-    city: event.city,
-    country: event.country,
-    region: event.region,
-  }));
 
   return (
     <>
@@ -68,7 +62,8 @@ export default async function BrandsPage({
             brands={brands}
             products={products}
             offers={offers}
-            events={events}
+            models={testerCatalog.models}
+            events={testerEvents}
             eventsByBrand={eventsByBrand}
             initialBrandId={null}
           />

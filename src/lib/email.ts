@@ -674,20 +674,62 @@ export async function sendTesterConfirmation({
   to: string;
   name: string;
   locale: string;
-  brands: string[];
+  brands: {
+    id: string;
+    name: string;
+    logoUrl?: string | null;
+    models: { name: string; url: string | null }[];
+    offers: { title: string; code: string; expires_at: string | null }[];
+  }[];
   eventTitle?: string | null;
   contactId?: string;
 }): Promise<MailResult> {
   const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
+  const fmtDate = (value: string | null | undefined) => {
+    if (!value) return "";
+    const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  };
+  const brandBlocks = brands
+    .map((brand) => {
+      const logo = brand.logoUrl
+        ? `<img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.name)}" height="28" style="display:block;height:28px;max-width:120px;width:auto;margin:0 0 8px">`
+        : "";
+      const modelItems = brand.models
+        .map((model) => {
+          if (!model.url) return `<li style="margin:0 0 6px">${escapeHtml(model.name)}</li>`;
+          return `<li style="margin:0 0 6px"><strong>${escapeHtml(model.name)}</strong> · <a href="${escapeHtml(model.url)}" style="color:#52b1e8;text-decoration:underline">${escapeHtml(t("email.tester.viewProduct"))}</a></li>`;
+        })
+        .join("");
+      const offerBlock =
+        brand.offers.length > 0
+          ? `<p style="margin:12px 0 4px;font-size:14px;font-weight:700;color:#0d2650">${escapeHtml(t("email.tester.offers"))}</p><ul style="margin:0;padding-left:18px">${brand.offers
+              .map((offer) => {
+                const until = offer.expires_at
+                  ? ` — ${escapeHtml(t("email.tester.validUntil"))} ${escapeHtml(fmtDate(offer.expires_at))}`
+                  : "";
+                return `<li style="margin:0 0 5px;color:#0d2650"><strong>${escapeHtml(offer.title)}</strong> — <strong>${escapeHtml(offer.code)}</strong>${until}</li>`;
+              })
+              .join("")}</ul>`
+          : "";
+      return `<div style="margin:16px 0;padding:14px 16px;border:1px solid #e2e5ea;border-radius:10px;background:#ffffff">${logo}<p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#0d2650">${escapeHtml(brand.name)}</p><p style="margin:0 0 4px;font-size:14px;font-weight:700;color:#0d2650">${escapeHtml(t("email.tester.models"))}</p><ul style="margin:0;padding-left:18px;color:#0d2650">${modelItems}</ul>${offerBlock}</div>`;
+    })
+    .join("");
   const content = `${p(t("email.greeting", { name }))}${p(t("email.tester.intro"))}${rows([
-    [t("email.label.brands"), brands.join(", ")],
     [t("email.label.event"), eventTitle || "—"],
-  ])}${p(t("email.team"))}`;
+  ])}${brandBlocks}${p(t("email.team"))}`;
   return sendMail({
     to,
     subject: t("email.tester.subject"),
     html: localizedLayout({ t, locale: valid, title: t("email.tester.title"), content }),
     contact: contactId ? { source: "tester", id: contactId } : undefined,
+    system: false,
   });
 }
 

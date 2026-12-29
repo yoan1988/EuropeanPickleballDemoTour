@@ -15,13 +15,14 @@ import type {
   CatalogOffer,
   CatalogProduct,
   EventWithBrands,
-  TesterEventOption,
 } from "@/lib/types";
+import type { OngoingTesterEvent, TesterCatalogModel } from "@/lib/tester-catalog";
 
 export default function BrandsDirectory({
   brands,
   products,
   offers,
+  models = [],
   events = [],
   eventsByBrand = {},
   initialBrandId,
@@ -29,7 +30,8 @@ export default function BrandsDirectory({
   brands: Brand[];
   products: CatalogProduct[];
   offers: CatalogOffer[];
-  events?: TesterEventOption[];
+  models?: TesterCatalogModel[];
+  events?: OngoingTesterEvent[];
   eventsByBrand?: Record<string, EventWithBrands[]>;
   initialBrandId?: string | null;
 }) {
@@ -76,6 +78,7 @@ export default function BrandsDirectory({
         <div className="mb-8">
           <TesterForm
             brands={brands}
+            models={models}
             events={events}
             defaultBrandId={selectedBrandId}
           />

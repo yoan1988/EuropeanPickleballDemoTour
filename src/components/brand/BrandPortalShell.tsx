@@ -8,6 +8,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronDown,
+  ClipboardList,
   LogOut,
   Mail,
   MessageCircle,
@@ -24,6 +25,7 @@ const navItems = [
   { href: "/brand-portal/products", label: "Paddles", icon: Package },
   { href: "/brand-portal/offers", label: "Offers", icon: BadgePercent },
   { href: "/brand-portal/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/brand-portal/testers", label: "Testers", icon: ClipboardList },
   { href: "/brand-portal/billing", label: "Billing", icon: Receipt },
   { href: "/brand-portal/how-it-works", label: "How it works", icon: BookOpen },
 ];

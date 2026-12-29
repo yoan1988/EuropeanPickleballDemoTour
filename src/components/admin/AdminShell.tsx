@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   BookOpen,
   Briefcase,
   Calculator,
@@ -54,6 +55,7 @@ const adminGroups: NavGroup[] = [
     label: "Operations",
     items: [
       { href: "/admin/events", label: "Events", icon: CalendarDays },
+      { href: "/admin/event-quality", label: "Event quality", icon: BarChart3 },
       { href: "/admin/event-proposals", label: "Event proposals", icon: CalendarPlus },
       { href: "/admin/hiring", label: "Hiring", icon: Briefcase },
       { href: "/admin/invoices", label: "Billing & invoices", icon: Receipt },
