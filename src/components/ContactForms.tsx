@@ -107,7 +107,7 @@ export default function ContactForms({
 
   return (
     <div>
-      <div className={`mt-8 grid gap-4 ${only ? "mx-auto max-w-xl grid-cols-1" : "md:grid-cols-3"}`}>
+      <div className={`mt-8 grid gap-4 ${only ? "grid-cols-1" : "md:grid-cols-3"}`}>
         {cards.map((card) => {
           const Icon = card.icon;
           const isActive = active === card.key;
