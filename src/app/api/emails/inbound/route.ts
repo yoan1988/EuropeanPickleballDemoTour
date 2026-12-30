@@ -179,8 +179,11 @@ export async function POST(request: Request) {
   if (!inboundSenderAllowed(eventFromEmail)) {
     return NextResponse.json({ received: true, ignored: "sender_not_allowlisted" });
   }
+  const eventRecipients = (Array.isArray(event.data?.to) ? event.data?.to : event.data?.to ? [event.data.to] : [])
+    .map((item) => bareEmail(String(item)));
+  const isDmarcReportInbox = eventRecipients.includes("dmarc@pickleballdemotour.com");
   const knownContact = await findEmailContact(eventFromEmail);
-  if (!knownContact && !(process.env.INBOUND_EMAIL_ALLOWLIST ?? "").trim()) {
+  if (!knownContact && !isDmarcReportInbox && !(process.env.INBOUND_EMAIL_ALLOWLIST ?? "").trim()) {
     return NextResponse.json({ received: true, ignored: "unknown_sender" });
   }
 
