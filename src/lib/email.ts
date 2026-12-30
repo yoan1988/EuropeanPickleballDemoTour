@@ -8,25 +8,17 @@ import { logOutboundEmail, type EmailContact } from "@/lib/email-log";
 import { logSystemEmail } from "@/lib/system-emails";
 import type { StagedEmailAttachment } from "@/lib/email-attachments";
 import type { EmailSignature } from "@/lib/email-signatures";
+import {
+  PLAIN_EMAIL_TEMPLATES,
+  plainButton,
+  plainClean,
+  plainP,
+  plainRows,
+  renderConsentPromotionalEmail,
+  type EmailTemplateKind,
+} from "@/lib/email-templates";
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function linkifyEscapedText(value: string): string {
-  return value.replace(/https?:\/\/[^\s<]+/g, (raw) => {
-    const match = raw.match(/^([\s\S]*?)([.,;:!?)\]]*)$/);
-    const url = match?.[1] ?? raw;
-    const trailing = match?.[2] ?? "";
-    if (!url) return raw;
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#52b1e8;text-decoration:underline">${url}</a>${trailing}`;
-  });
-}
+const PERSONAL_EMAIL_FROM = "Yoan — Pickleball Demo Tour <hello@pickleballdemotour.com>";
 
 const getEmailMessages = cache(async (locale: string): Promise<Messages> => {
   const admin = createAdminClient();
@@ -72,26 +64,45 @@ export interface MailResult {
 }
 
 async function sendMail({
+  from = EMAIL_FROM,
+  fromName = "Pickleball Demo Tour",
   to,
   subject,
+  text,
   html,
+  template,
   replyTo,
+  headers,
   contact,
   createdByEmail,
   assignedStaffId,
   attachments,
   system = true,
 }: {
+  from?: string;
+  fromName?: string;
   to: string;
   subject: string;
-  html: string;
+  text: string;
+  html?: string;
+  template: EmailTemplateKind;
   replyTo?: string;
+  headers?: Record<string, string>;
   contact?: EmailContact | null;
   createdByEmail?: string | null;
   assignedStaffId?: string | null;
   attachments?: StagedEmailAttachment[];
   system?: boolean;
 }): Promise<MailResult> {
+  if (!text || !text.trim()) {
+    console.error("[email] Missing plain text body for template:", template, subject);
+    return { sent: false, error: "Missing email text body" };
+  }
+  // Plain template families must never include HTML design.
+  const safeHtml = PLAIN_EMAIL_TEMPLATES.includes(template) ? undefined : html;
+  if ((template === "consent_promotional" || template === "marketing") && !safeHtml) {
+    return { sent: false, error: "Missing HTML body for designed template" };
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.info("[email] RESEND_API_KEY not configured - email skipped:", subject);
@@ -107,11 +118,13 @@ async function sendMail({
         "User-Agent": "PickleballDemoTour/1.0",
       },
       body: JSON.stringify({
-        from: EMAIL_FROM,
+        from,
         to: [to],
         reply_to: replyTo || CONTACT_EMAIL,
         subject,
-        html,
+        text,
+        ...(safeHtml ? { html: safeHtml } : {}),
+        ...(headers && Object.keys(headers).length > 0 ? { headers } : {}),
         ...(attachments && attachments.length > 0
           ? {
               attachments: attachments.map((item) => ({
@@ -123,14 +136,14 @@ async function sendMail({
       }),
     });
     if (!response.ok) {
-      const text = await response.text();
-      console.error("[email] Resend error:", response.status, text.slice(0, 300));
+      const responseText = await response.text();
+      console.error("[email] Resend error:", response.status, responseText.slice(0, 300));
       const error = `Resend HTTP ${response.status}`;
       if (system) {
         await logSystemEmail({ to, subject, status: "failed", error });
       } else {
         await logOutboundEmail({
-          to, subject, html, status: "failed", error, contact, createdByEmail, assignedStaffId,
+          to, subject, fromName, text, html: safeHtml ?? null, status: "failed", error, contact, createdByEmail, assignedStaffId,
           attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
         });
       }
@@ -149,7 +162,9 @@ async function sendMail({
       await logOutboundEmail({
         to,
         subject,
-        html,
+        fromName,
+        text,
+        html: safeHtml ?? null,
         status: "sent",
         resendId,
         contact,
@@ -166,7 +181,7 @@ async function sendMail({
       await logSystemEmail({ to, subject, status: "failed", error: message });
     } else {
       await logOutboundEmail({
-        to, subject, html, status: "failed", error: message, contact, createdByEmail, assignedStaffId,
+        to, subject, fromName, text, html: safeHtml ?? null, status: "failed", error: message, contact, createdByEmail, assignedStaffId,
         attachments: attachments?.map((item) => ({ filename: item.filename, contentType: item.contentType, size: item.size, storagePath: item.storagePath })),
       });
     }
@@ -174,62 +189,9 @@ async function sendMail({
   }
 }
 
-function localizedLayout({
-  t,
-  locale,
-  title,
-  content,
-}: {
-  t: Translator;
-  locale: string;
-  title: string;
-  content: string;
-}) {
-  const privateUrl = `${SITE_URL}/${locale}/privacy`;
-  const rtl = /^(ar|he|fa|ur)(-|$)/i.test(locale);
-  const direction = rtl ? "rtl" : "ltr";
-  return `<!doctype html><html lang="${escapeHtml(locale)}" dir="${direction}"><body style="margin:0;padding:0;background:#f4f5f6" dir="${direction}">
-<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(title)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0d2650" dir="${direction}">
-<tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e5ea;border-radius:14px;overflow:hidden">
-<tr><td style="height:4px;background:#52b1e8;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="padding:20px 28px;border-bottom:1px solid #e2e5ea">
-<img src="${SITE_URL}/images/pickleball-demo-tour-logo.webp" alt="${escapeHtml(t("email.brand"))}" height="30" style="display:block;height:30px;width:auto">
-</td></tr>
-<tr><td style="padding:26px 28px 6px">
-<h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#0d2650">${escapeHtml(title)}</h1>
-</td></tr>
-<tr><td style="padding:18px 28px 28px">
-${content}
-</td></tr>
-<tr><td style="padding:16px 28px;background:#f4f5f6;border-top:1px solid #e2e5ea;color:#5b6675;font-size:12px;line-height:1.6">
-<p style="margin:0">${escapeHtml(t("email.footer"))}</p>
-<p style="margin:4px 0 0">${escapeHtml(t("email.automated"))}</p>
-<p style="margin:4px 0 0"><a href="${privateUrl}" style="color:#52b1e8;text-decoration:none">${escapeHtml(t("email.privacy"))}</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#52b1e8;text-decoration:none">${escapeHtml(t("email.contact"))}</a></p>
-</td></tr>
-</table>
-</td></tr></table></body></html>`;
-}
-
-function p(text: string) {
-  return `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#0d2650">${escapeHtml(text)}</p>`;
-}
-
-function button(label: string, href: string) {
-  return `<p style="margin:22px 0 8px"><a href="${escapeHtml(href)}" style="display:inline-block;background:#52b1e8;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 20px;border-radius:10px">${escapeHtml(label)}</a></p>`;
-}
-
-function rows(items: [string, string | null | undefined][]) {
-  const filtered = items.filter(([, value]) => value && String(value).trim().length > 0);
-  if (filtered.length === 0) return "";
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;border:1px solid #e2e5ea;border-radius:12px;border-collapse:separate;overflow:hidden;font-size:14px">${filtered
-    .map(
-      ([label, value]) =>
-        `<tr><td style="padding:10px 14px;background:#f4f5f6;color:#5b6675;width:36%;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 14px;color:#0d2650;font-weight:600">${escapeHtml(String(value))}</td></tr>`,
-    )
-    .join("")}</table>`;
-}
+const p = plainP;
+const button = plainButton;
+const rows = plainRows;
 
 export async function getBrandEmailContext(brandId: string) {
   const admin = createAdminClient();
@@ -253,7 +215,7 @@ export async function sendEnquiryNotification(
   recipient: string,
   locale = "en",
 ): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const typeLabel = t(`email.enquiryType.${enquiry.type}`);
   const content = `${rows([
     [t("email.label.type"), typeLabel],
@@ -278,12 +240,8 @@ export async function sendEnquiryNotification(
     to: recipient,
     replyTo: enquiry.email,
     subject: `${t("email.enquiryNotification.subject", { type: typeLabel, name: enquiry.contact_name })}${enquiry.organization ? ` (${enquiry.organization})` : ""}`,
-    html: localizedLayout({
-      t,
-      locale: validLocale,
-      title: t("email.enquiryNotification.title", { type: typeLabel }),
-      content,
-    }),
+    template: "internal_plain",
+    text: plainClean(content),
     contact: { source: "enquiry", id: enquiry.id },
   });
 }
@@ -294,7 +252,7 @@ export async function sendAdminNewTester(
   contactId?: string,
   locale = "en",
 ): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.name"), tester.full_name],
     [t("email.label.email"), tester.email],
@@ -308,7 +266,8 @@ export async function sendAdminNewTester(
     to: recipient,
     replyTo: tester.email,
     subject: t("email.testerNotification.subject", { name: tester.full_name }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.testerNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
     contact: contactId ? { source: "tester", id: contactId } : undefined,
   });
 }
@@ -328,7 +287,7 @@ export async function sendAdminNewJobApplication({
   offerTitle: string;
   locale?: string;
 }) {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.applicant"), applicantName],
     [t("email.label.email"), applicantEmail],
@@ -338,7 +297,8 @@ export async function sendAdminNewJobApplication({
     to: recipient,
     replyTo: applicantEmail,
     subject: t("email.jobApplicationNotification.subject", { name: applicantName, offer: offerTitle }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.jobApplicationNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
   });
 }
 
@@ -355,7 +315,7 @@ export async function sendAdminNewSubmission({
   recipient: string;
   locale?: string;
 }) {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.brand"), brandName],
     [t("email.label.type"), type.replaceAll("_", " ")],
@@ -363,7 +323,8 @@ export async function sendAdminNewSubmission({
   return sendMail({
     to: recipient,
     subject: t("email.submissionNotification.subject", { brand: brandName }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.submissionNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
     contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
@@ -381,7 +342,7 @@ export async function sendAdminInvoiceRequest({
   recipient: string;
   locale?: string;
 }) {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.brand"), brandName],
     [t("email.label.invoice"), titles.join(", ")],
@@ -389,7 +350,8 @@ export async function sendAdminInvoiceRequest({
   return sendMail({
     to: recipient,
     subject: t("email.invoiceRequestNotification.subject", { brand: brandName }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.invoiceRequestNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
     contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
@@ -419,7 +381,7 @@ export async function sendAdminStaffPaymentRequest({
   requestNote?: string | null;
   locale?: string;
 }): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const typeLabel = t(requestType === "commission" ? "email.staffPaymentNotification.typeCommission" : "email.staffPaymentNotification.typeReimbursement");
   const content = `${rows([
     [t("email.label.staff"), staffEmail],
@@ -434,7 +396,8 @@ export async function sendAdminStaffPaymentRequest({
     to: recipient,
     replyTo: staffEmail,
     subject: t("email.staffPaymentNotification.subject", { type: typeLabel, event: eventTitle }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.staffPaymentNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
   });
 }
 
@@ -461,7 +424,7 @@ export async function sendStaffPaymentRequestStatus({
   rejectionReason?: string | null;
   locale?: string;
 }): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const typeLabel = t(requestType === "commission" ? "email.staffPaymentNotification.typeCommission" : "email.staffPaymentNotification.typeReimbursement");
   const content = `${p(t(status === "paid" ? "email.staffPaymentStatus.paidIntro" : "email.staffPaymentStatus.rejectedIntro"))}${rows([
     [t("email.label.staff"), staffEmail],
@@ -476,12 +439,8 @@ export async function sendStaffPaymentRequestStatus({
   return sendMail({
     to,
     subject: t(status === "paid" ? "email.staffPaymentStatus.paidSubject" : "email.staffPaymentStatus.rejectedSubject", { event: eventTitle }),
-    html: localizedLayout({
-      t,
-      locale: validLocale,
-      title: t(status === "paid" ? "email.staffPaymentStatus.paidTitle" : "email.staffPaymentStatus.rejectedTitle"),
-      content,
-    }),
+    template: "internal_plain",
+    text: plainClean(content),
   });
 }
 
@@ -512,7 +471,7 @@ export async function sendAdminEventProposal({
   estimatedPlayers?: number | null;
   locale?: string;
 }): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.proposedBy"), staffEmail],
     [t("email.label.event"), title],
@@ -527,7 +486,8 @@ export async function sendAdminEventProposal({
     to: recipient,
     replyTo: staffEmail,
     subject: t("email.eventProposalNotification.subject", { title }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.eventProposalNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
   });
 }
 
@@ -547,7 +507,7 @@ export async function sendStaffEventProposalStatus({
   eventId?: string | null;
   locale?: string;
 }): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${p(t(status === "approved" ? "email.proposalStatus.approvedIntro" : "email.proposalStatus.rejectedIntro"))}${rows([
     [t("email.label.staff"), staffEmail],
     [t("email.label.event"), title],
@@ -561,12 +521,8 @@ export async function sendStaffEventProposalStatus({
   return sendMail({
     to,
     subject: t(status === "approved" ? "email.proposalStatus.approvedSubject" : "email.proposalStatus.rejectedSubject", { title }),
-    html: localizedLayout({
-      t,
-      locale: validLocale,
-      title: t(status === "approved" ? "email.proposalStatus.approvedTitle" : "email.proposalStatus.rejectedTitle"),
-      content,
-    }),
+    template: "internal_plain",
+    text: plainClean(content),
   });
 }
 
@@ -601,7 +557,7 @@ export async function sendAdminBrandBillingUpdated({
   updatedByEmail?: string | null;
   locale?: string;
 }): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.brand"), brandName],
     [t("email.label.updatedBy"), updatedByEmail],
@@ -619,7 +575,8 @@ export async function sendAdminBrandBillingUpdated({
     to: recipient,
     replyTo: billingEmail || undefined,
     subject: t("email.brandBillingNotification.subject", { brand: brandName }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.brandBillingNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
     contact: { source: "brand", id: brandId },
   });
 }
@@ -637,7 +594,7 @@ export async function sendAdminBrandPortalCreated({
   recipient: string;
   locale?: string;
 }) {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${rows([
     [t("email.label.brand"), brandName],
     [t("email.label.portalEmail"), email],
@@ -645,7 +602,8 @@ export async function sendAdminBrandPortalCreated({
   return sendMail({
     to: recipient,
     subject: t("email.brandPortalCreatedNotification.subject", { brand: brandName }),
-    html: localizedLayout({ t, locale: validLocale, title: t("email.brandPortalCreatedNotification.title"), content }),
+    template: "internal_plain",
+    text: plainClean(content),
     contact: brandId ? { source: "brand", id: brandId } : undefined,
   });
 }
@@ -663,12 +621,13 @@ export async function sendEnquiryConfirmation({
   locale: string;
   contactId?: string;
 }): Promise<MailResult> {
-  const [t, valid] = await Promise.all([emailT(locale), resolveLocale(locale)]);
-  const content = `${p(t("email.greeting", { name }))}${p(t("email.enquiry.intro"))}${button(t("email.contact"), `mailto:${CONTACT_EMAIL}`)}${p(t("email.team"))}`;
+  const t = await emailT(locale);
+  const content = `${p(t("email.greeting", { name }))}${p(t("email.enquiry.intro"))}${p(`${t("email.contact")}: ${CONTACT_EMAIL}`)}${p(t("email.team"))}`;
   return sendMail({
     to,
     subject: t("email.enquiry.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.enquiry.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
     contact: contactId ? { source: "enquiry", id: contactId } : undefined,
   });
 }
@@ -706,38 +665,47 @@ export async function sendTesterConfirmation({
       timeZone: "UTC",
     }).format(date);
   };
-  const brandBlocks = brands
-    .map((brand) => {
-      const logo = brand.logoUrl
-        ? `<img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.name)}" height="28" style="display:block;height:28px;max-width:120px;width:auto;margin:0 0 8px">`
-        : "";
-      const modelItems = brand.models
-        .map((model) => {
-          if (!model.url) return `<li style="margin:0 0 6px">${escapeHtml(model.name)}</li>`;
-          return `<li style="margin:0 0 6px"><strong>${escapeHtml(model.name)}</strong> · <a href="${escapeHtml(model.url)}" style="color:#52b1e8;text-decoration:underline">${escapeHtml(t("email.tester.viewProduct"))}</a></li>`;
-        })
-        .join("");
-      const offerBlock =
-        brand.offers.length > 0
-          ? `<p style="margin:12px 0 4px;font-size:14px;font-weight:700;color:#0d2650">${escapeHtml(t("email.tester.offers"))}</p><ul style="margin:0;padding-left:18px">${brand.offers
-              .map((offer) => {
-                const until = offer.expires_at
-                  ? ` — ${escapeHtml(t("email.tester.validUntil"))} ${escapeHtml(fmtDate(offer.expires_at))}`
-                  : "";
-                return `<li style="margin:0 0 5px;color:#0d2650"><strong>${escapeHtml(offer.title)}</strong> — <strong>${escapeHtml(offer.code)}</strong>${until}</li>`;
-              })
-              .join("")}</ul>`
-          : "";
-      return `<div style="margin:16px 0;padding:14px 16px;border:1px solid #e2e5ea;border-radius:10px;background:#ffffff">${logo}<p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#0d2650">${escapeHtml(brand.name)}</p><p style="margin:0 0 4px;font-size:14px;font-weight:700;color:#0d2650">${escapeHtml(t("email.tester.models"))}</p><ul style="margin:0;padding-left:18px;color:#0d2650">${modelItems}</ul>${offerBlock}</div>`;
-    })
-    .join("");
-  const content = `${p(t("email.greeting", { name }))}${p(t("email.tester.intro"))}${rows([
-    [t("email.label.event"), eventTitle || "—"],
-  ])}${brandBlocks}${p(t("email.team"))}`;
+  let unsubscribeToken = "";
+  if (contactId) {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("testers")
+      .select("marketing_unsubscribe_token")
+      .eq("id", contactId)
+      .maybeSingle();
+    unsubscribeToken =
+      (data as { marketing_unsubscribe_token?: string | null } | null)?.marketing_unsubscribe_token ?? "";
+  }
+  const unsubscribeUrl = unsubscribeToken
+    ? `${SITE_URL}/unsubscribe/${unsubscribeToken}`
+    : `${SITE_URL}/unsubscribe`;
+  const rendered = renderConsentPromotionalEmail({
+    t,
+    locale: valid,
+    name,
+    eventTitle,
+    brands: brands.map((brand) => ({
+      name: brand.name,
+      logoUrl: brand.logoUrl,
+      models: brand.models,
+      offers: brand.offers.map((offer) => ({
+        title: offer.title,
+        code: offer.code,
+        expiresLabel: offer.expires_at ? fmtDate(offer.expires_at) : null,
+      })),
+    })),
+    unsubscribeUrl,
+  });
   return sendMail({
     to,
     subject: t("email.tester.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.tester.title"), content }),
+    template: "consent_promotional",
+    text: rendered.text,
+    html: rendered.html,
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
     contact: contactId ? { source: "tester", id: contactId } : undefined,
     system: false,
   });
@@ -771,7 +739,8 @@ export async function sendBrandPortalInvite({
   return sendMail({
     to,
     subject: t("email.brandInvite.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.brandInvite.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -794,7 +763,8 @@ export async function sendBrandPasswordResetEmail({
   return sendMail({
     to,
     subject: t("email.brandReset.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.brandReset.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -812,7 +782,8 @@ export async function sendSubmissionReceived({
   return sendMail({
     to,
     subject: t("email.submission.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.submission.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -837,7 +808,8 @@ export async function sendSubmissionDecision({
   return sendMail({
     to,
     subject: t(`email.${key}.subject`),
-    html: localizedLayout({ t, locale: valid, title: t(`email.${key}.title`), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -857,7 +829,8 @@ export async function sendEventRequestConfirmation({
   return sendMail({
     to,
     subject: t("email.eventRequest.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.eventRequest.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -877,7 +850,8 @@ export async function sendInvoiceRequestReceived({
   return sendMail({
     to,
     subject: t("email.invoiceRequest.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.invoiceRequest.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -897,7 +871,8 @@ export async function sendInvoiceAvailable({
   return sendMail({
     to,
     subject: t("email.invoiceAvailable.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.invoiceAvailable.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -917,7 +892,8 @@ export async function sendPaymentConfirmed({
   return sendMail({
     to,
     subject: t("email.paymentConfirmed.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.paymentConfirmed.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -948,7 +924,8 @@ export async function sendBrandRefundNotification({
   return sendMail({
     to,
     subject: t("email.refund.subject"),
-    html: localizedLayout({ t, locale: valid, title: t("email.refund.title"), content }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -963,7 +940,7 @@ export async function sendStaffInvite({
   reset?: boolean;
   locale?: string;
 }): Promise<MailResult> {
-  const { t, locale: validLocale } = await getEmailTranslator(locale);
+  const { t } = await getEmailTranslator(locale);
   const content = `${p(t("email.staffInvite.hello"))}${p(
     t(reset ? "email.staffInvite.resetIntro" : "email.staffInvite.intro"),
   )}${rows([
@@ -975,12 +952,8 @@ export async function sendStaffInvite({
   return sendMail({
     to,
     subject: t(reset ? "email.staffInvite.resetSubject" : "email.staffInvite.subject"),
-    html: localizedLayout({
-      t,
-      locale: validLocale,
-      title: t(reset ? "email.staffInvite.resetTitle" : "email.staffInvite.title"),
-      content,
-    }),
+    template: "transactional_plain",
+    text: plainClean(content),
   });
 }
 
@@ -1015,6 +988,8 @@ export async function sendAdminReplyEmail({
   attachments,
   signature,
   locale,
+  inReplyTo,
+  referencesHeader,
 }: {
   to: string;
   subject: string;
@@ -1025,51 +1000,74 @@ export async function sendAdminReplyEmail({
   attachments?: StagedEmailAttachment[];
   signature?: EmailSignature | null;
   locale?: string;
+  inReplyTo?: string | null;
+  referencesHeader?: string | null;
 }): Promise<MailResult> {
   const resolvedLocale = locale || (await getContactEmailLocale(contact));
-  const { t, locale: validLocale } = await getEmailTranslator(resolvedLocale);
-  const paragraphs = body
-    .split(/\n{2,}/)
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#0d2650">${linkifyEscapedText(escapeHtml(item)).replaceAll("\n", "<br>")}</p>`)
-    .join("");
-  const whatsappDigits = signature?.whatsapp ? signature.whatsapp.replace(/[^\d]/g, "") : "";
-  const zaloId = signature?.zalo ? signature.zalo.replace(/[\s+()\-.]/g, "") : "";
-  const contactLines = signature
-    ? [
-        signature.email ? `<a href="mailto:${escapeHtml(signature.email)}" style="color:#5b6675;text-decoration:none">${escapeHtml(signature.email)}</a>` : "",
-        signature.whatsapp && whatsappDigits
-          ? `WhatsApp: <a href="https://wa.me/${whatsappDigits}" style="color:#52b1e8;text-decoration:none">${escapeHtml(signature.whatsapp)}</a>`
-          : signature.whatsapp
-            ? `WhatsApp: ${escapeHtml(signature.whatsapp)}`
-            : "",
-        signature.zalo && zaloId
-          ? `Zalo: <a href="https://zalo.me/${encodeURIComponent(zaloId)}" style="color:#52b1e8;text-decoration:none">${escapeHtml(signature.zalo)}</a>`
-          : signature.zalo
-            ? `Zalo: ${escapeHtml(signature.zalo)}`
-            : "",
-        signature.wechat ? `WeChat: ${escapeHtml(signature.wechat)}` : "",
-      ].filter(Boolean)
-    : [];
-  const signatureHtml =
-    signature && signature.enabled && signature.displayName
-      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0;border-top:1px solid #e2e5ea;padding-top:14px;font-size:13px;line-height:1.55;color:#0d2650"><tr><td><p style="margin:0 0 4px">${escapeHtml(t("email.signatureRegards"))}</p><p style="margin:0;font-size:15px;font-weight:700;color:#0d2650">${escapeHtml(signature.displayName)}</p>${signature.roleTitle ? `<p style="margin:0;color:#5b6675">${escapeHtml(signature.roleTitle)}</p>` : ""}${contactLines.length ? `<p style="margin:2px 0 0;color:#5b6675">${contactLines.join(" &nbsp;·&nbsp; ")}</p>` : ""}</td></tr></table>`
-      : "";
-  const html = localizedLayout({
-    t,
-    locale: validLocale,
-    title: subject,
-    content: `${paragraphs}${signatureHtml}<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#5b6675">${escapeHtml(t("email.brand"))} · <a href="mailto:${CONTACT_EMAIL}" style="color:#52b1e8">${escapeHtml(t("email.contact"))}</a></p>`,
-  });
+  const { t } = await getEmailTranslator(resolvedLocale);
+  const parts: string[] = [body.trim()];
+  if (signature && signature.enabled && signature.displayName) {
+    const contactLine = [
+      signature.email,
+      signature.whatsapp ? `WhatsApp: ${signature.whatsapp}` : "",
+      signature.zalo ? `Zalo: ${signature.zalo}` : "",
+      signature.wechat ? `WeChat: ${signature.wechat}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    parts.push(
+      [
+        t("email.signatureRegards"),
+        signature.displayName,
+        signature.roleTitle || "",
+        contactLine,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+  }
+  const headers: Record<string, string> = {};
+  if (inReplyTo) headers["In-Reply-To"] = inReplyTo;
+  if (referencesHeader) headers["References"] = referencesHeader;
   return sendMail({
+    from: PERSONAL_EMAIL_FROM,
+    fromName: "Yoan — Pickleball Demo Tour",
     to,
     subject,
-    html,
+    template: "personal_plain",
+    text: plainClean(parts.join("\n\n")),
     replyTo: CONTACT_EMAIL,
+    headers: Object.keys(headers).length > 0 ? headers : undefined,
     contact,
     createdByEmail,
     assignedStaffId,
+    attachments,
+    system: false,
+  });
+}
+
+export async function sendDocumentPlainEmail({
+  to,
+  subject,
+  text,
+  contact,
+  createdByEmail,
+  attachments,
+}: {
+  to: string;
+  subject: string;
+  text: string;
+  contact?: EmailContact | null;
+  createdByEmail?: string | null;
+  attachments?: StagedEmailAttachment[];
+}): Promise<MailResult> {
+  return sendMail({
+    to,
+    subject,
+    template: "document_plain",
+    text: plainClean(text),
+    contact,
+    createdByEmail,
     attachments,
     system: false,
   });

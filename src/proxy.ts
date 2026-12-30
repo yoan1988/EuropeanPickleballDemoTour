@@ -92,7 +92,8 @@ export async function proxy(request: NextRequest) {
     pathname === "/favicon.ico" ||
     (pathname.endsWith(".txt") && !pathname.startsWith("/_next")) ||
     pathname.startsWith("/api/") ||
-    pathname.startsWith("/v/")
+    pathname.startsWith("/v/") ||
+    pathname.startsWith("/unsubscribe/")
   ) {
     return NextResponse.next();
   }

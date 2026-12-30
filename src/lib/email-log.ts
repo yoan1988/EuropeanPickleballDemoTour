@@ -141,6 +141,8 @@ async function touchEmailThread(threadId: string | null, at: string) {
 export async function logOutboundEmail({
   to,
   subject,
+  fromName = "Pickleball Demo Tour",
+  text,
   html,
   status,
   resendId,
@@ -152,7 +154,9 @@ export async function logOutboundEmail({
 }: {
   to: string;
   subject: string;
-  html: string;
+  fromName?: string;
+  text?: string | null;
+  html?: string | null;
   status: "sent" | "failed";
   resendId?: string | null;
   error?: string | null;
@@ -177,10 +181,11 @@ export async function logOutboundEmail({
         status,
         resend_email_id: resendId ?? null,
         from_email: CONTACT_EMAIL,
-        from_name: "Pickleball Demo Tour",
+        from_name: fromName,
         to_emails: [to],
         subject,
-        body_html: html,
+        body_text: text ?? null,
+        body_html: html ?? null,
         error: error ?? null,
         contact_source: resolvedContact?.source ?? null,
         contact_id: resolvedContact?.id ?? null,

@@ -100,6 +100,11 @@ export async function replyToEmail(formData: FormData): Promise<void> {
   const staged = await attachmentsFromForm(formData);
   if (staged.error) redirect(`/admin/emails/${id}?error=attachment`);
   const signature = await resolveSignatureForContext(context);
+  const messageIdHeader = message.message_id_header ?? message.message_id ?? null;
+  const referencesHeader = [message.references_header, messageIdHeader]
+    .map((value) => value?.trim())
+    .filter(Boolean)
+    .join(" ") || null;
 
   const result = await sendAdminReplyEmail({
     to,
@@ -110,6 +115,8 @@ export async function replyToEmail(formData: FormData): Promise<void> {
     assignedStaffId: message.assigned_staff_id ?? null,
     attachments: staged.attachments,
     signature,
+    inReplyTo: messageIdHeader,
+    referencesHeader,
   });
   if (!result.sent) {
     redirect(`/admin/emails/${id}?error=send`);

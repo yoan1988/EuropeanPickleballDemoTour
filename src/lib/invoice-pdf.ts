@@ -4,8 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getInvoiceSettings, missingInvoiceSettings, type InvoiceSettings } from "@/lib/invoice-settings";
 import { formatEventDate } from "@/lib/format";
 import { pricingTrackForCategory, PRICING_TRACK_LABELS } from "@/lib/pricing";
-import { getEmailTranslator, sendAdminReplyEmail } from "@/lib/email";
-import { resolveSignatureForContext } from "@/lib/email-signatures";
+import { getEmailTranslator, sendDocumentPlainEmail } from "@/lib/email";
 import { EMAIL_ATTACHMENT_BUCKET } from "@/lib/email-attachments";
 import type { AdminContext } from "@/lib/auth";
 import type { Brand, EventRow } from "@/lib/types";
@@ -597,7 +596,6 @@ export async function sendInvoicePdfToBrand(
     .from(EMAIL_ATTACHMENT_BUCKET)
     .upload(attachmentPath, buffer, { contentType: "application/pdf", upsert: false });
   if (attachUploadError) return { error: "Could not prepare the invoice email attachment." };
-  const signature = await resolveSignatureForContext(context);
   const locale = brand?.locale || "en";
   const { t } = await getEmailTranslator(locale);
   const subject = t(
@@ -613,14 +611,12 @@ export async function sendInvoicePdfToBrand(
     t("email.invoiceEmail.total", { amount: money(row.amount_cents) }),
     t("email.invoiceEmail.signoff"),
   ].join("\n\n");
-  const result = await sendAdminReplyEmail({
+  const result = await sendDocumentPlainEmail({
     to,
     subject,
-    body,
-    locale,
+    text: body,
     contact: { source: "brand", id: row.brand_id },
     createdByEmail: context.user.email ?? null,
-    signature,
     attachments: [
       {
         filename: `${number}.pdf`,
