@@ -7,4 +7,5 @@ export const BRANDS_FAQ_KEYS = [
   { question: "brands.faq.q2", answer: "brands.faq.a2" },
   { question: "brands.faq.q4", answer: "brands.faq.a4" },
   { question: "brands.faq.q5", answer: "brands.faq.a5" },
+  { question: "brands.faq.q9", answer: "brands.faq.a9" },
 ] as const;
