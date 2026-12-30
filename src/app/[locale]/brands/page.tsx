@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
 import BrandLogoFader from "@/components/BrandLogoFader";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
+import ScheduleSection from "@/components/ScheduleSection";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
-import { getBrands, getSettings } from "@/lib/data";
+import TourNoticeHeading from "@/components/TourNoticeHeading";
+import { getBrands, getEvents, getSettings } from "@/lib/data";
 import { localePath } from "@/lib/i18n-shared";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
@@ -35,10 +38,11 @@ export default async function BrandsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [{ t }, settings, brands] = await Promise.all([
+  const [{ t }, settings, brands, events] = await Promise.all([
     getI18n(locale),
     getSettings(locale),
     getBrands({ locale }),
+    getEvents(locale),
   ]);
   const stepImages = [
     {
@@ -85,6 +89,20 @@ export default async function BrandsPage({
         </div>
       </section>
 
+      <section id="schedule" className="section bg-white">
+        <div className="container-page">
+          <div className="max-w-2xl">
+            <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
+            <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+              {t("home.schedule.title")}
+            </h2>
+          </div>
+          <div className="mt-8">
+            <ScheduleSection events={events} />
+          </div>
+        </div>
+      </section>
+
       <div className="container-page" aria-hidden="true">
         <div className="border-t border-line" />
       </div>
@@ -117,6 +135,29 @@ export default async function BrandsPage({
                   }))}
                 />
               )}
+            </div>
+          </div>
+
+          <div className="mt-20 border-t border-line pt-16">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-5">
+                <TourNoticeHeading
+                  eyebrow={t("home.brands.tourEyebrow")}
+                  title={t("home.brands.tourTitle")}
+                  notice={t("home.brands.disclaimer")}
+                />
+              </div>
+              <div className="lg:col-span-7">
+                <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
+                  <Image
+                    src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.webp"
+                    alt={t("home.brands.tourImageAlt")}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 260px"
+                    className="object-contain"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -156,6 +197,7 @@ export default async function BrandsPage({
       faqHideLabel={t("faq.hideAnswer")}
       faqCta={{ label: t("brands.faq.cta"), href: "#contact" }}
       extraSections={extraSections}
+      showPanel={false}
     />
   );
 }

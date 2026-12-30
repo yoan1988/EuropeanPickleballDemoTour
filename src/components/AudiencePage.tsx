@@ -38,6 +38,7 @@ export default function AudiencePage({
   faqHideLabel,
   faqCta,
   extraSections,
+  showPanel = true,
 }: {
   settings: SiteSettings;
   locale: string;
@@ -67,6 +68,7 @@ export default function AudiencePage({
   faqHideLabel: string;
   faqCta: { label: string; href: string };
   extraSections?: ReactNode;
+  showPanel?: boolean;
 }) {
   const pageUrl = `${SITE_URL}/${locale}${pagePath}`;
   return (
@@ -132,16 +134,19 @@ export default function AudiencePage({
               <div className="border-t border-line" />
             </div>
             {extraSections}
-            <div className="container-page" aria-hidden="true">
-              <div className="border-t border-line" />
-            </div>
+            {showPanel && (
+              <div className="container-page" aria-hidden="true">
+                <div className="border-t border-line" />
+              </div>
+            )}
           </>
-        ) : (
+        ) : showPanel ? (
           <div className="container-page" aria-hidden="true">
             <div className="border-t border-line" />
           </div>
-        )}
+        ) : null}
 
+        {showPanel && (
         <section className="section bg-white">
           <div className="container-page">
             <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -195,8 +200,15 @@ export default function AudiencePage({
             </div>
           </div>
         </section>
+        )}
 
-        <div className="border-t border-line">
+        {!showPanel && (
+          <div className="container-page" aria-hidden="true">
+            <div className="border-t border-line" />
+          </div>
+        )}
+
+        <div className={showPanel ? "border-t border-line" : undefined}>
           <FaqSection
             eyebrow={faqEyebrow}
             title={faqTitle}
