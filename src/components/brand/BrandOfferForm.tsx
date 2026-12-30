@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitBrandOffer } from "@/actions/brand-portal";
@@ -11,6 +11,27 @@ import type {
 } from "@/lib/types";
 
 const initialState: BrandPortalState = {};
+
+const OFFER_TEMPLATES = [
+  {
+    label: "10% off",
+    title: "10% off your next paddle",
+    code: "DEMOTOUR10",
+    description: "Get 10% off eligible paddles on our website with this tour-exclusive code.",
+  },
+  {
+    label: "15% off",
+    title: "15% off your next paddle",
+    code: "DEMOTOUR15",
+    description: "Tour special: save 15% on eligible paddles when you order directly from our website.",
+  },
+  {
+    label: "Free shipping",
+    title: "Free shipping on your next order",
+    code: "DEMOTOURSHIP",
+    description: "Enjoy free shipping on eligible paddle orders placed on our website.",
+  },
+];
 
 function FieldError({
   errors,
@@ -39,6 +60,14 @@ export default function BrandOfferForm({
   const payload = pendingSubmission?.payload ?? rejectedSubmission?.payload ?? {};
   const pick = <T,>(key: string, fallback: T): T =>
     key in payload ? ((payload[key] as T) ?? fallback) : fallback;
+  const [title, setTitle] = useState(pick<string>("title", offer?.title ?? ""));
+  const [code, setCode] = useState(pick<string>("code", offer?.code ?? ""));
+  const [description, setDescription] = useState(
+    pick<string>("description", offer?.description ?? ""),
+  );
+  const [expiresAt, setExpiresAt] = useState(
+    pick<string | null>("expires_at", offer?.expires_at ?? null) ?? "",
+  );
 
   return (
     <form action={formAction} className="space-y-6">
@@ -73,6 +102,33 @@ export default function BrandOfferForm({
         </div>
       )}
 
+      {!offer && (
+        <div className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3.5">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+            Offer templates
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            Start from a ready-made offer and edit the wording or code for your brand.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {OFFER_TEMPLATES.map((template) => (
+              <button
+                key={template.code}
+                type="button"
+                onClick={() => {
+                  setTitle(template.title);
+                  setCode(template.code);
+                  setDescription(template.description);
+                }}
+                className="rounded-full border border-brand/25 bg-white px-3 py-1.5 text-xs font-700 text-navy transition-colors hover:border-brand hover:text-brand-ink"
+              >
+                {template.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
           Promotional offer
@@ -87,7 +143,8 @@ export default function BrandOfferForm({
               name="title"
               type="text"
               required
-              defaultValue={pick<string>("title", offer?.title ?? "")}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
               className="admin-input"
               placeholder="e.g. 15% off your next paddle"
             />
@@ -102,7 +159,8 @@ export default function BrandOfferForm({
               name="code"
               type="text"
               required
-              defaultValue={pick<string>("code", offer?.code ?? "")}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
               className="admin-input font-mono uppercase"
               placeholder="DEMOTOUR15"
             />
@@ -116,10 +174,8 @@ export default function BrandOfferForm({
               id="offer-description"
               name="description"
               rows={3}
-              defaultValue={pick<string>(
-                "description",
-                offer?.description ?? "",
-              )}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
               className="admin-input"
               placeholder="Conditions, eligible products, redemption instructions…"
             />
@@ -133,10 +189,8 @@ export default function BrandOfferForm({
               id="offer-expires"
               name="expires_at"
               type="date"
-              defaultValue={pick<string | null>(
-                "expires_at",
-                offer?.expires_at ?? null,
-              ) ?? ""}
+              value={expiresAt}
+              onChange={(event) => setExpiresAt(event.target.value)}
               className="admin-input"
             />
             <FieldError errors={state.fieldErrors} name="expires_at" />

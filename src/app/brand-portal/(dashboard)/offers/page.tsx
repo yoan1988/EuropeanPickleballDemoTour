@@ -32,6 +32,7 @@ export default async function BrandPortalOffersPage({
     getPendingSubmissions(brand.id),
     getBrandRejectedSubmissions(brand.id),
   ]);
+  const prelaunch = brand.portal_stage !== "live";
   const offerSubmissions = pending.filter((item) =>
     item.type.startsWith("offer_"),
   );
@@ -63,6 +64,12 @@ export default async function BrandPortalOffersPage({
       </div>
 
       <BrandToolkit page="offers" />
+
+      {prelaunch && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          <strong className="font-700">Pre-launch:</strong> you can prepare offers now. They appear publicly only after your portal is live and the admin approves them.
+        </div>
+      )}
 
       <BrandRejectedNotice
         items={rejected.offers}
