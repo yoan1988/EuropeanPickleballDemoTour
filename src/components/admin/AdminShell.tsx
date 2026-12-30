@@ -25,6 +25,7 @@ import {
   Settings,
   Tags,
   UserCog,
+  Video,
   X,
 } from "lucide-react";
 import Logo from "@/components/Logo";
@@ -48,6 +49,7 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: "/admin/enquiries", label: "Website enquiries", icon: Inbox },
       { href: "/admin/emails", label: "Mailbox", icon: Mail },
+      { href: "/admin/videos", label: "Videos", icon: Video },
       { href: "/admin/pipeline", label: "Follow-up pipeline", icon: ListTodo },
       { href: "/admin/contacts", label: "Contact directory", icon: Contact },
     ],

@@ -5,6 +5,7 @@ import { requireStaffContext } from "@/lib/auth";
 import { getComposeContacts } from "@/lib/email-log";
 import { sendNewContactEmail } from "@/actions/emails";
 import ContactPicker from "@/components/admin/ContactPicker";
+import AdminVideoUploader from "@/components/admin/AdminVideoUploader";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Compose email", robots: { index: false, follow: false } };
@@ -43,6 +44,10 @@ export default async function AdminComposeEmailPage({
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {ERROR_MESSAGES[query.error] ?? "Something went wrong. Please try again."}
         </p>
+      )}
+
+      {context.role === "admin" && (
+        <AdminVideoUploader compact />
       )}
 
       {contacts.length === 0 ? (

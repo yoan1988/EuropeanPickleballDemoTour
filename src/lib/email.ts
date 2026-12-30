@@ -18,6 +18,16 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#039;");
 }
 
+function linkifyEscapedText(value: string): string {
+  return value.replace(/https?:\/\/[^\s<]+/g, (raw) => {
+    const match = raw.match(/^([\s\S]*?)([.,;:!?)\]]*)$/);
+    const url = match?.[1] ?? raw;
+    const trailing = match?.[2] ?? "";
+    if (!url) return raw;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#52b1e8;text-decoration:underline">${url}</a>${trailing}`;
+  });
+}
+
 const getEmailMessages = cache(async (locale: string): Promise<Messages> => {
   const admin = createAdminClient();
   const locales = Array.from(new Set(["en", locale]));
@@ -1022,7 +1032,7 @@ export async function sendAdminReplyEmail({
     .split(/\n{2,}/)
     .map((item) => item.trim())
     .filter(Boolean)
-    .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#0d2650">${escapeHtml(item).replaceAll("\n", "<br>")}</p>`)
+    .map((item) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#0d2650">${linkifyEscapedText(escapeHtml(item)).replaceAll("\n", "<br>")}</p>`)
     .join("");
   const whatsappDigits = signature?.whatsapp ? signature.whatsapp.replace(/[^\d]/g, "") : "";
   const zaloId = signature?.zalo ? signature.zalo.replace(/[\s+()\-.]/g, "") : "";

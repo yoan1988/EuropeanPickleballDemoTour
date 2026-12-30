@@ -30,6 +30,7 @@ import {
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import ContactPicker from "@/components/admin/ContactPicker";
 import ContactFields from "@/components/admin/ContactFields";
+import AdminVideoUploader from "@/components/admin/AdminVideoUploader";
 import { formatDateTime } from "@/lib/format";
 import { isEmailActionNeeded } from "@/lib/action-highlight";
 
@@ -297,6 +298,11 @@ export default async function AdminEmailDetailPage({
                 Sent from <strong className="text-navy">hello@pickleballdemotour.com</strong> to {replyTo}.
                 {contact ? " Attached to this contact." : " No contact is linked; the sent reply will be saved without a contact."}
               </p>
+              {context.role === "admin" && (
+                <div className="mt-4">
+                  <AdminVideoUploader compact />
+                </div>
+              )}
               <form action={replyToEmail} encType="multipart/form-data" className="mt-4 space-y-4">
                 <input type="hidden" name="id" value={message.id} />
                 <div>

@@ -91,7 +91,8 @@ export async function proxy(request: NextRequest) {
     pathname === "/manifest.webmanifest" ||
     pathname === "/favicon.ico" ||
     (pathname.endsWith(".txt") && !pathname.startsWith("/_next")) ||
-    pathname.startsWith("/api/")
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/v/")
   ) {
     return NextResponse.next();
   }
