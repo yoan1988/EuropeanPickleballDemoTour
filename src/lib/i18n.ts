@@ -117,23 +117,28 @@ async function loadContentTranslations(locale: string) {
       .range(from, from + 999);
     if (error) {
       console.error("Failed to load content translations:", error.message);
-      return new Map<string, string>();
+      return {};
     }
     const chunk = (data ?? []) as { entity_type: string; entity_id: string; field: string; value: string }[];
     rows.push(...chunk);
     if (chunk.length < 1000) break;
   }
-  const map = new Map<string, string>();
+  const result: Record<string, string> = {};
   for (const row of rows) {
-    map.set(`${row.entity_type}:${row.entity_id}:${row.field}`, row.value);
+    result[`${row.entity_type}:${row.entity_id}:${row.field}`] = row.value;
   }
-  return map;
+  return result;
 }
 
-export const getContentTranslations = unstable_cache(loadContentTranslations, ["content-translations"], {
+const getCachedContentTranslations = unstable_cache(loadContentTranslations, ["content-translations"], {
   tags: ["public", "translations", "content"],
   revalidate: 3600,
 });
+
+export async function getContentTranslations(locale: string): Promise<Map<string, string>> {
+  const cached = await getCachedContentTranslations(locale);
+  return new Map(Object.entries(cached ?? {}));
+}
 
 export function contentKey(entityType: string, entityId: string, field: string): string {
   return `${entityType}:${entityId}:${field}`;

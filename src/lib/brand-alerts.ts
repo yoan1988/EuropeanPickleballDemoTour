@@ -6,6 +6,7 @@ export interface BrandRejectedSubmissions {
   profile: BrandSubmission[];
   products: BrandSubmission[];
   offers: BrandSubmission[];
+  athletes: BrandSubmission[];
 }
 
 export interface BrandAlertCounts {
@@ -19,6 +20,7 @@ export interface BrandAlertCounts {
 function rejectionKey(submission: BrandSubmission): string {
   const payload = submission.payload ?? {};
   if (submission.type === "profile") return "profile";
+  if (submission.type === "athletes") return "athletes";
   if (submission.type.startsWith("product_")) {
     const demoId = typeof payload.demo_paddle_id === "string" ? payload.demo_paddle_id : "";
     return `product:${demoId || submission.target_id || submission.id}`;
@@ -41,7 +43,7 @@ export async function getBrandRejectedSubmissions(
     .order("created_at", { ascending: false });
   if (error) {
     console.error("Failed to load brand submissions for alerts:", error.message);
-    return { profile: [], products: [], offers: [] };
+    return { profile: [], products: [], offers: [], athletes: [] };
   }
   const latestByKey = new Map<string, BrandSubmission>();
   for (const row of (data ?? []) as BrandSubmission[]) {
@@ -56,6 +58,7 @@ export async function getBrandRejectedSubmissions(
     profile: unresolved.filter((submission) => submission.type === "profile"),
     products: unresolved.filter((submission) => submission.type.startsWith("product_")),
     offers: unresolved.filter((submission) => submission.type.startsWith("offer_")),
+    athletes: unresolved.filter((submission) => submission.type === "athletes"),
   };
 }
 
@@ -66,6 +69,7 @@ export function rejectedSubmissionLabel(submission: BrandSubmission): string {
     return typeof value === "string" && value.trim() ? value.trim() : "";
   };
   if (submission.type === "profile") return "Brand page update";
+  if (submission.type === "athletes") return "Brand athletes update";
   if (submission.type === "product_create") {
     return `New paddle${text("name") ? ` — ${text("name")}` : text("demo_model") ? ` — ${text("demo_model")}` : ""}`;
   }
@@ -147,7 +151,7 @@ export async function getBrandAlertCounts(brandId: string): Promise<BrandAlertCo
     getBrandBillingActionCounts(brandId),
   ]);
   return {
-    brandPage: rejected.profile.length,
+    brandPage: rejected.profile.length + rejected.athletes.length,
     paddles: missingDescriptions + rejected.products.length,
     offers: rejected.offers.length,
     billing: billing.total,

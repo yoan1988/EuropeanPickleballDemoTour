@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ExternalLink, Plus, X } from "lucide-react";
+import { Check, ExternalLink, Plus, X } from "lucide-react";
 import TesterForm from "@/components/TesterForm";
 import BentoEventCard from "@/components/BentoEventCard";
+import PaddleRatingSummary from "@/components/PaddleRatingSummary";
+import PaddleCompareModal from "@/components/PaddleCompareModal";
+import {
+  PLAY_STYLES,
+  PLAY_STYLE_LABEL_KEYS,
+  type PlayStyle,
+} from "@/lib/paddles";
 import { formatShortDate } from "@/lib/format";
 import { SPEC_FIELDS } from "@/lib/specs";
 import { useI18n } from "@/components/I18nProvider";
@@ -47,17 +54,35 @@ export default function BrandsDirectory({
   const [showTesterForm, setShowTesterForm] = useState(false);
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
   const [selectedImages, setSelectedImages] = useState<Record<string, string>>({});
+  const [selectedStyle, setSelectedStyle] = useState<"all" | PlayStyle>("all");
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const selectedBrand =
     brands.find((brand) => brand.id === selectedBrandId) ?? null;
-  const filteredProducts = selectedBrandId
-    ? products.filter((product) => product.brand_id === selectedBrandId)
-    : products;
+  const filteredProducts = products.filter(
+    (product) =>
+      (!selectedBrandId || product.brand_id === selectedBrandId) &&
+      (selectedStyle === "all" || product.play_style === selectedStyle),
+  );
+  const compareProducts = compareIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter((product): product is CatalogProduct => Boolean(product));
   const brandOffers = selectedBrand
     ? offers.filter((offer) => offer.brand_id === selectedBrand.id)
     : [];
   const brandEvents = selectedBrand
     ? eventsByBrand[selectedBrand.id] ?? []
     : [];
+
+  const toggleCompare = (productId: string) => {
+    setCompareIds((current) => {
+      if (current.includes(productId)) {
+        return current.filter((id) => id !== productId);
+      }
+      if (current.length >= 3) return current;
+      return [...current, productId];
+    });
+  };
 
   const chooseBrand = (brandId: string | null) => {
     setSelectedBrandId(brandId);
@@ -128,6 +153,39 @@ export default function BrandsDirectory({
             ? t("brands.showing", { brand: selectedBrand.name })
             : t("brands.selectBrand")}
         </p>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-xs font-700 uppercase tracking-[0.08em] text-muted">
+          {t("brands.filterByStyle")}
+        </span>
+        <button
+          type="button"
+          onClick={() => setSelectedStyle("all")}
+          aria-pressed={selectedStyle === "all"}
+          className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.08em] transition-colors ${
+            selectedStyle === "all"
+              ? "bg-brand-ink text-white"
+              : "border border-line bg-white text-navy hover:border-brand/40"
+          }`}
+        >
+          {t("brands.allStyles")}
+        </button>
+        {PLAY_STYLES.map((style) => (
+          <button
+            key={style}
+            type="button"
+            onClick={() => setSelectedStyle(style)}
+            aria-pressed={selectedStyle === style}
+            className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.08em] transition-colors ${
+              selectedStyle === style
+                ? "bg-brand-ink text-white"
+                : "border border-line bg-white text-navy hover:border-brand/40"
+            }`}
+          >
+            {t(PLAY_STYLE_LABEL_KEYS[style])}
+          </button>
+        ))}
       </div>
 
       {brands.length === 0 ? (
@@ -290,6 +348,51 @@ export default function BrandsDirectory({
           </p>
         </div>
 
+        {compareProducts.length > 0 && (
+          <div className="sticky bottom-4 z-30 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
+            <div className="min-w-0">
+              <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">
+                {t("compare.selectedCount", { count: compareProducts.length })}
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {compareProducts.map((product) => (
+                  <span key={product.id} className="inline-flex items-center gap-1 rounded-full bg-ice px-2.5 py-1 text-xs font-600 text-navy">
+                    {product.name}
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(product.id)}
+                      aria-label={t("compare.remove")}
+                      className="rounded-full p-0.5 text-muted hover:text-navy"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              {compareIds.length >= 3 && (
+                <p className="mt-1.5 text-xs text-muted">{t("compare.maxReached")}</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCompareIds([])}
+                className="rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
+              >
+                {t("compare.clear")}
+              </button>
+              <button
+                type="button"
+                disabled={compareProducts.length < 2}
+                onClick={() => setCompareOpen(true)}
+                className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {t("compare.open", { count: compareProducts.length })}
+              </button>
+            </div>
+          </div>
+        )}
+
         {filteredProducts.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-line bg-ice px-6 py-10 text-center text-sm text-muted">
             {selectedBrand
@@ -315,11 +418,12 @@ export default function BrandsDirectory({
                 value: product.specifications?.[field.key],
               })).filter((row) => Boolean(row.value));
 
+              const isCompared = compareIds.includes(product.id);
               if (!isExpanded) {
                 return (
                   <article
                     key={product.id}
-                    className="overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40"
+                    className="relative overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40"
                   >
                     <button
                       type="button"
@@ -341,14 +445,35 @@ export default function BrandsDirectory({
                           <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
                             {product.brand_name}
                           </span>
-                          <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
-                            {product.name}
+                          <span className="mt-1 flex flex-wrap items-center gap-2">
+                            <span className="font-display text-2xl font-800 uppercase leading-tight text-navy">
+                              {product.name}
+                            </span>
+                            {product.play_style && (
+                              <span className="rounded-full bg-brand/10 px-2 py-0.5 font-display text-[0.62rem] font-700 uppercase tracking-[0.06em] text-navy">
+                                {t(PLAY_STYLE_LABEL_KEYS[product.play_style])}
+                              </span>
+                            )}
                           </span>
                         </span>
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
                           <Plus size={17} />
                         </span>
                       </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(product.id)}
+                      aria-pressed={isCompared}
+                      disabled={!isCompared && compareIds.length >= 3}
+                      className={`absolute left-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        isCompared
+                          ? "border-brand-ink bg-brand-ink text-white"
+                          : "border-line bg-white/95 text-navy hover:border-brand/50"
+                      }`}
+                    >
+                      {isCompared ? <Check size={12} /> : <Plus size={12} />}
+                      {isCompared ? t("compare.selected") : t("compare.add")}
                     </button>
                   </article>
                 );
@@ -361,21 +486,44 @@ export default function BrandsDirectory({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
                     <div className="min-w-0">
-                      <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
-                        {product.brand_name}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+                          {product.brand_name}
+                        </p>
+                        {product.play_style && (
+                          <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.08em] text-navy">
+                            {t(PLAY_STYLE_LABEL_KEYS[product.play_style])}
+                          </span>
+                        )}
+                      </div>
                       <h3 className="mt-0.5 font-display text-2xl font-800 uppercase leading-tight text-navy sm:text-3xl">
                         {product.name}
                       </h3>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedProductId(null)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
-                    >
-                      <X size={15} />
-                      {t("common.close")}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleCompare(product.id)}
+                        aria-pressed={isCompared}
+                        disabled={!isCompared && compareIds.length >= 3}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-600 transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                          isCompared
+                            ? "border-brand-ink bg-brand-ink text-white"
+                            : "border-line text-navy hover:bg-ice"
+                        }`}
+                      >
+                        {isCompared ? <Check size={15} /> : <Plus size={15} />}
+                        {isCompared ? t("compare.selected") : t("compare.add")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedProductId(null)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-600 text-navy transition-colors hover:bg-ice"
+                      >
+                        <X size={15} />
+                        {t("common.close")}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
@@ -441,6 +589,7 @@ export default function BrandsDirectory({
                           }}
                         />
                       )}
+                      <PaddleRatingSummary summary={product.ratings} className="mt-5" />
                       {specRows.length > 0 && (
                         <div className="mt-5 overflow-hidden rounded-xl border border-line">
                           <p className="border-b border-line bg-ice px-3 py-2 font-display text-xs font-700 uppercase tracking-[0.1em] text-navy">
@@ -500,6 +649,13 @@ export default function BrandsDirectory({
           </div>
         )}
       </section>
+
+      {compareOpen && compareProducts.length >= 2 && (
+        <PaddleCompareModal
+          products={compareProducts}
+          onClose={() => setCompareOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -20,6 +20,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  Package,
   Receipt,
   Settings,
   Tags,
@@ -66,6 +67,7 @@ const adminGroups: NavGroup[] = [
     label: "Partners",
     items: [
       { href: "/admin/brands", label: "Brands", icon: Tags },
+      { href: "/admin/paddles", label: "Paddles", icon: Package },
       { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
     ],
   },

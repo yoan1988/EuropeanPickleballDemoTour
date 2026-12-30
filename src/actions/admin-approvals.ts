@@ -8,6 +8,8 @@ import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 import { normalizeSpecs } from "@/lib/specs";
+import { normalizePlayStyle } from "@/lib/paddles";
+import { MAX_BRAND_ATHLETES, normalizeAthletes } from "@/lib/athletes";
 import { getBrandEmailContext, sendSubmissionDecision } from "@/lib/email";
 import { deleteMediaUrls } from "@/lib/uploads";
 
@@ -41,6 +43,7 @@ function revalidateAll() {
   revalidatePublicContent();
   revalidatePath("/brands");
   revalidatePath("/admin/approvals");
+  revalidatePath("/admin/paddles");
   revalidatePath("/admin", "layout");
   revalidatePath("/brand-portal");
   revalidatePath("/brand-portal/products");
@@ -94,6 +97,20 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
         }
       }
     }
+    if (submission.type === "athletes") {
+      const pendingAthletes = normalizeAthletes(submission.payload?.athletes);
+      const { data: brandRow } = await admin
+        .from("brands")
+        .select("athletes")
+        .eq("id", submission.brand_id)
+        .maybeSingle();
+      const approved = normalizeAthletes((brandRow as { athletes?: unknown } | null)?.athletes);
+      const approvedPhotos = new Set(approved.map((athlete) => athlete.photo_url));
+      const stale = pendingAthletes
+        .map((athlete) => athlete.photo_url)
+        .filter((url) => !approvedPhotos.has(url));
+      if (stale.length > 0) await deleteMediaUrls(stale).catch(() => undefined);
+    }
     revalidateAll();
     try {
       const ctx = await getBrandEmailContext(submission.brand_id);
@@ -141,6 +158,29 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
     if (brandState?.logo_url && brandState.logo_url !== nextLogo) {
       await deleteMediaUrls([brandState.logo_url]).catch(() => undefined);
     }
+  } else if (type === "athletes") {
+    const rawAthletes = payload.athletes;
+    if (!Array.isArray(rawAthletes) || rawAthletes.length > MAX_BRAND_ATHLETES) {
+      fail(`Athletes must be a list of up to ${MAX_BRAND_ATHLETES} entries.`);
+    }
+    const athletes = normalizeAthletes(rawAthletes);
+    if (athletes.length !== rawAthletes.length) {
+      fail("Some athlete entries are incomplete or have an invalid Instagram account.");
+    }
+    const { data: currentBrand } = await admin
+      .from("brands")
+      .select("athletes")
+      .eq("id", brandId)
+      .maybeSingle();
+    const previous = normalizeAthletes((currentBrand as { athletes?: unknown } | null)?.athletes);
+    const { error } = await admin
+      .from("brands")
+      .update({ athletes, updated_at: now })
+      .eq("id", brandId);
+    if (error) fail(`Could not update brand athletes: ${error.message}`);
+    const nextPhotos = new Set(athletes.map((athlete) => athlete.photo_url));
+    const removed = previous.map((athlete) => athlete.photo_url).filter((url) => !nextPhotos.has(url));
+    if (removed.length > 0) await deleteMediaUrls(removed).catch(() => undefined);
   } else if (type === "product_create") {
     const demoPaddleId = text(payload, "demo_paddle_id");
     if (!demoPaddleId) fail("Missing demo paddle reference.");
@@ -171,6 +211,7 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       image_url: imageUrls[0] ?? null,
       image_urls: imageUrls,
       product_url: text(payload, "product_url"),
+      play_style: normalizePlayStyle(payload.play_style),
     });
     if (error) fail(`Could not publish paddle: ${error.message}`);
   } else if (type === "product_update") {
@@ -193,6 +234,9 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
         image_url: imageUrls[0] ?? null,
         image_urls: imageUrls,
         product_url: text(payload, "product_url"),
+        ...(Object.prototype.hasOwnProperty.call(payload, "play_style")
+          ? { play_style: normalizePlayStyle(payload.play_style) }
+          : {}),
         updated_at: now,
       })
       .eq("id", submission.target_id)

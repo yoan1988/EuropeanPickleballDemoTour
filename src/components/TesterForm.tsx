@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CheckCircle2, Loader2, Search, Send, X } from "lucide-react";
 import { submitTester } from "@/actions/testers";
 import { formatEventDate } from "@/lib/format";
+import { RATING_CRITERIA } from "@/lib/paddles";
 import type { Brand, TesterFormState } from "@/lib/types";
 import type { OngoingTesterEvent, TesterCatalogModel } from "@/lib/tester-catalog";
 import { useI18n } from "@/components/I18nProvider";
@@ -13,6 +14,15 @@ import { localePath } from "@/lib/i18n-shared";
 import RegionSelect from "@/components/RegionSelect";
 
 const initialState: TesterFormState = { status: "idle" };
+
+type RatingValues = Record<(typeof RATING_CRITERIA)[number]["key"], string>;
+const EMPTY_RATING: RatingValues = {
+  power: "",
+  pop: "",
+  control: "",
+  spin: "",
+  forgiveness: "",
+};
 
 function FieldError({
   errors,
@@ -43,6 +53,7 @@ export default function TesterForm({
     defaultBrandId ? [defaultBrandId] : [],
   );
   const [selectedModelIds, setSelectedModelIds] = useState<string[]>([]);
+  const [ratings, setRatings] = useState<Record<string, RatingValues>>({});
   const [eventQuery, setEventQuery] = useState("");
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [eventOpen, setEventOpen] = useState(false);
@@ -101,6 +112,11 @@ export default function TesterForm({
       setSelectedBrandIds((current) => current.filter((id) => id !== brandId));
       const brandModelIds = new Set((modelsByBrand.get(brandId) ?? []).map((model) => model.demo_paddle_id));
       setSelectedModelIds((current) => current.filter((id) => !brandModelIds.has(id)));
+      setRatings((current) => {
+        const next = { ...current };
+        for (const id of brandModelIds) delete next[id];
+        return next;
+      });
     }
   };
 
@@ -110,6 +126,13 @@ export default function TesterForm({
         ? Array.from(new Set([...current, modelId]))
         : current.filter((id) => id !== modelId),
     );
+    if (!checked) {
+      setRatings((current) => {
+        const next = { ...current };
+        delete next[modelId];
+        return next;
+      });
+    }
     setLocalErrors((current) => {
       const next = { ...current };
       delete next.model_ids;
@@ -118,6 +141,22 @@ export default function TesterForm({
   };
 
   const errors = { ...state.fieldErrors, ...localErrors };
+  const selectedModels = models.filter((model) =>
+    selectedModelIds.includes(model.demo_paddle_id),
+  );
+  const updateRating = (modelId: string, criterion: keyof RatingValues, value: string) => {
+    setRatings((current) => ({
+      ...current,
+      [modelId]: { ...(current[modelId] ?? EMPTY_RATING), [criterion]: value },
+    }));
+    setLocalErrors((current) => {
+      const key = `rating_${modelId}`;
+      if (!(key in current)) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
   if (state.status === "success") {
     return (
@@ -143,6 +182,13 @@ export default function TesterForm({
         const next: Record<string, string> = {};
         if (!selectedEventId) next.event_id = t("tester.eventRequired");
         if (selectedModelIds.length === 0) next.model_ids = t("tester.modelRequired");
+        for (const modelId of selectedModelIds) {
+          const values = ratings[modelId] ?? EMPTY_RATING;
+          const filled = RATING_CRITERIA.filter((criterion) => values[criterion.key] !== "").length;
+          if (filled > 0 && filled < RATING_CRITERIA.length) {
+            next[`rating_${modelId}`] = t("tester.ratingIncomplete");
+          }
+        }
         setLocalErrors(next);
         if (Object.keys(next).length > 0) event.preventDefault();
       }}
@@ -433,23 +479,78 @@ export default function TesterForm({
         <div className="mt-5">
           <p className="text-sm font-700 text-navy">{t("tester.modelsTested")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {models
-              .filter((model) => selectedModelIds.includes(model.demo_paddle_id))
-              .map((model) => (
-                <span
-                  key={model.demo_paddle_id}
-                  className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/5 px-2.5 py-1 text-xs font-600 text-navy"
-                >
-                  <Image
-                    src={model.image_url || "/images/pickleball-event-placeholder.svg"}
-                    alt=""
-                    width={32}
-                    height={24}
-                    className="h-5 w-8 rounded object-contain"
-                  />
-                  {model.name}
-                </span>
-              ))}
+            {selectedModels.map((model) => (
+              <span
+                key={model.demo_paddle_id}
+                className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/5 px-2.5 py-1 text-xs font-600 text-navy"
+              >
+                <Image
+                  src={model.image_url || "/images/pickleball-event-placeholder.svg"}
+                  alt=""
+                  width={32}
+                  height={24}
+                  className="h-5 w-8 rounded object-contain"
+                />
+                {model.name}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-4 rounded-xl border border-line bg-ice/40 p-4">
+            <p className="font-display text-sm font-800 uppercase text-navy">
+              {t("tester.ratingsTitle")}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              {t("tester.ratingsHelp")}
+            </p>
+            <div className="mt-4 space-y-4">
+              {selectedModels.map((model) => {
+                const values = ratings[model.demo_paddle_id] ?? EMPTY_RATING;
+                return (
+                  <div key={model.demo_paddle_id} className="rounded-xl border border-line bg-white p-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <Image
+                        src={model.image_url || "/images/pickleball-event-placeholder.svg"}
+                        alt=""
+                        width={56}
+                        height={44}
+                        className="h-10 w-14 shrink-0 rounded-md object-contain"
+                      />
+                      <p className="text-sm font-700 text-navy">{model.name}</p>
+                    </div>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                      {RATING_CRITERIA.map((criterion) => (
+                        <label key={criterion.key} className="block">
+                          <span className="block text-xs font-700 text-navy">
+                            {t(criterion.labelKey)}
+                          </span>
+                          <span className="mt-0.5 block min-h-[2.25rem] text-[0.65rem] leading-snug text-muted">
+                            {t(criterion.descriptionKey)}
+                          </span>
+                          <select
+                            name={`rating_${model.demo_paddle_id}_${criterion.key}`}
+                            value={values[criterion.key]}
+                            onChange={(event) =>
+                              updateRating(model.demo_paddle_id, criterion.key, event.target.value)
+                            }
+                            className="field-input mt-1.5 h-10 w-full px-2 text-sm"
+                            aria-label={`${t(criterion.labelKey)} — ${model.name}`}
+                          >
+                            <option value="">—</option>
+                            {Array.from({ length: 10 }, (_, index) => index + 1).map((score) => (
+                              <option key={score} value={String(score)}>
+                                {score}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                    <FieldError errors={errors} name={`rating_${model.demo_paddle_id}`} />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

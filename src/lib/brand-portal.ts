@@ -3,6 +3,8 @@ import { randomBytes } from "crypto";
 import { createAdminClient } from "./supabase/admin";
 import { getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
+import { normalizeAthletes } from "./athletes";
+import { getProductRatingSummaries, normalizePlayStyle, ratingSummaryFor } from "./paddles";
 import { getRegions } from "@/lib/regions";
 import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
 import { getBrandStockSummary } from "@/lib/stock-ledger";
@@ -306,7 +308,7 @@ async function loadPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[
   const { data, error } = await supabase
     .from("brand_products")
     .select(
-      "id, brand_id, name, description, specs, technologies, features, image_url, image_urls, specifications, product_url, brands(name, website_url, visible)",
+      "id, brand_id, name, description, specs, technologies, features, image_url, image_urls, specifications, product_url, play_style, brands(name, website_url, visible)",
     )
     .order("name", { ascending: true });
   if (error) {
@@ -325,6 +327,7 @@ async function loadPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[
     image_urls: string[] | null;
     specifications: Record<string, string> | null;
     product_url: string | null;
+    play_style: string | null;
     brands:
       | {
           name: string;
@@ -358,14 +361,20 @@ async function loadPublicCatalogProducts(locale = "en"): Promise<CatalogProduct[
               : [],
         specifications: row.specifications ?? {},
         product_url: row.product_url,
+        play_style: normalizePlayStyle(row.play_style),
         brand_name: brand.name,
         brand_website: brand.website_url,
       },
     ];
   });
-  if (locale === "en") return products;
+  const ratingSummaries = await getProductRatingSummaries(products.map((product) => product.id));
+  const productsWithRatings = products.map((product) => ({
+    ...product,
+    ratings: ratingSummaryFor(ratingSummaries, product.id),
+  }));
+  if (locale === "en") return productsWithRatings;
   const lookup = await getContentTranslations(locale);
-  return localizeRecords(lookup, "product", products, ["description", "features"]);
+  return localizeRecords(lookup, "product", productsWithRatings, ["description", "features"]);
 }
 
 export async function getAdminTesters(): Promise<Tester[]> {
@@ -652,13 +661,13 @@ export async function getPublicBrandBySlug(slug: string, locale = "en") {
   const { data, error } = await supabase
     .from("brands")
     .select(
-      "id, slug, name, description, website_url, logo_url, visible, sort_order, updated_at",
+      "id, slug, name, description, website_url, logo_url, visible, sort_order, athletes, updated_at",
     )
     .eq("visible", true)
     .eq("slug", slug)
     .maybeSingle();
   if (error || !data) return null;
-  let brand = data as Brand;
+  let brand = { ...(data as Brand), athletes: normalizeAthletes((data as { athletes?: unknown }).athletes) };
   if (locale !== "en") {
     const lookup = await getContentTranslations(locale);
     brand = localizeRecords(lookup, "brand", [brand], ["description"])[0];

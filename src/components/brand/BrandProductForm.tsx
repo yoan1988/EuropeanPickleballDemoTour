@@ -7,6 +7,7 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 import RichTextEditor from "@/components/RichTextEditor";
 import { submitBrandProduct } from "@/actions/brand-portal";
 import { SPEC_FIELDS } from "@/lib/specs";
+import { PLAY_STYLES, normalizePlayStyle } from "@/lib/paddles";
 import type {
   BrandPortalState,
   BrandProduct,
@@ -58,6 +59,11 @@ export default function BrandProductForm({
   const name = textValue("name", product?.name ?? "");
   const description = textValue("description", product?.description ?? "");
   const productUrl = textValue("product_url", product?.product_url ?? "");
+  const rawPlayStyle =
+    "play_style" in payload
+      ? payload.play_style
+      : product?.play_style ?? null;
+  const playStyle = normalizePlayStyle(rawPlayStyle);
   const features = textValue(
     "features",
     product?.features || product?.technologies || "",
@@ -157,6 +163,28 @@ export default function BrandProductForm({
             />
             <FieldError errors={state.fieldErrors} name="name" />
           </div>
+          <fieldset>
+            <legend className="admin-label">Primary playing style *</legend>
+            <div className="mt-1 grid gap-2 sm:grid-cols-3">
+              {PLAY_STYLES.map((style) => (
+                <label
+                  key={style}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-600 text-navy transition-colors hover:border-brand/40 has-[:checked]:border-brand has-[:checked]:bg-brand/5"
+                >
+                  <input
+                    type="radio"
+                    name="play_style"
+                    value={style}
+                    required
+                    defaultChecked={playStyle === style}
+                    className="h-4 w-4 accent-[#52b1e8]"
+                  />
+                  {style === "all_court" ? "All-Court" : style === "power" ? "Power" : "Control"}
+                </label>
+              ))}
+            </div>
+            <FieldError errors={state.fieldErrors} name="play_style" />
+          </fieldset>
           <div>
             <span className="admin-label">Description * (max 400 characters)</span>
             <RichTextEditor

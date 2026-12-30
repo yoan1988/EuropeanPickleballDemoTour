@@ -1,3 +1,6 @@
+import type { BrandAthlete } from "./athletes";
+import type { PlayStyle, ProductRatingSummary } from "./paddles";
+
 export type EventCategory = "TOURNAMENT" | "CLUB_DEMO";
 export type EventStatus = "upcoming" | "completed" | "cancelled";
 export type EnquiryType = "brand" | "club" | "player" | "other";
@@ -27,6 +30,7 @@ export interface Brand {
   schedule_country?: string;
   visible: boolean;
   sort_order: number;
+  athletes?: BrandAthlete[];
   created_at?: string;
   updated_at?: string;
 }
@@ -53,6 +57,7 @@ export interface BrandProduct {
   image_urls?: string[];
   specifications?: Record<string, string> | null;
   product_url: string | null;
+  play_style?: PlayStyle | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -76,7 +81,8 @@ export type SubmissionType =
   | "product_delete"
   | "offer_create"
   | "offer_update"
-  | "offer_delete";
+  | "offer_delete"
+  | "athletes";
 
 export interface BrandSubmission {
   id: string;
@@ -303,8 +309,15 @@ export interface CatalogProduct {
   image_urls: string[];
   specifications: Record<string, string>;
   product_url: string | null;
+  play_style: PlayStyle | null;
+  ratings: ProductRatingSummary;
   brand_name: string;
   brand_website: string | null;
+}
+
+export interface AdminPaddleRecord extends CatalogProduct {
+  demo_paddle_id: string | null;
+  updated_at?: string;
 }
 
 export interface CatalogOffer {

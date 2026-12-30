@@ -7,6 +7,10 @@ import BrandProductForm from "@/components/brand/BrandProductForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { revokeBrandDemoPaddle } from "@/actions/brand-portal";
 import { richTextForDisplay } from "@/lib/rich-text";
+import {
+  PUBLIC_REVIEW_THRESHOLD,
+  type ProductRatingSummary,
+} from "@/lib/paddles";
 import type { BrandProduct, BrandSubmission, DemoPaddle } from "@/lib/types";
 
 export type ProductStatus =
@@ -54,8 +58,10 @@ function payloadString(payload: Record<string, unknown> | undefined, key: string
 
 export default function BrandProductsManager({
   items,
+  ratingSummaries = {},
 }: {
   items: BrandProductManagerItem[];
+  ratingSummaries?: Record<string, ProductRatingSummary>;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -137,6 +143,28 @@ export default function BrandProductsManager({
                     can be published after admin approval.
                   </p>
                 )}
+                {product?.play_style && (
+                  <p className="mt-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">
+                    Playing style: {product.play_style === "all_court" ? "All-Court" : product.play_style === "power" ? "Power" : "Control"}
+                  </p>
+                )}
+                {(() => {
+                  const reviewCount = product ? ratingSummaries[product.id]?.reviewCount ?? 0 : 0;
+                  return (
+                    <div className="mt-3 rounded-xl border border-line bg-ice/50 px-3.5 py-2.5 text-xs">
+                      <p className="font-700 text-navy">
+                        Number of player reviews: {reviewCount}
+                      </p>
+                      <p className="mt-1 leading-relaxed text-muted">
+                        {reviewCount >= PUBLIC_REVIEW_THRESHOLD
+                          ? "Player ratings show on public pages as this paddle has received 10 or more reviews."
+                          : reviewCount === 0
+                            ? "Player ratings do not show on public pages yet — no player reviews received."
+                            : `Player ratings do not show on public pages yet — ${reviewCount}/10 reviews received.`}
+                      </p>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

@@ -5,6 +5,8 @@ import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { reviewSubmission } from "@/actions/admin-approvals";
 import { getAllPendingSubmissions, getAllSubmissionHistory, payloadString, payloadStringArray } from "@/lib/brand-portal";
 import { normalizeSpecs } from "@/lib/specs";
+import { normalizePlayStyle } from "@/lib/paddles";
+import { normalizeAthletes, instagramUrl } from "@/lib/athletes";
 import { richTextForDisplay } from "@/lib/rich-text";
 import { formatDateTime } from "@/lib/format";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
@@ -24,6 +26,7 @@ const TYPE_LABELS: Record<SubmissionType, string> = {
   offer_create: "New offer",
   offer_update: "Offer update",
   offer_delete: "Offer deletion",
+  athletes: "Brand athletes update",
 };
 
 function Detail({
@@ -117,6 +120,45 @@ function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
       </div>
     );
   }
+  if (submission.type === "athletes") {
+    const athletes = normalizeAthletes(p.athletes);
+    return (
+      <div className="mt-4">
+        {athletes.length === 0 ? (
+          <p className="text-sm text-muted">No athletes (section hidden publicly).</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {athletes.map((athlete) => (
+              <div key={athlete.id} className="overflow-hidden rounded-xl border border-line bg-white">
+                <div className="relative aspect-[16/10] bg-ice">
+                  <Image
+                    src={athlete.photo_url}
+                    alt={athlete.name}
+                    fill
+                    sizes="300px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-3">
+                  <p className="font-display text-lg font-800 uppercase leading-tight text-navy">
+                    {athlete.name}
+                  </p>
+                  <a
+                    href={instagramUrl(athlete.instagram)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-sm font-600 text-brand-ink hover:underline"
+                  >
+                    @{athlete.instagram}
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
   if (submission.type === "product_delete") {
     return (
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -151,6 +193,18 @@ function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
       <Detail label="Paddle name" value={payloadString(p, "name")} />
       <Detail label="Demo paddle" value={payloadString(p, "demo_model")} />
+      <Detail
+        label="Playing style"
+        value={
+          normalizePlayStyle(p.play_style) === "all_court"
+            ? "All-Court"
+            : normalizePlayStyle(p.play_style) === "power"
+              ? "Power"
+              : normalizePlayStyle(p.play_style) === "control"
+                ? "Control"
+                : "Not selected"
+        }
+      />
       <RichDetail label="Description" html={payloadString(p, "description")} />
       <Detail label="Product URL" value={payloadString(p, "product_url")} />
       {specRows.length > 0 && (

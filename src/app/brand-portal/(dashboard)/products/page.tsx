@@ -11,6 +11,7 @@ import {
   getPendingSubmissions,
 } from "@/lib/brand-portal";
 import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
+import { getProductRatingSummaries } from "@/lib/paddles";
 import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,7 @@ export default async function BrandPortalProductsPage({
     getBrandRejectedSubmissions(brand.id),
   ]);
 
+  const ratingSummaries = await getProductRatingSummaries(products.map((product) => product.id));
   const items: BrandProductManagerItem[] = demoPaddles
     .filter((paddle) => !paddle.revoked_at)
     .map((paddle) => {
@@ -167,7 +169,7 @@ export default async function BrandPortalProductsPage({
           </p>
         </div>
       ) : (
-        <BrandProductsManager items={items} />
+        <BrandProductsManager items={items} ratingSummaries={Object.fromEntries(ratingSummaries)} />
       )}
     </div>
   );

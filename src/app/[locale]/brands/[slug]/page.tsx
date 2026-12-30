@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StructuredData from "@/components/StructuredData";
 import BentoEventCard from "@/components/BentoEventCard";
+import PaddleRatingSummary from "@/components/PaddleRatingSummary";
 import { getPublicBrandBySlug } from "@/lib/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { getBrands, getSettings } from "@/lib/data";
@@ -14,6 +15,8 @@ import { buildPageMetadata } from "@/lib/seo";
 import { localePath } from "@/lib/i18n-shared";
 import { formatShortDate } from "@/lib/format";
 import { SPEC_FIELDS } from "@/lib/specs";
+import { PLAY_STYLE_LABEL_KEYS } from "@/lib/paddles";
+import { instagramUrl } from "@/lib/athletes";
 import { richTextForDisplay } from "@/lib/rich-text";
 import { SITE_URL } from "@/lib/site";
 
@@ -154,6 +157,46 @@ export default async function BrandDetailPage({
             </div>
           </section>
 
+          {brand.athletes && brand.athletes.length > 0 && (
+            <section className="mt-10">
+              <h2 className="display-section text-3xl text-navy sm:text-4xl">
+                {t("brands.brandAthletes")}
+              </h2>
+              <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {brand.athletes.map((athlete) => (
+                  <article
+                    key={athlete.id}
+                    className="overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-ice">
+                      <Image
+                        src={athlete.photo_url}
+                        alt={athlete.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-display text-2xl font-800 uppercase leading-tight text-navy">
+                        {athlete.name}
+                      </h3>
+                      <a
+                        href={instagramUrl(athlete.instagram)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1.5 text-sm font-700 text-brand-ink hover:underline"
+                      >
+                        @{athlete.instagram}
+                        <ExternalLink size={14} />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="mt-10">
             <h2 className="font-display text-2xl font-800 uppercase text-navy">
               {t("brands.couponCodes")}
@@ -235,12 +278,20 @@ export default async function BrandDetailPage({
                         <Image src={image} alt={product.name} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain p-4" />
                       </div>
                       <div className="border-t border-line p-5">
-                        <h3 className="font-display text-xl font-800 uppercase leading-tight text-navy">
-                          {product.name}
-                        </h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-display text-xl font-800 uppercase leading-tight text-navy">
+                            {product.name}
+                          </h3>
+                          {product.play_style && (
+                            <span className="rounded-full bg-brand/10 px-2 py-0.5 font-display text-[0.62rem] font-700 uppercase tracking-[0.06em] text-navy">
+                              {t(PLAY_STYLE_LABEL_KEYS[product.play_style])}
+                            </span>
+                          )}
+                        </div>
                         {product.description && (
                           <div className="rich-text mt-2 text-sm leading-relaxed text-muted" dangerouslySetInnerHTML={{ __html: richTextForDisplay(product.description) }} />
                         )}
+                        <PaddleRatingSummary summary={product.ratings} className="mt-4" />
                         {specs.length > 0 && (
                           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                             {specs.map((row) => (

@@ -18,6 +18,8 @@ import { resolveContactLocation } from "@/lib/contact-location";
 import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
 import { getTesterCatalog, isTesterEventOngoing } from "@/lib/tester-catalog";
 import { getTodayIso } from "@/lib/event-schedule";
+import { RATING_CRITERIA, type RatingCriterion } from "@/lib/paddles";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -105,6 +107,27 @@ export async function submitTester(
     fieldErrors.model_ids = t("form.error.brandsUnavailable");
   }
   const brandIds = Array.from(new Set(selectedModels.map((model) => model.brand_id)));
+  const ratingsByModel = new Map<string, Record<RatingCriterion, number>>();
+  for (const model of selectedModels) {
+    const rawScores = RATING_CRITERIA.map((criterion) =>
+      value(formData, `rating_${model.demo_paddle_id}_${criterion.key}`),
+    );
+    const filled = rawScores.filter(Boolean).length;
+    if (filled === 0) continue;
+    const parsed = rawScores.map((raw) => Number(raw));
+    if (
+      filled !== RATING_CRITERIA.length ||
+      parsed.some((score) => !Number.isInteger(score) || score < 1 || score > 10)
+    ) {
+      fieldErrors[`rating_${model.demo_paddle_id}`] = t("tester.ratingIncomplete");
+      continue;
+    }
+    const scores = {} as Record<RatingCriterion, number>;
+    RATING_CRITERIA.forEach((criterion, index) => {
+      scores[criterion.key] = parsed[index];
+    });
+    ratingsByModel.set(model.demo_paddle_id, scores);
+  }
 
   if (Object.keys(fieldErrors).length > 0 || !validEvent) {
     return {
@@ -186,13 +209,21 @@ export async function submitTester(
     createdNewTester = true;
   }
 
-  const testRows = selectedModels.map((model) => ({
-    tester_id: testerId,
-    brand_id: model.brand_id,
-    product_id: model.product_id,
-    demo_paddle_id: model.demo_paddle_id,
-    model_name: model.name,
-  }));
+  const testRows = selectedModels.map((model) => {
+    const rating = ratingsByModel.get(model.demo_paddle_id);
+    return {
+      tester_id: testerId,
+      brand_id: model.brand_id,
+      product_id: model.product_id,
+      demo_paddle_id: model.demo_paddle_id,
+      model_name: model.name,
+      power: rating?.power ?? null,
+      pop: rating?.pop ?? null,
+      control: rating?.control ?? null,
+      spin: rating?.spin ?? null,
+      forgiveness: rating?.forgiveness ?? null,
+    };
+  });
   const { error: testsError } = await admin
     .from("tester_tests")
     .upsert(testRows, { onConflict: "tester_id,brand_id,model_name", ignoreDuplicates: true });
@@ -206,6 +237,9 @@ export async function submitTester(
   revalidatePath("/admin/events");
   revalidatePath("/brand-portal/testers");
   revalidatePath("/brand-portal");
+  revalidatePath("/brand-portal/products");
+  revalidatePath("/admin/paddles");
+  revalidatePublicContent();
   try {
     const [settings, brandsRes, offersRes] = await Promise.all([
       getSettings(),

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Receipt } from "lucide-react";
 import BrandProfileForm from "@/components/brand/BrandProfileForm";
+import BrandAthletesEditor from "@/components/brand/BrandAthletesEditor";
 import BrandBillingForm from "@/components/brand/BrandBillingForm";
 import BrandPasswordForm from "@/components/brand/BrandPasswordForm";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 export default async function BrandPortalProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; language_error?: string }>;
+  searchParams: Promise<{ saved?: string; language_error?: string; athletes_submitted?: string }>;
 }) {
   const [{ brand }, query] = await Promise.all([requireBrand(), searchParams]);
   const [{ t, languages }, pending, rejected, history, testerDashboard] = await Promise.all([
@@ -35,6 +36,7 @@ export default async function BrandPortalProfilePage({
     getBrandTesterDashboard(brand.id),
   ]);
   const pendingProfile = pending.find((item) => item.type === "profile") ?? null;
+  const pendingAthletes = pending.find((item) => item.type === "athletes") ?? null;
 
   return (
     <div className="space-y-6">
@@ -71,6 +73,11 @@ export default async function BrandPortalProfilePage({
           Email language saved.
         </div>
       )}
+      {query.athletes_submitted && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
+          Athlete changes submitted for admin approval.
+        </div>
+      )}
       {query.language_error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           Could not save the email language. Please try again.
@@ -95,6 +102,17 @@ export default async function BrandPortalProfilePage({
         brand={brand}
         pendingProfile={pendingProfile}
         rejectedProfile={rejected.profile[0] ?? null}
+      />
+      <BrandAthletesEditor
+        key={pendingAthletes?.id ?? rejected.athletes[0]?.id ?? "approved"}
+        brandAthletes={(brand.athletes ?? []).map((athlete) => ({
+          id: athlete.id,
+          name: athlete.name,
+          photo_url: athlete.photo_url,
+          instagram: athlete.instagram,
+        }))}
+        pendingSubmission={pendingAthletes}
+        rejectedSubmission={rejected.athletes[0] ?? null}
       />
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">

@@ -17,6 +17,8 @@ import {
 } from "@/lib/email";
 import { isEmail, isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import { SPEC_FIELDS } from "@/lib/specs";
+import { normalizePlayStyle } from "@/lib/paddles";
+import { MAX_BRAND_ATHLETES, normalizeAthletes, normalizeInstagramHandle, type BrandAthlete } from "@/lib/athletes";
 import {
   normalizeFeatureListHtml,
   richTextToPlain,
@@ -288,9 +290,11 @@ export async function submitBrandProduct(
   const features = normalizeFeatureListHtml(rawFeatures);
   const rawProductUrl = value(formData, "product_url");
   const demoPaddleId = value(formData, "demo_paddle_id");
+  const playStyle = normalizePlayStyle(value(formData, "play_style"));
 
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2) fieldErrors.name = "Paddle model name is required.";
+  if (!playStyle) fieldErrors.play_style = "Select the primary playing style.";
   if (richTextToPlain(description).length === 0) {
     fieldErrors.description = "Description is required.";
   } else if (richTextToPlain(description).length > 400) {
@@ -415,6 +419,7 @@ export async function submitBrandProduct(
         image_url: imageUrl,
         image_urls: imageUrls,
         product_url: productUrl,
+        play_style: playStyle,
         demo_paddle_id: demoLink,
         demo_model: demoModel,
       });
@@ -432,6 +437,7 @@ export async function submitBrandProduct(
         image_url: imageUrl,
         image_urls: imageUrls,
         product_url: productUrl,
+        play_style: playStyle,
       });
     }
   } catch (error) {
@@ -830,4 +836,97 @@ export async function updateBrandPassword(
     return { error: "Could not update your password. Please try again." };
   }
   return { success: true, message: "Password updated." };
+}
+
+
+export async function submitBrandAthletes(
+  _prevState: BrandPortalState,
+  formData: FormData,
+): Promise<BrandPortalState> {
+  const { brand } = await requireBrand();
+  const ids = formData.getAll("athlete_id").map((item) => String(item).trim());
+  const names = formData.getAll("athlete_name").map((item) => String(item).trim());
+  const instagrams = formData.getAll("athlete_instagram").map((item) => String(item).trim());
+  const photoUrls = formData.getAll("athlete_photo_url").map((item) => String(item).trim());
+  const files = formData.getAll("athlete_photo");
+  const count = Math.max(names.length, instagrams.length, photoUrls.length, files.length);
+  if (count > MAX_BRAND_ATHLETES) {
+    return { error: `You can add up to ${MAX_BRAND_ATHLETES} athletes.` };
+  }
+
+  const fieldErrors: Record<string, string> = {};
+  const uploadedUrls: string[] = [];
+  const athletes: BrandAthlete[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const name = (names[index] ?? "").trim();
+    const instagram = normalizeInstagramHandle(instagrams[index] ?? "");
+    const existingPhoto = (photoUrls[index] ?? "").trim();
+    const file = files[index];
+    let photoUrl = "";
+    if (name.length < 2) {
+      fieldErrors[`athlete_${index}_name`] = "Full name is required.";
+    } else if (name.length > 120) {
+      fieldErrors[`athlete_${index}_name`] = "Full name is limited to 120 characters.";
+    }
+    if (!instagram) {
+      fieldErrors[`athlete_${index}_instagram`] = "Enter a valid Instagram account.";
+    }
+    if (file instanceof File && file.size > 0) {
+      const upload = await uploadImage(file, "brands");
+      if (upload.error) {
+        await deleteMediaUrls(uploadedUrls).catch(() => undefined);
+        return { error: upload.error };
+      }
+      if (upload.url) {
+        photoUrl = upload.url;
+        uploadedUrls.push(upload.url);
+      }
+    } else if (existingPhoto && mediaPathFromUrl(existingPhoto)) {
+      photoUrl = existingPhoto;
+    }
+    if (!photoUrl) {
+      fieldErrors[`athlete_${index}_photo`] = "Photo is required.";
+    }
+    if (name.length >= 2 && name.length <= 120 && instagram && photoUrl) {
+      athletes.push({
+        id: ids[index] || crypto.randomUUID(),
+        name: name.slice(0, 120),
+        photo_url: photoUrl,
+        instagram,
+      });
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    await deleteMediaUrls(uploadedUrls).catch(() => undefined);
+    return { error: "Please fix the highlighted athlete fields.", fieldErrors };
+  }
+
+  const currentAthletes = normalizeAthletes(brand.athletes);
+  const pending = await getPendingSubmissions(brand.id);
+  const previousPending = pending.find((item) => item.type === "athletes") ?? null;
+  const previousPendingAthletes = normalizeAthletes(previousPending?.payload?.athletes);
+
+  try {
+    await upsertPending(brand.id, "athletes", null, { athletes });
+  } catch (error) {
+    console.error("Athlete submission error:", error);
+    await deleteMediaUrls(uploadedUrls).catch(() => undefined);
+    return { error: "Could not submit athlete changes. Please try again." };
+  }
+
+  const keepPhotos = new Set([
+    ...athletes.map((athlete) => athlete.photo_url),
+    ...currentAthletes.map((athlete) => athlete.photo_url),
+  ]);
+  const stalePendingPhotos = previousPendingAthletes
+    .map((athlete) => athlete.photo_url)
+    .filter((url) => !keepPhotos.has(url));
+  if (stalePendingPhotos.length > 0) {
+    await deleteMediaUrls(stalePendingPhotos).catch(() => undefined);
+  }
+
+  await notifySubmission(brand, "athletes");
+  revalidatePath("/brand-portal");
+  redirect("/brand-portal?athletes_submitted=1");
 }
