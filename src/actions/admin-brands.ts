@@ -20,7 +20,8 @@ import {
 } from "@/lib/email";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import { slugify } from "@/lib/slug";
-import type { BrandFormState, BrandPasswordState } from "@/lib/types";
+import type { BrandFormState, BrandPasswordState, BrandPortalStage } from "@/lib/types";
+import { getBrandReadiness } from "@/lib/brand-onboarding";
 
 function value(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -49,6 +50,7 @@ export async function saveBrand(
   const visible = formData.get("visible") === "on";
   const removeLogo = formData.get("remove_logo") === "yes";
   const logoFile = formData.get("logo");
+  const sourceEnquiryId = value(formData, "source_enquiry_id") || null;
 
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2) fieldErrors.name = "Brand name is required.";
@@ -57,10 +59,7 @@ export async function saveBrand(
       "A valid contact email is required to create the private brand portal.";
   }
   if (description.length > 4000) fieldErrors.description = "Description is too long.";
-  if (legalName.length < 2) fieldErrors.legal_name = "Legal entity name is required for invoicing.";
-  if (billingAddress.length < 2) fieldErrors.billing_address = "Billing address is required for invoicing.";
-  if (billingCity.length < 2) fieldErrors.billing_city = "Billing city is required for invoicing.";
-  if (billingCountry.length < 2) fieldErrors.billing_country = "Billing country is required for invoicing.";
+  if (legalName && legalName.length < 2) fieldErrors.legal_name = "Legal entity name is too short.";
   if (billingEmail && !isEmail(billingEmail)) fieldErrors.billing_email = "Enter a valid billing email.";
 
   let websiteUrl: string | null = null;
@@ -76,16 +75,24 @@ export async function saveBrand(
   }
 
   const supabase = createAdminClient();
-  let existing: { logo_url: string | null; locale?: string | null } | null = null;
+  let existing: {
+    logo_url: string | null;
+    locale?: string | null;
+    portal_stage?: BrandPortalStage | null;
+  } | null = null;
 
   if (id) {
     const { data, error } = await supabase
       .from("brands")
-      .select("logo_url, locale")
+      .select("logo_url, locale, portal_stage")
       .eq("id", id)
       .maybeSingle();
     if (error || !data) return { error: "Brand not found." };
-    existing = data as { logo_url: string | null; locale?: string | null };
+    existing = data as {
+      logo_url: string | null;
+      locale?: string | null;
+      portal_stage?: BrandPortalStage | null;
+    };
   }
 
   let logoUrl: string | null = removeLogo ? null : (existing?.logo_url ?? null);
@@ -125,12 +132,12 @@ export async function saveBrand(
     ...(slug ? { slug } : {}),
     description: description || null,
     contact_email: contactEmail,
-    legal_name: legalName.slice(0, 200),
+    legal_name: legalName ? legalName.slice(0, 200) : null,
     vat_number: vatNumber ? vatNumber.slice(0, 80) : null,
-    billing_address: billingAddress.slice(0, 300),
-    billing_city: billingCity.slice(0, 120),
+    billing_address: billingAddress ? billingAddress.slice(0, 300) : null,
+    billing_city: billingCity ? billingCity.slice(0, 120) : null,
     billing_postal_code: billingPostalCode ? billingPostalCode.slice(0, 40) : null,
-    billing_country: billingCountry.slice(0, 120),
+    billing_country: billingCountry ? billingCountry.slice(0, 120) : null,
     registration_number: registrationNumber ? registrationNumber.slice(0, 80) : null,
     billing_contact_name: billingContactName ? billingContactName.slice(0, 160) : null,
     billing_email: billingEmail || null,
@@ -160,7 +167,12 @@ export async function saveBrand(
 
     const { data: inserted, error } = await supabase
       .from("brands")
-      .insert({ ...payload, sort_order: nextSort })
+      .insert({
+        ...payload,
+        sort_order: nextSort,
+        portal_stage: "draft" satisfies BrandPortalStage,
+        source_enquiry_id: sourceEnquiryId,
+      })
       .select("id")
       .single();
     if (error || !inserted) {
@@ -170,11 +182,26 @@ export async function saveBrand(
     brandId = (inserted as { id: string }).id;
   }
 
-  const portal = await ensureBrandPortalAccount({
-    brandId,
-    brandName: name,
-    email: contactEmail,
-  });
+  if (!id && sourceEnquiryId) {
+    await supabase
+      .from("enquiries")
+      .update({ status: "in_progress" })
+      .eq("id", sourceEnquiryId)
+      .eq("type", "brand")
+      .eq("status", "new");
+    revalidatePath("/admin/enquiries");
+    revalidatePath(`/admin/enquiries/${sourceEnquiryId}`);
+  }
+
+  const shouldSyncPortal =
+    Boolean(id) && existing?.portal_stage !== "draft" && Boolean(contactEmail);
+  const portal = shouldSyncPortal
+    ? await ensureBrandPortalAccount({
+        brandId,
+        brandName: name,
+        email: contactEmail,
+      })
+    : null;
 
   revalidatePath("/");
   revalidatePublicContent();
@@ -183,7 +210,7 @@ export async function saveBrand(
   revalidatePath(`/admin/brands/${brandId}`);
   await notifyIndexNowPaths(["/", "/brands"]);
 
-  if ("error" in portal) {
+  if (portal && "error" in portal) {
     return {
       success: true,
       brandId,
@@ -191,37 +218,43 @@ export async function saveBrand(
     };
   }
 
-  let portalWithEmail = portal;
-  try {
-    const locale = existing?.locale || "en";
-    if (portal.password) {
-      const sent = await sendBrandPortalInvite({
-        to: portal.email,
-        brandName: name,
-        email: portal.email,
-        password: portal.password,
-        locale,
-      });
-      portalWithEmail = { ...portal, emailSent: sent.sent };
+  let portalWithEmail = portal ?? undefined;
+  if (portal) {
+    try {
+      const locale = existing?.locale || "en";
+      if (portal.password) {
+        const sent = await sendBrandPortalInvite({
+          to: portal.email,
+          brandName: name,
+          email: portal.email,
+          password: portal.password,
+          locale,
+        });
+        portalWithEmail = { ...portal, emailSent: sent.sent };
+      }
+      const settings = await getSettings();
+      const recipient = settings.notificationEmail || settings.contactEmail;
+      if (portal.created && recipient) {
+        await sendAdminBrandPortalCreated({
+          brandName: name,
+          brandId,
+          email: portal.email,
+          recipient,
+        });
+      }
+    } catch (emailError) {
+      console.error("Brand portal email error:", emailError);
     }
-    const settings = await getSettings();
-    const recipient = settings.notificationEmail || settings.contactEmail;
-    if (portal.created && recipient) {
-      await sendAdminBrandPortalCreated({
-        brandName: name,
-        brandId,
-        email: portal.email,
-        recipient,
-      });
-    }
-  } catch (emailError) {
-    console.error("Brand portal email error:", emailError);
   }
 
+  const showPortal =
+    portalWithEmail && (portalWithEmail.password || portalWithEmail.created)
+      ? portalWithEmail
+      : undefined;
   return {
     success: true,
     brandId,
-    portal: portalWithEmail,
+    portal: showPortal,
   };
 }
 
@@ -376,6 +409,172 @@ export async function deleteDemoPaddle(formData: FormData): Promise<void> {
   await notifyIndexNowPaths(["/", "/brands"]);
 }
 
+export async function openBrandPortal(
+  _prevState: BrandPasswordState,
+  formData: FormData,
+): Promise<BrandPasswordState> {
+  await requireAdmin();
+  const brandId = value(formData, "brand_id");
+  if (!brandId) return { error: "Brand not found." };
+
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from("brands")
+    .select(
+      "id, name, contact_email, logo_url, description, legal_name, billing_address, billing_city, billing_country, locale, portal_stage",
+    )
+    .eq("id", brandId)
+    .maybeSingle();
+  if (!data) return { error: "Brand not found." };
+  const brand = data as {
+    id: string;
+    name: string;
+    contact_email: string | null;
+    logo_url: string | null;
+    description: string | null;
+    legal_name: string | null;
+    billing_address: string | null;
+    billing_city: string | null;
+    billing_country: string | null;
+    locale: string | null;
+    portal_stage: BrandPortalStage | null;
+  };
+  if (brand.portal_stage && brand.portal_stage !== "draft") {
+    return { error: "The brand portal is already open. Change its stage below." };
+  }
+  const readiness = getBrandReadiness(brand);
+  const missing: string[] = [];
+  if (!readiness.hasContactEmail) missing.push("a valid contact email");
+  if (!readiness.hasLogo) missing.push("a logo");
+  if (!readiness.hasDescription) missing.push("a public description (at least 10 characters)");
+  if (missing.length > 0) {
+    return { error: `Complete the readiness checklist first: add ${missing.join(", ")}.` };
+  }
+
+  const result = await ensureBrandPortalAccount({
+    brandId,
+    brandName: brand.name,
+    email: brand.contact_email as string,
+  });
+  if ("error" in result) return { error: result.error };
+
+  let password = result.password;
+  if (!password) {
+    const account = await getBrandPortalAccount(brandId);
+    if (account) {
+      password = generateTempPassword();
+      const { error } = await supabase.auth.admin.updateUserById(account.user_id, {
+        email: result.email,
+        password,
+        email_confirm: true,
+        app_metadata: { role: "brand", brand_id: brandId },
+      });
+      if (error) {
+        return { error: `Could not prepare the portal password: ${error.message}` };
+      }
+    }
+  }
+
+  const now = new Date().toISOString();
+  const { error: stageError } = await supabase
+    .from("brands")
+    .update({
+      portal_stage: "prelaunch",
+      portal_opened_at: now,
+      updated_at: now,
+    })
+    .eq("id", brandId);
+  if (stageError) {
+    return { error: "Could not open the brand portal. Please try again." };
+  }
+
+  let emailSent = false;
+  if (password) {
+    try {
+      const sent = await sendBrandPortalInvite({
+        to: result.email,
+        brandName: brand.name,
+        email: result.email,
+        password,
+        locale: brand.locale || "en",
+      });
+      emailSent = sent.sent;
+    } catch (emailError) {
+      console.error("Brand portal invite error:", emailError);
+    }
+  }
+
+  revalidatePath(`/admin/brands/${brandId}`);
+  revalidatePath("/admin/brands");
+  revalidatePath("/brand-portal", "layout");
+
+  return {
+    success: true,
+    email: result.email,
+    password,
+    stage: "prelaunch",
+    message: emailSent
+      ? "Brand portal opened in pre-launch mode and the invitation email was sent."
+      : "Brand portal opened in pre-launch mode. The invitation email could not be sent; share the credentials securely.",
+  };
+}
+
+export async function setBrandPortalStage(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const brandId = value(formData, "brand_id");
+  const stage = value(formData, "stage") as BrandPortalStage;
+  if (!brandId || !["prelaunch", "live"].includes(stage)) return;
+
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from("brands")
+    .select(
+      "id, contact_email, logo_url, description, legal_name, billing_address, billing_city, billing_country, portal_stage, launched_at",
+    )
+    .eq("id", brandId)
+    .maybeSingle();
+  if (!data) redirect(`/admin/brands/${brandId}?portal_error=not_found`);
+  const brand = data as {
+    id: string;
+    contact_email: string | null;
+    logo_url: string | null;
+    description: string | null;
+    legal_name: string | null;
+    billing_address: string | null;
+    billing_city: string | null;
+    billing_country: string | null;
+    portal_stage: BrandPortalStage | null;
+    launched_at: string | null;
+  };
+  if (!brand.portal_stage || brand.portal_stage === "draft") {
+    redirect(`/admin/brands/${brandId}?portal_error=open_first`);
+  }
+  if (stage === "live") {
+    const readiness = getBrandReadiness(brand);
+    const account = await getBrandPortalAccount(brandId);
+    if (!account || !readiness.canOpenPortal) {
+      redirect(`/admin/brands/${brandId}?portal_error=not_ready`);
+    }
+  }
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("brands")
+    .update({
+      portal_stage: stage,
+      launched_at: stage === "live" ? brand.launched_at ?? now : brand.launched_at,
+      updated_at: now,
+    })
+    .eq("id", brandId);
+  if (error) {
+    console.error("Failed to update brand portal stage:", error.message);
+    redirect(`/admin/brands/${brandId}?portal_error=save`);
+  }
+  revalidatePath(`/admin/brands/${brandId}`);
+  revalidatePath("/admin/brands");
+  revalidatePath("/brand-portal", "layout");
+  redirect(`/admin/brands/${brandId}?portal=${stage}`);
+}
+
 export async function resetBrandPortalPassword(
   _prevState: BrandPasswordState,
   formData: FormData,
@@ -387,7 +586,7 @@ export async function resetBrandPortalPassword(
   const supabase = createAdminClient();
   const { data: brand } = await supabase
     .from("brands")
-    .select("id, name, contact_email, locale")
+    .select("id, name, contact_email, locale, portal_stage")
     .eq("id", brandId)
     .maybeSingle();
   if (!brand) return { error: "Brand not found." };
@@ -396,7 +595,13 @@ export async function resetBrandPortalPassword(
     name: string;
     contact_email: string | null;
     locale: string | null;
+    portal_stage: BrandPortalStage | null;
   };
+  if (brandRow.portal_stage === "draft") {
+    return {
+      error: "Open the brand portal from the readiness checklist first, then you can reset its password.",
+    };
+  }
   if (!brandRow.contact_email) {
     return {
       error: "Add and save a brand contact email first to create its portal account.",

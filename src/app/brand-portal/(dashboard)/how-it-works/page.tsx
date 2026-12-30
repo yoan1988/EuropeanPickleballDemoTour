@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import BrandHowItWorksSteps from "@/components/brand/BrandHowItWorksSteps";
 import { getEventPricingData } from "@/lib/event-pricing";
 import { formatEuros } from "@/lib/pricing";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -26,6 +27,8 @@ export default async function BrandHowItWorksPage() {
           selling directly to players - explained from A to Z.
         </p>
       </div>
+
+      <BrandToolkit page="how-it-works" />
 
       <section className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">

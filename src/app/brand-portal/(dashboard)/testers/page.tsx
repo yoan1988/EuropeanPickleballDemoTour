@@ -10,6 +10,7 @@ import {
 } from "@/lib/tester-analytics";
 import { formatEventDate } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default async function BrandPortalTestersPage({
   }>;
 }) {
   const [{ brand }, params] = await Promise.all([requireBrand(), searchParams]);
+  const prelaunch = brand.portal_stage !== "live";
   const eventId = (params.event ?? "").trim() || undefined;
   const month = params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : undefined;
   const modelKey = (params.model ?? "").trim() || undefined;
@@ -56,6 +58,52 @@ export default async function BrandPortalTestersPage({
   const filters = { event: eventId ?? "", month: month ?? "", model: modelKey ?? "", purchase: purchase === "all" ? "" : purchase };
   const exportQuery = queryString(filters);
   const hasFilters = Boolean(eventId || month || modelKey || purchase !== "all");
+
+  if (prelaunch && players.length === 0) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-start gap-4">
+          {brand.logo_url ? (
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-line bg-white p-2">
+              <Image
+                src={brand.logo_url}
+                alt={brand.name}
+                width={64}
+                height={64}
+                className="h-full w-full object-contain"
+              />
+            </span>
+          ) : (
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-display text-2xl font-800 text-white">
+              {brand.name.slice(0, 1)}
+            </span>
+          )}
+          <div>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+              Brand performance
+            </p>
+            <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Testers</h1>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+              Players who tested your paddles, paddle test counts and purchase declarations for {brand.name}.
+            </p>
+          </div>
+        </div>
+        <BrandToolkit page="testers" />
+        <section className="rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+            <ClipboardList size={24} />
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
+            Tester results start after launch
+          </h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted">
+            During pre-launch there are no player tests yet, so the zeros you may have seen elsewhere do not mean anything is wrong.
+            Once your portal is live and players test your paddles at tour events, your tester counts, purchase tracking and exports will appear here.
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -97,6 +145,8 @@ export default async function BrandPortalTestersPage({
           </Link>
         </div>
       </div>
+
+      <BrandToolkit page="testers" />
 
       <form method="get" className="rounded-2xl border border-line bg-white p-4 shadow-soft">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">

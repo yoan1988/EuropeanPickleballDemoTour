@@ -34,6 +34,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   shipping: "Shipping destination is not configured for this event yet. Contact the tour team.",
   paddles:
     "No demo paddles are available at this event's shipping location yet. Send paddles there or check that existing stock is not already allocated to another event.",
+  prelaunch:
+    "Event selection unlocks when your portal is switched to live. The tour team will let you know when you are ready.",
 };
 
 const REQUEST_STATUS_LABELS = {
@@ -56,6 +58,7 @@ export default async function BrandScheduleEventPage({
   }>;
 }) {
   const { brand } = await requireBrand();
+  const prelaunch = brand.portal_stage !== "live";
   const { id } = await params;
   const query = await searchParams;
   const fromMine = query.scope === "mine";
@@ -85,6 +88,7 @@ export default async function BrandScheduleEventPage({
 
   const hasPrice = typeof event.price_cents === "number" && event.price_cents > 0;
   const canRequest =
+    !prelaunch &&
     !fromMine &&
     !request &&
     displayStatus === "upcoming" &&
@@ -103,7 +107,10 @@ export default async function BrandScheduleEventPage({
 
   let registrationMessage: string | null = null;
   if (!fromMine && !request) {
-    if (displayStatus !== "upcoming") {
+    if (prelaunch) {
+      registrationMessage =
+        "Event selection unlocks when your portal is switched to live. The tour team will let you know when you are ready.";
+    } else if (displayStatus !== "upcoming") {
       registrationMessage = "Participation registration is closed for this event.";
     } else if (!hasPrice) {
       registrationMessage = "Registration is not open for this event yet.";

@@ -57,6 +57,9 @@ async function notifyInvoiceRequest(brandId: string, titles: string[]) {
 
 export async function requestEventInvoices(): Promise<void> {
   const { brand } = await requireBrand();
+  if (brand.portal_stage !== "live") {
+    redirect("/brand-portal/billing?billing=prelaunch");
+  }
   const admin = createAdminClient();
   const [requestsRes, invoicesRes] = await Promise.all([
     admin

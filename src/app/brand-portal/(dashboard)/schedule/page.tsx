@@ -6,6 +6,7 @@ import BrandScheduleScopeSelector from "@/components/brand/BrandScheduleScopeSel
 import EventCalendar, { type CalendarEventItem } from "@/components/events/EventCalendar";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import ScheduleViewToggle from "@/components/events/ScheduleViewToggle";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 import { saveBrandScheduleFilters } from "@/actions/brand-portal";
 import { requireBrand } from "@/lib/brand-auth";
 import { getBrandSchedule } from "@/lib/brand-portal";
@@ -48,6 +49,7 @@ export default async function BrandPortalSchedulePage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
+  const prelaunch = brand.portal_stage !== "live";
   const search = toUrlSearchParams(params);
   const todayIso = getTodayIso();
   const scope = parseBrandScope(search);
@@ -101,6 +103,7 @@ export default async function BrandPortalSchedulePage({
     request: "Could not select this event. Please try again.",
     shipping: "Shipping destination is not configured for this event yet. Contact the tour team.",
     paddles: "No demo paddles are available at this event's shipping location yet. Send paddles there or check that existing stock is not already allocated to another event.",
+    prelaunch: "Event selection unlocks when your portal is switched to live. Browse the calendar now and the tour team will let you know when you are ready.",
   };
 
   return (
@@ -119,6 +122,14 @@ export default async function BrandPortalSchedulePage({
           </p>
         </div>
       </div>
+
+      <BrandToolkit page="schedule" />
+
+      {prelaunch && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          <strong className="font-700">Pre-launch preview:</strong> you can browse the calendar, but event selection opens when your portal switches to live. Your tour contact will confirm when you are ready.
+        </div>
+      )}
 
       {eventRegions.length > 0 && (
         <div className="rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">

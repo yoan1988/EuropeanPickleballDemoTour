@@ -6,7 +6,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
 import { getRegions, isValidRegion } from "@/lib/regions";
-import { sendEnquiryConfirmation, sendEnquiryNotification } from "@/lib/email";
+import {
+  sendAdminBrandRequestNotification,
+  sendBrandRequestConfirmation,
+  sendEnquiryConfirmation,
+  sendEnquiryNotification,
+} from "@/lib/email";
 import { resolveLocale } from "@/lib/i18n";
 import { isEmail, isValidHttpUrl, normalizeUrl } from "@/lib/validation";
 import type { Enquiry, EnquiryFormState, EnquiryType } from "@/lib/types";
@@ -79,11 +84,13 @@ async function handleEnquiry(
   if (!isEmail(email)) {
     fieldErrors.email = t("form.error.emailInvalid");
   }
-  if (message.length < 5) {
-    fieldErrors.message = t("form.error.messageRequired");
-  }
-  if (message.length > 5000) {
-    fieldErrors.message = t("form.error.messageTooLong");
+  if (type !== "brand") {
+    if (message.length < 5) {
+      fieldErrors.message = t("form.error.messageRequired");
+    }
+    if (message.length > 5000) {
+      fieldErrors.message = t("form.error.messageTooLong");
+    }
   }
   if (rawRegion) {
     const regions = await getRegions();
@@ -101,10 +108,7 @@ async function handleEnquiry(
     if (organization.length < 2) {
       fieldErrors.organization = t("form.error.orgRequired");
     }
-    if (!country) fieldErrors.country = t("form.error.countryRequired");
-    if (!rawWebsite) {
-      fieldErrors.website = t("form.error.websiteRequired");
-    } else {
+    if (rawWebsite) {
       website = normalizeUrl(rawWebsite);
       if (!isValidHttpUrl(website)) {
         fieldErrors.website = t("form.error.websiteInvalid");
@@ -171,7 +175,10 @@ async function handleEnquiry(
     instagram: instagram ? instagram.slice(0, 200) : null,
     tiktok: tiktok ? tiktok.slice(0, 200) : null,
     preferred_dates: preferredDates ? preferredDates.slice(0, 200) : null,
-    message: message.slice(0, 5000),
+    message: (type === "brand"
+      ? message || `Brand page request${organization ? ` — ${organization}` : ""}`
+      : message
+    ).slice(0, 5000),
     estimated_participants: type === "club" ? Number(rawParticipants) : null,
     status: "new",
     locale,
@@ -202,15 +209,25 @@ async function handleEnquiry(
     const row = inserted as Enquiry;
     await Promise.allSettled([
       recipient
-        ? sendEnquiryNotification(row, recipient)
+        ? type === "brand"
+          ? sendAdminBrandRequestNotification(row, recipient)
+          : sendEnquiryNotification(row, recipient)
         : Promise.resolve({ sent: false }),
       row.email
-        ? sendEnquiryConfirmation({
-            to: row.email,
-            name: row.contact_name,
-            locale,
-            contactId: row.id,
-          })
+        ? type === "brand"
+          ? sendBrandRequestConfirmation({
+              to: row.email,
+              name: row.contact_name,
+              brandName: row.organization ?? "your brand",
+              locale,
+              contactId: row.id,
+            })
+          : sendEnquiryConfirmation({
+              to: row.email,
+              name: row.contact_name,
+              locale,
+              contactId: row.id,
+            })
         : Promise.resolve({ sent: false }),
     ]);
   } catch (emailError) {

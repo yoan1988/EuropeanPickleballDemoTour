@@ -6,6 +6,7 @@ export type EventStatus = "upcoming" | "completed" | "cancelled";
 export type EnquiryType = "brand" | "club" | "player" | "other";
 export type EnquiryStatus = "new" | "in_progress" | "done" | "archived";
 export type EnquiryEntrySource = "website" | "admin" | "staff";
+export type BrandPortalStage = "draft" | "prelaunch" | "live";
 
 export interface Brand {
   id: string;
@@ -30,6 +31,10 @@ export interface Brand {
   schedule_country?: string;
   visible: boolean;
   sort_order: number;
+  portal_stage?: BrandPortalStage;
+  portal_opened_at?: string | null;
+  launched_at?: string | null;
+  source_enquiry_id?: string | null;
   athletes?: BrandAthlete[];
   created_at?: string;
   updated_at?: string;
@@ -295,6 +300,7 @@ export interface BrandPasswordState {
   message?: string;
   email?: string;
   password?: string;
+  stage?: BrandPortalStage;
 }
 
 export interface CatalogProduct {

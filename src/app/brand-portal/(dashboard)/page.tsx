@@ -15,6 +15,10 @@ import { updateBrandLocale } from "@/actions/brand-portal";
 import { getI18n } from "@/lib/i18n";
 import { getBrandTesterDashboard } from "@/lib/tester-analytics";
 import { formatEuros } from "@/lib/pricing";
+import { getBrandOnboardingChecklist } from "@/lib/data";
+import { getBrandReadiness } from "@/lib/brand-onboarding";
+import BrandLaunchChecklist from "@/components/brand/BrandLaunchChecklist";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -28,13 +32,64 @@ export default async function BrandPortalProfilePage({
   searchParams: Promise<{ saved?: string; language_error?: string; athletes_submitted?: string }>;
 }) {
   const [{ brand }, query] = await Promise.all([requireBrand(), searchParams]);
-  const [{ t, languages }, pending, rejected, history, testerDashboard] = await Promise.all([
+  const [{ t, languages }, pending, rejected, history, testerDashboard, onboarding] = await Promise.all([
     getI18n("en"),
     getPendingSubmissions(brand.id),
     getBrandRejectedSubmissions(brand.id),
     getBrandSubmissionHistory(brand.id, 10),
     getBrandTesterDashboard(brand.id),
+    getBrandOnboardingChecklist(brand.id),
   ]);
+  const readiness = getBrandReadiness(brand);
+  const portalStage = brand.portal_stage ?? "live";
+  const checklistItems = [
+    {
+      key: "brand-page",
+      label: "Complete your brand page",
+      description: "Logo and public description are ready. Add your website so players can learn more.",
+      href: "/brand-portal",
+      done: readiness.hasLogo && readiness.hasDescription,
+    },
+    {
+      key: "demo-paddles",
+      label: "Demo paddles received by the tour",
+      description: "The tour team registers each demo paddle when it arrives at a shipping hub.",
+      href: "/brand-portal/products",
+      done: onboarding.hasDemoPaddles,
+    },
+    {
+      key: "paddle-profile",
+      label: "Publish your first paddle profile",
+      description: "Add description, play style, specs and images, then submit for admin approval.",
+      href: "/brand-portal/products",
+      done: onboarding.hasPublishedProduct,
+    },
+    {
+      key: "billing-details",
+      label: "Complete invoicing details",
+      description: "Legal name, billing address, city and country — needed before quotes and invoices.",
+      href: "/brand-portal#brand-billing-information",
+      done: readiness.billingComplete,
+    },
+    {
+      key: "offer",
+      label: "Add a launch offer",
+      description: "Optional: a discount code or offer drives testers to buy on your website.",
+      href: "/brand-portal/offers",
+      done: onboarding.hasActiveOffer,
+      optional: true,
+    },
+    {
+      key: "event",
+      label: "Select your first event",
+      description: portalStage === "live"
+        ? "Open an event to see shipping details and confirm your participation."
+        : "Preview the calendar now; event selection unlocks when your portal switches to live.",
+      href: "/brand-portal/schedule",
+      done: onboarding.hasSelectedEvent,
+      atLaunch: portalStage !== "live",
+    },
+  ];
   const pendingProfile = pending.find((item) => item.type === "profile") ?? null;
   const pendingAthletes = pending.find((item) => item.type === "athletes") ?? null;
 
@@ -52,6 +107,9 @@ export default async function BrandPortalProfilePage({
           admin before it appears on your public brand page.
         </p>
       </div>
+      <BrandToolkit page="brand" />
+      <BrandLaunchChecklist stage={portalStage} items={checklistItems} />
+
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

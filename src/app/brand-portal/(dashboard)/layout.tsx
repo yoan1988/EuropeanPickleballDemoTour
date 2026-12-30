@@ -30,6 +30,7 @@ export default async function BrandDashboardLayout({
           "/brand-portal/offers": alerts.offers,
           "/brand-portal/billing": alerts.billing,
         }}
+        portalStage={brand.portal_stage ?? "live"}
       >
         {children}
       </BrandPortalShell>

@@ -18,7 +18,8 @@ import {
   moveBrand,
   toggleBrandVisibility,
 } from "@/actions/admin-brands";
-import { getAdminBrands } from "@/lib/data";
+import { getAdminBrands, getBrandConversionStats } from "@/lib/data";
+import { brandPortalStageLabel } from "@/lib/brand-onboarding";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,13 @@ export default async function AdminBrandsPage({
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const brands = await getAdminBrands();
+  const [brands, conversion] = await Promise.all([
+    getAdminBrands(),
+    getBrandConversionStats(),
+  ]);
+  const draftCount = brands.filter((brand) => (brand.portal_stage ?? "draft") === "draft").length;
+  const portalsOpenCount = brands.length - draftCount;
+  const liveCount = brands.filter((brand) => brand.portal_stage === "live").length;
 
   return (
     <div className="space-y-6">
@@ -80,6 +87,29 @@ export default async function AdminBrandsPage({
               : "Could not update brand visibility. Please try again."}
         </div>
       )}
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">Brand requests</p>
+          <p className="mt-1 font-display text-3xl font-800 text-navy">{conversion.requests}</p>
+          <p className="mt-1 text-xs text-muted">Website brand page requests</p>
+        </div>
+        <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">Draft brands</p>
+          <p className="mt-1 font-display text-3xl font-800 text-navy">{draftCount}</p>
+          <p className="mt-1 text-xs text-muted">Preparing logo, page and portal</p>
+        </div>
+        <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">Portals open</p>
+          <p className="mt-1 font-display text-3xl font-800 text-navy">{portalsOpenCount}</p>
+          <p className="mt-1 text-xs text-muted">{liveCount} live · {portalsOpenCount - liveCount} pre-launch</p>
+        </div>
+        <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">Request conversion</p>
+          <p className="mt-1 font-display text-3xl font-800 text-navy">{conversion.conversionRate}%</p>
+          <p className="mt-1 text-xs text-muted">{conversion.converted} request(s) turned into a brand</p>
+        </div>
+      </div>
 
       {brands.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
@@ -132,6 +162,17 @@ export default async function AdminBrandsPage({
                       }`}
                     >
                       {brand.visible ? "Visible" : "Hidden"}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${
+                        (brand.portal_stage ?? "draft") === "live"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : (brand.portal_stage ?? "draft") === "prelaunch"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-ice text-muted"
+                      }`}
+                    >
+                      Portal: {brandPortalStageLabel(brand.portal_stage)}
                     </span>
                     {!brand.logo_url && (
                       <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">

@@ -162,6 +162,41 @@ export default async function BrandsPage({
           </div>
         </div>
       </section>
+
+      <section className="section bg-ice/60">
+        <div className="container-page">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <span className="eyebrow">{t("brandRequest.bandEyebrow")}</span>
+              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
+                {t("brandRequest.bandTitle")}
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                {t("brandRequest.helper")}
+              </p>
+              <a
+                href="#contact-brands"
+                className="btn bg-ball text-navy mt-7 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+              >
+                {t("home.brandsSection.cta")}
+                <ArrowRight size={17} />
+              </a>
+            </div>
+            <ol className="grid gap-3 lg:col-span-7 sm:grid-cols-3">
+              {[1, 2, 3].map((step) => (
+                <li key={step} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy font-display text-sm font-800 text-white">
+                    {step}
+                  </span>
+                  <p className="mt-4 text-sm leading-relaxed text-navy">
+                    {t(`brandRequest.step${step}`)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
     </>
   );
   return (

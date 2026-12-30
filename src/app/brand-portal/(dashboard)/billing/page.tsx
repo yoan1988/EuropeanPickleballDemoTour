@@ -8,6 +8,7 @@ import { getBrandCreditNotes } from "@/lib/credit-notes";
 import { getInvoiceSignedUrl } from "@/lib/invoices";
 import { formatDateTime } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -50,6 +51,8 @@ const BILLING_MESSAGES: Record<string, string> = {
     "Your demo paddles must be received at the shipping location for each selected event before requesting an invoice.",
   error:
     "Could not create the billing request. Make sure each selected event has a configured price and receive paddles at the event shipping location first.",
+  prelaunch:
+    "Billing activates when your portal switches to live. No payment is due now — add your invoicing details in the Brand page so quotes are ready.",
 };
 
 export default async function BrandPortalBillingPage({
@@ -59,6 +62,7 @@ export default async function BrandPortalBillingPage({
 }) {
   const params = await searchParams;
   const { brand } = await requireBrand();
+  const prelaunch = brand.portal_stage !== "live";
   const [{ events, requests }, invoices, refunds, creditNotes] = await Promise.all([
     getBrandSchedule(brand.id),
     getBrandInvoices(brand.id),
@@ -106,6 +110,14 @@ export default async function BrandPortalBillingPage({
 
   return (
     <div className="space-y-6">
+      <BrandToolkit page="billing" />
+
+      {prelaunch && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          <strong className="font-700">Pre-launch:</strong> billing is preview-only. No payment is due now. Complete your invoicing details in the Brand page so quotes can be prepared at launch.
+        </div>
+      )}
+
       {params.billing && BILLING_MESSAGES[params.billing] && (
         <div
           className={`rounded-xl border px-4 py-3 text-sm font-500 ${
@@ -120,7 +132,7 @@ export default async function BrandPortalBillingPage({
         </div>
       )}
 
-      {eventsWithoutInvoice.length > 0 && (
+      {!prelaunch && eventsWithoutInvoice.length > 0 && (
         <div className="needs-action flex flex-wrap items-start justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <div className="flex items-start gap-3">
             <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-700" />
@@ -166,7 +178,7 @@ export default async function BrandPortalBillingPage({
                 ? "All selected events already have an invoice requested."
                 : `${eventsWithoutInvoice.length} selected event(s) without an invoice - total ${formatEuros(pendingTotalCents)}.`}
           </p>
-          {eventsWithoutInvoice.length > 0 && (
+          {!prelaunch && eventsWithoutInvoice.length > 0 && (
             <form action={requestEventInvoices} className="mt-3">
               <button type="submit" className="btn btn-primary btn-sm">
                 <FileText size={16} />

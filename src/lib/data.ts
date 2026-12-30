@@ -180,3 +180,75 @@ export async function getAdminEnquiries(): Promise<Enquiry[]> {
   if (error) throw new Error(error.message);
   return (data ?? []) as Enquiry[];
 }
+export async function getBrandConversionStats(): Promise<{
+  requests: number;
+  converted: number;
+  conversionRate: number;
+}> {
+  const supabase = createAdminClient();
+  const [requestsRes, linkedRes] = await Promise.all([
+    supabase
+      .from("enquiries")
+      .select("id", { count: "exact", head: true })
+      .eq("type", "brand"),
+    supabase
+      .from("brands")
+      .select("source_enquiry_id")
+      .not("source_enquiry_id", "is", null),
+  ]);
+  if (requestsRes.error) console.error("Failed to count brand requests:", requestsRes.error.message);
+  if (linkedRes.error) console.error("Failed to count converted brand requests:", linkedRes.error.message);
+  const requests = requestsRes.count ?? 0;
+  const converted = new Set(
+    ((linkedRes.data ?? []) as { source_enquiry_id: string | null }[])
+      .map((row) => row.source_enquiry_id)
+      .filter((id): id is string => Boolean(id)),
+  ).size;
+  return {
+    requests,
+    converted,
+    conversionRate: requests > 0 ? Math.min(100, Math.round((converted / requests) * 100)) : 0,
+  };
+}
+
+export async function getBrandOnboardingChecklist(brandId: string): Promise<{
+  hasDemoPaddles: boolean;
+  hasPublishedProduct: boolean;
+  hasActiveOffer: boolean;
+  hasSelectedEvent: boolean;
+  hasInvoiceActivity: boolean;
+}> {
+  const supabase = createAdminClient();
+  const [paddlesRes, productsRes, offersRes, requestsRes, invoicesRes] = await Promise.all([
+    supabase
+      .from("demo_paddles")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId)
+      .is("revoked_at", null),
+    supabase
+      .from("brand_products")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId),
+    supabase
+      .from("brand_offers")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId)
+      .eq("active", true),
+    supabase
+      .from("brand_event_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId)
+      .neq("status", "cancelled"),
+    supabase
+      .from("brand_invoices")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId),
+  ]);
+  return {
+    hasDemoPaddles: (paddlesRes.count ?? 0) > 0,
+    hasPublishedProduct: (productsRes.count ?? 0) > 0,
+    hasActiveOffer: (offersRes.count ?? 0) > 0,
+    hasSelectedEvent: (requestsRes.count ?? 0) > 0,
+    hasInvoiceActivity: (invoicesRes.count ?? 0) > 0,
+  };
+}

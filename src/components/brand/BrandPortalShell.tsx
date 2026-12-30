@@ -35,12 +35,14 @@ export default function BrandPortalShell({
   contactEmail,
   whatsappNumber,
   badges = {},
+  portalStage = "live",
   children,
 }: {
   brandName: string;
   contactEmail?: string;
   whatsappNumber?: string;
   badges?: Record<string, number>;
+  portalStage?: "draft" | "prelaunch" | "live";
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -84,8 +86,17 @@ export default function BrandPortalShell({
             </Link>
             <span className="hidden h-8 w-px shrink-0 bg-line sm:block" />
             <div className="min-w-0">
-              <p className="font-display text-[0.62rem] font-700 uppercase tracking-[0.14em] text-muted">
+              <p className="flex flex-wrap items-center gap-1.5 font-display text-[0.62rem] font-700 uppercase tracking-[0.14em] text-muted">
                 Brand portal
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[0.58rem] tracking-[0.08em] ${
+                    portalStage === "live"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {portalStage === "live" ? "Live" : "Pre-launch"}
+                </span>
               </p>
               <p
                 className="max-w-[9.5rem] truncate font-display text-base font-800 uppercase leading-tight text-navy sm:max-w-[16rem] sm:text-xl"
@@ -232,7 +243,15 @@ export default function BrandPortalShell({
         </div>
       </header>
 
-      <main className="container-page py-8 lg:py-10">{children}</main>
+      <main className="container-page py-8 lg:py-10">
+        {portalStage !== "live" && (
+          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+            <strong className="font-700">Pre-launch mode.</strong> Your brand page and portal are being prepared.
+            You can edit content now; event selection, billing and live tester data activate when the tour team switches your portal to live.
+          </div>
+        )}
+        {children}
+      </main>
       <footer className="border-t border-line">
         <div className="container-page flex flex-wrap items-center gap-x-4 gap-y-1 py-5 text-xs text-muted">
           <Link href="/en/privacy" className="underline underline-offset-2 hover:text-brand-ink">

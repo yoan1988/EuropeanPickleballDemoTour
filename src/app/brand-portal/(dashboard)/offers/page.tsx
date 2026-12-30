@@ -11,6 +11,7 @@ import {
 } from "@/lib/brand-portal";
 import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
 import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 import { formatShortDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,8 @@ export default async function BrandPortalOffersPage({
           Add offer
         </Link>
       </div>
+
+      <BrandToolkit page="offers" />
 
       <BrandRejectedNotice
         items={rejected.offers}

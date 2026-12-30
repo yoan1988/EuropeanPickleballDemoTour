@@ -15,6 +15,7 @@ import { getBrandStockSummary } from "@/lib/stock-ledger";
 import { getShippingLocations } from "@/lib/shipping";
 import AdminAlert from "@/components/admin/AdminAlert";
 import { getAdminBrand } from "@/lib/data";
+import { getBrandReadiness } from "@/lib/brand-onboarding";
 import {
   getAdminDemoPaddles,
   getBrandPortalAccount,
@@ -32,7 +33,7 @@ export default async function EditBrandPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ stock_added?: string; stock_deleted?: string; error?: string }>;
+  searchParams: Promise<{ stock_added?: string; stock_deleted?: string; error?: string; portal?: string; portal_error?: string }>;
 }) {
   await requireAdmin();
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -46,6 +47,7 @@ export default async function EditBrandPage({
     getBrandStockSummary(id),
   ]);
   if (!brand) notFound();
+  const readiness = getBrandReadiness(brand);
 
   return (
     <div className="space-y-8">
@@ -63,6 +65,18 @@ export default async function EditBrandPage({
         <p className="mt-2 text-sm text-muted">{brand.name}</p>
       </div>
 
+      {query.portal && <AdminAlert tone="success">{query.portal === "live" ? "Brand portal switched to live. Event selection, billing and tester reporting are now active." : "Brand portal moved back to pre-launch mode."}</AdminAlert>}
+      {query.portal_error && (
+        <AdminAlert tone="error">
+          {query.portal_error === "open_first"
+            ? "Open the brand portal from the readiness checklist first."
+            : query.portal_error === "not_ready"
+              ? "The brand portal account and required readiness items (contact email, logo, description) must be complete before switching to live."
+              : query.portal_error === "not_found"
+                ? "Brand not found."
+                : "Could not change the brand portal stage. Please try again."}
+        </AdminAlert>
+      )}
       {query.stock_added && <AdminAlert tone="success">Received paddles added for this location. The brand can now select events there.</AdminAlert>}
       {query.stock_deleted && <AdminAlert tone="success">Stock receipt removed.</AdminAlert>}
       {query.error && (
@@ -84,6 +98,8 @@ export default async function EditBrandPage({
       <div className="max-w-3xl">
         <BrandPortalAccess
           brandId={brand.id}
+          stage={brand.portal_stage ?? "draft"}
+          readiness={readiness}
           accountEmail={account?.email ?? null}
           contactEmail={brand.contact_email ?? null}
         />

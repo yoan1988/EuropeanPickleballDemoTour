@@ -685,6 +685,7 @@ export async function requestEventParticipation(
   const returnPath = brandScheduleReturnPath(formData);
   const fail = (code: string): never =>
     redirect(withQueryParam(returnPath, "error", code));
+  if (brand.portal_stage !== "live") return fail("prelaunch");
   const admin = createAdminClient();
   const { data: event } = await admin
     .from("events")

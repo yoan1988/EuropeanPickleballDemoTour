@@ -20,7 +20,20 @@ function FieldError({
   return <p className="field-error">{errors[name]}</p>;
 }
 
-export default function BrandForm({ brand }: { brand?: Brand | null }) {
+export default function BrandForm({
+  brand,
+  prefill,
+}: {
+  brand?: Brand | null;
+  prefill?: {
+    name?: string | null;
+    contact_email?: string | null;
+    website_url?: string | null;
+    source_enquiry_id?: string | null;
+    contact_name?: string | null;
+    created_at?: string | null;
+  } | null;
+}) {
   const [state, formAction, pending] = useActionState(
     saveBrand,
     initialState,
@@ -36,7 +49,9 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               Brand saved
             </h2>
             <p className="mt-1 text-sm text-emerald-900">
-              The brand is registered and its private portal is ready.
+              {state.portal
+                ? "The brand is registered and its private portal account is synced."
+                : "Brand saved as a draft. Complete the readiness checklist on the brand page, then open portal access when ready."}
             </p>
           </div>
         </div>
@@ -101,6 +116,18 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
   return (
     <form action={formAction} className="space-y-6">
       {brand?.id && <input type="hidden" name="id" value={brand.id} />}
+      {!brand?.id && prefill?.source_enquiry_id && (
+        <input type="hidden" name="source_enquiry_id" value={prefill.source_enquiry_id} />
+      )}
+
+      {!brand?.id && prefill?.source_enquiry_id && (
+        <div className="rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
+          Prefilled from the brand request sent by{" "}
+          <strong className="font-700">{prefill.contact_name || prefill.name}</strong>{" "}
+          {prefill.created_at ? `on ${new Date(prefill.created_at).toLocaleDateString("en-GB")}` : ""}.
+          Review the details, save the draft, then add the logo and description before opening portal access.
+        </div>
+      )}
 
       {state.error && (
         <div
@@ -125,7 +152,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               name="name"
               type="text"
               required
-              defaultValue={brand?.name ?? ""}
+              defaultValue={brand?.name ?? prefill?.name ?? ""}
               className="admin-input"
               placeholder="e.g. JOOLA"
             />
@@ -140,7 +167,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               name="contact_email"
               type="email"
               required
-              defaultValue={brand?.contact_email ?? ""}
+              defaultValue={brand?.contact_email ?? prefill?.contact_email ?? ""}
               className="admin-input"
               placeholder="brand@example.com"
             />
@@ -157,7 +184,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               id="brand-website"
               name="website_url"
               type="url"
-              defaultValue={brand?.website_url ?? ""}
+              defaultValue={brand?.website_url ?? prefill?.website_url ?? ""}
               className="admin-input"
               placeholder="https://brand.com"
             />
@@ -182,10 +209,10 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
               <input
                 type="checkbox"
                 name="visible"
-                defaultChecked={brand ? brand.visible : true}
+                defaultChecked={brand ? brand.visible : false}
                 className="h-4 w-4 accent-[#52b1e8]"
               />
-              Show this brand on the public website
+              Show this brand on the public website (enable after launch)
             </label>
           </div>
         </div>
@@ -196,12 +223,12 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
           Invoicing details
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Required for quotes and invoices. These details appear as “Bill To” on every PDF for this brand.
+          Optional while drafting. Required before quotes and invoices can be generated; these details appear as “Bill To” on every PDF for this brand.
         </p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
-            <label className="admin-label" htmlFor="brand-legal-name">Legal entity name *</label>
-            <input id="brand-legal-name" name="legal_name" required defaultValue={brand?.legal_name ?? ""} className="admin-input" />
+            <label className="admin-label" htmlFor="brand-legal-name">Legal entity name (for invoicing)</label>
+            <input id="brand-legal-name" name="legal_name" defaultValue={brand?.legal_name ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="legal_name" />
           </div>
           <div>
@@ -210,13 +237,13 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
             <FieldError errors={state.fieldErrors} name="vat_number" />
           </div>
           <div className="sm:col-span-2">
-            <label className="admin-label" htmlFor="brand-billing-address">Billing address *</label>
-            <input id="brand-billing-address" name="billing_address" required defaultValue={brand?.billing_address ?? ""} className="admin-input" />
+            <label className="admin-label" htmlFor="brand-billing-address">Billing address</label>
+            <input id="brand-billing-address" name="billing_address" defaultValue={brand?.billing_address ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="billing_address" />
           </div>
           <div>
-            <label className="admin-label" htmlFor="brand-billing-city">Billing city *</label>
-            <input id="brand-billing-city" name="billing_city" required defaultValue={brand?.billing_city ?? ""} className="admin-input" />
+            <label className="admin-label" htmlFor="brand-billing-city">Billing city</label>
+            <input id="brand-billing-city" name="billing_city" defaultValue={brand?.billing_city ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="billing_city" />
           </div>
           <div>
@@ -225,8 +252,8 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
             <FieldError errors={state.fieldErrors} name="billing_postal_code" />
           </div>
           <div>
-            <label className="admin-label" htmlFor="brand-billing-country">Billing country *</label>
-            <input id="brand-billing-country" name="billing_country" required defaultValue={brand?.billing_country ?? ""} className="admin-input" />
+            <label className="admin-label" htmlFor="brand-billing-country">Billing country</label>
+            <input id="brand-billing-country" name="billing_country" defaultValue={brand?.billing_country ?? ""} className="admin-input" />
             <FieldError errors={state.fieldErrors} name="billing_country" />
           </div>
           <div>
@@ -282,7 +309,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
 
         <div className="mt-4">
           <label className="admin-label" htmlFor="brand-logo">
-            {brand?.logo_url ? "Replace logo" : "Upload logo *"}
+            {brand?.logo_url ? "Replace logo" : "Upload logo (required before portal opens)"}
           </label>
           <input
             id="brand-logo"
@@ -302,7 +329,7 @@ export default function BrandForm({ brand }: { brand?: Brand | null }) {
           ) : (
             <Save size={18} />
           )}
-          {pending ? "Saving…" : brand ? "Save changes" : "Create brand"}
+          {pending ? "Saving…" : brand ? "Save changes" : "Save brand draft"}
         </button>
         <Link href="/admin/brands" className="btn btn-secondary">
           Cancel

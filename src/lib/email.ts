@@ -246,6 +246,57 @@ export async function sendEnquiryNotification(
   });
 }
 
+export async function sendAdminBrandRequestNotification(
+  enquiry: Enquiry,
+  recipient: string,
+): Promise<MailResult> {
+  const { t } = await getEmailTranslator("en");
+  const content = `${rows([
+    [t("email.label.brand"), enquiry.organization],
+    [t("email.label.name"), enquiry.contact_name],
+    [t("email.label.email"), enquiry.email],
+    [t("email.label.website"), enquiry.website],
+    [t("email.label.submitted"), enquiry.created_at],
+  ])}${p(t("email.brandRequestNotification.footer"))}${button(
+    t("email.brandRequestNotification.open"),
+    `${SITE_URL}/admin/brands/new?enquiry=${enquiry.id}`,
+  )}`;
+  return sendMail({
+    to: recipient,
+    replyTo: enquiry.email,
+    subject: t("email.brandRequestNotification.subject", {
+      brand: enquiry.organization || enquiry.contact_name,
+    }),
+    template: "internal_plain",
+    text: plainClean(content),
+    contact: { source: "enquiry", id: enquiry.id },
+  });
+}
+
+export async function sendBrandRequestConfirmation({
+  to,
+  name,
+  brandName,
+  locale,
+  contactId,
+}: {
+  to: string;
+  name: string;
+  brandName: string;
+  locale: string;
+  contactId?: string;
+}): Promise<MailResult> {
+  const t = await emailT(locale);
+  const content = `${p(t("email.greeting", { name }))}${p(t("email.brandRequest.intro", { brand: brandName }))}${p(t("email.brandRequest.next1"))}${p(t("email.brandRequest.next2"))}${p(t("email.brandRequest.next3"))}${p(t("email.team"))}`;
+  return sendMail({
+    to,
+    subject: t("email.brandRequest.subject"),
+    template: "transactional_plain",
+    text: plainClean(content),
+    contact: contactId ? { source: "enquiry", id: contactId } : undefined,
+  });
+}
+
 export async function sendAdminNewTester(
   tester: { full_name: string; email: string; country: string; region?: string | null; city: string; brands: string[]; eventTitle?: string | null },
   recipient: string,

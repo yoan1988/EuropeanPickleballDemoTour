@@ -110,6 +110,14 @@ export default async function AdminEnquiryDetailPage({
               <button type="submit" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-600 text-navy hover:bg-ice">Restore to Done</button>
             </form>
           )}
+          {context.role === "admin" && enquiry.type === "brand" && (
+            <Link
+              href={`/admin/brands/new?enquiry=${enquiry.id}`}
+              className="btn btn-primary btn-sm"
+            >
+              Create brand page
+            </Link>
+          )}
           {context.role === "admin" && (
             <form action={deleteEnquiry}>
               <input type="hidden" name="id" value={enquiry.id} />

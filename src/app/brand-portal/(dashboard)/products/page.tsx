@@ -13,6 +13,7 @@ import {
 import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
 import { getProductRatingSummaries } from "@/lib/paddles";
 import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
+import BrandToolkit from "@/components/brand/BrandToolkit";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default async function BrandPortalProductsPage({
     getBrandRejectedSubmissions(brand.id),
   ]);
 
+  const prelaunch = brand.portal_stage !== "live";
   const ratingSummaries = await getProductRatingSummaries(products.map((product) => product.id));
   const items: BrandProductManagerItem[] = demoPaddles
     .filter((paddle) => !paddle.revoked_at)
@@ -131,6 +133,8 @@ export default async function BrandPortalProductsPage({
         </p>
       </div>
 
+      <BrandToolkit page="paddles" />
+
       <BrandRejectedNotice
         items={rejected.products}
         actionNote="Update the paddle details and submit them again for admin approval."
@@ -161,11 +165,12 @@ export default async function BrandPortalProductsPage({
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
           <h2 className="font-display text-2xl font-800 uppercase text-navy">
-            No demo paddles registered
+            {prelaunch ? "Paddles are being prepared" : "No demo paddles registered"}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-            The tour team registers each paddle received for demo before it can
-            be listed here. Contact the tour admin if a paddle is missing.
+            {prelaunch
+              ? "Pre-launch: once your demo paddles arrive at a tour shipping hub, the team registers each model here so you can complete its product page."
+              : "The tour team registers each paddle received for demo before it can be listed here. Contact the tour admin if a paddle is missing."}
           </p>
         </div>
       ) : (
