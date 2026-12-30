@@ -40,13 +40,34 @@ export default async function BrandsPage({
     getSettings(locale),
     getBrands({ locale }),
   ]);
-  const steps: Step[] = [1, 2, 3, 4].map((index) => ({
-    number: `0${index}`,
-    title: t(`brands.howItWorks.step${index}.title`),
-    text: t(`brands.howItWorks.step${index}.text`),
-    image: "/images/pickleball-event-placeholder.svg",
-    alt: t(`brands.howItWorks.step${index}.title`),
-  }));
+  const stepImages = [
+    {
+      image: "/images/pickleball-venue-selection-laptop-court.webp",
+      alt: t("brands.howItWorks.step1.alt"),
+    },
+    {
+      image: "/images/pickleball-player-comparing-demo-paddles.webp",
+      alt: t("brands.howItWorks.step2.alt"),
+    },
+    {
+      image: "/images/pickleball-players-smiling-exchange-court.webp",
+      alt: t("home.step.1.alt"),
+    },
+    {
+      image: "/images/pickleball-winning-smile-court.webp",
+      alt: t("home.step.3.alt"),
+    },
+  ];
+  const steps: Step[] = stepImages.map(({ image, alt }, imageIndex) => {
+    const index = imageIndex + 1;
+    return {
+      number: `0${index}`,
+      title: t(`brands.howItWorks.step${index}.title`),
+      text: t(`brands.howItWorks.step${index}.text`),
+      image,
+      alt,
+    };
+  });
   const extraSections = (
     <>
       <section id="how-it-works" className="section bg-white">
