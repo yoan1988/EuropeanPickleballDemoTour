@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
-import { getSettings } from "@/lib/data";
+import BrandLogoFader from "@/components/BrandLogoFader";
+import LaunchAnnouncement from "@/components/LaunchAnnouncement";
+import StepsSlider, { type Step } from "@/components/StepsSlider";
+import { getBrands, getSettings } from "@/lib/data";
+import { localePath } from "@/lib/i18n-shared";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
@@ -29,7 +35,73 @@ export default async function BrandsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [{ t }, settings] = await Promise.all([getI18n(locale), getSettings(locale)]);
+  const [{ t }, settings, brands] = await Promise.all([
+    getI18n(locale),
+    getSettings(locale),
+    getBrands({ locale }),
+  ]);
+  const steps: Step[] = [1, 2, 3, 4].map((index) => ({
+    number: `0${index}`,
+    title: t(`brands.howItWorks.step${index}.title`),
+    text: t(`brands.howItWorks.step${index}.text`),
+    image: "/images/pickleball-event-placeholder.svg",
+    alt: t(`brands.howItWorks.step${index}.title`),
+  }));
+  const extraSections = (
+    <>
+      <section id="how-it-works" className="section bg-white">
+        <div className="container-page">
+          <div>
+            <span className="eyebrow">{t("brands.howItWorks.eyebrow")}</span>
+            <h2 className="display-section mt-3 max-w-3xl text-4xl text-navy sm:text-5xl">
+              {t("brands.howItWorks.title")}
+            </h2>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">
+              {t("brands.howItWorks.subtitle")}
+            </p>
+          </div>
+          <StepsSlider steps={steps} />
+        </div>
+      </section>
+
+      <div className="container-page" aria-hidden="true">
+        <div className="border-t border-line" />
+      </div>
+
+      <section className="section bg-white">
+        <div className="container-page">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <span className="eyebrow">{t("home.brands.eyebrow")}</span>
+              <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
+                {t("home.brands.title")}
+              </h2>
+              <Link
+                href={localePath(locale, "/brands/directory")}
+                className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+              >
+                {t("home.brands.browse")}
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+            <div className="lg:col-span-7">
+              {brands.length === 0 ? (
+                <LaunchAnnouncement text={t("home.brands.empty")} />
+              ) : (
+                <BrandLogoFader
+                  brands={brands.map((brand) => ({
+                    id: brand.id,
+                    name: brand.name,
+                    logo: brand.logo_url,
+                  }))}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
   return (
     <AudiencePage
       settings={settings}
@@ -62,6 +134,7 @@ export default async function BrandsPage({
       faqShowLabel={t("faq.showAnswer")}
       faqHideLabel={t("faq.hideAnswer")}
       faqCta={{ label: t("brands.faq.cta"), href: "#contact" }}
+      extraSections={extraSections}
     />
   );
 }

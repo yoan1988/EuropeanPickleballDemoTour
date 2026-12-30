@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -36,6 +37,7 @@ export default function AudiencePage({
   faqShowLabel,
   faqHideLabel,
   faqCta,
+  extraSections,
 }: {
   settings: SiteSettings;
   locale: string;
@@ -64,6 +66,7 @@ export default function AudiencePage({
   faqShowLabel: string;
   faqHideLabel: string;
   faqCta: { label: string; href: string };
+  extraSections?: ReactNode;
 }) {
   const pageUrl = `${SITE_URL}/${locale}${pagePath}`;
   return (
@@ -123,9 +126,21 @@ export default function AudiencePage({
           </div>
         </section>
 
-        <div className="container-page" aria-hidden="true">
-          <div className="border-t border-line" />
-        </div>
+        {extraSections ? (
+          <>
+            <div className="container-page" aria-hidden="true">
+              <div className="border-t border-line" />
+            </div>
+            {extraSections}
+            <div className="container-page" aria-hidden="true">
+              <div className="border-t border-line" />
+            </div>
+          </>
+        ) : (
+          <div className="container-page" aria-hidden="true">
+            <div className="border-t border-line" />
+          </div>
+        )}
 
         <section className="section bg-white">
           <div className="container-page">
