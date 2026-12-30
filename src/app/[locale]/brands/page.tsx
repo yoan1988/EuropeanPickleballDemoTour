@@ -198,6 +198,8 @@ export default async function BrandsPage({
       faqCta={{ label: t("brands.faq.cta"), href: "#contact" }}
       extraSections={extraSections}
       showPanel={false}
+      contactFormOnly="brand"
+      heroCta={{ label: t("home.brandsSection.cta"), href: "#contact-brands" }}
     />
   );
 }

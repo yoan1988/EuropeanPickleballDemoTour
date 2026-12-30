@@ -11,8 +11,7 @@ import {
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { getOngoingTesterEvents, getTesterCatalog } from "@/lib/tester-catalog";
-
-export const revalidate = 3600;
+import { getCurrentAdminContext } from "@/lib/auth";
 
 export async function generateMetadata({
   params,
@@ -43,7 +42,7 @@ export default async function BrandsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [settings, brands, products, offers, testerCatalog, testerEvents, eventsByBrand] = await Promise.all([
+  const [settings, brands, products, offers, testerCatalog, testerEvents, eventsByBrand, adminContext] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
     getPublicCatalogProducts(locale),
@@ -51,6 +50,7 @@ export default async function BrandsPage({
     getTesterCatalog(),
     getOngoingTesterEvents(),
     getPublicUpcomingEventsByBrand(locale),
+    getCurrentAdminContext(),
   ]);
 
   return (
@@ -66,6 +66,7 @@ export default async function BrandsPage({
             events={testerEvents}
             eventsByBrand={eventsByBrand}
             initialBrandId={null}
+            canUseTesterForm={adminContext !== null}
           />
         </div>
       </main>

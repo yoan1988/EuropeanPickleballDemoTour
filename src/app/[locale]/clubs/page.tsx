@@ -62,6 +62,7 @@ export default async function ClubsPage({
       faqShowLabel={t("faq.showAnswer")}
       faqHideLabel={t("faq.hideAnswer")}
       faqCta={{ label: t("clubs.faq.cta"), href: "#contact" }}
+      contactFormOnly="club"
     />
   );
 }

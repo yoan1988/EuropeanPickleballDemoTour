@@ -26,6 +26,7 @@ export default function BrandsDirectory({
   events = [],
   eventsByBrand = {},
   initialBrandId,
+  canUseTesterForm = false,
 }: {
   brands: Brand[];
   products: CatalogProduct[];
@@ -34,6 +35,7 @@ export default function BrandsDirectory({
   events?: OngoingTesterEvent[];
   eventsByBrand?: Record<string, EventWithBrands[]>;
   initialBrandId?: string | null;
+  canUseTesterForm?: boolean;
 }) {
   const { locale, languages, t } = useI18n();
   const intlLocale = languages.find((language) => language.code === locale)?.locale ?? locale;
@@ -74,7 +76,7 @@ export default function BrandsDirectory({
 
   return (
     <div>
-      {showTesterForm && (
+      {canUseTesterForm && showTesterForm && (
         <div className="mb-8">
           <TesterForm
             brands={brands}
@@ -95,15 +97,17 @@ export default function BrandsDirectory({
             {t("brands.intro")}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowTesterForm((value) => !value)}
-          aria-expanded={showTesterForm}
-          className="btn btn-primary btn-sm shrink-0"
-        >
-          {showTesterForm ? <X size={16} /> : <Plus size={16} />}
-          {showTesterForm ? t("common.closeForm") : t("brands.testedGear")}
-        </button>
+        {canUseTesterForm && (
+          <button
+            type="button"
+            onClick={() => setShowTesterForm((value) => !value)}
+            aria-expanded={showTesterForm}
+            className="btn btn-primary btn-sm shrink-0"
+          >
+            {showTesterForm ? <X size={16} /> : <Plus size={16} />}
+            {showTesterForm ? t("common.closeForm") : t("brands.testedGear")}
+          </button>
+        )}
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">

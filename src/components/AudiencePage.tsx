@@ -39,6 +39,8 @@ export default function AudiencePage({
   faqCta,
   extraSections,
   showPanel = true,
+  contactFormOnly,
+  heroCta,
 }: {
   settings: SiteSettings;
   locale: string;
@@ -69,6 +71,8 @@ export default function AudiencePage({
   faqCta: { label: string; href: string };
   extraSections?: ReactNode;
   showPanel?: boolean;
+  contactFormOnly?: "player" | "brand" | "club";
+  heroCta?: { label: string; href: string };
 }) {
   const pageUrl = `${SITE_URL}/${locale}${pagePath}`;
   return (
@@ -108,6 +112,15 @@ export default function AudiencePage({
                   {title}
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">{text}</p>
+                {heroCta && (
+                  <a
+                    href={heroCta.href}
+                    className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+                  >
+                    {heroCta.label}
+                    <ArrowRight size={18} />
+                  </a>
+                )}
               </div>
               <div className="flex justify-center lg:col-span-6">
                 <div
@@ -225,7 +238,14 @@ export default function AudiencePage({
               <span className="eyebrow">{contactEyebrow}</span>
               <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">{contactTitle}</h2>
             </div>
-            <ContactForms />
+            {contactFormOnly && (
+              <span
+                id={`contact-${contactFormOnly}s`}
+                className="block scroll-mt-24"
+                aria-hidden="true"
+              />
+            )}
+            <ContactForms only={contactFormOnly} />
           </div>
         </section>
       </main>
