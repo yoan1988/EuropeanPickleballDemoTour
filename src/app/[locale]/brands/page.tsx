@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
-import BrandLogoFader from "@/components/BrandLogoFader";
-import LaunchAnnouncement from "@/components/LaunchAnnouncement";
-import ScheduleSection from "@/components/ScheduleSection";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
-import TourNoticeHeading from "@/components/TourNoticeHeading";
-import { getBrands, getEvents, getSettings } from "@/lib/data";
+import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
@@ -38,11 +33,9 @@ export default async function BrandsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [{ t }, settings, brands, events, pricing] = await Promise.all([
+  const [{ t }, settings, pricing] = await Promise.all([
     getI18n(locale),
     getSettings(locale),
-    getBrands({ locale }),
-    getEvents(locale),
     getEventPricingData(),
   ]);
 
@@ -129,9 +122,6 @@ export default async function BrandsPage({
           <h2 className="display-section mt-3 text-4xl leading-tight text-navy sm:text-5xl">
             {t("brandsLanding.compareTitle")}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted">
-            {t("brandsLanding.compareSubtitle")}
-          </p>
         </div>
 
         <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-line bg-white shadow-soft md:block">
@@ -213,9 +203,6 @@ export default async function BrandsPage({
           <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">
             {t("brandsLanding.dataTitle")}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted">
-            {t("brandsLanding.dataSubtitle")}
-          </p>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {dataFeatures.map((feature) => (
@@ -232,9 +219,6 @@ export default async function BrandsPage({
             </article>
           ))}
         </div>
-        <p className="mt-5 rounded-xl border border-line bg-white px-4 py-3 text-xs leading-relaxed text-muted">
-          {t("brandsLanding.dataNote")}
-        </p>
       </div>
     </section>
   );
@@ -242,15 +226,9 @@ export default async function BrandsPage({
   const howItWorksSection = (
     <section id="how-it-works" className="section bg-white">
       <div className="container-page">
-        <div>
-          <span className="eyebrow">{t("brands.howItWorks.eyebrow")}</span>
-          <h2 className="display-section mt-3 max-w-3xl text-4xl text-navy sm:text-5xl">
-            {t("brands.howItWorks.title")}
-          </h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">
-            {t("brands.howItWorks.subtitle")}
-          </p>
-        </div>
+        <h2 className="display-section text-4xl text-navy sm:text-5xl">
+          {t("brands.howItWorks.eyebrow")}
+        </h2>
         <StepsSlider steps={steps} />
       </div>
     </section>
@@ -271,7 +249,7 @@ export default async function BrandsPage({
 
         {pricingGroups.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
-            {t("event.pricingUnavailable")}
+            {t("brandsLanding.pricingUnavailable")}
           </p>
         ) : (
           <>
@@ -357,8 +335,8 @@ export default async function BrandsPage({
   );
 
   const scarcitySection = (
-    <section id="founding-cohort" className="section bg-navy text-white">
-      <div className="container-page">
+    <section id="schedule" className="section bg-navy text-white">
+      <div id="founding-cohort" className="container-page">
         <div className="max-w-4xl">
           <span className="font-display text-sm font-700 uppercase tracking-[0.18em] text-ball">
             {t("brandsLanding.scarcityEyebrow")}
@@ -369,73 +347,9 @@ export default async function BrandsPage({
           <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/80">
             {t("brandsLanding.scarcityText")}
           </p>
-        </div>
-      </div>
-    </section>
-  );
-
-  const participatingSection = (
-    <section className="section bg-white">
-      <div className="container-page">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <span className="eyebrow">{t("home.brands.eyebrow")}</span>
-            <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-              {t("home.brands.title")}
-            </h2>
-          </div>
-          <div className="lg:col-span-7">
-            {brands.length === 0 ? (
-              <LaunchAnnouncement text={t("home.brands.empty")} />
-            ) : (
-              <BrandLogoFader
-                brands={brands.map((brand) => ({
-                  id: brand.id,
-                  name: brand.name,
-                  logo: brand.logo_url,
-                }))}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="mt-20 border-t border-line pt-16">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <TourNoticeHeading
-                eyebrow={t("home.brands.tourEyebrow")}
-                title={t("home.brands.tourTitle")}
-                notice={t("home.brands.disclaimer")}
-              />
-            </div>
-            <div className="lg:col-span-7">
-              <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
-                <Image
-                  src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.webp"
-                  alt={t("home.brands.tourImageAlt")}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 260px"
-                  className="object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-
-  const scheduleSection = (
-    <section id="schedule" className="section bg-white">
-      <div className="container-page">
-        <div className="max-w-2xl">
-          <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
-          <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-            {t("home.schedule.title")}
-          </h2>
-        </div>
-        <div className="mt-8">
-          <ScheduleSection events={events} />
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-white/80">
+            {t("brandsLanding.onTheTour")}
+          </p>
         </div>
       </div>
     </section>
@@ -451,7 +365,7 @@ export default async function BrandsPage({
           <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-muted">
             {t("brandsLanding.finalText")}
           </p>
-          <div className="mt-7 flex flex-col items-center gap-2">
+          <div className="mt-7">
             <a
               href="#contact-brands"
               className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
@@ -459,7 +373,6 @@ export default async function BrandsPage({
               {t("brandsLanding.cta")}
               <ArrowRight size={17} />
             </a>
-            <p className="text-xs leading-relaxed text-muted">{t("brandsLanding.finalMicrocopy")}</p>
           </div>
         </div>
       </div>
@@ -488,14 +401,6 @@ export default async function BrandsPage({
         <div className="border-t border-line" />
       </div>
       {scarcitySection}
-      <div className="container-page" aria-hidden="true">
-        <div className="border-t border-line" />
-      </div>
-      {scheduleSection}
-      <div className="container-page" aria-hidden="true">
-        <div className="border-t border-line" />
-      </div>
-      {participatingSection}
     </>
   );
 
