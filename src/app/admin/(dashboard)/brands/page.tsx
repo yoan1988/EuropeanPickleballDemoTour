@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import Image from "next/image";
@@ -63,6 +64,15 @@ export default async function AdminBrandsPage({
           Add brand
         </Link>
       </div>
+
+      <AdminTabs
+        ariaLabel="Brands workspace"
+        tabs={[
+          { href: "/admin/brands", label: "Brands", active: true },
+          { href: "/admin/paddles", label: "Paddles" },
+          { href: "/admin/approvals", label: "Approvals" },
+        ]}
+      />
 
       {params.saved && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

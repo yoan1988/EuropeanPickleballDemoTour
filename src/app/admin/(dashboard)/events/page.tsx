@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import Image from "next/image";
@@ -135,6 +136,15 @@ export default async function AdminEventsPage({
           </Link>
         </div>
       </div>
+
+      <AdminTabs
+        ariaLabel="Events workspace"
+        tabs={[
+          { href: "/admin/events", label: "Events", active: true },
+          { href: "/admin/event-proposals", label: "Proposals", badge: pendingProposals },
+          { href: "/admin/event-quality", label: "Quality" },
+        ]}
+      />
 
       {pendingProposals > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 needs-action">

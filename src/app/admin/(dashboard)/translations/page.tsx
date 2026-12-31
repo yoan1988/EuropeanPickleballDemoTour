@@ -1,11 +1,19 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { saveContentTranslation, saveUiTranslation } from "@/actions/admin-translations";
 import type { LanguageRow } from "@/lib/i18n-shared";
+import type { Metadata } from "next";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminTabs from "@/components/admin/AdminTabs";
 
 export const dynamic = "force-dynamic";
-const PAGE_SIZE = 60;
+export const metadata: Metadata = {
+  title: "Admin - Translations",
+  robots: { index: false, follow: false },
+};
+const PAGE_SIZE = 30;
 
 export default async function AdminTranslationsPage({
   searchParams,
@@ -41,6 +49,14 @@ export default async function AdminTranslationsPage({
       admin.from("brand_offers").select("id, title").order("title").limit(200),
       admin.from("testers").select("id, full_name").order("full_name").limit(200),
     ]);
+    const profilesResult = await admin
+      .from("staff_public_profiles")
+      .select("staff_id, public_name")
+      .order("public_name")
+      .limit(200);
+    for (const row of (profilesResult.data ?? []) as { staff_id: string; public_name: string }[]) {
+      entityOptions.push({ value: row.staff_id, label: `staff profile — ${row.public_name}` });
+    }
     for (const row of (eventsData.data ?? []) as { id: string; title: string }[]) entityOptions.push({ value: row.id, label: `event — ${row.title}` });
     for (const row of (brandsData.data ?? []) as { id: string; name: string }[]) entityOptions.push({ value: row.id, label: `brand — ${row.name}` });
     for (const row of (productsData.data ?? []) as { id: string; name: string }[]) entityOptions.push({ value: row.id, label: `product — ${row.name}` });
@@ -95,23 +111,28 @@ export default async function AdminTranslationsPage({
     `/admin/translations?locale=${nextLocale}&tab=${nextTab}${query ? `&q=${encodeURIComponent(query)}` : ""}${nextPage > 1 ? `&page=${nextPage}` : ""}`;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Localisation</p>
-          <h1 className="mt-2 font-display text-3xl font-800 uppercase text-navy">Translations</h1>
-          <p className="mt-2 text-sm text-muted">
-            Every public label and content translation is stored in the database and can be edited here.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href={href(locale, "ui")} className={tab === "ui" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm"}>
-            UI strings
-          </Link>
-          <Link href={href(locale, "content")} className={tab === "content" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm"}>
-            Content
-          </Link>
-        </div>
+    <div className="space-y-6">
+      <AdminPageHeader
+        eyebrow="Localisation"
+        title="Translations"
+        description="Every public label and content translation is stored in the database and can be edited here."
+      />
+      <AdminTabs
+        ariaLabel="Settings sections"
+        tabs={[
+          { href: "/admin/settings?tab=general", label: "Site & contact" },
+          { href: "/admin/settings?tab=pricing", label: "Event pricing" },
+          { href: "/admin/settings?tab=invoicing", label: "Invoicing" },
+          { href: "/admin/translations", label: "Translations", active: true },
+        ]}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Link href={href(locale, "ui")} className={tab === "ui" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm"}>
+          UI strings
+        </Link>
+        <Link href={href(locale, "content")} className={tab === "content" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm"}>
+          Content
+        </Link>
       </div>
 
       <form method="get" action="/admin/translations" className="mt-5 flex flex-wrap items-end gap-2 lg:hidden">
@@ -152,16 +173,25 @@ export default async function AdminTranslationsPage({
       {tab === "ui" ? (
         <div className="mt-5 space-y-2">
           {uiRows.map((row) => (
-            <form key={row.key} action={saveUiTranslation} className="grid gap-3 rounded-xl border border-line bg-white p-4 lg:grid-cols-12">
-              <input type="hidden" name="key" value={row.key} />
-              <input type="hidden" name="locale" value={locale} />
-              <div className="lg:col-span-3">
-                <p className="break-all font-mono text-xs font-600 text-navy">{row.key}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{english[row.key]}</p>
-              </div>
-              <textarea name="value" defaultValue={row.value} rows={2} className="field-input min-w-0 w-full lg:col-span-8" />
-              <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
-            </form>
+            <details key={row.key} className="group rounded-xl border border-line bg-white">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1">
+                  <span className="block break-all font-mono text-xs font-600 text-navy">{row.key}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted">{row.value}</span>
+                </span>
+                <ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <form action={saveUiTranslation} className="grid gap-3 border-t border-line p-4 lg:grid-cols-12">
+                <input type="hidden" name="key" value={row.key} />
+                <input type="hidden" name="locale" value={locale} />
+                <div className="lg:col-span-3">
+                  <p className="break-all font-mono text-xs font-600 text-navy">{row.key}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{english[row.key]}</p>
+                </div>
+                <textarea name="value" defaultValue={row.value} rows={2} aria-label={`Translation for ${row.key}`} className="field-input min-w-0 w-full lg:col-span-8" />
+                <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
+              </form>
+            </details>
           ))}
           {uiRows.length === 0 && <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">No UI translations found.</p>}
         </div>
@@ -174,7 +204,7 @@ export default async function AdminTranslationsPage({
             <input type="hidden" name="locale" value={locale} />
             <select name="entity_type" defaultValue="" aria-label="Entity type" className="field-input min-w-0 w-full lg:col-span-2" required>
               <option value="">Entity type...</option>
-              {["event","brand","product","offer","tester","setting"].map((item) => (
+              {["event","brand","product","offer","tester","setting","staff_public_profile"].map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </select>
@@ -184,28 +214,33 @@ export default async function AdminTranslationsPage({
             </datalist>
             <input name="field" list="content-field-options" placeholder="Field (title, description, ...)" aria-label="Translation field" className="field-input min-w-0 w-full lg:col-span-2" required />
             <datalist id="content-field-options">
-              {["title","description","venue","name","summary","content","address","value"].map((field) => <option key={field} value={field} />)}
+              {["title","description","venue","name","summary","content","address","value","bio"].map((field) => <option key={field} value={field} />)}
             </datalist>
             <textarea name="value" placeholder="Translated value" rows={2} className="field-input min-w-0 w-full lg:col-span-4" required />
             <button type="submit" className="btn btn-secondary btn-sm self-start lg:col-span-1">Add</button>
           </form>
           {contentRows.map((row) => (
-            <form
-              key={`${row.entity_type}-${row.entity_id}-${row.field}`}
-              action={saveContentTranslation}
-              className="grid gap-3 rounded-xl border border-line bg-white p-4 lg:grid-cols-12"
-            >
-              <input type="hidden" name="entity_type" value={row.entity_type} />
-              <input type="hidden" name="entity_id" value={row.entity_id} />
-              <input type="hidden" name="field" value={row.field} />
-              <input type="hidden" name="locale" value={locale} />
-              <div className="lg:col-span-3">
-                <p className="font-mono text-xs font-600 text-navy">{row.entity_type} / {row.field}</p>
-                <p className="mt-1 break-all font-mono text-[0.68rem] text-muted">{row.entity_id}</p>
-              </div>
-              <textarea name="value" defaultValue={row.value} rows={3} className="field-input min-w-0 w-full lg:col-span-8" />
-              <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
-            </form>
+            <details key={`${row.entity_type}-${row.entity_id}-${row.field}`} className="group rounded-xl border border-line bg-white">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-xs font-600 text-navy">{row.entity_type} / {row.field}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted">{row.value}</span>
+                </span>
+                <ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <form action={saveContentTranslation} className="grid gap-3 border-t border-line p-4 lg:grid-cols-12">
+                <input type="hidden" name="entity_type" value={row.entity_type} />
+                <input type="hidden" name="entity_id" value={row.entity_id} />
+                <input type="hidden" name="field" value={row.field} />
+                <input type="hidden" name="locale" value={locale} />
+                <div className="lg:col-span-3">
+                  <p className="font-mono text-xs font-600 text-navy">{row.entity_type} / {row.field}</p>
+                  <p className="mt-1 break-all font-mono text-[0.68rem] text-muted">{row.entity_id}</p>
+                </div>
+                <textarea name="value" defaultValue={row.value} rows={3} aria-label={`Translation for ${row.entity_type} ${row.field}`} className="field-input min-w-0 w-full lg:col-span-8" />
+                <button type="submit" className="btn btn-primary btn-sm self-start lg:col-span-1">Save</button>
+              </form>
+            </details>
           ))}
           {contentRows.length === 0 && <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">No content translations found.</p>}
         </div>

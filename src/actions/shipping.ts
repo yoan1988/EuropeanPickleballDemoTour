@@ -29,15 +29,16 @@ export async function saveShippingLocation(formData: FormData): Promise<void> {
   const city = value(formData, "city");
   const addressCountry = value(formData, "address_country");
   const instructions = value(formData, "instructions");
+  const managerStaffId = value(formData, "manager_staff_id") || null;
   const active = formData.get("active") === "on";
 
   if (label.length < 2 || addressLine1.length < 3 || city.length < 2 || addressCountry.length < 2) {
-    redirect("/admin/settings?tab=shipping&error=required");
+    redirect("/admin/team?tab=hubs&error=required");
   }
-  if (email && !isEmail(email)) redirect("/admin/settings?tab=shipping&error=email");
+  if (email && !isEmail(email)) redirect("/admin/team?tab=hubs&error=email");
   const regions = await getRegions();
   if (!regions.some((region) => region.code === regionCode)) {
-    redirect("/admin/settings?tab=shipping&error=region");
+    redirect("/admin/team?tab=hubs&error=region");
   }
   let normalizedCountry: string | null = null;
   if (appliesToCountry) {
@@ -45,13 +46,21 @@ export async function saveShippingLocation(formData: FormData): Promise<void> {
     const matched = marketCountries.find(
       (country) => country.name.trim().toLowerCase() === appliesToCountry.trim().toLowerCase(),
     );
-    if (!matched) redirect("/admin/settings?tab=shipping&error=country");
+    if (!matched) redirect("/admin/team?tab=hubs&error=country");
     if (matched.region_code !== regionCode) {
-      redirect("/admin/settings?tab=shipping&error=country_region");
+      redirect("/admin/team?tab=hubs&error=country_region");
     }
     normalizedCountry = matched.name;
   }
   const admin = createAdminClient();
+  if (managerStaffId) {
+    const { data: staff } = await admin
+      .from("staff_users")
+      .select("id")
+      .eq("id", managerStaffId)
+      .maybeSingle();
+    if (!staff) redirect("/admin/team?tab=hubs&error=manager");
+  }
   const payload = {
     label: label.slice(0, 160),
     region_code: regionCode,
@@ -66,6 +75,7 @@ export async function saveShippingLocation(formData: FormData): Promise<void> {
     address_country: addressCountry.slice(0, 120),
     instructions: instructions ? instructions.slice(0, 1200) : null,
     active,
+    manager_staff_id: managerStaffId,
     updated_at: new Date().toISOString(),
   };
   const { error } = id
@@ -73,20 +83,21 @@ export async function saveShippingLocation(formData: FormData): Promise<void> {
     : await admin.from("shipping_locations").insert(payload);
   if (error) {
     console.error("Failed to save shipping location:", error.message);
-    redirect(`/admin/settings?tab=shipping&error=${error.code === "23505" ? "duplicate" : "save"}`);
+    redirect(`/admin/team?tab=hubs&error=${error.code === "23505" ? "duplicate" : "save"}`);
   }
+  revalidatePath("/admin/team");
   revalidatePath("/admin/settings");
   revalidatePath("/admin/events");
   revalidatePath("/admin", "layout");
   revalidatePath("/admin/events/new");
   revalidatePath("/brand-portal/schedule");
-  redirect("/admin/settings?tab=shipping&saved=1");
+  redirect("/admin/team?tab=hubs&saved=1#hubs");
 }
 
 export async function deleteShippingLocation(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = value(formData, "id");
-  if (!id) redirect("/admin/settings?tab=shipping");
+  if (!id) redirect("/admin/team?tab=hubs");
   const admin = createAdminClient();
   const [locationsRes, eventsRes] = await Promise.all([
     admin.from("shipping_locations").select("*"),
@@ -95,18 +106,19 @@ export async function deleteShippingLocation(formData: FormData): Promise<void> 
   const locations = (locationsRes.data ?? []) as Parameters<typeof resolveShippingLocation>[0];
   const events = (eventsRes.data ?? []) as { region: string; country: string }[];
   if (events.some((event) => resolveShippingLocation(locations, event.region, event.country)?.id === id)) {
-    redirect("/admin/settings?tab=shipping&error=in_use");
+    redirect("/admin/team?tab=hubs&error=in_use");
   }
   const { error } = await admin.from("shipping_locations").delete().eq("id", id);
   if (error) {
     console.error("Failed to delete shipping location:", error.message);
-    redirect(`/admin/settings?tab=shipping&error=${error.code === "23503" ? "in_use" : "save"}`);
+    redirect(`/admin/team?tab=hubs&error=${error.code === "23503" ? "in_use" : "save"}`);
   }
+  revalidatePath("/admin/team");
   revalidatePath("/admin/settings");
   revalidatePath("/admin/events");
   revalidatePath("/admin", "layout");
   revalidatePath("/brand-portal/schedule");
-  redirect("/admin/settings?tab=shipping&deleted=1");
+  redirect("/admin/team?tab=hubs&deleted=1#hubs");
 }
 
 export async function addStockReceipt(formData: FormData): Promise<void> {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import { requireAdmin } from "@/lib/auth";
 import Image from "next/image";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
@@ -268,6 +269,15 @@ export default async function AdminApprovalsPage({
           applies the change to the public brand page; rejecting discards it.
         </p>
       </div>
+
+      <AdminTabs
+        ariaLabel="Brands workspace"
+        tabs={[
+          { href: "/admin/brands", label: "Brands" },
+          { href: "/admin/paddles", label: "Paddles" },
+          { href: "/admin/approvals", label: "Approvals", active: true, badge: submissions.length },
+        ]}
+      />
 
       {params.done === "approved" && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

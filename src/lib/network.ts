@@ -1,13 +1,16 @@
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getContentTranslations, localizeRecords } from "@/lib/i18n";
+import { getContentTranslations } from "@/lib/i18n";
+import { countryAllowedByScope, getStaffEffectiveScopes } from "@/lib/admin-scope";
+import { getMarketCountries } from "@/lib/event-pricing";
 import { WORLD_MAP_PATHS } from "@/lib/world-map-paths";
+import type { StaffAccount } from "@/lib/auth";
 import type {
   NetworkCountry,
-  NetworkManager,
   PublicNetworkCountry,
   PublicNetworkData,
   PublicNetworkManager,
+  StaffPublicProfile,
 } from "@/lib/types";
 
 export const NETWORK_PUBLISH_THRESHOLD = 3;
@@ -60,57 +63,144 @@ export function networkCountrySuggestions(): { code: string; name: string }[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+export function effectiveScopeForStaff(
+  candidate: Pick<StaffAccount, "id"> & { regions?: string[] | null; countries?: string[] | null; active?: boolean },
+  allStaff: StaffAccount[],
+) {
+  const regions = Array.from(new Set(candidate.regions ?? []));
+  const countries = Array.from(
+    new Set((candidate.countries ?? []).map((country) => country.trim()).filter(Boolean)),
+  );
+  if (countries.length > 0) {
+    return { regions, countries, excludedCountries: [] as string[] };
+  }
+  const excludedCountries = Array.from(
+    new Set(
+      allStaff
+        .filter((member) => member.active && member.id !== candidate.id)
+        .flatMap((member) => member.countries ?? [])
+        .map((country) => country.trim())
+        .filter(Boolean),
+    ),
+  );
+  return { regions, countries: [], excludedCountries };
+}
+
+export function coveredCountryCodes(
+  scope: ReturnType<typeof effectiveScopeForStaff>,
+  countries: { code: string; name: string; region_code: string | null }[],
+): string[] {
+  return countries
+    .filter((country) => countryAllowedByScope(scope, country))
+    .map((country) => country.code);
+}
+
 async function loadPublishedNetworkData(locale: string): Promise<PublicNetworkData> {
   const admin = createAdminClient();
-  const [managersRes, countriesRes] = await Promise.all([
+  const [staffRes, profilesRes, countriesRes, markets] = await Promise.all([
     admin
-      .from("network_managers")
+      .from("staff_users")
+      .select("id, user_id, email, regions, countries, active, created_at")
+      .eq("active", true),
+    admin
+      .from("staff_public_profiles")
       .select("*")
-      .eq("status", "published")
+      .eq("is_published", true)
       .order("is_featured", { ascending: false })
       .order("display_order", { ascending: true })
-      .order("published_at", { ascending: false })
-      .order("full_name", { ascending: true }),
+      .order("published_at", { ascending: false }),
     admin
       .from("network_countries")
       .select("*")
       .order("display_order", { ascending: true })
       .order("country_code", { ascending: true }),
+    getMarketCountries(),
   ]);
-  if (managersRes.error) console.error("Failed to load network managers:", managersRes.error.message);
+  if (staffRes.error) console.error("Failed to load network staff:", staffRes.error.message);
+  if (profilesRes.error) console.error("Failed to load public staff profiles:", profilesRes.error.message);
   if (countriesRes.error) console.error("Failed to load network countries:", countriesRes.error.message);
 
-  let managers = (managersRes.data ?? []) as NetworkManager[];
-  if (locale !== "en" && managers.length > 0) {
-    const lookup = await getContentTranslations(locale);
-    managers = localizeRecords(lookup, "network_manager", managers, ["bio", "role_title"]);
-  }
+  const activeStaff = (staffRes.data ?? []) as StaffAccount[];
+  const profiles = (profilesRes.data ?? []) as StaffPublicProfile[];
   const countryRows = (countriesRes.data ?? []) as NetworkCountry[];
+  const scopeMap = await getStaffEffectiveScopes(activeStaff);
+  const staffById = new Map(activeStaff.map((member) => [member.id, member]));
+
+  let profileBios = new Map<string, string>();
+  if (locale !== "en" && profiles.length > 0) {
+    const lookup = await getContentTranslations(locale);
+    profileBios = new Map(
+      profiles.map((profile) => {
+        const translated = lookup.get(`staff_public_profile:${profile.staff_id}:bio`);
+        return [profile.staff_id, translated?.trim() || profile.bio];
+      }),
+    );
+  }
 
   const now = Date.now();
-  const publicManagers: PublicNetworkManager[] = managers
-    .filter((manager) => Boolean(manager.photo_url))
-    .map((manager) => ({
-      id: manager.id,
-      full_name: manager.full_name,
-      country_code: manager.country_code,
-      country_name: countryDisplayName(manager.country_code, locale),
-      role_title: manager.role_title,
-      bio: manager.bio,
-      photo_url: manager.photo_url as string,
-      is_new: Boolean(manager.published_at && now - new Date(manager.published_at).getTime() <= 14 * 86_400_000),
-      is_featured: manager.is_featured,
-    }));
+  const managers: PublicNetworkManager[] = [];
+  const coveredByManager = new Map<string, string[]>();
+  const assignments = new Map<string, string>();
 
-  const activeCodes = new Set(publicManagers.map((manager) => manager.country_code));
-  const countries: PublicNetworkCountry[] = publicManagers.map((manager) => ({
-    country_code: manager.country_code,
-    country_name: manager.country_name,
-    status: "active",
-    manager_id: manager.id,
-  }));
+  for (const profile of profiles) {
+    const staff = staffById.get(profile.staff_id);
+    if (!staff || !staff.active || !profile.photo_url) continue;
+    const scope = scopeMap.get(staff.id);
+    if (!scope) continue;
+    const coveredCodes = coveredCountryCodes(scope, markets);
+    if (coveredCodes.length === 0) continue;
+    const manager: PublicNetworkManager = {
+      id: staff.id,
+      full_name: profile.public_name,
+      country_code: coveredCodes[0],
+      country_name: countryDisplayName(coveredCodes[0], locale),
+      role_title: "Country Manager",
+      bio: profileBios.get(staff.id) ?? profile.bio,
+      photo_url: profile.photo_url,
+      is_new: Boolean(profile.published_at && now - new Date(profile.published_at).getTime() <= 14 * 86_400_000),
+      is_featured: profile.is_featured,
+    };
+    const owned: string[] = [];
+    for (const code of coveredCodes) {
+      if (!assignments.has(code)) {
+        assignments.set(code, staff.id);
+        owned.push(code);
+      }
+    }
+    if (owned.length > 0) {
+      managers.push(manager);
+      coveredByManager.set(staff.id, owned);
+    }
+  }
+
+  const marketsByCode = new Map(markets.map((country) => [country.code, country]));
+  const countries: PublicNetworkCountry[] = [];
+  for (const manager of managers) {
+    const ownedCodes = [...(coveredByManager.get(manager.id) ?? [])].sort((a, b) => {
+      const nameA = countryDisplayName(a, locale);
+      const nameB = countryDisplayName(b, locale);
+      return nameA.localeCompare(nameB, locale);
+    });
+    for (const code of ownedCodes) {
+      const market = marketsByCode.get(code);
+      if (!market) continue;
+      countries.push({
+        country_code: code,
+        country_name: countryDisplayName(code, locale),
+        status: "active",
+        manager_id: manager.id,
+      });
+    }
+  }
+  const activeCodes = new Set(countries.map((country) => country.country_code));
+  const staffCoveredCodes = new Set(
+    activeStaff.flatMap((member) => {
+      const scope = scopeMap.get(member.id);
+      return scope ? coveredCountryCodes(scope, markets) : [];
+    }),
+  );
   for (const row of countryRows) {
-    if (activeCodes.has(row.country_code)) continue;
+    if (activeCodes.has(row.country_code) || staffCoveredCodes.has(row.country_code)) continue;
     countries.push({
       country_code: row.country_code,
       country_name: countryDisplayName(row.country_code, locale),
@@ -120,7 +210,7 @@ async function loadPublishedNetworkData(locale: string): Promise<PublicNetworkDa
   }
 
   const timestamps = [
-    ...managers.map((manager) => manager.updated_at ?? manager.published_at),
+    ...profiles.map((profile) => profile.updated_at ?? profile.published_at),
     ...countryRows.map((row) => row.updated_at),
   ]
     .filter((value): value is string => Boolean(value))
@@ -129,9 +219,10 @@ async function loadPublishedNetworkData(locale: string): Promise<PublicNetworkDa
   const lastUpdated = timestamps.length > 0 ? new Date(Math.max(...timestamps)).toISOString() : null;
 
   return {
-    managers: publicManagers,
+    managers,
     countries,
-    activeCount: publicManagers.length,
+    activeCount: managers.length,
+    countriesCovered: countries.filter((country) => country.status === "active").length,
     soonCount: countries.filter((country) => country.status !== "active").length,
     lastUpdated,
   };
@@ -148,36 +239,4 @@ const getPublishedNetworkDataCached = unstable_cache(
 
 export function getPublicNetworkData(locale = "en"): Promise<PublicNetworkData> {
   return getPublishedNetworkDataCached(locale);
-}
-
-export async function getAdminNetworkData(): Promise<{
-  managers: NetworkManager[];
-  countries: NetworkCountry[];
-}> {
-  const admin = createAdminClient();
-  const [managersRes, countriesRes] = await Promise.all([
-    admin
-      .from("network_managers")
-      .select("*")
-      .order("status", { ascending: true })
-      .order("display_order", { ascending: true })
-      .order("updated_at", { ascending: false }),
-    admin
-      .from("network_countries")
-      .select("*")
-      .order("display_order", { ascending: true })
-      .order("country_code", { ascending: true }),
-  ]);
-  if (managersRes.error) throw new Error(managersRes.error.message);
-  if (countriesRes.error) throw new Error(countriesRes.error.message);
-  return {
-    managers: (managersRes.data ?? []) as NetworkManager[],
-    countries: (countriesRes.data ?? []) as NetworkCountry[],
-  };
-}
-
-export async function getAdminNetworkManager(id: string): Promise<NetworkManager | null> {
-  const admin = createAdminClient();
-  const { data } = await admin.from("network_managers").select("*").eq("id", id).maybeSingle();
-  return (data as NetworkManager | null) ?? null;
 }

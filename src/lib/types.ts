@@ -155,6 +155,7 @@ export interface ShippingLocation {
   address_country: string;
   instructions: string | null;
   active: boolean;
+  manager_staff_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -502,6 +503,28 @@ export interface PublicNetworkData {
   managers: PublicNetworkManager[];
   countries: PublicNetworkCountry[];
   activeCount: number;
+  countriesCovered: number;
   soonCount: number;
   lastUpdated: string | null;
+}
+
+export interface StaffPublicProfile {
+  staff_id: string;
+  public_name: string;
+  bio: string;
+  photo_url: string | null;
+  is_published: boolean;
+  is_featured: boolean;
+  display_order: number;
+  consent_confirmed_at: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StaffPublicProfileFormState {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  success?: boolean;
+  message?: string;
 }

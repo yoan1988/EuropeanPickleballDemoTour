@@ -112,7 +112,7 @@ export default async function EditBrandPage({
         </p>
         {shippingLocations.length === 0 ? (
           <AdminAlert tone="warning" className="mt-4">
-            No active shipping locations configured. Add them in <Link href="/admin/settings?tab=shipping" className="font-700 underline">Settings → Shipping locations</Link> first.
+            No active shipping locations configured. Add them in <Link href="/admin/team?tab=hubs" className="font-700 underline">Team & Network → Hubs</Link> first.
           </AdminAlert>
         ) : (
           <form action={addStockReceipt} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
@@ -141,6 +142,15 @@ export default async function AdminPaddlesPage({
           Review all paddles, aggregate player ratings and edit paddle details directly. Public ratings and review counts are hidden until a paddle reaches {PUBLIC_REVIEW_THRESHOLD} reviews.
         </p>
       </div>
+
+      <AdminTabs
+        ariaLabel="Brands workspace"
+        tabs={[
+          { href: "/admin/brands", label: "Brands" },
+          { href: "/admin/paddles", label: "Paddles", active: true },
+          { href: "/admin/approvals", label: "Approvals" },
+        ]}
+      />
 
       {params.updated && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

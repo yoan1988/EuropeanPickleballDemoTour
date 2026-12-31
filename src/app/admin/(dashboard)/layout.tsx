@@ -21,15 +21,14 @@ export default async function AdminDashboardLayout({
   const badges: Record<string, number> = {};
   if (context.role === "admin") {
     const counts = await getAdminAlertCounts();
-    badges["/admin/approvals"] = counts.approvals;
+    badges["/admin/brands"] = counts.approvals;
     badges["/admin/enquiries"] = counts.newEnquiries;
     badges["/admin/emails"] = counts.inboxAwaitingOwner + counts.failedEmails;
     badges["/admin/pipeline"] =
       counts.overdueFollowups + counts.dueToday + counts.unreadNotes;
     badges["/admin/invoices"] = counts.documentsToSend + counts.unpaidInvoices + counts.pendingRefunds;
     badges["/admin/accounting"] = counts.expensesToReview + counts.staffPaymentRequests + counts.readySettlements;
-    badges["/admin/events"] = counts.eventSetupMissing;
-    badges["/admin/event-proposals"] = counts.eventProposals;
+    badges["/admin/events"] = counts.eventSetupMissing + counts.eventProposals;
     badges["/admin/hiring"] = counts.newJobApplications;
     badges["/admin/settings"] = counts.invoicingSetupMissing;
   } else {

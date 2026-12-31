@@ -10,6 +10,8 @@ import {
 } from "@/lib/staff-payments";
 import { formatEuros } from "@/lib/pricing";
 import { formatDateTime } from "@/lib/format";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminStatCard from "@/components/admin/AdminStatCard";
 
 export default async function StaffOverview({
   staff,
@@ -60,48 +62,43 @@ export default async function StaffOverview({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Staff dashboard</p>
-          <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Welcome back</h1>
-          <p className="mt-2 text-sm text-muted">
-            Managed events, event costs and your 50/50 payout at a glance.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/events/propose" className="btn btn-primary btn-sm">
-            <CalendarPlus size={15} /> Events
-          </Link>
-          <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
-            <BookOpen size={15} /> How it works
-          </Link>
-        </div>
-      </div>
+      <AdminPageHeader
+        eyebrow="Staff dashboard"
+        title="Welcome back"
+        description="Managed events, event costs and your 50/50 payout at a glance."
+        actions={
+          <>
+            <Link href="/admin/events/propose" className="btn btn-primary btn-sm">
+              <CalendarPlus size={15} /> Events
+            </Link>
+            <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">
+              <BookOpen size={15} /> How it works
+            </Link>
+          </>
+        }
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">My events</p>
-          <p className="mt-2 font-display text-4xl font-800 text-navy">{settlements.length}</p>
-          <p className="mt-1 text-xs text-muted">{settlements.filter((item) => item.event.status === "completed").length} completed</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Paid event revenue</p>
-          <p className="mt-2 font-display text-3xl font-800 text-navy">{formatEuros(totalPaidRevenue)}</p>
-          <p className="mt-1 text-xs text-muted">Paid brand fees only</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Approved event expenses</p>
-          <p className="mt-2 font-display text-3xl font-800 text-navy">{formatEuros(totalExpenses)}</p>
-          <p className="mt-1 text-xs text-muted">Deductible direct costs</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Expected payout</p>
-          <p className="mt-2 font-display text-3xl font-800 text-navy">{formatEuros(totalPayout)}</p>
-          <p className="mt-1 text-xs text-muted">
-            Share {formatEuros(totalStaffShare)} + staff-paid expenses {formatEuros(totalStaffPaidExpenses)}
-            {paidOut > 0 ? ` · paid ${formatEuros(paidOut)}` : ""}
-          </p>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard
+          label="My events"
+          value={settlements.length}
+          hint={`${settlements.filter((item) => item.event.status === "completed").length} completed`}
+        />
+        <AdminStatCard
+          label="Paid event revenue"
+          value={formatEuros(totalPaidRevenue)}
+          hint="Paid brand fees only"
+        />
+        <AdminStatCard
+          label="Approved event expenses"
+          value={formatEuros(totalExpenses)}
+          hint="Deductible direct costs"
+        />
+        <AdminStatCard
+          label="Expected payout"
+          value={formatEuros(totalPayout)}
+          hint={`Share ${formatEuros(totalStaffShare)} + staff-paid expenses ${formatEuros(totalStaffPaidExpenses)}${paidOut > 0 ? ` · paid ${formatEuros(paidOut)}` : ""}`}
+        />
       </div>
 
       {totalPendingExpenses > 0 && (

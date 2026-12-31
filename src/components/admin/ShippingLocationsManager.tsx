@@ -2,27 +2,57 @@ import { MapPin, Plus, Trash2 } from "lucide-react";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
 import { deleteShippingLocation, saveShippingLocation } from "@/actions/shipping";
 import type { RegionRow } from "@/lib/regions";
+import type { MarketCountry } from "@/lib/event-pricing";
 import type { ShippingLocation } from "@/lib/types";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
-function LocationFields({ location, regions }: { location?: ShippingLocation; regions: RegionRow[] }) {
-  const prefix = location ? `ship-${location.id}` : "ship-new";
+function LocationFields({
+  location,
+  regions,
+  countries,
+  staffList,
+  defaults,
+}: {
+  location?: ShippingLocation;
+  regions: RegionRow[];
+  countries: MarketCountry[];
+  staffList: { id: string; email: string }[];
+  defaults?: { staffId?: string | null; regionCode?: string | null };
+}) {
+  const prefix = location ? `hub-${location.id}` : "hub-new";
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <label className="admin-label" htmlFor={`${prefix}-label`}>Location label *</label>
-        <input id={`${prefix}-label`} name="label" required defaultValue={location?.label ?? ""} className="admin-input" placeholder="e.g. Asia Hub – Vietnam" />
+        <label className="admin-label" htmlFor={`${prefix}-label`}>Hub name *</label>
+        <input id={`${prefix}-label`} name="label" required defaultValue={location?.label ?? ""} className="admin-input" placeholder="e.g. Europe Hub – France" />
       </div>
       <div>
-        <label className="admin-label" htmlFor={`${prefix}-region`}>Region *</label>
-        <select id={`${prefix}-region`} name="region_code" required defaultValue={location?.region_code ?? "europe"} className="admin-input">
+        <label className="admin-label" htmlFor={`${prefix}-manager`}>Hub manager / owner</label>
+        <select id={`${prefix}-manager`} name="manager_staff_id" defaultValue={location?.manager_staff_id ?? defaults?.staffId ?? ""} className="admin-input">
+          <option value="">Unassigned hub</option>
+          {staffList.map((member) => (
+            <option key={member.id} value={member.id}>{member.email}</option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-muted">Optional. Hubs can exist before a manager is hired; assign ownership when ready.</p>
+      </div>
+      <div>
+        <label className="admin-label" htmlFor={`${prefix}-region`}>Coverage region *</label>
+        <select id={`${prefix}-region`} name="region_code" required defaultValue={location?.region_code ?? defaults?.regionCode ?? "europe"} className="admin-input">
           {regions.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
         </select>
       </div>
       <div>
         <label className="admin-label" htmlFor={`${prefix}-override`}>Country override (optional)</label>
-        <input id={`${prefix}-override`} name="applies_to_country" defaultValue={location?.applies_to_country ?? ""} className="admin-input" placeholder="Blank = regional default; e.g. United Kingdom" />
-        <p className="mt-1 text-xs text-muted">Leave blank to cover all events in the region (except countries with their own override address).</p>
+        <select id={`${prefix}-override`} name="applies_to_country" defaultValue={location?.applies_to_country ?? ""} className="admin-input">
+          <option value="">No override — regional default hub</option>
+          {countries.map((country) => (
+            <option key={country.code} value={country.name}>
+              {country.name} ({country.code})
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-muted">Blank = default hub for every event in the region (except countries with their own override hub).</p>
       </div>
       <div>
         <label className="admin-label" htmlFor={`${prefix}-recipient`}>Recipient / contact name</label>
@@ -54,7 +84,12 @@ function LocationFields({ location, regions }: { location?: ShippingLocation; re
       </div>
       <div>
         <label className="admin-label" htmlFor={`${prefix}-country`}>Address country *</label>
-        <input id={`${prefix}-country`} name="address_country" required defaultValue={location?.address_country ?? ""} className="admin-input" />
+        <select id={`${prefix}-country`} name="address_country" required defaultValue={location?.address_country ?? ""} className="admin-input">
+          <option value="">Select country...</option>
+          {countries.map((country) => (
+            <option key={country.code} value={country.name}>{country.name}</option>
+          ))}
+        </select>
       </div>
       <div className="sm:col-span-2">
         <label className="admin-label" htmlFor={`${prefix}-instructions`}>Shipping instructions</label>
@@ -63,7 +98,7 @@ function LocationFields({ location, regions }: { location?: ShippingLocation; re
       <div className="sm:col-span-2">
         <label className="flex items-center gap-2 text-sm font-600 text-navy">
           <input type="checkbox" name="active" defaultChecked={location ? location.active : true} className="h-4 w-4 accent-[#52b1e8]" />
-          Active (available for events and brand shipping instructions)
+          Active (used by events and brand shipping instructions)
         </label>
       </div>
     </div>
@@ -73,41 +108,62 @@ function LocationFields({ location, regions }: { location?: ShippingLocation; re
 export default function ShippingLocationsManager({
   locations,
   regions,
+  countries = [],
+  staffList = [],
+  openHubId,
+  defaultStaffId,
+  defaultRegion,
+  newHubOpen = false,
 }: {
   locations: ShippingLocation[];
   regions: RegionRow[];
+  countries?: MarketCountry[];
+  staffList?: { id: string; email: string }[];
+  openHubId?: string | null;
+  defaultStaffId?: string | null;
+  defaultRegion?: string | null;
+  newHubOpen?: boolean;
 }) {
+  const staffById = new Map(staffList.map((member) => [member.id, member.email]));
   return (
     <div className="space-y-4">
       <CollapsibleCard
-        title="Add a shipping location"
+        title="Add a shipping hub"
         description="Regional default or country-specific receiving address"
         icon={MapPin}
-        defaultOpen={locations.length === 0}
+        defaultOpen={locations.length === 0 || newHubOpen}
         openLabel="Open form"
         closeLabel="Close form"
       >
         <p className="mb-5 text-sm leading-relaxed text-muted">
-          Configure one default receiving address per region, plus optional country overrides. Events resolve their destination automatically and brands see it in the brand portal. Never shown on the public website.
+          A hub is the physical receiving address for demo paddles. Event destination and brand shipping instructions resolve from the event region and country. One hub can be the regional default, with optional country-specific overrides. Hubs can be unassigned while you recruit a manager.
         </p>
         <form action={saveShippingLocation} className="space-y-5">
-          <LocationFields regions={regions} />
-          <button type="submit" className="btn btn-primary btn-sm"><Plus size={15} /> Add shipping location</button>
+          <LocationFields
+            regions={regions}
+            countries={countries}
+            staffList={staffList}
+            defaults={{ staffId: defaultStaffId, regionCode: defaultRegion }}
+          />
+          <button type="submit" className="btn btn-primary btn-sm"><Plus size={15} /> Add shipping hub</button>
         </form>
       </CollapsibleCard>
 
       <div className="space-y-3">
-        <h2 className="font-display text-2xl font-800 uppercase text-navy">Shipping locations ({locations.length})</h2>
+        <h2 className="font-display text-2xl font-800 uppercase text-navy">Shipping hubs ({locations.length})</h2>
         {locations.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-line bg-white p-6 text-sm text-muted">No shipping locations configured yet. Add at least one regional default before creating events.</p>
+          <p className="rounded-2xl border border-dashed border-line bg-white p-6 text-sm text-muted">
+            No shipping hubs configured yet. Add at least one regional default before creating events.
+          </p>
         )}
         {locations.map((location) => (
           <CollapsibleCard
             key={location.id}
             title={location.label}
-            description={`${location.region_code} · ${location.applies_to_country ? `Country hub: ${location.applies_to_country}` : "Regional default hub"} · ${location.city}, ${location.address_country}`}
+            description={`${location.region_code} · ${location.applies_to_country ? `Country hub: ${location.applies_to_country}` : "Regional default hub"} · ${location.city}, ${location.address_country}${location.manager_staff_id ? ` · ${staffById.get(location.manager_staff_id) ?? "Manager"}` : " · Unassigned"}`}
             icon={MapPin}
-            openLabel="Edit location"
+            defaultOpen={openHubId === location.id}
+            openLabel="Edit hub"
             closeLabel="Close"
             badge={
               <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-700 uppercase tracking-[0.06em] ${location.active ? "bg-emerald-100 text-emerald-700" : "bg-ice text-muted"}`}>
@@ -115,19 +171,21 @@ export default function ShippingLocationsManager({
               </span>
             }
           >
-            <form action={saveShippingLocation} className="space-y-5">
-              <input type="hidden" name="id" value={location.id} />
-              <LocationFields location={location} regions={regions} />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button type="submit" className="btn btn-primary btn-sm">Save location</button>
-              </div>
-            </form>
-            <form action={deleteShippingLocation} className="mt-4 border-t border-line pt-4">
-              <input type="hidden" name="id" value={location.id} />
-              <ConfirmSubmitButton message={`Delete shipping location "${location.label}"? Locations used by stock receipts cannot be deleted.`} ariaLabel="Delete shipping location" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50">
-                <Trash2 size={14} /> Delete location
-              </ConfirmSubmitButton>
-            </form>
+            <div id={`hub-${location.id}`} className="scroll-mt-24">
+              <form action={saveShippingLocation} className="space-y-5">
+                <input type="hidden" name="id" value={location.id} />
+                <LocationFields location={location} regions={regions} countries={countries} staffList={staffList} />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <button type="submit" className="btn btn-primary btn-sm">Save hub</button>
+                </div>
+              </form>
+              <form action={deleteShippingLocation} className="mt-4 border-t border-line pt-4">
+                <input type="hidden" name="id" value={location.id} />
+                <ConfirmSubmitButton message={`Delete shipping hub "${location.label}"? Hubs used by events or stock receipts cannot be deleted.`} ariaLabel="Delete shipping hub" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-600 text-red-600 hover:bg-red-50">
+                  <Trash2 size={14} /> Delete hub
+                </ConfirmSubmitButton>
+              </form>
+            </div>
           </CollapsibleCard>
         ))}
       </div>

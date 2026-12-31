@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { listAdminVideos, type AdminVideoItem } from "@/lib/email-videos";
@@ -63,6 +64,14 @@ export default async function AdminVideosPage({
           Main admin only. Upload a video, copy its public link, and paste the link into Compose or Reply emails. Links never expire and work for anyone who has the link. Videos remain until you delete them.
         </p>
       </div>
+
+      <AdminTabs
+        ariaLabel="Mailbox workspace"
+        tabs={[
+          { href: "/admin/emails", label: "Mailbox" },
+          { href: "/admin/videos", label: "Video links", active: true },
+        ]}
+      />
 
       {params.deleted && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

@@ -18,7 +18,7 @@ async function latestPublicUpdate() {
       .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
-    admin.from("network_managers").select("updated_at").eq("status", "published").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    admin.from("staff_public_profiles").select("updated_at").eq("is_published", true).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     admin.from("network_countries").select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const dates = [events.data, brands.data, settings.data, translations.data, networkManagers.data, networkCountries.data]

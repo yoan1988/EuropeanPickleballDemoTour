@@ -9,6 +9,13 @@ import { isEmail } from "@/lib/validation";
 import { getRegions } from "@/lib/regions";
 import { sendStaffInvite } from "@/lib/email";
 import { getStaffSignature, upsertSignature } from "@/lib/email-signatures";
+import { deleteMediaUrls } from "@/lib/uploads";
+import { getMarketCountries } from "@/lib/event-pricing";
+import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { coveredCountryCodes, effectiveScopeForStaff } from "@/lib/network";
+import { revalidatePublicContent } from "@/lib/revalidate-public";
+import { notifyIndexNowPaths } from "@/lib/indexnow";
+import type { StaffAccount } from "@/lib/auth";
 
 export interface StaffActionState {
   error?: string;
@@ -16,6 +23,16 @@ export interface StaffActionState {
   password?: string;
   emailSent?: boolean;
   message?: string;
+  staffId?: string;
+}
+
+function refreshTeamNetwork() {
+  revalidatePath("/admin/team");
+  revalidatePath("/admin/staff");
+  revalidatePath("/");
+  revalidatePath("/brands");
+  revalidatePublicContent();
+  void notifyIndexNowPaths(["/", "/brands"]);
 }
 
 function value(formData: FormData, key: string): string {
@@ -38,8 +55,9 @@ async function parseScope(formData: FormData, excludeStaffId?: string) {
   }
   const rawCountries = Array.from(
     new Set(
-      value(formData, "countries")
-        .split(",")
+      formData
+        .getAll("countries")
+        .flatMap((item) => String(item).split(","))
         .map((item) => item.trim())
         .filter(Boolean),
     ),
@@ -191,11 +209,12 @@ export async function createStaff(
   } catch (error) {
     console.error("Staff invite email error:", error);
   }
-  revalidatePath("/admin/staff");
+  refreshTeamNetwork();
   return {
     email,
     password,
     emailSent,
+    staffId,
     message: "Staff account created.",
   };
 }
@@ -231,6 +250,7 @@ export async function resetStaffPassword(
   } catch (error) {
     console.error("Staff reset email error:", error);
   }
+  revalidatePath("/admin/team");
   revalidatePath("/admin/staff");
   return {
     email: row.email,
@@ -245,8 +265,8 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
   const id = value(formData, "id");
   if (!id) return;
   const { regions, countries, error: scopeError } = await parseScope(formData, id);
-  if (regions.length === 0) redirect("/admin/staff?error=regions");
-  if (scopeError) redirect(`/admin/staff?error=${scopeError.code}`);
+  if (regions.length === 0) redirect(`/admin/team?member=${id}&error=regions`);
+  if (scopeError) redirect(`/admin/team?member=${id}&error=${scopeError.code}`);
   const active = formData.get("active") === "on";
   const admin = createAdminClient();
   if (!active) {
@@ -258,38 +278,70 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
       admin.from("staff_payment_requests").select("id", { count: "exact", head: true }).eq("staff_id", id).eq("status", "pending"),
     ]);
     const open = (enq.count ?? 0) + (mails.count ?? 0) + (events.count ?? 0) + (proposals.count ?? 0) + (payments.count ?? 0);
-    if (open > 0) redirect("/admin/staff?error=assigned");
+    if (open > 0) redirect(`/admin/team?member=${id}&error=assigned`);
   }
+
+  // If this staff member has a published public profile, changing their coverage must not
+  // create overlapping countries with another published manager or uncovered hub regions.
+  if (active) {
+    const [{ data: staffRow }, { data: profile }, { data: activeStaffRows }] = await Promise.all([
+      admin.from("staff_users").select("id, user_id, email, regions, countries, active, created_at").eq("id", id).maybeSingle(),
+      admin.from("staff_public_profiles").select("staff_id, is_published").eq("staff_id", id).maybeSingle(),
+      admin.from("staff_users").select("id, user_id, email, regions, countries, active, created_at").eq("active", true),
+    ]);
+    const isPublished = Boolean((profile as { is_published?: boolean } | null)?.is_published);
+    if (staffRow && isPublished) {
+      const current = staffRow as StaffAccount;
+      const candidate: StaffAccount = {
+        ...current,
+        regions,
+        countries,
+        active: true,
+      };
+      const allActive = [
+        ...((activeStaffRows ?? []) as StaffAccount[]).filter((member) => member.id !== id),
+        candidate,
+      ];
+      const markets = await getMarketCountries();
+      const scope = effectiveScopeForStaff(candidate, allActive);
+      const codes = coveredCountryCodes(scope, markets);
+      const [{ data: otherProfiles }, shippingLocations] = await Promise.all([
+        admin
+          .from("staff_public_profiles")
+          .select("staff_id")
+          .eq("is_published", true)
+          .neq("staff_id", id),
+        getShippingLocations(true),
+      ]);
+      const otherIds = ((otherProfiles ?? []) as { staff_id: string }[]).map((row) => row.staff_id);
+      for (const other of allActive) {
+        if (other.id === id || !otherIds.includes(other.id)) continue;
+        const otherScope = effectiveScopeForStaff(other, allActive);
+        const shared = codes.filter((code) =>
+          coveredCountryCodes(otherScope, markets).includes(code),
+        );
+        if (shared.length > 0) {
+          redirect(`/admin/team?member=${id}&error=overlap`);
+        }
+      }
+      const missingHub = codes.some((code) => {
+        const market = markets.find((country) => country.code === code);
+        return !market || !resolveShippingLocation(shippingLocations, market.region_code, market.name);
+      });
+      if (missingHub) redirect(`/admin/team?member=${id}&error=hubs`);
+    }
+  }
+
   const { error } = await admin
     .from("staff_users")
     .update({ regions, countries, active })
     .eq("id", id);
   if (error) {
     console.error("Failed to update staff scope:", error.message);
-    redirect("/admin/staff?error=save");
+    redirect(`/admin/team?member=${id}&error=save`);
   }
-  const { data: staffRow } = await admin.from("staff_users").select("id, email").eq("id", id).maybeSingle();
-  if (staffRow) {
-    const row = staffRow as { id: string; email: string };
-    const sigInput = signatureFields(formData);
-    const current = await getStaffSignature(row.id, row.email);
-    if (sigInput.email && !isEmail(sigInput.email)) {
-      redirect("/admin/staff?error=signature_email");
-    }
-    await upsertSignature({
-      ownerType: "staff",
-      ownerId: row.id,
-      displayName: sigInput.displayName || row.email.split("@")[0] || current.displayName,
-      roleTitle: sigInput.roleTitle,
-      email: sigInput.email,
-      whatsapp: sigInput.whatsapp,
-      zalo: sigInput.zalo,
-      wechat: sigInput.wechat,
-      enabled: formData.getAll("signature_enabled").includes("on"),
-    });
-  }
-  revalidatePath("/admin/staff");
-  redirect("/admin/staff?updated=1");
+  refreshTeamNetwork();
+  redirect(`/admin/team?member=${id}&updated=1#access`);
 }
 
 export async function deleteStaff(formData: FormData): Promise<void> {
@@ -305,21 +357,23 @@ export async function deleteStaff(formData: FormData): Promise<void> {
     admin.from("staff_payment_requests").select("id", { count: "exact", head: true }).eq("staff_id", id),
   ]);
   const open = (enq.count ?? 0) + (mails.count ?? 0) + (events.count ?? 0) + (proposals.count ?? 0) + (payments.count ?? 0);
-  if (open > 0) redirect("/admin/staff?error=assigned");
-  const { data: staff } = await admin
-    .from("staff_users")
-    .select("user_id")
-    .eq("id", id)
-    .maybeSingle();
+  if (open > 0) redirect(`/admin/team?member=${id}&error=assigned`);
+  const [{ data: staff }, { data: profile }] = await Promise.all([
+    admin.from("staff_users").select("user_id").eq("id", id).maybeSingle(),
+    admin.from("staff_public_profiles").select("photo_url").eq("staff_id", id).maybeSingle(),
+  ]);
   const { error } = await admin.from("staff_users").delete().eq("id", id);
   if (error) {
     console.error("Failed to delete staff:", error.message);
-    redirect("/admin/staff?error=save");
+    redirect(`/admin/team?member=${id}&error=save`);
   }
   await admin.from("email_signatures").delete().eq("owner_type", "staff").eq("owner_id", id);
+  const photoUrl = (profile as { photo_url?: string | null } | null)?.photo_url;
+  if (photoUrl) await deleteMediaUrls([photoUrl]).catch(() => undefined);
   const userId = (staff as { user_id?: string } | null)?.user_id;
   if (userId) {
     await admin.auth.admin.deleteUser(userId).catch(() => undefined);
   }
-  revalidatePath("/admin/staff");
+  refreshTeamNetwork();
+  redirect("/admin/team?tab=people&deleted=1");
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Mail, SlidersHorizontal, Trash2 } from "lucide-react";
 import CollapsibleCard from "@/components/ui/CollapsibleCard";
@@ -228,6 +229,14 @@ export default async function AdminEmailsPage({
         </div>
         <Link href="/admin/emails/new" className="btn btn-primary btn-sm">Compose email</Link>
       </div>
+
+      <AdminTabs
+        ariaLabel="Mailbox workspace"
+        tabs={[
+          { href: "/admin/emails", label: "Mailbox", active: true },
+          { href: "/admin/videos", label: "Video links" },
+        ]}
+      />
 
       {params.sent && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email sent from hello@pickleballdemotour.com and attached to the contact.</p>}
       {params.deleted && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Email deleted from the admin inbox.</p>}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminTabs from "@/components/admin/AdminTabs";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminEventQuality } from "@/lib/tester-analytics";
 import { formatEventDate } from "@/lib/format";
@@ -19,6 +20,15 @@ export default async function AdminEventQualityPage() {
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Event quality</h1>
         <p className="mt-2 text-sm text-muted">Completed events, testers and paddle tests. Admin only.</p>
       </div>
+
+      <AdminTabs
+        ariaLabel="Events workspace"
+        tabs={[
+          { href: "/admin/events", label: "Events" },
+          { href: "/admin/event-proposals", label: "Proposals" },
+          { href: "/admin/event-quality", label: "Quality", active: true },
+        ]}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">

@@ -17,6 +17,8 @@ import {
 } from "@/lib/admin-scope";
 import { getStaffList } from "@/lib/admin-crm";
 import AdminAlert from "@/components/admin/AdminAlert";
+import AdminTabs from "@/components/admin/AdminTabs";
+
 import { formatCategory, formatDateTime, formatEventDate } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
 
@@ -103,6 +105,15 @@ export default async function AdminEventProposalsPage({
           </span>
         </div>
       </div>
+
+      <AdminTabs
+        ariaLabel="Events workspace"
+        tabs={[
+          { href: "/admin/events", label: "Events" },
+          { href: "/admin/event-proposals", label: "Proposals", active: true, badge: pendingCount },
+          { href: "/admin/event-quality", label: "Quality" },
+        ]}
+      />
 
       {params.updated && <AdminAlert tone="success">Event proposal updated.</AdminAlert>}
       {params.approved && <AdminAlert tone="success">Event proposal approved, event published and staff notified.</AdminAlert>}

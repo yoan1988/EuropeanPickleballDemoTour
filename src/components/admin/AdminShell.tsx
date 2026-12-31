@@ -1,36 +1,32 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
   BookOpen,
   Briefcase,
   Calculator,
   CalendarDays,
   CalendarPlus,
-  ClipboardCheck,
   Contact,
   ExternalLink,
   Globe,
   Inbox,
-  Languages,
   LayoutDashboard,
   ListTodo,
   LogOut,
   Mail,
   Menu,
-  Package,
   Receipt,
   Settings,
   Tags,
   UserCog,
-  Video,
   X,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import { signOutAction } from "@/actions/auth";
+import AdminQuickJump from "@/components/admin/AdminQuickJump";
 
 type NavItem = {
   href: string;
@@ -50,7 +46,6 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: "/admin/enquiries", label: "Website enquiries", icon: Inbox },
       { href: "/admin/emails", label: "Mailbox", icon: Mail },
-      { href: "/admin/videos", label: "Videos", icon: Video },
       { href: "/admin/pipeline", label: "Follow-up pipeline", icon: ListTodo },
       { href: "/admin/contacts", label: "Contact directory", icon: Contact },
     ],
@@ -59,8 +54,6 @@ const adminGroups: NavGroup[] = [
     label: "Operations",
     items: [
       { href: "/admin/events", label: "Events", icon: CalendarDays },
-      { href: "/admin/event-quality", label: "Event quality", icon: BarChart3 },
-      { href: "/admin/event-proposals", label: "Event proposals", icon: CalendarPlus },
       { href: "/admin/hiring", label: "Hiring", icon: Briefcase },
       { href: "/admin/invoices", label: "Billing & invoices", icon: Receipt },
       { href: "/admin/accounting", label: "Accounting", icon: Calculator },
@@ -70,17 +63,14 @@ const adminGroups: NavGroup[] = [
     label: "Partners",
     items: [
       { href: "/admin/brands", label: "Brands", icon: Tags },
-      { href: "/admin/paddles", label: "Paddles", icon: Package },
-      { href: "/admin/network", label: "Network", icon: Globe },
-      { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
     ],
   },
   {
     label: "Administration",
     items: [
-      { href: "/admin/staff", label: "Staff", icon: UserCog },
-      { href: "/admin/translations", label: "Translations", icon: Languages },
+      { href: "/admin/team", label: "Team & Network", icon: Globe },
       { href: "/admin/settings", label: "Settings", icon: Settings },
+      { href: "/admin/account", label: "My signature", icon: UserCog },
     ],
   },
 ];
@@ -124,10 +114,63 @@ export default function AdminShell({
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const drawerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const focusable = () =>
+      Array.from(
+        drawerRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.offsetParent !== null);
+    const focusTimer = window.setTimeout(() => focusable()[0]?.focus(), 30);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [menuOpen]);
   const groups = role === "staff" ? staffGroups : adminGroups;
   const homeHref = "/admin";
+  const activeAliases: Record<string, string[]> = {
+    "/admin/events": ["/admin/event-proposals", "/admin/event-quality"],
+    "/admin/brands": ["/admin/paddles", "/admin/approvals"],
+    "/admin/emails": ["/admin/videos"],
+    "/admin/settings": ["/admin/translations"],
+  };
   const isActive = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+    href === "/admin"
+      ? pathname === "/admin"
+      : pathname === href ||
+        pathname.startsWith(`${href}/`) ||
+        (activeAliases[href] ?? []).some(
+          (alias) => pathname === alias || pathname.startsWith(`${alias}/`),
+        );
   const logo = <Logo alt="Pickleball Demo Tour" />;
 
   const renderNav = (onNavigate?: () => void) => (
@@ -182,7 +225,12 @@ export default function AdminShell({
         <ExternalLink size={16} />
         View public website
       </Link>
-      <p className="truncate px-3 text-xs text-muted" title={email}>{email}</p>
+      <div className="flex items-center justify-between gap-2 px-3">
+        <p className="truncate text-xs text-muted" title={email}>{email}</p>
+        {role === "admin" && (
+          <Link href="/admin/account" className="shrink-0 text-xs font-600 text-brand-ink hover:underline">Account</Link>
+        )}
+      </div>
       <form action={signOutAction}>
         <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-600 text-muted transition-colors hover:bg-ice hover:text-navy">
           <LogOut size={17} />
@@ -206,8 +254,11 @@ export default function AdminShell({
             <p className="mt-2 px-2 text-xs leading-relaxed text-muted">{scopeLabel}</p>
           )}
         </div>
+        <div className="mt-4 shrink-0">
+          <AdminQuickJump pages={groups.flatMap((group) => group.items.map((item) => ({ label: item.label, href: item.href, group: group.label })))} />
+        </div>
         <nav
-          className="mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(91,102,117,0.25)_transparent] [scrollbar-width:thin]"
+          className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(91,102,117,0.25)_transparent] [scrollbar-width:thin]"
           aria-label="Admin navigation"
         >
           {renderNav()}
@@ -249,7 +300,7 @@ export default function AdminShell({
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 h-full w-full bg-navy/50"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-sm flex-col border-r border-line bg-white px-4 py-5 text-navy shadow-2xl">
+          <aside ref={drawerRef} className="absolute inset-y-0 left-0 flex w-[82%] max-w-sm flex-col border-r border-line bg-white px-4 py-5 text-navy shadow-2xl">
             <div className="flex shrink-0 items-start justify-between gap-3">
               <div>
                 <Link href={homeHref} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2">
@@ -271,7 +322,10 @@ export default function AdminShell({
                 <X size={19} />
               </button>
             </div>
-            <nav className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1" aria-label="Mobile admin navigation">
+            <div className="mt-4 shrink-0">
+              <AdminQuickJump pages={groups.flatMap((group) => group.items.map((item) => ({ label: item.label, href: item.href, group: group.label })))} />
+            </div>
+            <nav className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1" aria-label="Mobile admin navigation">
               {renderNav(() => setMenuOpen(false))}
             </nav>
             {footer}

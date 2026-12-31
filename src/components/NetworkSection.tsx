@@ -35,7 +35,7 @@ function formatUpdated(value: string | null, locale: string): string | null {
   return null;
 }
 
-function ManagerCard({ manager }: { manager: PublicNetworkManager }) {
+function ManagerCard({ manager, countryName, countryCode }: { manager: PublicNetworkManager; countryName: string; countryCode: string }) {
   const { t } = useI18n();
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
@@ -44,14 +44,14 @@ function ManagerCard({ manager }: { manager: PublicNetworkManager }) {
           src={manager.photo_url}
           alt={t("network.profilePhotoAlt", {
             name: manager.full_name,
-            country: manager.country_name,
+            country: countryName,
           })}
           fill
           sizes="(max-width: 1024px) 100vw, 40vw"
           className="object-cover object-center"
         />
         <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-sm font-600 text-navy shadow-soft">
-          {flagEmoji(manager.country_code)} {manager.country_name}
+          {flagEmoji(countryCode)} {countryName}
         </span>
         {manager.is_new && (
           <span className="absolute right-4 top-4 rounded-full bg-ball px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.08em] text-navy shadow-soft">
@@ -61,7 +61,7 @@ function ManagerCard({ manager }: { manager: PublicNetworkManager }) {
       </div>
       <div className="p-5 sm:p-6">
         <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
-          {manager.country_name} · {t("network.role")}
+          {countryName} · {t("network.role")}
         </p>
         <h3 className="mt-1 font-display text-3xl font-800 uppercase leading-tight text-navy">
           {manager.full_name}
@@ -136,6 +136,10 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
     data.soonCount === 1
       ? t("network.countrySoon", { count: data.soonCount })
       : t("network.countriesSoon", { count: data.soonCount });
+  const countriesCoveredText =
+    data.countriesCovered === 1
+      ? t("network.countryCovered", { count: data.countriesCovered })
+      : t("network.countriesCovered", { count: data.countriesCovered });
 
   return (
     <section id="network" className="section scroll-mt-24 bg-white">
@@ -149,7 +153,13 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-600 text-navy">
             <span>{managersLiveText}</span>
             <span aria-hidden="true" className="text-muted">·</span>
-            <span>{countriesSoonText}</span>
+            <span>{countriesCoveredText}</span>
+            {data.soonCount > 0 && (
+              <>
+                <span aria-hidden="true" className="text-muted">·</span>
+                <span>{countriesSoonText}</span>
+              </>
+            )}
             <span aria-hidden="true" className="text-muted">·</span>
             <span className="text-muted">
               {formattedUpdated
@@ -357,7 +367,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24">
                 {selectedCountry?.status === "active" && selectedManager ? (
-                  <ManagerCard manager={selectedManager} />
+                  <ManagerCard manager={selectedManager} countryName={selectedCountry.country_name} countryCode={selectedCountry.country_code} />
                 ) : selectedCountry ? (
                   <CountryRecruitCard country={selectedCountry} />
                 ) : null}
