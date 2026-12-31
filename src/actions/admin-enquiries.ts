@@ -294,9 +294,10 @@ export async function addContactNote(formData: FormData): Promise<void> {
   const source = value(formData, "source") === "tester" ? "tester" : "enquiry";
   const id = value(formData, "id");
   const body = value(formData, "body");
-  const basePath = source === "tester" ? `/admin/testers/${id}` : `/admin/enquiries/${id}`;
+  const basePath = `/admin/contacts/${source}/${id}`;
+  const activityPath = `${basePath}?tab=activity`;
   if (!id) redirect("/admin/pipeline");
-  if (!body || body.length > 2000) redirect(`${basePath}?note_error=body`);
+  if (!body || body.length > 2000) redirect(`${activityPath}&note_error=body`);
   const record =
     source === "tester"
       ? await getScopedTester(context, id)
@@ -304,7 +305,7 @@ export async function addContactNote(formData: FormData): Promise<void> {
   if (!record) redirect("/admin/pipeline");
   const staged = await stageNoteAttachments(filesFromForm(formData));
   if (staged.error) {
-    redirect(`${basePath}?note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
+    redirect(`${activityPath}&note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
   }
   const admin = createAdminClient();
   const { data: note, error } = await admin
@@ -321,7 +322,7 @@ export async function addContactNote(formData: FormData): Promise<void> {
   if (error || !note) {
     console.error("Failed to add note:", error?.message);
     await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
-    redirect(`${basePath}?note_error=save`);
+    redirect(`${activityPath}&note_error=save`);
   }
   const noteId = (note as { id: string }).id;
   if (staged.attachments.length > 0) {
@@ -340,11 +341,11 @@ export async function addContactNote(formData: FormData): Promise<void> {
       console.error("Failed to link contact note attachments:", attachError.message);
       await admin.from("contact_notes").delete().eq("id", noteId);
       await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
-      redirect(`${basePath}?note_error=save`);
+      redirect(`${activityPath}&note_error=save`);
     }
   }
   revalidateContactPaths(source, id);
-  redirect(`${basePath}?note_added=1`);
+  redirect(`${activityPath}&note_added=1`);
 }
 
 export async function deleteEnquiry(formData: FormData): Promise<void> {
