@@ -34,7 +34,7 @@ export default function FoundingCohortSection({
                   aria-expanded={open}
                   aria-controls="founding-cohort-disclaimer"
                   aria-label={notice}
-                  className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-2xl font-800 leading-none text-muted transition-colors hover:bg-ice hover:text-muted"
+                  className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white font-display text-xl font-800 leading-none text-navy shadow-soft transition-colors hover:border-brand/40 hover:bg-ice"
                 >
                   !
                 </button>

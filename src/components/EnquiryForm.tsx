@@ -437,7 +437,6 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
         </span>
       </label>
       <FieldError errors={errors} name="consent" />
-      <p className="mt-2 text-xs leading-relaxed text-muted">{t("forms.ageNotice")}</p>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button type="submit" className="btn btn-primary" disabled={pending}>
@@ -453,6 +452,7 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
               : t("enquiry.submitPlayer")}
         </button>
       </div>
+      <p className="mt-3 text-[11px] leading-relaxed text-muted">{t("forms.ageNotice")}</p>
     </form>
   );
 }
