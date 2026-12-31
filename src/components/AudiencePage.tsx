@@ -38,6 +38,7 @@ export default function AudiencePage({
   extraSections,
   showPanel = true,
   contactFormOnly,
+  contactDefaultOpen = false,
   heroCta,
   hideExtraDivider = false,
   beforeContact,
@@ -72,6 +73,7 @@ export default function AudiencePage({
   extraSections?: ReactNode;
   showPanel?: boolean;
   contactFormOnly?: "player" | "brand" | "club";
+  contactDefaultOpen?: boolean;
   heroCta?: { label: string; href: string };
   hideExtraDivider?: boolean;
   beforeContact?: ReactNode;
@@ -246,7 +248,7 @@ export default function AudiencePage({
                 aria-hidden="true"
               />
             )}
-            <ContactForms only={contactFormOnly} />
+            <ContactForms only={contactFormOnly} defaultOpen={contactDefaultOpen} />
           </div>
         </section>
       </main>

@@ -417,6 +417,8 @@ export default async function BrandsPage({
       contactEyebrow={t("home.contact.eyebrow")}
       contactTitle={t("home.contact.title")}
       pagePath="/brands"
+      contactFormOnly="brand"
+      contactDefaultOpen
       faqItems={BRANDS_FAQ_KEYS.map(({ question, answer }) => ({
         question: t(question),
         answer: t(answer),

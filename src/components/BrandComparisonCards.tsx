@@ -74,7 +74,7 @@ export default function BrandComparisonCards({
             ref={(el) => {
               cardRefs.current[index] = el;
             }}
-            className="w-[88%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40"
+            className="w-[88%] shrink-0 snap-center overflow-hidden rounded-2xl border border-ball bg-white transition-colors"
           >
             <div className="p-5">
               <span className="font-display text-sm font-700 tracking-[0.12em] text-brand-ink">
@@ -125,8 +125,8 @@ export default function BrandComparisonCards({
         {cards.map((card, index) => (
           <span
             key={card.title}
-            className={`rounded-full transition-all duration-300 ${
-              activeIndex === index ? "h-2 w-2 bg-brand" : "h-1.5 w-1.5 bg-line"
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              activeIndex === index ? "w-5 bg-brand" : "w-1.5 bg-line"
             }`}
           />
         ))}

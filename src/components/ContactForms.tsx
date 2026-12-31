@@ -117,7 +117,7 @@ export default function ContactForms({
               onClick={() => setActive(isActive ? null : card.key)}
               aria-expanded={isActive}
               aria-controls="contact-form-panel"
-              className={`group rounded-2xl border p-5 text-left transition-colors ${
+              className={`group w-full rounded-2xl border p-5 text-left transition-colors ${
                 isActive
                   ? "border-brand bg-brand-ink text-white"
                   : "border-line bg-white hover:border-brand/40"
