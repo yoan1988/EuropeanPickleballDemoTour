@@ -215,7 +215,11 @@ export default async function BrandPortalTestersPage({
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">Buyers</p>
           <p className="mt-2 font-display text-4xl font-800 text-navy">{metrics.buyers}</p>
-          <p className="mt-1 text-xs text-muted">{percent(metrics.conversionRate)} conversion (buyers / unique testers).</p>
+          <p className="mt-1 text-xs text-muted">
+            {metrics.buyers > 0
+              ? `${percent(metrics.conversionRate)} conversion (buyers / unique testers).`
+              : "Conversion appears after your first logged buyer."}
+          </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft xl:col-span-2">
           <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
