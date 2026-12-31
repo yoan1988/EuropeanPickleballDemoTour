@@ -204,11 +204,13 @@ export default async function HomePage({
           </div>
         </section>
 
-        <SectionSeparator />
-
-        <NetworkSection data={network} />
-
-        <SectionSeparator />
+        {network.activeCount >= 1 && (
+          <>
+            <SectionSeparator />
+            <NetworkSection data={network} />
+            <SectionSeparator />
+          </>
+        )}
 
         {/* SCHEDULE */}
         <section id="schedule" className="section bg-white">

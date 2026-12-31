@@ -3,13 +3,11 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Globe2, MapPin, Search } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
 import { localePath } from "@/lib/i18n-shared";
 import { WORLD_MAP_PATHS, WORLD_MAP_VIEWBOX } from "@/lib/world-map-paths";
 import type { PublicNetworkCountry, PublicNetworkData, PublicNetworkManager } from "@/lib/types";
-
-const MAP_VISIBLE_MIN = 1;
 
 function flagEmoji(code: string): string {
   return code
@@ -33,6 +31,59 @@ function formatUpdated(value: string | null, locale: string): string | null {
     }
   }
   return null;
+}
+
+function CountrySelector({
+  id,
+  data,
+  selectedCountry,
+  onSelect,
+}: {
+  id: string;
+  data: PublicNetworkData;
+  selectedCountry: PublicNetworkCountry | null;
+  onSelect: (code: string) => void;
+}) {
+  const { t } = useI18n();
+  const activeCountries = data.countries.filter((country) => country.status === "active");
+  const otherCountries = data.countries.filter((country) => country.status !== "active");
+  return (
+    <div className="space-y-2">
+      <label className="field-label" htmlFor={id}>
+        {t("network.selectCountryLabel")}
+      </label>
+      <select
+        id={id}
+        value={selectedCountry?.country_code ?? ""}
+        onChange={(event) => {
+          if (event.target.value) onSelect(event.target.value);
+        }}
+        className="field-input"
+      >
+        <option value="">{t("network.selectCountryPlaceholder")}</option>
+        <optgroup label={t("network.legendActive")}>
+          {activeCountries.map((country) => (
+            <option key={country.country_code} value={country.country_code}>
+              {flagEmoji(country.country_code)} {country.country_name}
+            </option>
+          ))}
+        </optgroup>
+        {otherCountries.length > 0 && (
+          <optgroup label={t("network.legendSoon")}>
+            {otherCountries.map((country) => (
+              <option key={country.country_code} value={country.country_code}>
+                {flagEmoji(country.country_code)} {country.country_name} —{" "}
+                {country.status === "recruiting"
+                  ? t("network.recruitingShort")
+                  : t("network.comingSoonShort")}
+              </option>
+            ))}
+          </optgroup>
+        )}
+      </select>
+      <p className="text-xs leading-relaxed text-muted">{t("network.selectHint")}</p>
+    </div>
+  );
 }
 
 function ManagerCard({ manager, countryName, countryCode }: { manager: PublicNetworkManager; countryName: string; countryCode: string }) {
@@ -97,15 +148,13 @@ function CountryRecruitCard({ country }: { country: PublicNetworkCountry }) {
 export default function NetworkSection({ data }: { data: PublicNetworkData }) {
   const { t, locale } = useI18n();
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
-  const mapVisible = data.activeCount >= MAP_VISIBLE_MIN;
-  const selectedCountry =
-    selectedCode
-      ? data.countries.find((country) => country.country_code === selectedCode) ?? null
-      : null;
+  if (data.activeCount < 1) return null;
+
+  const selectedCountry = selectedCode
+    ? data.countries.find((country) => country.country_code === selectedCode) ?? null
+    : null;
   const selectCountry = (code: string) => {
     setSelectedCode(code);
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
@@ -121,15 +170,6 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
         null
       : null;
   const countriesByCode = new Map(data.countries.map((country) => [country.country_code, country]));
-  const soonCountries = data.countries.filter((country) => country.status !== "active");
-  const normalizedQuery = query.trim().toLowerCase();
-  const filteredCountries = normalizedQuery
-    ? data.countries.filter(
-        (country) =>
-          country.country_name.toLowerCase().includes(normalizedQuery) ||
-          country.country_code.toLowerCase().includes(normalizedQuery),
-      )
-    : data.countries;
   const formattedUpdated = formatUpdated(data.lastUpdated, locale);
   const managersLiveText =
     data.activeCount === 1
@@ -172,288 +212,133 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
           </div>
         </div>
 
-        {!mapVisible ? (
-          <div className="mt-8 grid gap-6 rounded-2xl border border-brand/20 bg-brand/5 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7">
-              <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
-                {t("network.recruitingEyebrow")}
-              </p>
-              <h3 className="mt-2 font-display text-3xl font-800 uppercase leading-tight text-navy sm:text-4xl">
-                {t("network.recruitingTitle")}
-              </h3>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-                {t("network.recruitingText")}
-              </p>
-              <Link href={`${localePath(locale, "/career")}#open-roles`} className="btn btn-primary mt-6">
-                {t("network.recruitingCta")}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-                <p className="flex items-center gap-2 font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
-                  <Globe2 size={16} /> {t("network.recruitingListHeading")}
-                </p>
-                {soonCountries.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {soonCountries.map((country) => (
-                      <Link
-                        key={country.country_code}
-                        href={`${localePath(locale, "/career")}#open-roles`}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ice px-3 py-1.5 text-xs font-600 text-navy transition-colors hover:border-brand hover:text-brand-ink"
-                      >
-                        {flagEmoji(country.country_code)} {country.country_name}
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {t("network.recruitingListEmpty")}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-          <div className="mt-8 space-y-2 lg:hidden">
-            <label className="field-label" htmlFor="mobile-network-country">
-              {t("network.selectCountryLabel")}
-            </label>
-            <select
-              id="mobile-network-country"
-              value={selectedCountry?.country_code ?? ""}
-              onChange={(event) => {
-                if (event.target.value) selectCountry(event.target.value);
-              }}
-              className="field-input"
-            >
-              <option value="">{t("network.selectCountryPlaceholder")}</option>
-              <optgroup label={t("network.legendActive")}>
-                {data.countries
-                  .filter((country) => country.status === "active")
-                  .map((country) => (
-                    <option key={country.country_code} value={country.country_code}>
-                      {flagEmoji(country.country_code)} {country.country_name}
-                    </option>
-                  ))}
-              </optgroup>
-              {data.countries.some((country) => country.status !== "active") && (
-                <optgroup label={t("network.legendSoon")}>
-                  {data.countries
-                    .filter((country) => country.status !== "active")
-                    .map((country) => (
-                      <option key={country.country_code} value={country.country_code}>
-                        {flagEmoji(country.country_code)} {country.country_name} —{" "}
-                        {country.status === "recruiting"
-                          ? t("network.recruitingShort")
-                          : t("network.comingSoonShort")}
-                      </option>
-                    ))}
-                </optgroup>
-              )}
-            </select>
-            <p className="text-xs leading-relaxed text-muted">{t("network.selectHint")}</p>
-          </div>
+        <div className="mt-8 space-y-2 lg:hidden">
+          <CountrySelector
+            id="mobile-network-country"
+            data={data}
+            selectedCountry={selectedCountry}
+            onSelect={selectCountry}
+          />
+        </div>
 
-          <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-12">
-            <div className="order-2 space-y-4 lg:order-1 lg:col-span-7">
-              <div className="rounded-2xl border border-line bg-white p-3 sm:p-4">
-                <svg
-                  viewBox={WORLD_MAP_VIEWBOX}
-                  role="img"
-                  aria-label={t("network.mapAria")}
-                  className="h-auto w-full"
-                >
-                  <defs>
-                    <pattern
-                      id="network-coming-soon-pattern"
-                      width="7"
-                      height="7"
-                      patternUnits="userSpaceOnUse"
-                      patternTransform="rotate(45)"
-                    >
-                      <rect width="7" height="7" fill="#d9e0e9" />
-                      <line x1="0" y1="0" x2="0" y2="7" stroke="#9aa8b8" strokeWidth="2" />
-                    </pattern>
-                  </defs>
-                  {Object.entries(WORLD_MAP_PATHS).map(([code, path]) => {
-                    const country = countriesByCode.get(code);
-                    if (!country) {
-                      return (
-                        <path
-                          key={code}
-                          d={path}
-                          fillRule="evenodd"
-                          className="fill-white stroke-[#d8dfe8] [stroke-width:0.5]"
-                        />
-                      );
-                    }
-                    const selected = selectedCountry?.country_code === code;
-                    const active = country.status === "active";
+        <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-12">
+          <div className="order-2 space-y-4 lg:order-1 lg:col-span-7">
+            <div className="rounded-2xl border border-line bg-white p-3 sm:p-4">
+              <svg
+                viewBox={WORLD_MAP_VIEWBOX}
+                role="img"
+                aria-label={t("network.mapAria")}
+                className="h-auto w-full"
+              >
+                <defs>
+                  <pattern
+                    id="network-coming-soon-pattern"
+                    width="7"
+                    height="7"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(45)"
+                  >
+                    <rect width="7" height="7" fill="#d9e0e9" />
+                    <line x1="0" y1="0" x2="0" y2="7" stroke="#9aa8b8" strokeWidth="2" />
+                  </pattern>
+                </defs>
+                {Object.entries(WORLD_MAP_PATHS).map(([code, path]) => {
+                  const country = countriesByCode.get(code);
+                  if (!country) {
                     return (
                       <path
                         key={code}
                         d={path}
                         fillRule="evenodd"
-                        role="presentation"
-                        onClick={() => selectCountry(code)}
-                        className={`cursor-pointer stroke-white transition-colors [stroke-width:0.7] ${
-                          active
-                            ? selected
-                              ? "fill-[#0d2650]"
-                              : "fill-[#52b1e8] hover:fill-[#2f8fca]"
-                            : selected
-                              ? "fill-[#f7d34b] stroke-[#0d2650] [stroke-width:1.2]"
-                              : "fill-[url(#network-coming-soon-pattern)] hover:fill-[#b8c2d0]"
-                        }`}
-                      >
-                        <title>
-                          {country.country_name} —{" "}
-                          {active
-                            ? t("network.legendActive")
-                            : country.status === "recruiting"
-                              ? t("network.recruitingShort")
-                              : t("network.legendSoon")}
-                        </title>
-                      </path>
+                        className="fill-white stroke-[#d8dfe8] [stroke-width:0.5]"
+                      />
                     );
-                  })}
-                </svg>
-                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-sm bg-[#52b1e8]" />
-                    {t("network.legendActive")}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="h-3 w-3 rounded-sm border border-[#9aa8b8]"
-                      style={{
-                        backgroundImage:
-                          "repeating-linear-gradient(45deg, #d9e0e9 0 2px, #9aa8b8 2px 3px)",
-                      }}
-                    />
-                    {t("network.legendSoon")}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-sm border border-[#d8dfe8] bg-white" />
-                    {t("network.legendNeutral")}
-                  </span>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-line bg-white">
-                <button
-                  type="button"
-                  onClick={() => setFiltersOpen((value) => !value)}
-                  aria-expanded={filtersOpen}
-                  aria-controls="network-country-filter-panel"
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                >
-                  <span className="flex min-w-0 items-center gap-2 font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
-                    <Search size={15} className="shrink-0" />
-                    {t("network.filtersToggle")}
-                    <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] tracking-normal text-navy">
-                      {data.countries.length}
-                    </span>
-                  </span>
-                  <ChevronDown
-                    size={17}
-                    className={`shrink-0 text-muted transition-transform ${filtersOpen ? "rotate-180" : ""}`}
+                  }
+                  const selected = selectedCountry?.country_code === code;
+                  const active = country.status === "active";
+                  return (
+                    <path
+                      key={code}
+                      d={path}
+                      fillRule="evenodd"
+                      role="presentation"
+                      onClick={() => selectCountry(code)}
+                      className={`cursor-pointer stroke-white transition-colors [stroke-width:0.7] ${
+                        active
+                          ? selected
+                            ? "fill-[#0d2650]"
+                            : "fill-[#52b1e8] hover:fill-[#2f8fca]"
+                          : selected
+                            ? "fill-[#f7d34b] stroke-[#0d2650] [stroke-width:1.2]"
+                            : "fill-[url(#network-coming-soon-pattern)] hover:fill-[#b8c2d0]"
+                      }`}
+                    >
+                      <title>
+                        {country.country_name} —{" "}
+                        {active
+                          ? t("network.legendActive")
+                          : country.status === "recruiting"
+                            ? t("network.recruitingShort")
+                            : t("network.legendSoon")}
+                      </title>
+                    </path>
+                  );
+                })}
+              </svg>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded-sm bg-[#52b1e8]" />
+                  {t("network.legendActive")}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-3 w-3 rounded-sm border border-[#9aa8b8]"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(45deg, #d9e0e9 0 2px, #9aa8b8 2px 3px)",
+                    }}
                   />
-                </button>
-                {filtersOpen && (
-                  <div id="network-country-filter-panel" className="space-y-4 border-t border-line p-4">
-                    <label className="relative block">
-                      <span className="sr-only">{t("network.searchPlaceholder")}</span>
-                      <Search
-                        size={16}
-                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                      />
-                      <input
-                        type="search"
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        placeholder={t("network.searchPlaceholder")}
-                        className="field-input h-10 pl-9"
-                      />
-                    </label>
-                    <p className="text-xs leading-relaxed text-muted">{t("network.selectHint")}</p>
-                    <div>
-                      <h3 className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
-                        {t("network.countriesTitle")}
-                      </h3>
-                      {filteredCountries.length === 0 ? (
-                        <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted">
-                          {t("network.noResults")}
-                        </p>
-                      ) : (
-                        <div
-                          role="group"
-                          aria-label={t("network.listAria")}
-                          className="mt-3 flex max-h-60 flex-wrap gap-2 overflow-y-auto pr-1"
-                        >
-                          {filteredCountries.map((country) => {
-                            const selected = selectedCountry?.country_code === country.country_code;
-                            const active = country.status === "active";
-                            return (
-                              <button
-                                key={country.country_code}
-                                type="button"
-                                aria-pressed={selected}
-                                onClick={() => selectCountry(country.country_code)}
-                                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-600 transition-colors ${
-                                  selected
-                                    ? "border-navy bg-navy text-white"
-                                    : active
-                                      ? "border-brand/35 bg-brand/5 text-navy hover:border-brand"
-                                      : "border-line bg-white text-muted hover:border-brand/40 hover:text-navy"
-                                }`}
-                              >
-                                <span aria-hidden="true">{flagEmoji(country.country_code)}</span>
-                                {country.country_name}
-                                {!active && (
-                                  <span className="rounded-full bg-ice px-1.5 py-0.5 text-[0.6rem] font-700 uppercase tracking-[0.04em] text-navy">
-                                    {country.status === "recruiting"
-                                      ? t("network.recruitingShort")
-                                      : t("network.comingSoonShort")}
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+                  {t("network.legendSoon")}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded-sm border border-[#d8dfe8] bg-white" />
+                  {t("network.legendNeutral")}
+                </span>
               </div>
             </div>
 
-            <div className={`${selectedCountry ? "order-1 block" : "hidden lg:block"} lg:order-2 lg:col-span-5`}>
-              <div ref={profileRef} className="scroll-mt-24 lg:sticky lg:top-24">
-                {selectedCountry?.status === "active" && selectedManager ? (
-                  <ManagerCard manager={selectedManager} countryName={selectedCountry.country_name} countryCode={selectedCountry.country_code} />
-                ) : selectedCountry ? (
-                  <CountryRecruitCard country={selectedCountry} />
-                ) : (
-                  <article className="rounded-2xl border border-dashed border-line bg-white p-6 text-center shadow-soft">
-                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
-                      <MapPin size={22} />
-                    </span>
-                    <h3 className="mt-4 font-display text-2xl font-800 uppercase leading-tight text-navy">
-                      {t("network.selectPromptTitle")}
-                    </h3>
-                    <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-                      {t("network.selectHint")}
-                    </p>
-                  </article>
-                )}
-              </div>
+            <div className="hidden lg:block">
+              <CountrySelector
+                id="desktop-network-country"
+                data={data}
+                selectedCountry={selectedCountry}
+                onSelect={selectCountry}
+              />
             </div>
           </div>
-          </>
-        )}
+
+          <div className={`${selectedCountry ? "order-1 block" : "hidden lg:block"} lg:order-2 lg:col-span-5`}>
+            <div ref={profileRef} className="scroll-mt-24 lg:sticky lg:top-24">
+              {selectedCountry?.status === "active" && selectedManager ? (
+                <ManagerCard manager={selectedManager} countryName={selectedCountry.country_name} countryCode={selectedCountry.country_code} />
+              ) : selectedCountry ? (
+                <CountryRecruitCard country={selectedCountry} />
+              ) : (
+                <article className="rounded-2xl border border-dashed border-line bg-white p-6 text-center shadow-soft">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+                    <MapPin size={22} />
+                  </span>
+                  <h3 className="mt-4 font-display text-2xl font-800 uppercase leading-tight text-navy">
+                    {t("network.selectPromptTitle")}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                    {t("network.selectHint")}
+                  </p>
+                </article>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

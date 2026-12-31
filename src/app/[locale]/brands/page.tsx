@@ -90,15 +90,17 @@ export default async function BrandsPage({
         </div>
       </section>
 
-      <div className="container-page" aria-hidden="true">
-        <div className="border-t border-line" />
-      </div>
-
-      <NetworkSection data={network} />
-
-      <div className="container-page" aria-hidden="true">
-        <div className="border-t border-line" />
-      </div>
+      {network.activeCount >= 1 && (
+        <>
+          <div className="container-page" aria-hidden="true">
+            <div className="border-t border-line" />
+          </div>
+          <NetworkSection data={network} />
+          <div className="container-page" aria-hidden="true">
+            <div className="border-t border-line" />
+          </div>
+        </>
+      )}
 
       <section id="schedule" className="section bg-white">
         <div className="container-page">
