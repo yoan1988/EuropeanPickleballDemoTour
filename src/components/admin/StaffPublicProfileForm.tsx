@@ -52,7 +52,7 @@ export default function StaffPublicProfileForm({
         <div>
           <h2 className="font-display text-xl font-800 uppercase text-navy">Public network profile</h2>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-            When published, this staff member appears on the public network map for the countries derived from their access scope. Map appears at {threshold} published profiles ({publishedManagerCount} currently published).
+            When published, this staff member appears on the public network map for the countries derived from their access scope. {threshold === 1 ? "The map is visible as soon as at least one profile is published" : `Map appears at ${threshold} published profiles`} ({publishedManagerCount} currently published).
           </p>
         </div>
         <span className={`rounded-full px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] ${profile?.is_published ? "bg-emerald-100 text-emerald-700" : "bg-ice text-muted"}`}>
@@ -166,7 +166,7 @@ export default function StaffPublicProfileForm({
               <input type="checkbox" name="is_published" defaultChecked={profile?.is_published ?? false} className="mt-0.5 h-4 w-4 accent-[#52b1e8]" />
               <span>
                 Publish this profile on the public network map
-                <span className="mt-1 block text-xs font-400 text-muted">The map requires {threshold} published profiles. Unpublishing hides the manager immediately.</span>
+                <span className="mt-1 block text-xs font-400 text-muted">The map requires {threshold} published profile{threshold === 1 ? "" : "s"}. Unpublishing hides the manager immediately.</span>
               </span>
             </label>
           </div>

@@ -13,7 +13,7 @@ import type {
   StaffPublicProfile,
 } from "@/lib/types";
 
-export const NETWORK_PUBLISH_THRESHOLD = 3;
+export const NETWORK_PUBLISH_THRESHOLD = 1;
 
 const LOCALE_OVERRIDES: Record<string, string> = {
   cnr: "sr-Latn-ME",

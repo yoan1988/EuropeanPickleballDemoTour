@@ -130,7 +130,7 @@ export default async function AdminOverviewPage() {
       href: "/admin/brands",
     },
     {
-      label: `${NETWORK_PUBLISH_THRESHOLD} public network profiles published`,
+      label: NETWORK_PUBLISH_THRESHOLD === 1 ? "First public network profile published" : `${NETWORK_PUBLISH_THRESHOLD} public network profiles published`,
       done: network.activeCount >= NETWORK_PUBLISH_THRESHOLD,
       href: "/admin/team",
     },

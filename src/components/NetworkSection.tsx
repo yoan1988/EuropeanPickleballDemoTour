@@ -9,7 +9,7 @@ import { localePath } from "@/lib/i18n-shared";
 import { WORLD_MAP_PATHS, WORLD_MAP_VIEWBOX } from "@/lib/world-map-paths";
 import type { PublicNetworkCountry, PublicNetworkData, PublicNetworkManager } from "@/lib/types";
 
-const MAP_VISIBLE_MIN = 3;
+const MAP_VISIBLE_MIN = 1;
 
 function flagEmoji(code: string): string {
   return code

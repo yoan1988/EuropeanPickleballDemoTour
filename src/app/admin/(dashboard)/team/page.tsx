@@ -344,7 +344,7 @@ export default async function AdminTeamPage({
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <AdminStatCard label="Team members" value={staff.length} hint={`${activeStaff.length} active`} icon={UserRound} />
-          <AdminStatCard label="Public profiles" value={`${publishedCount}/${staff.length}`} hint={`Map appears at ${NETWORK_PUBLISH_THRESHOLD} published profiles`} icon={Globe2} tone={publishedCount >= NETWORK_PUBLISH_THRESHOLD ? "emerald" : "amber"} />
+          <AdminStatCard label="Public profiles" value={`${publishedCount}/${staff.length}`} hint={NETWORK_PUBLISH_THRESHOLD === 1 ? "Map appears from the first published profile" : `Map appears at ${NETWORK_PUBLISH_THRESHOLD} published profiles`} icon={Globe2} tone={publishedCount >= NETWORK_PUBLISH_THRESHOLD ? "emerald" : "amber"} />
           <AdminStatCard label="Shipping hubs" value={locations.length} hint={`${locations.filter((hub) => hub.active).length} active · ${locations.filter((hub) => !hub.manager_staff_id).length} unassigned`} icon={MapPin} />
           <AdminStatCard label="Covered countries" value={new Set(activeStaff.flatMap((member) => coveredCountryCodes(scopeMap.get(member.id) ?? { regions: [], countries: [], excludedCountries: [] }, countries))).size} hint="Active staff coverage" icon={Globe2} />
         </div>
