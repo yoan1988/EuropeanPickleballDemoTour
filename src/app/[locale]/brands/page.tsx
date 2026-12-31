@@ -84,6 +84,8 @@ export default async function BrandsPage({
         ["compareRowCost", "compareAdsCost", "compareAmbCost", "compareRepsCost", "compareTourCost"],
         ["compareRowLogistics", "compareAdsLogistics", "compareAmbLogistics", "compareRepsLogistics", "compareTourLogistics"],
         ["compareRowData", "compareAdsData", "compareAmbData", "compareRepsData", "compareTourData"],
+        ["compareRowSales", "compareAdsSales", "compareAmbSales", "compareRepsSales", "compareTourSales"],
+        ["compareRowSocial", "compareAdsSocial", "compareAmbSocial", "compareRepsSocial", "compareTourSocial"],
       ],
     },
   ];
@@ -129,17 +131,21 @@ export default async function BrandsPage({
           </p>
         </div>
 
-        <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-line bg-white shadow-soft md:block">
-          <table className="w-full min-w-[920px] border-collapse text-left text-sm">
+        <div className="mt-8 overflow-x-auto overscroll-x-contain rounded-2xl border border-line bg-white shadow-soft">
+          <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left text-sm">
             <thead>
-              <tr className="border-b border-line">
-                <th className="w-[22%] px-4 py-4 font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
+              <tr>
+                <th
+                  scope="col"
+                  className="sticky left-0 z-20 w-[156px] min-w-[156px] border-b border-r border-line bg-white px-3 py-3 font-display text-xs font-700 uppercase tracking-[0.1em] text-muted md:w-[190px] md:min-w-[190px] md:px-4 md:py-4"
+                >
                   {t("brandsLanding.compareColFeature")}
                 </th>
                 {comparisonGroups[0].columns.map((column, index) => (
                   <th
                     key={column.label}
-                    className={`px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] ${column.className} ${index === 3 ? "border-x-2 border-[#52B1E8]" : ""}`}
+                    scope="col"
+                    className={`border-b border-line px-3 py-3 font-display text-sm font-800 uppercase leading-tight tracking-[0.04em] md:px-4 md:py-4 md:text-base ${column.className} ${index === 3 ? "border-x-2 border-[#52B1E8]" : ""}`}
                   >
                     {column.label}
                   </th>
@@ -148,48 +154,23 @@ export default async function BrandsPage({
             </thead>
             <tbody>
               {comparisonGroups[0].rows.map(([rowKey, adsKey, ambKey, repsKey, tourKey]) => (
-                <tr key={rowKey} className="border-b border-line last:border-b-0">
-                  <th className="px-4 py-4 align-top font-display text-sm font-800 uppercase leading-tight tracking-[0.03em] text-navy">
+                <tr key={rowKey}>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 w-[156px] min-w-[156px] border-b border-r border-line bg-white px-3 py-3 align-top font-display text-xs font-800 uppercase leading-tight tracking-[0.03em] text-navy shadow-[6px_0_12px_-10px_rgba(13,38,80,0.25)] md:w-[190px] md:min-w-[190px] md:px-4 md:py-4 md:text-sm"
+                  >
                     {t(`brandsLanding.${rowKey}`)}
                   </th>
-                  <td className="bg-[#F1F3F5] px-4 py-4 align-top text-muted">{t(`brandsLanding.${adsKey}`)}</td>
-                  <td className="px-4 py-4 align-top text-muted">{t(`brandsLanding.${ambKey}`)}</td>
-                  <td className="bg-[#F1F3F5] px-4 py-4 align-top text-muted">{t(`brandsLanding.${repsKey}`)}</td>
-                  <td className="border-x-2 border-[#52B1E8] bg-[#52B1E8] px-4 py-4 align-top font-600 text-white">
+                  <td className="border-b border-line bg-[#F1F3F5] px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${adsKey}`)}</td>
+                  <td className="border-b border-line px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${ambKey}`)}</td>
+                  <td className="border-b border-line bg-[#F1F3F5] px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${repsKey}`)}</td>
+                  <td className="border-b border-x-2 border-[#52B1E8] bg-[#52B1E8] px-3 py-3 align-top font-600 text-white md:px-4 md:py-4">
                     {t(`brandsLanding.${tourKey}`)}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-
-        <div className="mt-8 space-y-3 md:hidden">
-          {comparisonGroups[0].rows.map(([rowKey, adsKey, ambKey, repsKey, tourKey]) => (
-            <div key={rowKey} className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
-              <p className="px-4 py-3 font-display text-sm font-800 uppercase leading-tight tracking-[0.04em] text-navy">
-                {t(`brandsLanding.${rowKey}`)}
-              </p>
-              <dl className="text-sm">
-                <div className="grid grid-cols-[1.05fr_1.35fr] bg-[#F1F3F5]">
-                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-muted">{t("brandsLanding.compareAds")}</dt>
-                  <dd className="px-4 py-2.5 leading-snug text-navy">{t(`brandsLanding.${adsKey}`)}</dd>
-                </div>
-                <div className="grid grid-cols-[1.05fr_1.35fr] bg-white">
-                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-muted">{t("brandsLanding.compareAmbassadors")}</dt>
-                  <dd className="px-4 py-2.5 leading-snug text-navy">{t(`brandsLanding.${ambKey}`)}</dd>
-                </div>
-                <div className="grid grid-cols-[1.05fr_1.35fr] bg-[#F1F3F5]">
-                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-muted">{t("brandsLanding.compareReps")}</dt>
-                  <dd className="px-4 py-2.5 leading-snug text-navy">{t(`brandsLanding.${repsKey}`)}</dd>
-                </div>
-                <div className="grid grid-cols-[1.05fr_1.35fr] bg-[#52B1E8] text-white">
-                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-white">{t("brandsLanding.compareTour")}</dt>
-                  <dd className="px-4 py-2.5 font-600 leading-snug text-white">{t(`brandsLanding.${tourKey}`)}</dd>
-                </div>
-              </dl>
-            </div>
-          ))}
         </div>
       </div>
     </section>
