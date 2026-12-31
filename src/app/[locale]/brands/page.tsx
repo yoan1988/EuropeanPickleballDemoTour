@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
+import BrandComparisonCards from "@/components/BrandComparisonCards";
 import FoundingCohortSection from "@/components/FoundingCohortSection";
 import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
@@ -131,7 +132,7 @@ export default async function BrandsPage({
           </p>
         </div>
 
-        <div className="mt-8 overflow-x-auto overscroll-x-contain rounded-2xl border border-line bg-white shadow-soft">
+        <div className="mt-8 hidden overflow-x-auto overscroll-x-contain rounded-2xl border border-line bg-white shadow-soft md:block">
           <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left text-sm">
             <thead>
               <tr>
@@ -172,6 +173,23 @@ export default async function BrandsPage({
             </tbody>
           </table>
         </div>
+
+        <BrandComparisonCards
+          cards={comparisonGroups[0].rows.map(
+            ([rowKey, adsKey, ambKey, repsKey, tourKey], index) => ({
+              number: `0${index + 1}`,
+              title: t(`brandsLanding.${rowKey}`),
+              adsLabel: t("brandsLanding.compareAds"),
+              adsValue: t(`brandsLanding.${adsKey}`),
+              ambassadorsLabel: t("brandsLanding.compareAmbassadors"),
+              ambassadorsValue: t(`brandsLanding.${ambKey}`),
+              repsLabel: t("brandsLanding.compareReps"),
+              repsValue: t(`brandsLanding.${repsKey}`),
+              tourLabel: t("brandsLanding.compareTour"),
+              tourValue: t(`brandsLanding.${tourKey}`),
+            }),
+          )}
+        />
       </div>
     </section>
   );
