@@ -42,6 +42,7 @@ export default function AudiencePage({
   contactFormOnly,
   heroCta,
   hideExtraDivider = false,
+  beforeContact,
 }: {
   settings: SiteSettings;
   locale: string;
@@ -75,6 +76,7 @@ export default function AudiencePage({
   contactFormOnly?: "player" | "brand" | "club";
   heroCta?: { label: string; href: string };
   hideExtraDivider?: boolean;
+  beforeContact?: ReactNode;
 }) {
   const pageUrl = `${SITE_URL}/${locale}${pagePath}`;
   return (
@@ -233,6 +235,8 @@ export default function AudiencePage({
             cta={faqCta}
           />
         </div>
+
+        {beforeContact}
 
         <section id="contact" className="section scroll-mt-24 border-t border-line bg-white">
           <div className="container-page">
