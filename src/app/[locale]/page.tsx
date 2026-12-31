@@ -7,11 +7,13 @@ import TourNoticeHeading from "@/components/TourNoticeHeading";
 import BrandLogoFader from "@/components/BrandLogoFader";
 import StepsSlider from "@/components/StepsSlider";
 import ScheduleSection from "@/components/ScheduleSection";
+import NetworkSection from "@/components/NetworkSection";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import StructuredData from "@/components/StructuredData";
 import FaqSection from "@/components/FaqSection";
 import { SITE_URL } from "@/lib/site";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
+import { getPublicNetworkData } from "@/lib/network";
 import { getI18n } from "@/lib/i18n";
 
 
@@ -32,10 +34,11 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   const { t } = await getI18n(locale);
-  const [settings, brands, events] = await Promise.all([
+  const [settings, brands, events, network] = await Promise.all([
     getSettings(locale),
     getBrands({ locale }),
     getEvents(locale),
+    getPublicNetworkData(locale),
   ]);
 
   const steps = [1, 2, 3, 4].map((index) => ({
@@ -200,6 +203,10 @@ export default async function HomePage({
             <StepsSlider steps={steps} />
           </div>
         </section>
+
+        <SectionSeparator />
+
+        <NetworkSection data={network} />
 
         <SectionSeparator />
 

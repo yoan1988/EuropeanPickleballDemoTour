@@ -80,6 +80,7 @@ export default async function PrivacyPage({
                   ["clubs", 1],
                   ["brands", 2],
                   ["career", 2],
+                  ["network", 2],
                   ["comms", 1],
                   ["events", 1],
                 ] as const
@@ -121,7 +122,7 @@ export default async function PrivacyPage({
             <section>
               <h2 className={heading}>{t("privacy.retention.title")}</h2>
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                {[1, 2, 3, 4, 5].map((index) => (
+                {[1, 2, 3, 4, 5, 6].map((index) => (
                   <li key={index}>{t(`privacy.retention.li${index}`)}</li>
                 ))}
               </ul>

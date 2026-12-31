@@ -5,9 +5,11 @@ import AudiencePage from "@/components/AudiencePage";
 import BrandLogoFader from "@/components/BrandLogoFader";
 import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import ScheduleSection from "@/components/ScheduleSection";
+import NetworkSection from "@/components/NetworkSection";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
 import TourNoticeHeading from "@/components/TourNoticeHeading";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
+import { getPublicNetworkData } from "@/lib/network";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
@@ -36,11 +38,12 @@ export default async function BrandsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [{ t }, settings, brands, events] = await Promise.all([
+  const [{ t }, settings, brands, events, network] = await Promise.all([
     getI18n(locale),
     getSettings(locale),
     getBrands({ locale }),
     getEvents(locale),
+    getPublicNetworkData(locale),
   ]);
   const stepImages = [
     {
@@ -86,6 +89,16 @@ export default async function BrandsPage({
           <StepsSlider steps={steps} />
         </div>
       </section>
+
+      <div className="container-page" aria-hidden="true">
+        <div className="border-t border-line" />
+      </div>
+
+      <NetworkSection data={network} />
+
+      <div className="container-page" aria-hidden="true">
+        <div className="border-t border-line" />
+      </div>
 
       <section id="schedule" className="section bg-white">
         <div className="container-page">

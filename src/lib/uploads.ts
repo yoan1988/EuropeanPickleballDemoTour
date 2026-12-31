@@ -35,7 +35,7 @@ function detectImageMime(buffer: Buffer): string | null {
 
 export async function uploadImage(
   file: File,
-  folder: "events" | "brands" | "jobs",
+  folder: "events" | "brands" | "jobs" | "network",
 ): Promise<{ url?: string; error?: string }> {
   if (!file || file.size === 0) return {};
   if (file.size > MAX_SIZE) {

@@ -443,3 +443,65 @@ export interface EmailAttachment {
   fetch_error: string | null;
   created_at: string;
 }
+
+export type NetworkManagerStatus = "draft" | "published" | "archived";
+export type NetworkCountryStatus = "coming_soon" | "recruiting";
+
+export interface NetworkManager {
+  id: string;
+  full_name: string;
+  country_code: string;
+  role_title: string;
+  bio: string;
+  photo_url: string | null;
+  status: NetworkManagerStatus;
+  is_featured: boolean;
+  display_order: number;
+  published_at: string | null;
+  consent_confirmed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NetworkCountry {
+  country_code: string;
+  status: NetworkCountryStatus;
+  display_order: number;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NetworkManagerFormState {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  success?: boolean;
+  managerId?: string;
+}
+
+export interface PublicNetworkManager {
+  id: string;
+  full_name: string;
+  country_code: string;
+  country_name: string;
+  role_title: string;
+  bio: string;
+  photo_url: string;
+  is_new: boolean;
+  is_featured: boolean;
+}
+
+export interface PublicNetworkCountry {
+  country_code: string;
+  country_name: string;
+  status: "active" | "coming_soon" | "recruiting";
+  manager_id: string | null;
+}
+
+export interface PublicNetworkData {
+  managers: PublicNetworkManager[];
+  countries: PublicNetworkCountry[];
+  activeCount: number;
+  soonCount: number;
+  lastUpdated: string | null;
+}

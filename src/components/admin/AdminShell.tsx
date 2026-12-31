@@ -13,6 +13,7 @@ import {
   ClipboardCheck,
   Contact,
   ExternalLink,
+  Globe,
   Inbox,
   Languages,
   LayoutDashboard,
@@ -70,6 +71,7 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: "/admin/brands", label: "Brands", icon: Tags },
       { href: "/admin/paddles", label: "Paddles", icon: Package },
+      { href: "/admin/network", label: "Network", icon: Globe },
       { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
     ],
   },
