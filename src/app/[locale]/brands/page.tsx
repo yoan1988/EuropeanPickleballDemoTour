@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
-import TourLogoNotice from "@/components/TourLogoNotice";
+import FoundingCohortSection from "@/components/FoundingCohortSection";
 import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
@@ -342,29 +342,13 @@ export default async function BrandsPage({
   );
 
   const scarcitySection = (
-    <section id="schedule" className="section bg-navy text-white">
-      <div id="founding-cohort" className="container-page">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <h2 className="display-section text-4xl text-[#52B1E8] sm:text-5xl">
-              {t("brandsLanding.scarcityTitle")}
-            </h2>
-            <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/80">
-              {t("brandsLanding.scarcityText")}
-            </p>
-            <p className="mt-3 max-w-3xl text-base leading-relaxed text-white/80">
-              {t("brandsLanding.onTheTour")}
-            </p>
-          </div>
-          <div className="lg:col-span-5">
-            <TourLogoNotice
-              imageAlt={t("home.brands.tourImageAlt")}
-              notice={t("brandsLanding.tourDisclaimer")}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
+    <FoundingCohortSection
+      title={t("brandsLanding.scarcityTitle")}
+      text={t("brandsLanding.scarcityText")}
+      tourText={t("brandsLanding.onTheTour")}
+      imageAlt={t("home.brands.tourImageAlt")}
+      notice={t("brandsLanding.tourDisclaimer")}
+    />
   );
 
   const finalCta = (
