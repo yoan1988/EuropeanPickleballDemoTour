@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
@@ -14,7 +13,6 @@ import FaqSection from "@/components/FaqSection";
 import { SITE_URL } from "@/lib/site";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
-import { localePath } from "@/lib/i18n-shared";
 
 
 export const revalidate = 3600;
@@ -231,13 +229,6 @@ export default async function HomePage({
                 <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
                   {t("home.brands.title")}
                 </h2>
-                <Link
-                  href={localePath(locale, "/brands/directory")}
-                  className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
-                >
-                  {t("home.brands.browse")}
-                  <ArrowRight size={17} />
-                </Link>
               </div>
               <div className="lg:col-span-7">
                 {brands.length === 0 ? (

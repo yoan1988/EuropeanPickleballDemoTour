@@ -41,6 +41,7 @@ export default function AudiencePage({
   showPanel = true,
   contactFormOnly,
   heroCta,
+  hideExtraDivider = false,
 }: {
   settings: SiteSettings;
   locale: string;
@@ -73,6 +74,7 @@ export default function AudiencePage({
   showPanel?: boolean;
   contactFormOnly?: "player" | "brand" | "club";
   heroCta?: { label: string; href: string };
+  hideExtraDivider?: boolean;
 }) {
   const pageUrl = `${SITE_URL}/${locale}${pagePath}`;
   return (
@@ -215,7 +217,7 @@ export default function AudiencePage({
         </section>
         )}
 
-        {!showPanel && (
+        {!showPanel && !hideExtraDivider && (
           <div className="container-page" aria-hidden="true">
             <div className="border-t border-line" />
           </div>

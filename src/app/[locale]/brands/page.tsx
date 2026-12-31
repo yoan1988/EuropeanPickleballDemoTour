@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
 import BrandLogoFader from "@/components/BrandLogoFader";
@@ -9,7 +8,6 @@ import ScheduleSection from "@/components/ScheduleSection";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
 import TourNoticeHeading from "@/components/TourNoticeHeading";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
-import { localePath } from "@/lib/i18n-shared";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRANDS_FAQ_KEYS } from "@/lib/brands-faq";
@@ -115,13 +113,6 @@ export default async function BrandsPage({
               <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
                 {t("home.brands.title")}
               </h2>
-              <Link
-                href={localePath(locale, "/brands/directory")}
-                className="btn bg-ball text-navy mt-8 shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
-              >
-                {t("home.brands.browse")}
-                <ArrowRight size={17} />
-              </Link>
             </div>
             <div className="lg:col-span-7">
               {brands.length === 0 ? (
@@ -233,6 +224,7 @@ export default async function BrandsPage({
       faqCta={{ label: t("brands.faq.cta"), href: "#contact" }}
       extraSections={extraSections}
       showPanel={false}
+      hideExtraDivider
       contactFormOnly="brand"
       heroCta={{ label: t("home.brandsSection.cta"), href: "#contact-brands" }}
     />

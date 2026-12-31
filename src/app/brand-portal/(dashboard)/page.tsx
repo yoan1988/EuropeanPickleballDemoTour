@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Receipt } from "lucide-react";
 import BrandProfileForm from "@/components/brand/BrandProfileForm";
 import BrandAthletesEditor from "@/components/brand/BrandAthletesEditor";
@@ -13,8 +12,6 @@ import { getBrandRejectedSubmissions } from "@/lib/brand-alerts";
 import BrandRejectedNotice from "@/components/brand/BrandRejectedNotice";
 import { updateBrandLocale } from "@/actions/brand-portal";
 import { getI18n } from "@/lib/i18n";
-import { getBrandTesterDashboard } from "@/lib/tester-analytics";
-import { formatEuros } from "@/lib/pricing";
 import { getBrandOnboardingChecklist } from "@/lib/data";
 import { getBrandReadiness } from "@/lib/brand-onboarding";
 import BrandLaunchChecklist from "@/components/brand/BrandLaunchChecklist";
@@ -32,12 +29,11 @@ export default async function BrandPortalProfilePage({
   searchParams: Promise<{ saved?: string; language_error?: string; athletes_submitted?: string }>;
 }) {
   const [{ brand }, query] = await Promise.all([requireBrand(), searchParams]);
-  const [{ t, languages }, pending, rejected, history, testerDashboard, onboarding] = await Promise.all([
+  const [{ t, languages }, pending, rejected, history, onboarding] = await Promise.all([
     getI18n("en"),
     getPendingSubmissions(brand.id),
     getBrandRejectedSubmissions(brand.id),
     getBrandSubmissionHistory(brand.id, 10),
-    getBrandTesterDashboard(brand.id),
     getBrandOnboardingChecklist(brand.id),
   ]);
   const readiness = getBrandReadiness(brand);
@@ -109,22 +105,6 @@ export default async function BrandPortalProfilePage({
       </div>
       <BrandToolkit page="brand" />
       <BrandLaunchChecklist stage={portalStage} items={checklistItems} />
-
-      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-800 uppercase text-navy">Tester performance</h2>
-            <p className="mt-1 text-sm text-muted">Players who tested your paddles and declared purchases.</p>
-          </div>
-          <Link href="/brand-portal/testers" className="btn btn-secondary btn-sm">View testers</Link>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl bg-ice p-4"><p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Unique testers</p><p className="mt-1 font-display text-3xl font-800 text-navy">{testerDashboard.metrics.uniqueTesters}</p></div>
-          <div className="rounded-xl bg-ice p-4"><p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Paddle tests</p><p className="mt-1 font-display text-3xl font-800 text-navy">{testerDashboard.metrics.totalTests}</p></div>
-          <div className="rounded-xl bg-ice p-4"><p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Buyers</p><p className="mt-1 font-display text-3xl font-800 text-navy">{testerDashboard.metrics.buyers}</p></div>
-          <div className="rounded-xl bg-ice p-4"><p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Investment per tester</p><p className="mt-1 font-display text-3xl font-800 text-navy">{testerDashboard.metrics.investmentPerTesterCents !== null ? formatEuros(testerDashboard.metrics.investmentPerTesterCents) : "—"}</p></div>
-        </div>
-      </section>
 
       {query.saved && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">
