@@ -81,7 +81,6 @@ function CountrySelector({
           </optgroup>
         )}
       </select>
-      <p className="text-xs leading-relaxed text-muted">{t("network.selectHint")}</p>
     </div>
   );
 }
@@ -219,6 +218,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
             selectedCountry={selectedCountry}
             onSelect={selectCountry}
           />
+          <p className="text-xs leading-relaxed text-muted">{t("network.selectHint")}</p>
         </div>
 
         <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-12">
@@ -306,19 +306,18 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                 </span>
               </div>
             </div>
-
-            <div className="hidden lg:block">
-              <CountrySelector
-                id="desktop-network-country"
-                data={data}
-                selectedCountry={selectedCountry}
-                onSelect={selectCountry}
-              />
-            </div>
           </div>
 
           <div className={`${selectedCountry ? "order-1 block" : "hidden lg:block"} lg:order-2 lg:col-span-5`}>
-            <div ref={profileRef} className="scroll-mt-24 lg:sticky lg:top-24">
+            <div ref={profileRef} className="scroll-mt-24 space-y-4 lg:sticky lg:top-24">
+              <div className="hidden lg:block">
+                <CountrySelector
+                  id="desktop-network-country"
+                  data={data}
+                  selectedCountry={selectedCountry}
+                  onSelect={selectCountry}
+                />
+              </div>
               {selectedCountry?.status === "active" && selectedManager ? (
                 <ManagerCard manager={selectedManager} countryName={selectedCountry.country_name} countryCode={selectedCountry.country_code} />
               ) : selectedCountry ? (
