@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Globe2, MapPin, Search } from "lucide-react";
@@ -96,17 +96,24 @@ function CountryRecruitCard({ country }: { country: PublicNetworkCountry }) {
 
 export default function NetworkSection({ data }: { data: PublicNetworkData }) {
   const { t, locale } = useI18n();
-  const [selectedCode, setSelectedCode] = useState(
-    data.managers[0]?.country_code ?? data.countries[0]?.country_code ?? null,
-  );
+  const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement | null>(null);
 
   const mapVisible = data.activeCount >= MAP_VISIBLE_MIN;
   const selectedCountry =
-    data.countries.find((country) => country.country_code === selectedCode) ??
-    data.countries[0] ??
-    null;
+    selectedCode
+      ? data.countries.find((country) => country.country_code === selectedCode) ?? null
+      : null;
+  const selectCountry = (code: string) => {
+    setSelectedCode(code);
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
+      window.setTimeout(() => {
+        profileRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  };
   const selectedManager =
     selectedCountry?.status === "active"
       ? data.managers.find((manager) => manager.id === selectedCountry.manager_id) ??
@@ -208,8 +215,49 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
             </div>
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
+          <>
+          <div className="mt-8 space-y-2 lg:hidden">
+            <label className="field-label" htmlFor="mobile-network-country">
+              {t("network.selectCountryLabel")}
+            </label>
+            <select
+              id="mobile-network-country"
+              value={selectedCountry?.country_code ?? ""}
+              onChange={(event) => {
+                if (event.target.value) selectCountry(event.target.value);
+              }}
+              className="field-input"
+            >
+              <option value="">{t("network.selectCountryPlaceholder")}</option>
+              <optgroup label={t("network.legendActive")}>
+                {data.countries
+                  .filter((country) => country.status === "active")
+                  .map((country) => (
+                    <option key={country.country_code} value={country.country_code}>
+                      {flagEmoji(country.country_code)} {country.country_name}
+                    </option>
+                  ))}
+              </optgroup>
+              {data.countries.some((country) => country.status !== "active") && (
+                <optgroup label={t("network.legendSoon")}>
+                  {data.countries
+                    .filter((country) => country.status !== "active")
+                    .map((country) => (
+                      <option key={country.country_code} value={country.country_code}>
+                        {flagEmoji(country.country_code)} {country.country_name} —{" "}
+                        {country.status === "recruiting"
+                          ? t("network.recruitingShort")
+                          : t("network.comingSoonShort")}
+                      </option>
+                    ))}
+                </optgroup>
+              )}
+            </select>
+            <p className="text-xs leading-relaxed text-muted">{t("network.selectHint")}</p>
+          </div>
+
+          <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-12">
+            <div className="order-2 space-y-4 lg:order-1 lg:col-span-7">
               <div className="rounded-2xl border border-line bg-white p-3 sm:p-4">
                 <svg
                   viewBox={WORLD_MAP_VIEWBOX}
@@ -249,7 +297,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                         d={path}
                         fillRule="evenodd"
                         role="presentation"
-                        onClick={() => setSelectedCode(code)}
+                        onClick={() => selectCountry(code)}
                         className={`cursor-pointer stroke-white transition-colors [stroke-width:0.7] ${
                           active
                             ? selected
@@ -353,7 +401,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                                 key={country.country_code}
                                 type="button"
                                 aria-pressed={selected}
-                                onClick={() => setSelectedCode(country.country_code)}
+                                onClick={() => selectCountry(country.country_code)}
                                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-600 transition-colors ${
                                   selected
                                     ? "border-navy bg-navy text-white"
@@ -382,16 +430,29 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-24">
+            <div className={`${selectedCountry ? "order-1 block" : "hidden lg:block"} lg:order-2 lg:col-span-5`}>
+              <div ref={profileRef} className="scroll-mt-24 lg:sticky lg:top-24">
                 {selectedCountry?.status === "active" && selectedManager ? (
                   <ManagerCard manager={selectedManager} countryName={selectedCountry.country_name} countryCode={selectedCountry.country_code} />
                 ) : selectedCountry ? (
                   <CountryRecruitCard country={selectedCountry} />
-                ) : null}
+                ) : (
+                  <article className="rounded-2xl border border-dashed border-line bg-white p-6 text-center shadow-soft">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+                      <MapPin size={22} />
+                    </span>
+                    <h3 className="mt-4 font-display text-2xl font-800 uppercase leading-tight text-navy">
+                      {t("network.selectPromptTitle")}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                      {t("network.selectHint")}
+                    </p>
+                  </article>
+                )}
               </div>
             </div>
           </div>
+          </>
         )}
       </div>
     </section>
