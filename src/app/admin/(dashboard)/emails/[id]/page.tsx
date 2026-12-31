@@ -363,9 +363,16 @@ export default async function AdminEmailDetailPage({
                 <p className="font-700 text-navy">{contact.name}</p>
                 <p className="break-all text-xs text-muted">{contact.email || "No email on record"}</p>
                 {contactAccessible ? (
-                  <Link href={contact.href} className="btn btn-secondary btn-sm mt-2 inline-flex">
-                    <ExternalLink size={14} /> Open contact record
-                  </Link>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Link href={contact.href} className="btn btn-secondary btn-sm inline-flex">
+                      <ExternalLink size={14} /> Open contact record
+                    </Link>
+                    {(message.contact_source === "enquiry" || message.contact_source === "tester") && message.contact_id && (
+                      <Link href={`/admin/contacts/${message.contact_source}/${message.contact_id}#add-note`} className="btn btn-primary btn-sm">
+                        Add note
+                      </Link>
+                    )}
+                  </div>
                 ) : (
                   <p className="text-xs text-muted">Contact record is not available in your assigned scope; the email itself remains available to you.</p>
                 )}

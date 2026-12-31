@@ -49,7 +49,7 @@ export default async function BrandPortalProfilePage({
     {
       key: "demo-paddles",
       label: "Demo paddles received by the tour",
-      description: "The tour team registers each demo paddle when it arrives at a shipping hub.",
+      description: "The tour team registers each demo paddle when it arrives at a country receiving hub.",
       href: "/brand-portal/products",
       done: onboarding.hasDemoPaddles,
     },

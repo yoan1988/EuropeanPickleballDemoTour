@@ -14,7 +14,7 @@ import {
 } from "@/lib/email";
 import type { BrandInvoice } from "@/lib/types";
 import { generateInvoicePdfForRecord } from "@/lib/invoice-pdf";
-import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getBrandReceivedLocationIds, getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import { getBrandAvailableStockAtLocation, getEventAllocatedStock } from "@/lib/stock-ledger";
 
 function value(formData: FormData, key: string): string {
@@ -112,7 +112,7 @@ export async function requestEventInvoices(): Promise<void> {
   ]);
   const stockChecks = await Promise.all(
     eventRows.map(async (event) => {
-      const location = resolveShippingLocation(locations, event.region, event.country);
+      const location = resolveCountryHub(locations, event.country);
       if (!location) return false;
       const allocatedForEvent = Array.from(eventAllocations.get(event.id)?.values() ?? []).some((qty) => qty < 0);
       if (allocatedForEvent) return true;

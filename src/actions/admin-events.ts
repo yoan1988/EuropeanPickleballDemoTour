@@ -11,7 +11,7 @@ import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validatio
 import type { EventCategory, EventFormState, EventStatus } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
 import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 
 const CATEGORIES: EventCategory[] = ["TOURNAMENT", "CLUB_DEMO"];
 const STATUSES: EventStatus[] = ["upcoming", "completed", "cancelled"];
@@ -222,15 +222,14 @@ export async function saveEvent(
   const needsShipping =
     !existing || region !== existing.region || country !== existing.country;
   if (needsShipping) {
-    const shippingLocation = resolveShippingLocation(
+    const shippingLocation = resolveCountryHub(
       await getShippingLocations(true),
-      region,
       country,
     );
     if (!shippingLocation) {
       return {
         error:
-          "No shipping location is configured for this region/country. Add it in Settings → Shipping locations first.",
+          "No active country hub is configured for this country. Add and assign it in Team & Network → Hubs first.",
       };
     }
   }

@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getInvoiceSettings, missingInvoiceSettings } from "@/lib/invoice-settings";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import { expenseAttachments, getScopedExpenses } from "@/lib/accounting";
 import type { AdminContext } from "@/lib/auth";
 import type { EventRow, ShippingLocation } from "@/lib/types";
@@ -43,7 +43,7 @@ export function eventNeedsSetup(
   locations: ShippingLocation[],
 ): boolean {
   const hasPrice = typeof event.price_cents === "number" && event.price_cents > 0;
-  return !hasPrice || !resolveShippingLocation(locations, event.region, event.country);
+  return !hasPrice || !resolveCountryHub(locations, event.country);
 }
 
 export async function getAdminAlertCounts(): Promise<AdminAlertCounts> {

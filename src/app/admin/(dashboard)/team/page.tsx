@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getStaffList } from "@/lib/admin-crm";
 import { getRegions } from "@/lib/regions";
 import { getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import { getStaffSignature } from "@/lib/email-signatures";
 import { getStaffEffectiveScopes } from "@/lib/admin-scope";
 import {
@@ -53,16 +53,16 @@ const ERROR_MESSAGES: Record<string, string> = {
   region: "Select valid regions from the list.",
   assigned: "This staff member still has assigned enquiries, emails, events, proposals or payment requests. Reassign or resolve them before deactivating or deleting.",
   overlap: "Coverage overlaps another published public manager. Resolve the country coverage before saving while the profile is published.",
-  hubs: "An active shipping hub is missing for one or more covered countries. Add or activate the hub before saving while the profile is published.",
+  hubs: "An active country receiving hub is missing for one or more covered countries. Add or activate the hub before saving while the profile is published.",
   signature_email: "Enter a valid signature email address.",
   save: "Could not save. Please try again.",
   not_found: "Staff member not found.",
-  required: "Hub name, address line 1, city and address country are required.",
+  required: "Country, address line 1 and city are required.",
   email: "Enter a valid hub contact email.",
-  duplicate: "A hub already exists for that region/country combination.",
+  duplicate: "An active hub already exists for that country or that manager. One active country hub is allowed per country and per manager.",
   in_use: "This hub is used by events or stock receipts and cannot be deleted.",
   country_region: "The country override must belong to the selected region.",
-  manager: "Selected hub manager was not found.",
+  manager: "Select an active staff member as the hub manager for an active country hub.",
 };
 
 async function loadTeamData() {
@@ -98,6 +98,7 @@ export default async function AdminTeamPage({
     hub?: string;
     staff_id?: string;
     region?: string;
+    country?: string;
     updated?: string;
     saved?: string;
     deleted?: string;
@@ -180,7 +181,7 @@ export default async function AdminTeamPage({
           <AdminPageHeader
             eyebrow="Team & Network"
             title="Add team member"
-            description="Create a restricted staff login. After creating the account, add the public network profile and link shipping hubs."
+            description="Create a restricted staff login. After creating the account, add the public network profile and link country receiving hubs."
             back={{ href: "/admin/team", label: "Back to team" }}
           />
           {flash}
@@ -209,7 +210,7 @@ export default async function AdminTeamPage({
       .sort((a, b) => a.localeCompare(b));
     const missingHubCountries = coveredCodes.filter((code) => {
       const market = countries.find((country) => country.code === code);
-      return !market || !resolveShippingLocation(locations.filter((hub) => hub.active), market.region_code, market.name);
+      return !market || !resolveCountryHub(locations.filter((hub) => hub.active), market.name);
     }).map((code) => countries.find((country) => country.code === code)?.name ?? code);
     const otherPublishedIds = new Set(
       publishedProfiles.filter((item) => item.staff_id !== member.id).map((item) => item.staff_id),
@@ -227,6 +228,9 @@ export default async function AdminTeamPage({
     }
     const linkedHubs = hubsByStaff.get(member.id) ?? [];
     const firstRegion = (member.regions ?? [])[0] ?? "europe";
+    const defaultHubCountryCode = member.countries?.[0]
+      ? countries.find((country) => country.name.trim().toLowerCase() === member.countries?.[0]?.trim().toLowerCase())?.code ?? ""
+      : countries.find((country) => country.region_code === firstRegion)?.code ?? "";
 
     return (
       <div className="space-y-6">
@@ -270,11 +274,11 @@ export default async function AdminTeamPage({
             <div>
               <h2 className="font-display text-xl font-800 uppercase text-navy">Shipping hubs</h2>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                Hubs physically receive demo paddles. A hub linked to this manager is shown here; coverage is resolved from the hub region and country override.
+                Country hubs physically receive demo paddles. Each hub is tied to one country and one manager. A hub linked to this manager is shown here.
               </p>
             </div>
             <Link
-              href={`/admin/team?tab=hubs&new=1&staff_id=${member.id}&region=${encodeURIComponent(firstRegion)}`}
+              href={`/admin/team?tab=hubs&new=1&staff_id=${member.id}${defaultHubCountryCode ? `&country=${encodeURIComponent(defaultHubCountryCode)}` : ""}`}
               className="btn btn-secondary btn-sm"
             >
               <Plus size={15} /> Add hub for this manager
@@ -338,7 +342,7 @@ export default async function AdminTeamPage({
         <AdminPageHeader
           eyebrow="Team & Network"
           title="Team & Network"
-          description="One place for staff access, public country-manager profiles, coverage and shipping hubs. Staff regions and country overrides drive the public map."
+          description="One place for staff access, public country-manager profiles, coverage and country hubs. Staff regions and country overrides drive the public map."
           actions={
             <>
               <Link href="/admin/how-it-works" className="btn btn-secondary btn-sm">Staff guide</Link>
@@ -403,7 +407,7 @@ export default async function AdminTeamPage({
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`/admin/team?member=${member.id}`} className="btn btn-primary btn-sm">Manage</Link>
-                      <Link href={`/admin/team?tab=hubs&staff_id=${member.id}${(member.regions ?? [])[0] ? `&region=${encodeURIComponent((member.regions ?? [])[0])}` : ""}#hubs`} className="btn btn-secondary btn-sm">Hubs</Link>
+                      <Link href={`/admin/team?tab=hubs&staff_id=${member.id}#hubs`} className="btn btn-secondary btn-sm">Hubs</Link>
                     </div>
                   </div>
                 </article>
@@ -421,7 +425,7 @@ export default async function AdminTeamPage({
       const codes = coveredCountryCodes(scopeMap.get(member.id) ?? { regions: [], countries: [], excludedCountries: [] }, countries);
       const missing = codes.filter((code) => {
         const market = countries.find((country) => country.code === code);
-        return !market || !resolveShippingLocation(locations.filter((hub) => hub.active), market.region_code, market.name);
+        return !market || !resolveCountryHub(locations.filter((hub) => hub.active), market.name);
       });
       return { member, missing };
     }).filter((item) => item.missing.length > 0);
@@ -430,7 +434,7 @@ export default async function AdminTeamPage({
         <AdminPageHeader
           eyebrow="Team & Network"
           title="Shipping hubs"
-          description="Physical addresses where brands send demo paddles. Hubs resolve from event region/country and are linked to a team member when one is responsible."
+          description="One receiving hub per country, owned by one country manager. Brands must send demo paddles to each country where they want to participate."
           actions={<Link href="/admin/team?tab=hubs&new=1" className="btn btn-primary btn-sm"><Plus size={16} /> Add hub</Link>}
         />
         {flash}
@@ -443,19 +447,18 @@ export default async function AdminTeamPage({
         )}
         {locations.some((hub) => !hub.manager_staff_id) && (
           <div className="rounded-xl border border-line bg-ice px-4 py-3 text-sm text-navy">
-            {locations.filter((hub) => !hub.manager_staff_id).length} hub(s) are unassigned. You can assign a manager when editing a hub; unassigned hubs remain available for events in their region/country.
+            {locations.filter((hub) => !hub.manager_staff_id).length} hub(s) have no manager and cannot be active. Assign an active country manager and activate the hub when ready.
           </div>
         )}
         <div id="hubs" className="scroll-mt-24">
           <ShippingLocationsManager
             locations={locations}
-            regions={regions}
             countries={countries}
             staffList={staff.map((member) => ({ id: member.id, email: member.email }))}
             openHubId={params.hub ?? null}
             newHubOpen={params.new === "1"}
             defaultStaffId={params.staff_id ?? null}
-            defaultRegion={params.region ?? null}
+            defaultCountryCode={params.country ?? null}
           />
         </div>
       </div>

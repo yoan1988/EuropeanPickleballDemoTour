@@ -25,7 +25,7 @@ import {
   sanitizeRichText,
 } from "@/lib/rich-text";
 import type { BrandOffer, BrandPasswordState, BrandProduct, BrandPortalState } from "@/lib/types";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import { allocateStockForEvent, getBrandAvailableStockAtLocation, getEventAllocatedStock } from "@/lib/stock-ledger";
 import {
   getEventDisplayStatus,
@@ -718,7 +718,7 @@ export async function requestEventParticipation(
     return fail("unavailable");
   }
   const locations = await getShippingLocations(true);
-  const location = resolveShippingLocation(locations, eventRowBase.region, eventRowBase.country);
+  const location = resolveCountryHub(locations, eventRowBase.country);
   if (!location) return fail("shipping");
   const available = await getBrandAvailableStockAtLocation(brand.id, location.id);
   const existingAllocation = await getEventAllocatedStock([eventId]);

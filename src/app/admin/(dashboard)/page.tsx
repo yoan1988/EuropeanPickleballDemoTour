@@ -58,7 +58,7 @@ export default async function AdminOverviewPage() {
         { label: "Inbound emails awaiting owner", value: alerts.inboxAwaitingOwner, href: "/admin/emails?direction=inbound&visibility=admin_only&handled=unhandled" },
         { label: "Overdue follow-ups", value: alerts.overdueFollowups, href: "/admin/pipeline?next_action=overdue", tone: "red" },
         { label: "Due today", value: alerts.dueToday, href: "/admin/pipeline?next_action=today" },
-        { label: "Unread internal notes", value: alerts.unreadNotes, href: "/admin/pipeline?type=note&unread=1" },
+        { label: "Unread internal notes", value: alerts.unreadNotes, href: "/admin/team-notes?unread=1" },
         { label: "Failed outbound emails", value: alerts.failedEmails, href: "/admin/emails?status=failed", tone: "red" },
       ],
     },
@@ -115,7 +115,7 @@ export default async function AdminOverviewPage() {
       href: "/admin/settings?tab=invoicing",
     },
     {
-      label: "At least one active shipping hub",
+      label: "At least one active country hub",
       done: locations.length > 0,
       href: "/admin/team?tab=hubs",
     },

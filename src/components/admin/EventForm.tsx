@@ -47,17 +47,16 @@ export default function EventForm({
   const track = pricingTrackForCategory(category);
   const previewPrice = pricingMap[`${region}:${track}`] ?? null;
   const normalizedCountry = country.trim().toLowerCase();
+  const selectedCountry = countries.find(
+    (item) => item.name.trim().toLowerCase() === normalizedCountry || item.code.toLowerCase() === normalizedCountry,
+  );
   const shippingLocation =
     shippingLocations.find(
       (location) =>
-        location.region_code === region &&
-        location.applies_to_country &&
-        location.applies_to_country.trim().toLowerCase() === normalizedCountry,
-    ) ??
-    shippingLocations.find(
-      (location) => location.region_code === region && !location.applies_to_country,
-    ) ??
-    null;
+        (selectedCountry && location.country_code === selectedCountry.code) ||
+        (location.applies_to_country &&
+          location.applies_to_country.trim().toLowerCase() === normalizedCountry),
+    ) ?? null;
 
   return (
     <form action={formAction} className="space-y-6">
@@ -246,7 +245,7 @@ export default function EventForm({
           </div>
 
           <div className="rounded-xl border border-line bg-ice/60 p-4 sm:col-span-2">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">Shipping destination for demo paddles</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">Country receiving hub</p>
             {shippingLocation ? (
               <>
                 <p className="mt-1 text-sm font-700 text-navy">{shippingLocation.label}</p>
@@ -260,11 +259,11 @@ export default function EventForm({
                   ].filter(Boolean).join(" · ")}
                 </p>
                 {shippingLocation.instructions && <p className="mt-1 text-xs text-muted">{shippingLocation.instructions}</p>}
-                <p className="mt-1 text-xs text-muted">Resolved automatically from region/country. Brands see this address in the brand portal.</p>
+                <p className="mt-1 text-xs text-muted">One active receiving hub per country. Brands must send demo paddles to this hub to participate in events in this country.</p>
               </>
             ) : (
               <p className="mt-1 text-sm font-600 text-amber-800">
-                No shipping location configured for this region/country. Add it in Settings → Shipping locations before saving.
+                No active country hub is configured for this country. Add and assign it in Team & Network → Hubs before saving.
               </p>
             )}
           </div>

@@ -505,9 +505,22 @@ export default async function AdminContactsPage({
           </div>
         </div>
 
-        <div className="mt-5 border-t border-line pt-5">
-          <AdminFilters fields={filterFields} resetHref={resetHref} />
-        </div>
+        <details className="mt-5 border-t border-line pt-4" open={activeChips.length > 0 || undefined}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <span className="font-display text-sm font-700 uppercase tracking-[0.08em] text-navy">
+              Search &amp; filters
+            </span>
+            <span className="flex items-center gap-2 text-xs text-muted">
+              {activeChips.length > 0 && (
+                <span className="rounded-full bg-brand px-2 py-0.5 text-white">{activeChips.length} active</span>
+              )}
+              <span className="text-brand-ink">Open / close</span>
+            </span>
+          </summary>
+          <div className="mt-3">
+            <AdminFilters fields={filterFields} resetHref={resetHref} />
+          </div>
+        </details>
 
         {activeChips.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
@@ -573,7 +586,7 @@ export default async function AdminContactsPage({
                 {row.event_title && <div className="col-span-2"><dt className="font-700 uppercase tracking-[0.06em] text-muted">Event</dt><dd className="mt-0.5 text-navy">{row.event_title}</dd></div>}
                 {row.estimated_participants ? <div><dt className="font-700 uppercase tracking-[0.06em] text-muted">Participants</dt><dd className="mt-0.5 text-navy">{row.estimated_participants >= 100 ? "100+" : row.estimated_participants}</dd></div> : null}
               </dl>
-              <Link href={row.source === "enquiry" ? `/admin/enquiries/${row.id}` : `/admin/testers/${row.id}`} className="btn btn-secondary btn-sm mt-3 inline-flex">
+              <Link href={`/admin/contacts/${row.source}/${row.id}`} className="btn btn-secondary btn-sm mt-3 inline-flex">
                 Open contact <ExternalLink size={13} />
               </Link>
             </article>
@@ -659,7 +672,7 @@ export default async function AdminContactsPage({
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={row.source === "enquiry" ? `/admin/enquiries/${row.id}` : `/admin/testers/${row.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand-ink hover:underline">
+                      <Link href={`/admin/contacts/${row.source}/${row.id}`} className="inline-flex items-center gap-1.5 text-xs font-600 text-brand-ink hover:underline">
                         Open <ExternalLink size={13} />
                       </Link>
                     </td>

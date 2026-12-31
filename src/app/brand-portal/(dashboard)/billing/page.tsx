@@ -48,9 +48,9 @@ const BILLING_MESSAGES: Record<string, string> = {
     "Your invoice request has been sent to the tour team. It will appear below with its PDF.",
   none: "No new selected event needs an invoice.",
   stock:
-    "Your demo paddles must be received at the shipping location for each selected event before requesting an invoice.",
+    "Demo paddles must be received at the receiving hub for each selected event's country before requesting an invoice. Send paddles separately to each country where you selected events.",
   error:
-    "Could not create the billing request. Make sure each selected event has a configured price and receive paddles at the event shipping location first.",
+    "Could not create the billing request. Make sure each selected event has a configured price and demo paddles are received at the hub for that event's country.",
   prelaunch:
     "Billing activates when your portal switches to live. No payment is due now — add your invoicing details in the Brand page so quotes are ready.",
 };

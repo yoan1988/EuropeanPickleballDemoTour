@@ -27,25 +27,18 @@ export async function getShippingLocations(activeOnly = false): Promise<Shipping
   return (data ?? []) as ShippingLocation[];
 }
 
-export function resolveShippingLocation(
+export function resolveCountryHub(
   locations: ShippingLocation[],
-  region: string | null | undefined,
   country: string | null | undefined,
 ): ShippingLocation | null {
-  if (!region) return null;
-  const normalizedCountry = (country ?? "").trim().toLowerCase();
-  if (normalizedCountry) {
-    const override = locations.find(
-      (location) =>
-        location.region_code === region &&
-        location.applies_to_country &&
-        location.applies_to_country.trim().toLowerCase() === normalizedCountry,
-    );
-    if (override) return override;
-  }
+  const key = (country ?? "").trim().toLowerCase();
+  if (!key) return null;
   return (
     locations.find(
-      (location) => location.region_code === region && !location.applies_to_country,
+      (location) =>
+        (location.country_code && location.country_code.trim().toLowerCase() === key) ||
+        (location.applies_to_country &&
+          location.applies_to_country.trim().toLowerCase() === key),
     ) ?? null
   );
 }

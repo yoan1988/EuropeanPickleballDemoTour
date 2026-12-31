@@ -52,9 +52,10 @@ export default async function BrandHowItWorksPage() {
             Turnkey demo presence
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            You send the demo paddles. The tour handles transportation, event
-            setup, player demonstrations and brand exposure. No need to attend
-            events or manage logistics on site.
+            You send demo paddles separately to each country where you want
+            events. Each country has its own receiving hub and country manager.
+            The tour handles local setup, player demonstrations and brand
+            exposure — no need to attend events or manage logistics on site.
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
@@ -97,7 +98,7 @@ export default async function BrandHowItWorksPage() {
             </p>
             <ul className="mt-4 space-y-2 text-sm text-navy">
               {[
-                "Your registered demo paddles join the event collection.",
+                "Your demo paddles received at that country's hub join the event collection.",
                 "Tour team handles setup, demonstrations and exposure.",
                 "Invoice requested from your Billing section.",
               ].map((item) => (

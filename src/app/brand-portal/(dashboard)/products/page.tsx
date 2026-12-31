@@ -169,7 +169,7 @@ export default async function BrandPortalProductsPage({
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
             {prelaunch
-              ? "Pre-launch: once your demo paddles arrive at a tour shipping hub, the team registers each model here so you can complete its product page."
+              ? "Pre-launch: when your demo paddles arrive at a country receiving hub, the team registers each model here so you can complete its product page and unlock events in that country."
               : "The tour team registers each paddle received for demo before it can be listed here. Contact the tour admin if a paddle is missing."}
           </p>
         </div>

@@ -78,7 +78,7 @@ export default function StaffPublicProfileForm({
           <ul className="mt-3 space-y-2">
             <Checklist done={active} label={active ? "Staff account is active" : "Activate the staff account"} />
             <Checklist done={coveredCountries.length > 0} label={coveredCountries.length > 0 ? `Scope covers ${coveredCountries.length} countries: ${coveredCountries.slice(0, 5).join(", ")}${coveredCountries.length > 5 ? "…" : ""}` : "Select at least one region or country in Access & scope"} />
-            <Checklist done={missingHubCountries.length === 0} label={missingHubCountries.length === 0 ? "Active shipping hub covers every country" : `Missing hub for: ${missingHubCountries.slice(0, 4).join(", ")}${missingHubCountries.length > 4 ? "…" : ""}`} />
+            <Checklist done={missingHubCountries.length === 0} label={missingHubCountries.length === 0 ? "Active country receiving hub covers every country" : `Missing country hub for: ${missingHubCountries.slice(0, 4).join(", ")}${missingHubCountries.length > 4 ? "…" : ""}`} />
             <Checklist done={overlapCountries.length === 0} label={overlapCountries.length === 0 ? "No overlap with another published manager" : `Coverage overlaps: ${overlapCountries.slice(0, 4).join(", ")}${overlapCountries.length > 4 ? "…" : ""}`} />
             <Checklist done={hasPhoto} label="Profile photo uploaded" />
             <Checklist done={Boolean(profile?.consent_confirmed_at)} label="Written consent recorded" />

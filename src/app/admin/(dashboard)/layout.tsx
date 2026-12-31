@@ -24,8 +24,8 @@ export default async function AdminDashboardLayout({
     badges["/admin/brands"] = counts.approvals;
     badges["/admin/enquiries"] = counts.newEnquiries;
     badges["/admin/emails"] = counts.inboxAwaitingOwner + counts.failedEmails;
-    badges["/admin/pipeline"] =
-      counts.overdueFollowups + counts.dueToday + counts.unreadNotes;
+    badges["/admin/pipeline"] = counts.overdueFollowups + counts.dueToday;
+    badges["/admin/team-notes"] = counts.unreadNotes;
     badges["/admin/invoices"] = counts.documentsToSend + counts.unpaidInvoices + counts.pendingRefunds;
     badges["/admin/accounting"] = counts.expensesToReview + counts.staffPaymentRequests + counts.readySettlements;
     badges["/admin/events"] = counts.eventSetupMissing + counts.eventProposals;
@@ -35,8 +35,8 @@ export default async function AdminDashboardLayout({
     const counts = await getStaffAlertCounts(context);
     badges["/admin/enquiries"] = counts.newEnquiries;
     badges["/admin/emails"] = counts.inboxAwaitingReply;
-    badges["/admin/pipeline"] =
-      counts.overdueFollowups + counts.dueToday + counts.unreadNotes;
+    badges["/admin/pipeline"] = counts.overdueFollowups + counts.dueToday;
+    badges["/admin/team-notes"] = counts.unreadNotes;
     badges["/admin/accounting"] = counts.expensesMissingReceipt;
   }
 

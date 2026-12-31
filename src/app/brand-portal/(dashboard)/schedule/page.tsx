@@ -9,8 +9,7 @@ import ScheduleViewToggle from "@/components/events/ScheduleViewToggle";
 import BrandToolkit from "@/components/brand/BrandToolkit";
 import { saveBrandScheduleFilters } from "@/actions/brand-portal";
 import { requireBrand } from "@/lib/brand-auth";
-import { getBrandSchedule } from "@/lib/brand-portal";
-import { getI18n } from "@/lib/i18n";
+import { getBrandSchedule, getBrandShippingDestinations } from "@/lib/brand-portal";
 import { getRegions } from "@/lib/regions";
 import {
   buildCountryOptions,
@@ -55,10 +54,10 @@ export default async function BrandPortalSchedulePage({
   const scope = parseBrandScope(search);
   const view = parseScheduleView(search);
 
-  const [{ events: scopeEvents, requests }, regions, { t }] = await Promise.all([
+  const [{ events: scopeEvents, requests }, regions, shippingDestinations] = await Promise.all([
     getBrandSchedule(brand.id, { scope }),
     getRegions(),
-    getI18n("en"),
+    getBrandShippingDestinations(brand.id),
   ]);
 
   const fallbackFilters = {
@@ -74,8 +73,6 @@ export default async function BrandPortalSchedulePage({
     countryOptions,
   );
   const events = filterEvents(scopeEvents, filters, todayIso);
-  const eventRegions = Array.from(new Set(scopeEvents.map((event) => event.region).filter(Boolean)));
-  const regionNames = eventRegions.map((code) => t(`region.${code}`)).join(", ");
   const requestByEvent = new Map(requests.map((request) => [request.event_id, request]));
   const currentUrl = `/brand-portal/schedule${search.toString() ? `?${search.toString()}` : ""}`;
 
@@ -101,8 +98,8 @@ export default async function BrandPortalSchedulePage({
   const eventErrorMessages: Record<string, string> = {
     unavailable: "This event is no longer available for participation requests.",
     request: "Could not select this event. Please try again.",
-    shipping: "Shipping destination is not configured for this event yet. Contact the tour team.",
-    paddles: "No demo paddles are available at this event's shipping location yet. Send paddles there or check that existing stock is not already allocated to another event.",
+    shipping: "The receiving hub for this country is not configured yet. Contact the tour team.",
+    paddles: "No demo paddles are available in this event's country hub yet. Send demo paddles to this country first, or check that existing stock is not already allocated to another event.",
     prelaunch: "Event selection unlocks when your portal is switched to live. Browse the calendar now and the tour team will let you know when you are ready.",
   };
 
@@ -117,8 +114,7 @@ export default async function BrandPortalSchedulePage({
             Schedule
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Browse all tour events, or focus on events where your participation is confirmed and paid.
-            Open an event for details and to select participation when registration is available.
+            Browse all tour events, or focus on events where your participation is confirmed and paid. Demo paddles must be sent separately to each country where you want to participate. Open an event for details and to select participation when registration is available.
           </p>
         </div>
       </div>
@@ -131,12 +127,87 @@ export default async function BrandPortalSchedulePage({
         </div>
       )}
 
-      {eventRegions.length > 0 && (
-        <div className="rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-navy">
-          <strong className="font-700">{t("brandPortal.scheduleRegionsTitle")}</strong>{" "}
-          {t("brandPortal.scheduleRegionsNote", { regions: regionNames })}
-        </div>
-      )}
+      <section className="rounded-2xl border border-brand/25 bg-brand/5 p-5 sm:p-6">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+          Country shipping destinations
+        </p>
+        <h2 className="mt-1 font-display text-2xl font-800 uppercase leading-tight text-navy">
+          Send demo paddles to each country you want events in
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          Each country has its own receiving hub and country manager. Demo paddles received in one country only unlock events in that country. Send a separate shipment for every country where you want to participate.
+        </p>
+        {shippingDestinations.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-line bg-white px-4 py-4 text-sm text-muted">
+            No active country receiving hubs are available yet. The tour team will publish them as country managers are confirmed.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">
+            {shippingDestinations.map((destination) => {
+              const received = destination.receivedTotal > 0;
+              return (
+                <details key={destination.location.id} className="group rounded-xl border border-line bg-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0">
+                      <span className="block font-display text-lg font-800 uppercase leading-tight text-navy">
+                        {destination.country}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-muted">
+                        {destination.location.label} · {destination.location.city}
+                      </span>
+                    </span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.04em] ${received ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                      {received ? `${destination.receivedTotal} received` : "Send paddles first"}
+                    </span>
+                  </summary>
+                  <div className="border-t border-line px-4 pb-4 pt-3 text-xs leading-relaxed text-navy">
+                    <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand-ink">
+                      Receiving hub — {destination.country}
+                    </p>
+                    <p className="mt-1 text-sm font-700 text-navy">{destination.location.label}</p>
+                    {destination.location.recipient_name && <p>{destination.location.recipient_name}</p>}
+                    <p>
+                      {[destination.location.address_line1, destination.location.address_line2]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                    <p>
+                      {[destination.location.postal_code, destination.location.city, destination.location.address_country]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                    {(destination.location.phone || destination.location.email) && (
+                      <p className="text-muted">
+                        {[destination.location.phone, destination.location.email].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                    {destination.location.instructions && (
+                      <p className="mt-2 rounded-lg bg-ice px-3 py-2 text-muted">{destination.location.instructions}</p>
+                    )}
+                    <p className="mt-3 font-600 text-navy">Demo paddles received for {destination.country}</p>
+                    {destination.models.length === 0 ? (
+                      <p className="mt-1 text-muted">
+                        No demo paddles received in {destination.country} yet. Send paddles to this hub to unlock {destination.country} events.
+                      </p>
+                    ) : (
+                      <ul className="mt-1 space-y-1">
+                        {destination.models.map((model) => (
+                          <li key={model.name} className="flex items-center justify-between gap-3">
+                            <span>{model.name}</span>
+                            <span className="font-600">
+                              {model.received} received · {model.available} available
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {params.requested && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-500 text-emerald-800">

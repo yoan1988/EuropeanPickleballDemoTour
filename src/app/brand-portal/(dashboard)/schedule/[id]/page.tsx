@@ -31,9 +31,9 @@ export const metadata: Metadata = {
 const ERROR_MESSAGES: Record<string, string> = {
   unavailable: "This event is no longer available for participation requests.",
   request: "Could not select this event. Please try again.",
-  shipping: "Shipping destination is not configured for this event yet. Contact the tour team.",
+  shipping: "The receiving hub for this country is not configured yet. Contact the tour team.",
   paddles:
-    "No demo paddles are available at this event's shipping location yet. Send paddles there or check that existing stock is not already allocated to another event.",
+    "No demo paddles are available in this event's country hub yet. Send demo paddles to this country first, or check that existing stock is not already allocated to another event.",
   prelaunch:
     "Event selection unlocks when your portal is switched to live. The tour team will let you know when you are ready.",
 };
@@ -118,7 +118,7 @@ export default async function BrandScheduleEventPage({
       registrationMessage = ERROR_MESSAGES.shipping;
     } else if (!event.stock_received) {
       registrationMessage =
-        "Demo paddles for your brand have not been received at the shipping destination for this event yet. Send them to unlock participation.";
+        `No demo paddles received in ${event.country} yet. Send demo paddles to the ${event.country} receiving hub to unlock this event.`;
     }
   }
 
@@ -284,7 +284,7 @@ export default async function BrandScheduleEventPage({
           {event.shipping_location && (displayStatus === "upcoming" || confirmed) && (
             <div className="rounded-2xl border border-line bg-white p-5 text-xs leading-relaxed">
               <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand-ink">
-                Shipping destination
+                Country receiving hub — {event.country}
               </p>
               <p className="mt-1.5 text-sm font-700 text-navy">{event.shipping_location.label}</p>
               <div className="mt-2 space-y-0.5 text-navy">
@@ -306,8 +306,11 @@ export default async function BrandScheduleEventPage({
               </div>
               <p className={`mt-2 font-700 ${event.stock_received ? "text-emerald-700" : "text-navy"}`}>
                 {event.stock_received
-                  ? "Demo paddles received at this destination."
-                  : "Demo paddles not yet received at this destination."}
+                  ? `Demo paddles received in ${event.country}.`
+                  : `No demo paddles received in ${event.country} yet. Send demo paddles here before selecting this event.`}
+              </p>
+              <p className="mt-2 rounded-lg bg-ice px-3 py-2 text-xs leading-relaxed text-navy">
+                Each country has its own receiving hub. Demo paddles sent to another country cannot be used for events in {event.country}.
               </p>
             </div>
           )}

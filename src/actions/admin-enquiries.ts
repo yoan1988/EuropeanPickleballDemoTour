@@ -37,6 +37,7 @@ function revalidateContactPaths(source: "enquiry" | "tester", id: string) {
   revalidatePath("/admin/contacts");
   revalidatePath(`/admin/enquiries/${id}`);
   revalidatePath(`/admin/testers/${id}`);
+  revalidatePath(`/admin/contacts/${source}/${id}`);
   revalidatePath("/admin");
   revalidatePath("/admin", "layout");
 }

@@ -11,7 +11,7 @@ import { sendStaffInvite } from "@/lib/email";
 import { getStaffSignature, upsertSignature } from "@/lib/email-signatures";
 import { deleteMediaUrls } from "@/lib/uploads";
 import { getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import { coveredCountryCodes, effectiveScopeForStaff } from "@/lib/network";
 import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
@@ -326,7 +326,7 @@ export async function updateStaffScope(formData: FormData): Promise<void> {
       }
       const missingHub = codes.some((code) => {
         const market = markets.find((country) => country.code === code);
-        return !market || !resolveShippingLocation(shippingLocations, market.region_code, market.name);
+        return !market || !resolveCountryHub(shippingLocations.filter((hub) => hub.active), market.name);
       });
       if (missingHub) redirect(`/admin/team?member=${id}&error=hubs`);
     }

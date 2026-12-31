@@ -12,14 +12,23 @@ import { formatEuros } from "@/lib/pricing";
 import { formatDateTime } from "@/lib/format";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminStatCard from "@/components/admin/AdminStatCard";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function StaffOverview({
   staff,
 }: {
   staff: { id: string; email: string; regions: string[]; countries: string[] };
 }) {
-  const settlements = await getEventSettlements({ managerStaffId: staff.id });
-  const paymentRequests = await getStaffPaymentRequests({ staffId: staff.id });
+  const admin = createAdminClient();
+  const today = new Date().toISOString().slice(0, 10);
+  const [settlements, paymentRequests, newEnquiriesRes, dueFollowUpsRes, inboxRes, notesRes] = await Promise.all([
+    getEventSettlements({ managerStaffId: staff.id }),
+    getStaffPaymentRequests({ staffId: staff.id }),
+    admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", staff.id).eq("status", "new"),
+    admin.from("enquiries").select("id", { count: "exact", head: true }).eq("assigned_staff_id", staff.id).neq("status", "done").neq("status", "archived").not("next_action_date", "is", null).lte("next_action_date", today),
+    admin.from("email_messages").select("id", { count: "exact", head: true }).eq("direction", "inbound").eq("assigned_staff_id", staff.id).is("handled_at", null),
+    admin.from("pipeline_note_threads").select("id", { count: "exact", head: true }).eq("staff_unread", true).or(`to_staff_id.eq.${staff.id},created_by_staff_id.eq.${staff.id}`),
+  ]);
   const activeSettlements = settlements.filter((item) => item.event.status !== "cancelled");
   const totalPaidRevenue = activeSettlements.reduce((sum, item) => sum + item.paidRevenueCents, 0);
   const totalExpenses = activeSettlements.reduce((sum, item) => sum + item.approvedDeductibleCents, 0);
@@ -77,6 +86,16 @@ export default async function StaffOverview({
           </>
         }
       />
+
+      <section>
+        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">My work today</p>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <AdminStatCard label="New enquiries" value={newEnquiriesRes.count ?? 0} hint="Assigned to you" href="/admin/enquiries?status=new" tone={(newEnquiriesRes.count ?? 0) > 0 ? "amber" : "default"} />
+          <AdminStatCard label="Due / overdue follow-ups" value={dueFollowUpsRes.count ?? 0} hint="Assigned contacts" href="/admin/pipeline" tone={(dueFollowUpsRes.count ?? 0) > 0 ? "amber" : "default"} />
+          <AdminStatCard label="Inbox awaiting reply" value={inboxRes.count ?? 0} hint="Assigned incoming emails" href="/admin/emails" tone={(inboxRes.count ?? 0) > 0 ? "amber" : "default"} />
+          <AdminStatCard label="Unread team notes" value={notesRes.count ?? 0} hint="Admin ↔ staff notes" href="/admin/team-notes?unread=1" tone={(notesRes.count ?? 0) > 0 ? "amber" : "default"} />
+        </div>
+      </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <AdminStatCard

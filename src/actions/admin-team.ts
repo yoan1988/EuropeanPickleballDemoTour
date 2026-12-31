@@ -8,7 +8,7 @@ import { deleteMediaUrls, uploadImage } from "@/lib/uploads";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import {
   coveredCountryCodes,
   effectiveScopeForStaff,
@@ -138,14 +138,14 @@ export async function saveStaffPublicProfile(
     const missingHubs = codes.filter((code) => {
       const market = markets.find((country) => country.code === code);
       if (!market) return true;
-      return !resolveShippingLocation(shippingLocations, market.region_code, market.name);
+      return !resolveCountryHub(shippingLocations, market.name);
     });
     if (missingHubs.length > 0) {
       const names = missingHubs
         .slice(0, 6)
         .map((code) => markets.find((country) => country.code === code)?.name ?? code);
       return {
-        error: `Missing an active shipping hub for: ${names.join(", ")}${missingHubs.length > 6 ? "…" : ""}. Add a hub in Hubs before publishing.`,
+        error: `Missing an active country hub for: ${names.join(", ")}${missingHubs.length > 6 ? "…" : ""}. Add a hub in Hubs before publishing.`,
       };
     }
   }

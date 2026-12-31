@@ -49,7 +49,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing: "Event proposal was not found.",
   invalid: "This event proposal has already been reviewed.",
   staff: "The proposing staff account is no longer active.",
-  config: "Event pricing or shipping location is missing for this region/country. Admin must configure it before approval.",
+  config: "Event pricing or an active country receiving hub is missing for this country. Admin must configure it before approval.",
   note: "Add a note for staff before rejecting the proposal.",
   save: "Could not save the event proposal. Please try again.",
 };

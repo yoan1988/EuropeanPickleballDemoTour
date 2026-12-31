@@ -229,7 +229,7 @@ export default async function EditEventPage({
         )}
         <div className="mt-5 rounded-xl bg-ice p-4">
           <h3 className="font-display text-sm font-800 uppercase tracking-[0.06em] text-navy">Automatic event collection</h3>
-          <p className="mt-1 text-xs text-muted">Paid brands and approved products linked to demo paddles received at this event&apos;s shipping location are added automatically.</p>
+          <p className="mt-1 text-xs text-muted">Paid brands and approved products linked to demo paddles received at this event&apos;s country receiving hub are added automatically.</p>
           <p className="mt-2 text-xs text-navy">
             <strong>Paid brands:</strong>{" "}
             {event.brands.length > 0 ? event.brands.map((brand) => brand.name).join(", ") : "None yet — added automatically after a brand payment is confirmed."}

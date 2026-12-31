@@ -44,7 +44,7 @@ export default async function AdminSettingsPage({
       <AdminPageHeader
         eyebrow="Administration"
         title="Settings"
-        description="Admin-only configuration for public contact details, event pricing and invoicing. Team, network profiles and shipping hubs are managed in Team & Network."
+        description="Admin-only configuration for public contact details, event pricing and invoicing. Team, network profiles and country hubs are managed in Team & Network."
       />
       <AdminTabs
         ariaLabel="Settings sections"

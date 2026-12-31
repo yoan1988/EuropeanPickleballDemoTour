@@ -175,7 +175,7 @@ export default async function AdminEventsPage({
 
       {needsSetupOnly && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <span>Showing upcoming events that need a participation price or shipping destination.</span>
+          <span>Showing upcoming events that need a participation price or country receiving hub.</span>
           <Link href={clearNeedsSetupHref} className="font-700 underline">Show all events</Link>
         </div>
       )}

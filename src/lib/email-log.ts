@@ -571,7 +571,7 @@ export async function getEmailContactDetails(
       .maybeSingle();
     const row = data as { contact_name: string; email: string } | null;
     if (!row) return null;
-    return { ...contact, name: row.contact_name, email: row.email, href: `/admin/enquiries/${contact.id}`, label: "Enquiry" };
+    return { ...contact, name: row.contact_name, email: row.email, href: `/admin/contacts/enquiry/${contact.id}`, label: "Enquiry" };
   }
   if (contact.source === "tester") {
     const { data } = await admin
@@ -581,7 +581,7 @@ export async function getEmailContactDetails(
       .maybeSingle();
     const row = data as { full_name: string; email: string } | null;
     if (!row) return null;
-    return { ...contact, name: row.full_name, email: row.email, href: `/admin/testers/${contact.id}`, label: "Tester" };
+    return { ...contact, name: row.full_name, email: row.email, href: `/admin/contacts/tester/${contact.id}`, label: "Tester" };
   }
   const { data } = await admin
     .from("brands")

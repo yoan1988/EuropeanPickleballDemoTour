@@ -5,8 +5,7 @@ import { getContentTranslations, localizeRecords } from "./i18n";
 import { attachAutoEventCollections } from "@/lib/event-collections";
 import { normalizeAthletes } from "./athletes";
 import { getProductRatingSummaries, normalizePlayStyle, ratingSummaryFor } from "./paddles";
-import { getRegions } from "@/lib/regions";
-import { getBrandReceivedLocationIds, getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import { getBrandStockSummary } from "@/lib/stock-ledger";
 import type {
   Brand,
@@ -23,6 +22,7 @@ import type {
   EventWithBrands,
   Tester,
   TesterEventOption,
+  ShippingLocation,
 } from "./types";
 
 const SITE_URL =
@@ -458,40 +458,16 @@ const BRAND_EVENT_COLUMNS =
 
 async function decorateBrandEvents(rows: EventRow[], brandId: string): Promise<EventWithBrands[]> {
   if (rows.length === 0) return [];
-  const [locations, receivedLocationIds, regions, stockSummary] = await Promise.all([
+  const [locations, stockSummary] = await Promise.all([
     getShippingLocations(true),
-    getBrandReceivedLocationIds(brandId),
-    getRegions(),
     getBrandStockSummary(brandId),
   ]);
-  const regionNames = new Map(regions.map((region) => [region.code, region.name]));
   const withCollections = await attachAutoEventCollections(rows);
   return withCollections.map((event) => {
-    const location = resolveShippingLocation(locations, event.region, event.country);
-    const regionName = regionNames.get(event.region) ?? event.region;
-    let shippingCoverage: string | null = null;
-    if (location) {
-      const overrides = locations.filter(
-        (item) =>
-          item.region_code === location.region_code &&
-          item.active &&
-          item.applies_to_country,
-      );
-      if (location.applies_to_country) {
-        const defaultLocation = locations.find(
-          (item) => item.region_code === location.region_code && item.active && !item.applies_to_country,
-        );
-        shippingCoverage = `Send paddles here to participate in all events in ${location.applies_to_country}.${defaultLocation ? ` For other ${regionName} events, send paddles to ${defaultLocation.label}.` : ""}`;
-      } else if (overrides.length > 0) {
-        shippingCoverage = `Send paddles here to participate in all ${regionName} events except countries with a dedicated hub: ${overrides.map((item) => item.applies_to_country).join(", ")}.`;
-      } else {
-        shippingCoverage = `Send paddles here to participate in all ${regionName} events, across all countries in the region.`;
-      }
-    }
-    if (receivedLocationIds.size > 0 && (!location || !receivedLocationIds.has(location.id))) {
-      const mismatchNote = "Note that if the destination region or country does not match your stock location, the shipping cost will not be covered by the Pickleball Demo Tour.";
-      shippingCoverage = shippingCoverage ? `${shippingCoverage} ${mismatchNote}` : mismatchNote;
-    }
+    const location = resolveCountryHub(locations, event.country);
+    const shippingCoverage = location
+      ? `Send demo paddles to the ${event.country} receiving hub to participate in events in ${event.country}.`
+      : `No active receiving hub is configured for ${event.country} yet.`;
     return {
       ...event,
       shipping_location: location,
@@ -502,6 +478,54 @@ async function decorateBrandEvents(rows: EventRow[], brandId: string): Promise<E
       ),
     };
   }) as EventWithBrands[];
+}
+
+export interface BrandShippingDestination {
+  location: ShippingLocation;
+  country: string;
+  countryCode: string;
+  managerEmail: string | null;
+  models: { name: string; received: number; available: number }[];
+  receivedTotal: number;
+  availableTotal: number;
+}
+
+export async function getBrandShippingDestinations(brandId: string): Promise<BrandShippingDestination[]> {
+  const admin = createAdminClient();
+  const [locations, summary, paddlesRes, staffRes] = await Promise.all([
+    getShippingLocations(true),
+    getBrandStockSummary(brandId),
+    admin.from("demo_paddles").select("id, model_name").eq("brand_id", brandId),
+    admin.from("staff_users").select("id, email"),
+  ]);
+  const paddleNames = new Map(
+    ((paddlesRes.data ?? []) as { id: string; model_name: string }[]).map((row) => [row.id, row.model_name]),
+  );
+  const staffEmails = new Map(
+    ((staffRes.data ?? []) as { id: string; email: string }[]).map((row) => [row.id, row.email]),
+  );
+  return locations
+    .filter((location) => location.country_code)
+    .sort((a, b) => (a.country_code ?? "").localeCompare(b.country_code ?? ""))
+    .map((location) => {
+      const rows = summary
+        .filter((item) => item.locationId === location.id && (item.received > 0 || item.available > 0))
+        .map((item) => ({
+          name: item.demoPaddleId ? paddleNames.get(item.demoPaddleId) ?? "Demo paddle" : "Demo paddle",
+          received: Math.max(0, item.received),
+          available: Math.max(0, item.available),
+        }))
+        .filter((item) => item.received > 0 || item.available > 0);
+      return {
+        location,
+        country: location.applies_to_country ?? location.address_country,
+        countryCode: location.country_code as string,
+        managerEmail: location.manager_staff_id ? staffEmails.get(location.manager_staff_id) ?? null : null,
+        models: rows,
+        receivedTotal: rows.reduce((sum, item) => sum + item.received, 0),
+        availableTotal: rows.reduce((sum, item) => sum + item.available, 0),
+      };
+    });
 }
 
 export async function getBrandSchedule(

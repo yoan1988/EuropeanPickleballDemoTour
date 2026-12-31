@@ -410,6 +410,7 @@ export async function updateTester(formData: FormData): Promise<void> {
   }
   revalidatePath("/admin/contacts");
   revalidatePath(back);
+  revalidatePath(`/admin/contacts/tester/${id}`);
   revalidatePath("/brand-portal/testers");
   revalidatePath("/brand-portal");
   revalidatePath("/admin", "layout");

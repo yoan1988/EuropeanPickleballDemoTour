@@ -54,8 +54,8 @@ const TOOLKITS: Record<
     title: "Schedule toolkit",
     intro: "Choose the tour stops where you want your demo paddles in front of players.",
     tips: [
-      "Browse events by region or country and open an event to see its shipping hub, player estimate and participation fee.",
-      "Make sure demo paddles have been received at the event's shipping location before selecting an event.",
+      "Browse events by country and open an event to see its receiving hub, player estimate and participation fee.",
+      "Demo paddles must be sent separately to each country where you want events and received at that country's hub before selecting an event.",
       "A selection is locked once requested so the tour team can plan the demo collection.",
       "Participation is confirmed only after payment is confirmed by the tour team.",
     ],
@@ -75,7 +75,7 @@ const TOOLKITS: Record<
     intro: "Simple pay-per-event model: no subscription and no sales commission.",
     tips: [
       "Complete legal name, billing address, city and country in your Brand page before requesting an invoice.",
-      "Select events in Schedule first, then request one invoice for all selected events here.",
+      "Select events in Schedule first; demo paddles must be received at the hub for each selected event's country before requesting an invoice.",
       "The tour team generates your quote PDF; payment details are shown on the document.",
       "Once payment is confirmed, your participation is validated and locked in.",
     ],

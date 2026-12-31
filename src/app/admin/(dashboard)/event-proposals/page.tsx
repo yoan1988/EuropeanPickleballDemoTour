@@ -10,7 +10,7 @@ import {
 } from "@/lib/event-proposals";
 import { approveEventProposal, rejectEventProposal } from "@/actions/event-proposals";
 import { getEventPriceFor } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import {
   getStaffEffectiveScopes,
   staffScopeAllowsWithScope,
@@ -34,7 +34,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid: "This event proposal has already been reviewed.",
   staff: "The proposing staff account is no longer active.",
   staff_scope: "The proposing staff member no longer has scope access to this region/country. Update the staff scope or reject the proposal.",
-  config: "Event pricing or shipping location is missing for this proposal's region/country. Configure it in Settings first.",
+  config: "Event pricing or an active country receiving hub is missing for this proposal. Configure it in Settings / Team & Network first.",
   note: "Add a note for staff before rejecting the proposal.",
   save: "Could not save the event proposal. Please try again.",
 };
@@ -64,7 +64,7 @@ export default async function AdminEventProposalsPage({
       if (proposal.status !== "pending") return null;
       const [pricing, shippingLocation] = await Promise.all([
         getEventPriceFor(proposal.region, proposal.category),
-        Promise.resolve(resolveShippingLocation(shippingLocations, proposal.region, proposal.country)),
+        Promise.resolve(resolveCountryHub(shippingLocations, proposal.country)),
       ]);
       const staff = staffById.get(proposal.staff_id);
       const scope = staffScopes.get(proposal.staff_id);
@@ -201,7 +201,7 @@ export default async function AdminEventProposalsPage({
                     <p className="mt-1">
                       {!check.staffScopeOk && "The proposing staff member no longer has scope access to this region/country. Update staff scope or reject the proposal. "}
                       {!check.priceConfigured && "No event price is configured for this region/category. "}
-                      {!check.shippingConfigured && "No shipping location is configured for this region/country. "}
+                      {!check.shippingConfigured && "No active country receiving hub is configured for this country. "}
                       {(!check.priceConfigured || !check.shippingConfigured) && (
                         <>
                           Configure it in{" "}

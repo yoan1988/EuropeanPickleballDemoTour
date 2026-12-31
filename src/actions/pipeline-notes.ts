@@ -58,27 +58,27 @@ export async function createNoteThread(formData: FormData): Promise<void> {
   const context = await requireStaffContext();
   const subject = value(formData, "subject");
   const body = value(formData, "body");
-  if (subject.length < 2 || subject.length > 200) redirect("/admin/pipeline?note_error=subject");
-  if (body.length < 2 || body.length > 5000) redirect("/admin/pipeline?note_error=body");
+  if (subject.length < 2 || subject.length > 200) redirect("/admin/team-notes?note_error=subject");
+  if (body.length < 2 || body.length > 5000) redirect("/admin/team-notes?note_error=body");
   const admin = createAdminClient();
   let toStaffId: string | null = null;
   if (context.role === "admin") {
     const requested = value(formData, "to_staff_id");
-    if (!requested) redirect("/admin/pipeline?note_error=recipient");
+    if (!requested) redirect("/admin/team-notes?note_error=recipient");
     const { data: staff } = await admin
       .from("staff_users")
       .select("id")
       .eq("id", requested)
       .eq("active", true)
       .maybeSingle();
-    if (!staff) redirect("/admin/pipeline?note_error=recipient");
+    if (!staff) redirect("/admin/team-notes?note_error=recipient");
     toStaffId = requested;
   } else if (!context.staff?.id) {
-    redirect("/admin/pipeline?note_error=recipient");
+    redirect("/admin/team-notes?note_error=recipient");
   }
   const staged = await stageNoteAttachments(filesFromForm(formData));
   if (staged.error) {
-    redirect(`/admin/pipeline?note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
+    redirect(`/admin/team-notes?note_error=${staged.error.includes("type") || staged.error.includes("large") || staged.error.includes("Maximum") || staged.error.includes("total") ? "attachment" : "save"}`);
   }
   const now = new Date().toISOString();
   const { data: thread, error } = await admin
@@ -100,7 +100,7 @@ export async function createNoteThread(formData: FormData): Promise<void> {
   if (error || !thread) {
     console.error("Failed to create note thread:", error?.message);
     await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
-    redirect("/admin/pipeline?note_error=save");
+    redirect("/admin/team-notes?note_error=save");
   }
   const threadId = (thread as { id: string }).id;
   const { data: message, error: messageError } = await admin
@@ -118,7 +118,7 @@ export async function createNoteThread(formData: FormData): Promise<void> {
     console.error("Failed to create note message:", messageError?.message);
     await admin.from("pipeline_note_threads").delete().eq("id", threadId);
     await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
-    redirect("/admin/pipeline?note_error=save");
+    redirect("/admin/team-notes?note_error=save");
   }
   const messageId = (message as { id: string }).id;
   const linked = await linkNoteAttachments(
@@ -131,7 +131,7 @@ export async function createNoteThread(formData: FormData): Promise<void> {
     await admin.from("pipeline_note_messages").delete().eq("id", messageId);
     await admin.from("pipeline_note_threads").delete().eq("id", threadId);
     await deleteStoredNoteAttachments(staged.attachments.map((item) => item.storagePath));
-    redirect("/admin/pipeline?note_error=save");
+    redirect("/admin/team-notes?note_error=save");
   }
   revalidateNotes();
   redirect(`/admin/pipeline/notes/${threadId}`);
@@ -142,7 +142,7 @@ export async function replyToNoteThread(formData: FormData): Promise<void> {
   const threadId = value(formData, "thread_id");
   const body = value(formData, "body");
   const thread = await getPipelineNoteThread(context, threadId);
-  if (!thread) redirect("/admin/pipeline");
+  if (!thread) redirect("/admin/team-notes");
   if (body.length < 1 || body.length > 5000) {
     redirect(`/admin/pipeline/notes/${threadId}?note_error=body`);
   }
@@ -198,7 +198,7 @@ export async function updateNoteThread(formData: FormData): Promise<void> {
   const context = await requireStaffContext();
   const threadId = value(formData, "thread_id");
   const thread = await getPipelineNoteThread(context, threadId);
-  if (!thread) redirect("/admin/pipeline");
+  if (!thread) redirect("/admin/team-notes");
   const status = value(formData, "status");
   if (!["new", "in_progress", "done"].includes(status)) {
     redirect(`/admin/pipeline/notes/${threadId}?note_error=status`);
@@ -256,8 +256,8 @@ export async function deleteNoteThread(formData: FormData): Promise<void> {
   const { error: deleteError } = await admin.from("pipeline_note_threads").delete().eq("id", threadId);
   if (deleteError) {
     console.error("Failed to delete note thread:", deleteError.message);
-    redirect("/admin/pipeline?note_error=save");
+    redirect("/admin/team-notes?note_error=save");
   }
   revalidateNotes();
-  redirect("/admin/pipeline?note_deleted=1");
+  redirect("/admin/team-notes?note_deleted=1");
 }

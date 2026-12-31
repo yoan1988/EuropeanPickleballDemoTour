@@ -8,7 +8,7 @@ import { isValidDateString, isValidHttpUrl, normalizeUrl } from "@/lib/validatio
 import type { EventCategory, EventFormState } from "@/lib/types";
 import { getRegions, isValidRegion } from "@/lib/regions";
 import { getEventPriceFor, getMarketCountries } from "@/lib/event-pricing";
-import { getShippingLocations, resolveShippingLocation } from "@/lib/shipping";
+import { getShippingLocations, resolveCountryHub } from "@/lib/shipping";
 import {
   getStaffEffectiveScope,
   staffScopeAllowsWithScope,
@@ -206,7 +206,7 @@ export async function approveEventProposal(formData: FormData): Promise<void> {
     getEventPriceFor(proposal.region, proposal.category),
     getShippingLocations(true),
   ]);
-  const shippingLocation = resolveShippingLocation(locations, proposal.region, proposal.country);
+  const shippingLocation = resolveCountryHub(locations, proposal.country);
   if (!pricing || !shippingLocation) redirect("/admin/event-proposals?error=config");
 
   const { data: existingEvents } = await admin

@@ -106,19 +106,19 @@ export default async function EditBrandPage({
       </div>
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-xl font-800 uppercase text-navy">Paddles received by shipping location</h2>
+        <h2 className="font-display text-xl font-800 uppercase text-navy">Paddles received by country hub</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          Record demo paddles physically received for this brand at each shipping location. The brand can select events at a location and request an invoice only after at least one receipt exists there. Paid events automatically show the brand and approved products linked to received models.
+          Record demo paddles physically received for this brand at each country hub. Demo paddles must be sent separately for each country. The brand can request events in a country and request an invoice only after at least one receipt exists at that country&apos;s hub. Paid events automatically show the brand and approved products linked to received models.
         </p>
         {shippingLocations.length === 0 ? (
           <AdminAlert tone="warning" className="mt-4">
-            No active shipping locations configured. Add them in <Link href="/admin/team?tab=hubs" className="font-700 underline">Team & Network → Hubs</Link> first.
+            No active country hubs configured. Add them in <Link href="/admin/team?tab=hubs" className="font-700 underline">Team & Network → Hubs</Link> first.
           </AdminAlert>
         ) : (
           <form action={addStockReceipt} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
             <input type="hidden" name="brand_id" value={brand.id} />
             <div className="lg:col-span-2">
-              <label className="admin-label" htmlFor="stock-location">Shipping location *</label>
+              <label className="admin-label" htmlFor="stock-location">Country hub *</label>
               <select id="stock-location" name="location_id" required defaultValue="" className="admin-input">
                 <option value="">Select location...</option>
                 {shippingLocations.map((location) => (
@@ -161,7 +161,7 @@ export default async function EditBrandPage({
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
-                <tr><th className="py-2 pr-3">Location</th><th className="py-2 pr-3">Model</th><th className="py-2 pr-3">Qty</th><th className="py-2 pr-3">Received</th><th className="py-2 pr-3">Notes</th><th className="py-2">Action</th></tr>
+                <tr><th className="py-2 pr-3">Country hub</th><th className="py-2 pr-3">Model</th><th className="py-2 pr-3">Qty</th><th className="py-2 pr-3">Received</th><th className="py-2 pr-3">Notes</th><th className="py-2">Action</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {stockReceipts.map((receipt) => (
@@ -236,7 +236,7 @@ export default async function EditBrandPage({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="border-b border-line font-display text-xs font-700 uppercase tracking-[0.08em] text-muted">
-                  <tr><th className="py-2 pr-3">Location</th><th className="py-2 pr-3">Model</th><th className="py-2 pr-3 text-right">Received</th><th className="py-2 pr-3 text-right">Allocated</th><th className="py-2 text-right">Available</th></tr>
+                  <tr><th className="py-2 pr-3">Country hub</th><th className="py-2 pr-3">Model</th><th className="py-2 pr-3 text-right">Received</th><th className="py-2 pr-3 text-right">Allocated</th><th className="py-2 text-right">Available</th></tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {stockSummary.map((row) => (

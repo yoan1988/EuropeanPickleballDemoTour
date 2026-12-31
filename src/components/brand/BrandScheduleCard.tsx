@@ -103,6 +103,21 @@ export default function BrandScheduleCard({
               {PARTICIPATION_LABELS[request.status]}
             </span>
           )}
+          {event.shipping_location ? (
+            event.stock_received ? (
+              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-700 text-emerald-700">
+                Paddles received in {event.country}
+              </span>
+            ) : (
+              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-700 text-amber-800">
+                Send paddles to {event.country} first
+              </span>
+            )
+          ) : (
+            <span className="rounded-full bg-ice px-2.5 py-1 text-xs font-700 text-muted">
+              {event.country} hub not configured
+            </span>
+          )}
         </span>
         <span className="mt-4 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand-ink">
           View details

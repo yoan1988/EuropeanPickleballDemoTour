@@ -144,6 +144,7 @@ export interface ShippingLocation {
   id: string;
   label: string;
   region_code: string;
+  country_code?: string | null;
   applies_to_country: string | null;
   recipient_name: string | null;
   phone: string | null;

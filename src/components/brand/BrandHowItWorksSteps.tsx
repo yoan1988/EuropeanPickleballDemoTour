@@ -10,14 +10,12 @@ import {
   Package,
   Receipt,
 } from "lucide-react";
-import { useI18n } from "@/components/I18nProvider";
 
 const steps = [
   {
     icon: Package,
     title: "1. Send your demo paddles",
-    text: "",
-    textKey: "brandPortal.step1Text",
+    text: "Send demo paddles separately to each country where you want to participate. Each country has its own receiving hub and country manager; the tour team registers every model received at that country hub in your portal.",
     image: "/images/pickleball-paddles-brand-demo-kit.webp",
     alt: "Brand sending pickleball demo paddles to the tour",
   },
@@ -59,7 +57,6 @@ const steps = [
 ];
 
 export default function BrandHowItWorksSteps() {
-  const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [pulse, setPulse] = useState<number[]>([]);
@@ -144,7 +141,7 @@ export default function BrandHowItWorksSteps() {
                   {step.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {"textKey" in step && step.textKey ? t(step.textKey) : step.text}
+                  {step.text}
                 </p>
               </div>
             </article>
