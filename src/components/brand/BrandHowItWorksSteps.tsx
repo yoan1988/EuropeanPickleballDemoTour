@@ -59,7 +59,10 @@ const steps = [
 export default function BrandHowItWorksSteps() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const [pulse, setPulse] = useState<number[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  const pulseIndex =
+    steps.length === 0 ? -1 : Math.min(activeIndex + 1, steps.length - 1);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -68,28 +71,24 @@ export default function BrandHowItWorksSteps() {
 
     const update = () => {
       frame = 0;
-      const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      if (!isMobile) {
-        setPulse((prev) => (prev.length ? [] : prev));
-        return;
-      }
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      setIsMobile(mobile);
+      if (!mobile) return;
       const containerRect = container.getBoundingClientRect();
-      const rightSideStart = containerRect.left + containerRect.width * 0.35;
-      const next: number[] = [];
+      const center = containerRect.left + containerRect.width / 2;
+      let bestIndex = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
       cardRefs.current.forEach((el, index) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        const visible =
-          rect.right > containerRect.left + 8 &&
-          rect.left < containerRect.right - 8;
-        const onRightSide = rect.left > rightSideStart;
-        if (visible && onRightSide) next.push(index);
+        const cardCenter = rect.left + rect.width / 2;
+        const distance = Math.abs(cardCenter - center);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIndex = index;
+        }
       });
-      setPulse((prev) =>
-        prev.length === next.length && prev.every((value, i) => value === next[i])
-          ? prev
-          : next,
-      );
+      setActiveIndex(bestIndex);
     };
 
     const onScroll = () => {
@@ -121,7 +120,7 @@ export default function BrandHowItWorksSteps() {
                 cardRefs.current[index] = el;
               }}
               className={`w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40 sm:w-[62%] md:w-auto md:shrink ${
-                pulse.includes(index) ? "step-pulse" : ""
+                isMobile && pulseIndex === index ? "step-pulse relative z-10" : ""
               }`}
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-ice">
