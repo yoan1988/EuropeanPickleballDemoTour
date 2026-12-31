@@ -137,7 +137,6 @@ async function loadPublishedNetworkData(locale: string): Promise<PublicNetworkDa
     );
   }
 
-  const now = Date.now();
   const managers: PublicNetworkManager[] = [];
   const coveredByManager = new Map<string, string[]>();
   const assignments = new Map<string, string>();
@@ -157,7 +156,6 @@ async function loadPublishedNetworkData(locale: string): Promise<PublicNetworkDa
       role_title: "Country Manager",
       bio: profileBios.get(staff.id) ?? profile.bio,
       photo_url: profile.photo_url,
-      is_new: Boolean(profile.published_at && now - new Date(profile.published_at).getTime() <= 14 * 86_400_000),
       is_featured: profile.is_featured,
     };
     const owned: string[] = [];
