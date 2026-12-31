@@ -147,7 +147,7 @@ export default async function HomePage({
           <div className="container-page flex min-h-[680px] items-center pb-[clamp(3.5rem,6vw,5.5rem)] pt-28 md:min-h-[760px] md:pt-[7.5rem]">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
-                <h1 className="display-hero text-[clamp(2.2rem,5vw,3.5rem)] text-navy">
+                <h1 className="display-hero text-[clamp(2.2rem,5vw,3.15rem)] text-navy">
                   {settings.heroTitle}
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">

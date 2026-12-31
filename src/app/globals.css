@@ -541,3 +541,36 @@ tr.needs-action > td:last-child {
 .faq-main[open] > summary .pulse-plus {
   animation: none;
 }
+
+.data-flow-h {
+  width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #52b1e8, transparent);
+  background-size: 200% 100%;
+  animation: data-flow-x 1.8s linear infinite;
+}
+
+.data-flow-v {
+  width: 1px;
+  height: 1.5rem;
+  background: linear-gradient(180deg, transparent, #52b1e8, transparent);
+  background-size: 100% 200%;
+  animation: data-flow-y 1.8s linear infinite;
+}
+
+@keyframes data-flow-x {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes data-flow-y {
+  from { background-position: 0 200%; }
+  to { background-position: 0 -200%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-flow-h,
+  .data-flow-v {
+    animation: none;
+  }
+}

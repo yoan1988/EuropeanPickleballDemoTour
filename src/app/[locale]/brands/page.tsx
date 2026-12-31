@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowRight, Check } from "lucide-react";
+import { Fragment } from "react";
+import { ArrowRight } from "lucide-react";
 import AudiencePage from "@/components/AudiencePage";
 import StepsSlider, { type Step } from "@/components/StepsSlider";
+import TourLogoNotice from "@/components/TourLogoNotice";
 import { getSettings } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
@@ -41,16 +43,16 @@ export default async function BrandsPage({
 
   const stepImages = [
     {
+      image: "/images/brand-portal-private-access-pickleball-demo-tour.png",
+      alt: t("brandsLanding.portalAccessImageAlt"),
+    },
+    {
       image: "/images/pickleball-venue-selection-laptop-court.webp",
       alt: t("brands.howItWorks.step1.alt"),
     },
     {
       image: "/images/pickleball-player-comparing-demo-paddles.webp",
       alt: t("brands.howItWorks.step2.alt"),
-    },
-    {
-      image: "/images/pickleball-players-smiling-exchange-court.webp",
-      alt: t("home.step.1.alt"),
     },
     {
       image: "/images/pickleball-winning-smile-court.webp",
@@ -72,10 +74,10 @@ export default async function BrandsPage({
     {
       key: "compare",
       columns: [
-        { label: t("brandsLanding.compareAds"), className: "bg-white" },
-        { label: t("brandsLanding.compareAmbassadors"), className: "bg-white" },
-        { label: t("brandsLanding.compareReps"), className: "bg-white" },
-        { label: t("brandsLanding.compareTour"), className: "bg-ball/20" },
+        { label: t("brandsLanding.compareAds"), className: "bg-[#F1F3F5] text-navy" },
+        { label: t("brandsLanding.compareAmbassadors"), className: "bg-white text-navy" },
+        { label: t("brandsLanding.compareReps"), className: "bg-[#F1F3F5] text-navy" },
+        { label: t("brandsLanding.compareTour"), className: "bg-[#52B1E8] text-white" },
       ],
       rows: [
         ["compareRowTesting", "compareAdsTesting", "compareAmbTesting", "compareRepsTesting", "compareTourTesting"],
@@ -134,7 +136,7 @@ export default async function BrandsPage({
                 {comparisonGroups[0].columns.map((column, index) => (
                   <th
                     key={column.label}
-                    className={`px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] text-navy ${column.className} ${index === 3 ? "border-x-2 border-ball" : ""}`}
+                    className={`px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] ${column.className} ${index === 3 ? "border-x-2 border-[#52B1E8]" : ""}`}
                   >
                     {column.label}
                   </th>
@@ -147,10 +149,10 @@ export default async function BrandsPage({
                   <th className="px-4 py-4 align-top font-display text-sm font-800 uppercase leading-tight tracking-[0.03em] text-navy">
                     {t(`brandsLanding.${rowKey}`)}
                   </th>
-                  <td className="px-4 py-4 align-top text-muted">{t(`brandsLanding.${adsKey}`)}</td>
+                  <td className="bg-[#F1F3F5] px-4 py-4 align-top text-muted">{t(`brandsLanding.${adsKey}`)}</td>
                   <td className="px-4 py-4 align-top text-muted">{t(`brandsLanding.${ambKey}`)}</td>
-                  <td className="px-4 py-4 align-top text-muted">{t(`brandsLanding.${repsKey}`)}</td>
-                  <td className="border-x-2 border-ball bg-ball/10 px-4 py-4 align-top font-600 text-navy">
+                  <td className="bg-[#F1F3F5] px-4 py-4 align-top text-muted">{t(`brandsLanding.${repsKey}`)}</td>
+                  <td className="border-x-2 border-[#52B1E8] bg-[#52B1E8] px-4 py-4 align-top font-600 text-white">
                     {t(`brandsLanding.${tourKey}`)}
                   </td>
                 </tr>
@@ -166,28 +168,28 @@ export default async function BrandsPage({
                 {t(`brandsLanding.${rowKey}`)}
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-ice/60 p-3">
+                <div className="rounded-xl bg-[#F1F3F5] p-3">
                   <dt className="font-700 uppercase tracking-[0.06em] text-muted">{t("brandsLanding.compareAds")}</dt>
                   <dd className="mt-1 leading-relaxed text-navy">{t(`brandsLanding.${adsKey}`)}</dd>
                 </div>
-                <div className="rounded-xl bg-ice/60 p-3">
+                <div className="rounded-xl bg-white p-3">
                   <dt className="font-700 uppercase tracking-[0.06em] text-muted">{t("brandsLanding.compareAmbassadors")}</dt>
                   <dd className="mt-1 leading-relaxed text-navy">{t(`brandsLanding.${ambKey}`)}</dd>
                 </div>
-                <div className="rounded-xl bg-ice/60 p-3">
+                <div className="rounded-xl bg-[#F1F3F5] p-3">
                   <dt className="font-700 uppercase tracking-[0.06em] text-muted">{t("brandsLanding.compareReps")}</dt>
                   <dd className="mt-1 leading-relaxed text-navy">{t(`brandsLanding.${repsKey}`)}</dd>
                 </div>
-                <div className="rounded-xl border-2 border-ball bg-ball/15 p-3">
-                  <dt className="font-700 uppercase tracking-[0.06em] text-navy">{t("brandsLanding.compareTour")}</dt>
-                  <dd className="mt-1 font-600 leading-relaxed text-navy">{t(`brandsLanding.${tourKey}`)}</dd>
+                <div className="rounded-xl bg-[#52B1E8] p-3 text-white">
+                  <dt className="font-700 uppercase tracking-[0.06em] text-white">{t("brandsLanding.compareTour")}</dt>
+                  <dd className="mt-1 font-600 leading-relaxed text-white">{t(`brandsLanding.${tourKey}`)}</dd>
                 </div>
               </dl>
             </div>
           ))}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-brand/25 bg-brand/5 px-5 py-5 sm:px-6">
+        <div className="mt-8 rounded-2xl bg-ball px-5 py-5 sm:px-6">
           <p className="text-base font-600 leading-relaxed text-navy">
             {t("brandsLanding.compareTakeaway")}
           </p>
@@ -197,26 +199,31 @@ export default async function BrandsPage({
   );
 
   const dataSection = (
-    <section id="brand-portal-data" className="section bg-ice/50">
+    <section id="brand-portal-data" className="section bg-white">
       <div className="container-page">
         <div className="max-w-3xl">
           <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">
             {t("brandsLanding.dataTitle")}
           </h2>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {dataFeatures.map((feature) => (
-            <article key={feature.title} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand-ink">
-                <Check size={18} strokeWidth={3} />
-              </span>
-              <h3 className="mt-4 font-display text-xl font-800 uppercase leading-tight text-navy">
-                {t(`brandsLanding.${feature.title}`)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {t(`brandsLanding.${feature.text}`)}
-              </p>
-            </article>
+        <div className="mt-10 flex flex-col items-stretch lg:flex-row lg:items-stretch">
+          {dataFeatures.map((feature, index) => (
+            <Fragment key={feature.title}>
+              {index > 0 && (
+                <>
+                  <span aria-hidden="true" className="data-flow-v mx-auto my-3 lg:hidden" />
+                  <span aria-hidden="true" className="data-flow-h mx-2 hidden shrink-0 self-center lg:block" />
+                </>
+              )}
+              <article className="flex-1 px-1 py-2 lg:px-3">
+                <h3 className="font-display text-xl font-800 uppercase leading-tight text-navy">
+                  {t(`brandsLanding.${feature.title}`)}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {t(`brandsLanding.${feature.text}`)}
+                </p>
+              </article>
+            </Fragment>
           ))}
         </div>
       </div>
@@ -337,19 +344,24 @@ export default async function BrandsPage({
   const scarcitySection = (
     <section id="schedule" className="section bg-navy text-white">
       <div id="founding-cohort" className="container-page">
-        <div className="max-w-4xl">
-          <span className="font-display text-sm font-700 uppercase tracking-[0.18em] text-ball">
-            {t("brandsLanding.scarcityEyebrow")}
-          </span>
-          <h2 className="display-section mt-3 text-4xl text-white sm:text-5xl">
-            {t("brandsLanding.scarcityTitle")}
-          </h2>
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/80">
-            {t("brandsLanding.scarcityText")}
-          </p>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-white/80">
-            {t("brandsLanding.onTheTour")}
-          </p>
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <h2 className="display-section text-4xl text-[#52B1E8] sm:text-5xl">
+              {t("brandsLanding.scarcityTitle")}
+            </h2>
+            <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/80">
+              {t("brandsLanding.scarcityText")}
+            </p>
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-white/80">
+              {t("brandsLanding.onTheTour")}
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <TourLogoNotice
+              imageAlt={t("home.brands.tourImageAlt")}
+              notice={t("brandsLanding.tourDisclaimer")}
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -365,7 +377,7 @@ export default async function BrandsPage({
           <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-muted">
             {t("brandsLanding.finalText")}
           </p>
-          <div className="mt-7">
+          <div className="mt-7 flex flex-col items-center">
             <a
               href="#contact-brands"
               className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
@@ -373,6 +385,9 @@ export default async function BrandsPage({
               {t("brandsLanding.cta")}
               <ArrowRight size={17} />
             </a>
+            <p className="mt-3 text-xs leading-relaxed text-muted">
+              {t("brandsLanding.finalMicrocopy")}
+            </p>
           </div>
         </div>
       </div>
@@ -385,13 +400,7 @@ export default async function BrandsPage({
         <div className="border-t border-line" />
       </div>
       {comparisonSection}
-      <div className="container-page" aria-hidden="true">
-        <div className="border-t border-line" />
-      </div>
       {dataSection}
-      <div className="container-page" aria-hidden="true">
-        <div className="border-t border-line" />
-      </div>
       {howItWorksSection}
       <div className="container-page" aria-hidden="true">
         <div className="border-t border-line" />
@@ -401,6 +410,7 @@ export default async function BrandsPage({
         <div className="border-t border-line" />
       </div>
       {scarcitySection}
+      {finalCta}
     </>
   );
 
@@ -440,7 +450,6 @@ export default async function BrandsPage({
       showPanel={false}
       hideExtraDivider
       heroCta={{ label: t("brandsLanding.cta"), href: "#contact-brands" }}
-      beforeContact={finalCta}
     />
   );
 }

@@ -112,7 +112,7 @@ export default function AudiencePage({
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
                 <span className="eyebrow">{eyebrow}</span>
-                <h1 className="display-hero mt-4 text-[clamp(2.2rem,5.8vw,5.38rem)] text-navy">
+                <h1 className="display-hero mt-4 text-[clamp(2.2rem,4.2vw,3.15rem)] text-navy">
                   {title}
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">{text}</p>
