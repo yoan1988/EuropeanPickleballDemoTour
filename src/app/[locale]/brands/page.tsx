@@ -124,6 +124,9 @@ export default async function BrandsPage({
           <h2 className="display-section mt-3 text-4xl leading-tight text-navy sm:text-5xl">
             {t("brandsLanding.compareTitle")}
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted">
+            {t("brandsLanding.compareTakeaway")}
+          </p>
         </div>
 
         <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-line bg-white shadow-soft md:block">
@@ -163,36 +166,30 @@ export default async function BrandsPage({
 
         <div className="mt-8 space-y-3 md:hidden">
           {comparisonGroups[0].rows.map(([rowKey, adsKey, ambKey, repsKey, tourKey]) => (
-            <div key={rowKey} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
-              <p className="font-display text-sm font-800 uppercase leading-tight tracking-[0.04em] text-navy">
+            <div key={rowKey} className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+              <p className="px-4 py-3 font-display text-sm font-800 uppercase leading-tight tracking-[0.04em] text-navy">
                 {t(`brandsLanding.${rowKey}`)}
               </p>
-              <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-[#F1F3F5] p-3">
-                  <dt className="font-700 uppercase tracking-[0.06em] text-muted">{t("brandsLanding.compareAds")}</dt>
-                  <dd className="mt-1 leading-relaxed text-navy">{t(`brandsLanding.${adsKey}`)}</dd>
+              <dl className="text-sm">
+                <div className="grid grid-cols-[1.05fr_1.35fr] bg-[#F1F3F5]">
+                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-muted">{t("brandsLanding.compareAds")}</dt>
+                  <dd className="px-4 py-2.5 leading-snug text-navy">{t(`brandsLanding.${adsKey}`)}</dd>
                 </div>
-                <div className="rounded-xl bg-white p-3">
-                  <dt className="font-700 uppercase tracking-[0.06em] text-muted">{t("brandsLanding.compareAmbassadors")}</dt>
-                  <dd className="mt-1 leading-relaxed text-navy">{t(`brandsLanding.${ambKey}`)}</dd>
+                <div className="grid grid-cols-[1.05fr_1.35fr] bg-white">
+                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-muted">{t("brandsLanding.compareAmbassadors")}</dt>
+                  <dd className="px-4 py-2.5 leading-snug text-navy">{t(`brandsLanding.${ambKey}`)}</dd>
                 </div>
-                <div className="rounded-xl bg-[#F1F3F5] p-3">
-                  <dt className="font-700 uppercase tracking-[0.06em] text-muted">{t("brandsLanding.compareReps")}</dt>
-                  <dd className="mt-1 leading-relaxed text-navy">{t(`brandsLanding.${repsKey}`)}</dd>
+                <div className="grid grid-cols-[1.05fr_1.35fr] bg-[#F1F3F5]">
+                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-muted">{t("brandsLanding.compareReps")}</dt>
+                  <dd className="px-4 py-2.5 leading-snug text-navy">{t(`brandsLanding.${repsKey}`)}</dd>
                 </div>
-                <div className="rounded-xl bg-[#52B1E8] p-3 text-white">
-                  <dt className="font-700 uppercase tracking-[0.06em] text-white">{t("brandsLanding.compareTour")}</dt>
-                  <dd className="mt-1 font-600 leading-relaxed text-white">{t(`brandsLanding.${tourKey}`)}</dd>
+                <div className="grid grid-cols-[1.05fr_1.35fr] bg-[#52B1E8] text-white">
+                  <dt className="px-4 py-2.5 text-[11px] font-700 uppercase leading-tight tracking-[0.04em] text-white">{t("brandsLanding.compareTour")}</dt>
+                  <dd className="px-4 py-2.5 font-600 leading-snug text-white">{t(`brandsLanding.${tourKey}`)}</dd>
                 </div>
               </dl>
             </div>
           ))}
-        </div>
-
-        <div className="mt-8 rounded-2xl bg-ball px-5 py-5 sm:px-6">
-          <p className="text-base font-600 leading-relaxed text-navy">
-            {t("brandsLanding.compareTakeaway")}
-          </p>
         </div>
       </div>
     </section>
@@ -206,20 +203,20 @@ export default async function BrandsPage({
             {t("brandsLanding.dataTitle")}
           </h2>
         </div>
-        <div className="mt-10 flex flex-col items-stretch lg:flex-row lg:items-stretch">
+        <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-7 md:flex md:flex-col md:gap-0 lg:flex-row lg:items-stretch">
           {dataFeatures.map((feature, index) => (
             <Fragment key={feature.title}>
               {index > 0 && (
                 <>
-                  <span aria-hidden="true" className="data-flow-v mx-auto my-3 lg:hidden" />
+                  <span aria-hidden="true" className="data-flow-v my-2 hidden self-start md:block lg:hidden" />
                   <span aria-hidden="true" className="data-flow-h mx-2 hidden shrink-0 self-center lg:block" />
                 </>
               )}
-              <article className="flex-1 px-1 py-2 lg:px-3">
-                <h3 className="font-display text-xl font-800 uppercase leading-tight text-navy">
+              <article className="lg:flex-1 lg:px-3">
+                <h3 className="font-display text-base font-800 uppercase leading-tight text-navy sm:text-lg md:text-xl">
                   {t(`brandsLanding.${feature.title}`)}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">
                   {t(`brandsLanding.${feature.text}`)}
                 </p>
               </article>
@@ -352,7 +349,7 @@ export default async function BrandsPage({
   );
 
   const finalCta = (
-    <section id="request-portal-access" className="section border-t border-line bg-ice/60">
+    <section id="request-portal-access" className="section bg-ice/60">
       <div className="container-page">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">

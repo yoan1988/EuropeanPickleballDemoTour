@@ -17,8 +17,6 @@ export default function AudiencePage({
   text,
   heroImage,
   heroImageAlt,
-  heroImageWidth,
-  heroImageHeight,
   panelTitle1,
   panelTitle2,
   panelText,
@@ -127,17 +125,14 @@ export default function AudiencePage({
                 )}
               </div>
               <div className="flex justify-center lg:col-span-6">
-                <div
-                  className="relative mx-auto w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]"
-                  style={{ aspectRatio: `${heroImageWidth} / ${heroImageHeight}` }}
-                >
+                <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
                   <Image
                     src={heroImage}
                     alt={heroImageAlt}
                     fill
                     priority
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 42vw"
-                    className="object-contain"
+                    className="object-cover object-center"
                   />
                 </div>
               </div>
