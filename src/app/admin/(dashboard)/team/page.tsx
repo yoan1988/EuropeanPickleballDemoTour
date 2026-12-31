@@ -119,6 +119,15 @@ export default async function AdminTeamPage({
   const isPersonView = requestedTab === "people" && (params.new === "1" || Boolean(selectedMember));
   const activeTab = requestedTab;
   const activeStaff = staff.filter((member) => member.active);
+  const activeCoveredCodes = new Set(
+    activeStaff.flatMap((member) => {
+      const scope = scopeMap.get(member.id);
+      return scope ? coveredCountryCodes(scope, countries) : [];
+    }),
+  );
+  const visibleRecruiting = recruiting.filter(
+    (country) => !activeCoveredCodes.has(country.country_code),
+  );
   const publishedProfiles = profiles.filter((profile) => profile.is_published);
   const publishedCount = publishedProfiles.length;
   const hubsByStaff = new Map<string, ShippingLocation[]>();
@@ -132,7 +141,7 @@ export default async function AdminTeamPage({
   const tabs = [
     { href: "/admin/team", label: `People (${staff.length})`, active: activeTab === "people" && !isPersonView },
     { href: "/admin/team?tab=hubs", label: `Hubs (${locations.length})`, active: activeTab === "hubs" },
-    { href: "/admin/team?tab=recruiting", label: `Recruiting coverage (${recruiting.length})`, active: activeTab === "recruiting" },
+    { href: "/admin/team?tab=recruiting", label: `Recruiting coverage (${visibleRecruiting.length})`, active: activeTab === "recruiting" },
   ];
 
   const flash = (
@@ -500,7 +509,7 @@ export default async function AdminTeamPage({
           </div>
         </form>
 
-        {recruiting.length === 0 ? (
+        {visibleRecruiting.length === 0 ? (
           <p className="mt-4 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
             No coming-soon or recruiting countries added yet.
           </p>
@@ -511,7 +520,7 @@ export default async function AdminTeamPage({
                 <tr><th className="py-2 pr-3">Country</th><th className="py-2 pr-3">Status</th><th className="py-2 pr-3">Order</th><th className="py-2 pr-3">Internal note</th><th className="py-2">Action</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {recruiting.map((country) => (
+                {visibleRecruiting.map((country) => (
                   <tr key={country.country_code}>
                     <td className="py-2.5 pr-3">
                       <p className="font-600 text-navy">{countryDisplayName(country.country_code)}</p>
