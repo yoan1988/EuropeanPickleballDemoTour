@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-const DISALLOW = ["/admin", "/admin/", "/brand-portal", "/brand-portal/", "/api/"];
+const DISALLOW = ["/admin", "/admin/", "/brand-portal", "/brand-portal/", "/api/", "/v/", "/unsubscribe/", "/_next/static/immutable/media/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

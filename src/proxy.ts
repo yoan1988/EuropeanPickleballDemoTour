@@ -129,7 +129,7 @@ export async function proxy(request: NextRequest) {
   const redirectUrl = request.nextUrl.clone();
   redirectUrl.pathname = pathname === "/" ? `/${target}` : `/${target}${pathname}`;
   redirectUrl.search = search;
-  return NextResponse.redirect(redirectUrl);
+  return NextResponse.redirect(redirectUrl, 308);
 }
 
 export const config = {

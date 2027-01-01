@@ -91,7 +91,9 @@ export async function buildLlmsText(full = false): Promise<string> {
   for (const language of languages) {
     lines.push(`- ${language.native_name} home: ${SITE_URL}/${language.code}`);
     lines.push(`- ${language.native_name} for brands: ${SITE_URL}/${language.code}/brands`);
-    lines.push(`- ${language.native_name} brands directory: ${SITE_URL}/${language.code}/brands/directory`);
+    if (brands.length > 0) {
+      lines.push(`- ${language.native_name} brands directory: ${SITE_URL}/${language.code}/brands/directory`);
+    }
     lines.push(`- ${language.native_name} for clubs & organizers: ${SITE_URL}/${language.code}/clubs`);
     lines.push(`- ${language.native_name} career: ${SITE_URL}/${language.code}/career`);
     lines.push(`- ${language.native_name} privacy policy: ${SITE_URL}/${language.code}/privacy`);

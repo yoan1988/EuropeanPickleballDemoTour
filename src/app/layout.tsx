@@ -62,7 +62,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${barlow.variable} ${inter.variable}`}>
+    <html lang="en" dir="ltr" suppressHydrationWarning className={`${barlow.variable} ${inter.variable}`}>
       <body className="font-sans antialiased">
         {children}
         <SiteAnalytics />

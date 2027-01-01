@@ -100,9 +100,15 @@ export default async function LocaleLayout({
     inLanguage: languages.map((language) => language.locale),
     publisher: { "@id": `${SITE_URL}/#organization` },
   };
+  const dir = /^(ar|he|fa|ur)(-|$)/i.test(locale) ? "rtl" : "ltr";
   return (
     <I18nProvider locale={locale} languages={languages} regions={regions} messages={messages}>
-      <div lang={locale} dir={/^(ar|he|fa|ur)(-|$)/i.test(locale) ? "rtl" : "ltr"}>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `document.documentElement.lang=${JSON.stringify(locale)};document.documentElement.dir=${JSON.stringify(dir)};`,
+        }}
+      />
+      <div lang={locale} dir={dir}>
         <StructuredData data={{ "@context": "https://schema.org", "@graph": [organization, website] }} />
         {children}
         <CookieConsent />

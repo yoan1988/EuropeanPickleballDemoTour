@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getLanguages } from "@/lib/i18n";
+import { hreflangCode } from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/site";
 
@@ -11,13 +12,7 @@ async function latestPublicUpdate() {
     admin.from("events").select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     admin.from("brands").select("updated_at").eq("visible", true).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     admin.from("site_settings").select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
-    admin
-      .from("ui_translations")
-      .select("updated_at")
-      .in("key", ["clubs.title", "clubs.faq.q1", "brands.faq.q1", "faq.title", "network.title"])
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+    admin.from("ui_translations").select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     admin.from("staff_public_profiles").select("updated_at").eq("is_published", true).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     admin.from("network_countries").select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
@@ -40,6 +35,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("visible", true),
   ]);
   const brands = ((brandsResult.data ?? []) as { slug: string; updated_at?: string }[]);
+  const defaultLocale = languages.find((language) => language.is_default)?.code ?? languages[0]?.code ?? "en";
+  const languageUrls = (suffix: string) => {
+    const map: Record<string, string> = {};
+    for (const language of languages) {
+      map[hreflangCode(language.code)] = `${SITE_URL}/${language.code}${suffix}`;
+    }
+    map["x-default"] = `${SITE_URL}/${defaultLocale}${suffix}`;
+    return map;
+  };
   const staticPaths = [
     { path: "", changeFrequency: "weekly" as const, priority: 1 },
     { path: "/brands", changeFrequency: "weekly" as const, priority: 0.8 },
@@ -61,17 +65,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified,
         changeFrequency: item.changeFrequency,
         priority: item.priority,
+        alternates: { languages: languageUrls(item.path) },
       });
     }
   }
   for (const brand of brands) {
     if (!brand.slug) continue;
+    const suffix = `/brands/${brand.slug}`;
     for (const language of languages) {
       entries.push({
-        url: `${SITE_URL}/${language.code}/brands/${brand.slug}`,
+        url: `${SITE_URL}/${language.code}${suffix}`,
         lastModified: brand.updated_at ? new Date(brand.updated_at) : lastModified,
         changeFrequency: "weekly",
         priority: 0.7,
+        alternates: { languages: languageUrls(suffix) },
       });
     }
   }
