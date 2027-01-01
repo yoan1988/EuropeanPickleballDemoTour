@@ -1,21 +1,20 @@
 import Image from "next/image";
-import { ArrowRight, Check } from "lucide-react";
+import { Fragment } from "react";
+import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForms from "@/components/ContactForms";
 import TourNoticeHeading from "@/components/TourNoticeHeading";
 import BrandLogoFader from "@/components/BrandLogoFader";
-import StepsSlider from "@/components/StepsSlider";
+import StepsSlider, { type Step } from "@/components/StepsSlider";
 import ScheduleSection from "@/components/ScheduleSection";
 import NetworkSection from "@/components/NetworkSection";
-import LaunchAnnouncement from "@/components/LaunchAnnouncement";
 import StructuredData from "@/components/StructuredData";
 import FaqSection from "@/components/FaqSection";
 import { SITE_URL } from "@/lib/site";
 import { getBrands, getEvents, getSettings } from "@/lib/data";
 import { getPublicNetworkData } from "@/lib/network";
 import { getI18n } from "@/lib/i18n";
-
 
 export const revalidate = 3600;
 
@@ -41,7 +40,7 @@ export default async function HomePage({
     getPublicNetworkData(locale),
   ]);
 
-  const steps = [1, 2, 3, 4].map((index) => ({
+  const steps: Step[] = [1, 2, 3, 4].map((index) => ({
     number: `0${index}`,
     title: t(`home.step.${index}.title`),
     text: t(`home.step.${index}.text`),
@@ -53,10 +52,15 @@ export default async function HomePage({
     ][index - 1],
     alt: t(`home.step.${index}.alt`),
   }));
+  const pillars = [1, 2, 3, 4].map((index) => ({
+    title: t(`homeLanding.whyTitle${index}`),
+    text: t(`homeLanding.whyText${index}`),
+  }));
   const faqs = [1, 2, 3, 4, 5, 6].map((index) => ({
     question: t(`faq.q${index}`),
     answer: t(`faq.a${index}`),
   }));
+
   return (
     <>
       <a
@@ -126,8 +130,8 @@ export default async function HomePage({
             },
             {
               "@type": "HowTo",
-              name: t("home.concept.title"),
-              description: t("home.concept.subtitle"),
+              name: t("home.concept.eyebrow"),
+              description: settings.heroSubtitle,
               step: steps.map((step) => ({
                 "@type": "HowToStep",
                 position: Number(step.number),
@@ -147,7 +151,8 @@ export default async function HomePage({
           <div className="container-page flex min-h-[680px] items-center pb-[clamp(3.5rem,6vw,5.5rem)] pt-28 md:min-h-[760px] md:pt-[7.5rem]">
             <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="min-w-0 lg:col-span-6">
-                <h1 className="display-hero text-[clamp(2.2rem,5vw,3.15rem)] text-navy">
+                <span className="eyebrow">{t("homeLanding.heroEyebrow")}</span>
+                <h1 className="display-hero mt-4 text-[clamp(2.2rem,5vw,3.15rem)] text-navy">
                   {settings.heroTitle}
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
@@ -155,18 +160,14 @@ export default async function HomePage({
                 </p>
 
                 <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
-                  <a href="#schedule" className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95">
+                  <a
+                    href="#schedule"
+                    className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+                  >
                     {t("home.hero.ctaEvent")}
                     <ArrowRight size={18} />
                   </a>
                 </div>
-
-                <p className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-navy">
-                  <span aria-hidden="true" className="pulse-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
-                    <Check size={14} strokeWidth={3} />
-                  </span>
-                  {t("common.freeForPlayers")}
-                </p>
               </div>
 
               <div className="flex justify-center lg:col-span-6">
@@ -187,19 +188,43 @@ export default async function HomePage({
 
         <SectionSeparator />
 
+        {/* WHY PLAYERS TEST WITH US */}
+        <section id="why-players-test" className="section bg-white">
+          <div className="container-page">
+            <div className="max-w-3xl">
+              <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">
+                {t("homeLanding.whyTitle")}
+              </h2>
+            </div>
+            <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-7 md:flex md:flex-col md:gap-0 lg:flex-row lg:items-stretch">
+              {pillars.map((pillar, index) => (
+                <Fragment key={pillar.title}>
+                  {index > 0 && (
+                    <>
+                      <span aria-hidden="true" className="data-flow-v my-2 hidden self-start md:block lg:hidden" />
+                      <span aria-hidden="true" className="data-flow-h mx-2 hidden shrink-0 self-center lg:block" />
+                    </>
+                  )}
+                  <article className="lg:flex-1 lg:px-3">
+                    <h3 className="font-display text-base font-800 uppercase leading-tight text-navy sm:text-lg md:text-xl">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">
+                      {pillar.text}
+                    </p>
+                  </article>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* HOW IT WORKS */}
         <section id="concept" className="section bg-white">
           <div className="container-page">
-            <div>
-              <span className="eyebrow">{t("home.concept.eyebrow")}</span>
-              <h2 className="display-section mt-3 max-w-3xl text-4xl text-navy sm:text-5xl">
-                {t("home.concept.title")}
-              </h2>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">
-                {t("home.concept.subtitle")}
-              </p>
-            </div>
-
+            <h2 className="display-section text-4xl text-navy sm:text-5xl">
+              {t("home.concept.eyebrow")}
+            </h2>
             <StepsSlider steps={steps} />
           </div>
         </section>
@@ -208,72 +233,63 @@ export default async function HomePage({
           <>
             <SectionSeparator />
             <NetworkSection data={network} />
-            <SectionSeparator />
           </>
         )}
 
-        {/* SCHEDULE */}
+        <SectionSeparator />
+
+        {/* TOUR LAUNCH & SCHEDULE */}
         <section id="schedule" className="section bg-white">
           <div className="container-page">
-            <div className="max-w-2xl">
-              <span className="eyebrow">{t("home.schedule.eyebrow")}</span>
-              <h2 className="display-section mt-3 text-4xl text-navy sm:text-5xl">
-                {t("home.schedule.title")}
+            <div className="max-w-4xl">
+              <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">
+                {t("homeLanding.launchTitle")}
               </h2>
+              <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted">
+                {t("homeLanding.launchText")}
+              </p>
             </div>
-            <div className="mt-8">
-              <ScheduleSection events={events} />
-            </div>
+            {events.length > 0 && (
+              <div className="mt-8">
+                <ScheduleSection events={events} />
+              </div>
+            )}
+            {brands.length > 0 && (
+              <div className="mt-10 border-t border-line pt-10">
+                <BrandLogoFader
+                  brands={brands.map((brand) => ({
+                    id: brand.id,
+                    name: brand.name,
+                    logo: brand.logo_url,
+                  }))}
+                />
+              </div>
+            )}
           </div>
         </section>
 
         <SectionSeparator />
 
-        {/* BRANDS */}
+        {/* ON THE TOUR */}
         <section className="section bg-white">
           <div className="container-page">
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-5">
-                <span className="eyebrow">{t("home.brands.eyebrow")}</span>
-                <h2 className="display-section mt-3 max-w-xl text-4xl text-navy sm:text-5xl">
-                  {t("home.brands.title")}
-                </h2>
+                <TourNoticeHeading
+                  eyebrow={t("home.brands.tourEyebrow")}
+                  title={t("home.brands.tourTitle")}
+                  notice={t("brandsLanding.tourDisclaimer")}
+                />
               </div>
               <div className="lg:col-span-7">
-                {brands.length === 0 ? (
-                  <LaunchAnnouncement text={t("home.brands.empty")} />
-                ) : (
-                  <BrandLogoFader
-                    brands={brands.map((brand) => ({
-                      id: brand.id,
-                      name: brand.name,
-                      logo: brand.logo_url,
-                    }))}
+                <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
+                  <Image
+                    src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.webp"
+                    alt={t("home.brands.tourImageAlt")}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 260px"
+                    className="object-contain"
                   />
-                )}
-              </div>
-            </div>
-
-            {/* Tournament references */}
-            <div className="mt-20 border-t border-line pt-16">
-              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                <div className="lg:col-span-5">
-                  <TourNoticeHeading
-                    eyebrow={t("home.brands.tourEyebrow")}
-                    title={t("home.brands.tourTitle")}
-                    notice={t("home.brands.disclaimer")}
-                  />
-                </div>
-                <div className="lg:col-span-7">
-                  <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
-                    <Image
-                      src="/images/app-tour-ppa-tour-pickleball-logo-bicolor.webp"
-                      alt={t("home.brands.tourImageAlt")}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 260px"
-                      className="object-contain"
-                    />
-                  </div>
                 </div>
               </div>
             </div>
@@ -305,15 +321,12 @@ export default async function HomePage({
                 {t("home.contact.title")}
               </h2>
             </div>
-
-            <ContactForms />
-
+            <ContactForms only="player" defaultOpen />
           </div>
         </section>
       </main>
 
       <Footer settings={settings} locale={locale} />
-
     </>
   );
 }

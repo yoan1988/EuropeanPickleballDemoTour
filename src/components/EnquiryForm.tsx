@@ -14,7 +14,6 @@ import type { EnquiryFormState, EnquiryType } from "@/lib/types";
 import { useI18n } from "@/components/I18nProvider";
 import { localePath } from "@/lib/i18n-shared";
 import { analyticsAllowed, readCookieConsent } from "@/lib/cookie-consent";
-import RegionSelect from "@/components/RegionSelect";
 
 const initialState: EnquiryFormState = { status: "idle" };
 
@@ -389,9 +388,6 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
               placeholder={t("enquiry.countryPlaceholder")}
             />
           </div>
-        )}
-        {!isBrand && !isClub && (
-          <RegionSelect id="player-region" label={t("enquiry.regionOptional")} />
         )}
       </div>
 
