@@ -77,12 +77,12 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2">
       {offers.map((offer) => {
         const isActive = offer.id === activeOfferId;
         const deadline = offer.expires_at ? formatDeadline(offer.expires_at, intlLocale) : "";
         const employmentLabel = t(`career.employment.${offer.employment_type}`);
-        const workModeLabel = t(`career.workMode.${offer.work_mode}`);
+        const workModeLabel = offer.slug === "region-country-manager" ? t("career.workMode.remoteOnCourt") : t(`career.workMode.${offer.work_mode}`);
         const imageSrc = offer.image_url || CAREER_CARD_IMAGE;
         const locationLabel = jobOfferLocationLabel(offer);
 
@@ -128,11 +128,6 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                     {offer.short_description && (
                       <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted">
                         {offer.short_description}
-                      </span>
-                    )}
-                    {offer.compensation && (
-                      <span className="mt-1 block text-xs font-600 text-brand">
-                        {offer.compensation}
                       </span>
                     )}
                   </span>
@@ -240,7 +235,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                     }}
                     aria-expanded={applyOpen}
                     aria-controls="career-apply-panel"
-                    className="btn btn-primary btn-sm"
+                    className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95 btn-sm"
                   >
                     <Send size={15} /> {t("career.applyForRole")}
                   </button>
@@ -422,7 +417,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                           <p className="mt-2 text-xs leading-relaxed text-muted">{t("forms.ageNotice")}</p>
                         </div>
                       </div>
-                      <button type="submit" className="btn btn-primary" disabled={pending}>
+                      <button type="submit" className="btn bg-ball text-black shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95 disabled:opacity-60" disabled={pending}>
                         {pending ? <Loader2 size={18} className="animate-spin" /> : <Upload size={17} />}
                         {pending ? t("career.submitting") : t("career.submit")}
                       </button>
