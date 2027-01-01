@@ -89,12 +89,12 @@ export default async function AdminEventProposalsPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/events" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
+        <Link href="/admin/events" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
           <ArrowLeft size={16} /> Back to events
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Event pipeline</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Event pipeline</p>
             <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Event proposals</h1>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
               Review staff-submitted event proposals. Approved proposals are published to the schedule with the proposing staff member as event manager. Rejected proposals notify the staff member with your note.
@@ -122,7 +122,7 @@ export default async function AdminEventProposalsPage({
 
       {proposals.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-          <CalendarDays className="mx-auto text-brand-ink" size={26} />
+          <CalendarDays className="mx-auto text-brand" size={26} />
           <h2 className="mt-3 font-display text-2xl font-800 uppercase text-navy">No event proposals</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">
             When staff submit event proposals from the staff workspace, they appear here for review.
@@ -180,7 +180,7 @@ export default async function AdminEventProposalsPage({
                   <div className="lg:col-span-2">
                     <p className="text-[0.68rem] font-700 uppercase tracking-[0.06em] text-muted">Event information link</p>
                     {proposal.external_url ? (
-                      <a href={proposal.external_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 break-all font-600 text-brand-ink hover:underline">
+                      <a href={proposal.external_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 break-all font-600 text-brand hover:underline">
                         {proposal.external_url} <ExternalLink size={13} className="shrink-0" />
                       </a>
                     ) : (
@@ -252,7 +252,7 @@ export default async function AdminEventProposalsPage({
                     </p>
                     {proposal.admin_note && <p className="mt-1">{proposal.admin_note}</p>}
                     {proposal.status === "approved" && proposal.created_event_id && (
-                      <Link href={`/admin/events/${proposal.created_event_id}`} className="mt-2 inline-flex items-center gap-1.5 font-600 text-brand-ink hover:underline">
+                      <Link href={`/admin/events/${proposal.created_event_id}`} className="mt-2 inline-flex items-center gap-1.5 font-600 text-brand hover:underline">
                         Open published event <ExternalLink size={13} />
                       </Link>
                     )}

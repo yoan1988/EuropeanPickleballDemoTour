@@ -161,7 +161,7 @@ export default function EventCalendar({
                 >
                   <div
                     className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full font-display text-xs font-700 ${
-                      isToday ? "bg-brand-ink text-white" : "text-muted"
+                      isToday ? "bg-brand text-white" : "text-muted"
                     }`}
                   >
                     {cell.day}
@@ -192,7 +192,7 @@ export default function EventCalendar({
                       <button
                         type="button"
                         onClick={() => setExpandedDate(cell.date)}
-                        className="w-full rounded-md px-1 py-0.5 text-left text-[10px] font-700 uppercase tracking-[0.04em] text-brand-ink hover:bg-ice"
+                        className="w-full rounded-md px-1 py-0.5 text-left text-[10px] font-700 uppercase tracking-[0.04em] text-brand hover:bg-ice"
                       >
                         +{moreCount} more
                       </button>

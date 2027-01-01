@@ -136,7 +136,7 @@ export default async function AdminPaddlesPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Partners</p>
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Partners</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Paddles</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           Review all paddles, aggregate player ratings and edit paddle details directly. Public ratings and review counts are hidden until a paddle reaches {PUBLIC_REVIEW_THRESHOLD} reviews.
@@ -167,7 +167,7 @@ export default async function AdminPaddlesPage({
               <Link
                 href={returnPath({ sort, product: selectedProduct?.id })}
                 className={`flex min-h-20 items-center justify-center rounded-xl border px-3 py-3 text-center font-display text-sm font-800 uppercase transition-colors ${
-                  !selectedBrandId ? "border-brand bg-brand-ink text-white" : "border-line bg-white text-navy hover:border-brand/40"
+                  !selectedBrandId ? "border-brand bg-brand text-white" : "border-line bg-white text-navy hover:border-brand/40"
                 }`}
               >
                 All brands
@@ -178,7 +178,7 @@ export default async function AdminPaddlesPage({
                   href={returnPath({ brand: brand.id, sort, product: selectedProduct?.id })}
                   title={brand.name}
                   className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-3 text-center transition-colors ${
-                    selectedBrandId === brand.id ? "border-brand bg-brand-ink text-white" : "border-line bg-white text-navy hover:border-brand/40"
+                    selectedBrandId === brand.id ? "border-brand bg-brand text-white" : "border-line bg-white text-navy hover:border-brand/40"
                   }`}
                 >
                   {brand.logo_url ? (
@@ -195,13 +195,13 @@ export default async function AdminPaddlesPage({
             <div className="mt-2 flex flex-wrap gap-2">
               <Link
                 href={returnPath({ brand: selectedBrandId ?? undefined, sort: "best", product: selectedProduct?.id })}
-                className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.06em] ${sort === "best" ? "bg-brand-ink text-white" : "border border-line bg-white text-navy hover:border-brand/40"}`}
+                className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.06em] ${sort === "best" ? "bg-brand text-white" : "border border-line bg-white text-navy hover:border-brand/40"}`}
               >
                 Best rated
               </Link>
               <Link
                 href={returnPath({ brand: selectedBrandId ?? undefined, sort: "worst", product: selectedProduct?.id })}
-                className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.06em] ${sort === "worst" ? "bg-brand-ink text-white" : "border border-line bg-white text-navy hover:border-brand/40"}`}
+                className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.06em] ${sort === "worst" ? "bg-brand text-white" : "border border-line bg-white text-navy hover:border-brand/40"}`}
               >
                 Least rated
               </Link>
@@ -214,11 +214,11 @@ export default async function AdminPaddlesPage({
         <section id="paddle-detail" className="scroll-mt-24 rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <Link href={listPath} className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
+              <Link href={listPath} className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
                 <ArrowLeft size={15} />
                 Back to paddles
               </Link>
-              <p className="mt-3 font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">{selectedProduct.brand_name}</p>
+              <p className="mt-3 font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">{selectedProduct.brand_name}</p>
               <h2 className="mt-1 font-display text-3xl font-800 uppercase leading-tight text-navy sm:text-4xl">{selectedProduct.name}</h2>
             </div>
             {selectedProduct.play_style && (
@@ -231,7 +231,7 @@ export default async function AdminPaddlesPage({
           <div className="mt-5 rounded-2xl border border-brand/20 bg-brand/5 p-4 sm:p-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">Testers rating (aggregated)</p>
+                <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Testers rating (aggregated)</p>
                 <div className="mt-2 flex flex-wrap items-end gap-5">
                   <div>
                     <p className="font-display text-4xl font-800 leading-none text-navy">
@@ -296,7 +296,7 @@ export default async function AdminPaddlesPage({
                     <Image src={image} alt={product.name} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain p-4" />
                   </div>
                   <div className="border-t border-line p-4">
-                    <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">{product.brand_name}</p>
+                    <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">{product.brand_name}</p>
                     <h3 className="mt-1 font-display text-xl font-800 uppercase leading-tight text-navy">{product.name}</h3>
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                       <span className="rounded-full bg-ice px-2.5 py-1 font-600 text-navy">

@@ -174,7 +174,7 @@ export default async function AdminAccountingPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Operations</p>
+          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Operations</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Accounting</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
             Event expenses, receipts, payout calculation, staff payment requests and filtered ZIP exports. {isAdmin ? "Only admin can approve expenses, clear events, pay staff requests and export ZIP archives." : "You see expenses, settlements and payment requests for events you manage."}
@@ -422,7 +422,7 @@ export default async function AdminAccountingPage({
                           <p className="mt-2 text-xs text-muted">Payable via staff payment requests below; settlement finalizes automatically when all due requests are paid.</p>
                         )}
                         {isAdmin && !item.managerStaffId && (
-                          <Link href={`/admin/events/${item.event.id}`} className="mt-2 inline-block text-xs font-600 text-brand-ink underline">
+                          <Link href={`/admin/events/${item.event.id}`} className="mt-2 inline-block text-xs font-600 text-brand underline">
                             Assign manager
                           </Link>
                         )}
@@ -580,7 +580,7 @@ export default async function AdminAccountingPage({
 
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Wallet size={22} /></span>
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Wallet size={22} /></span>
             <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No expenses found</h2>
             <p className="mt-2 text-sm text-muted">Add an expense above. Receipts and policy classification stay visible in the list.</p>
           </div>

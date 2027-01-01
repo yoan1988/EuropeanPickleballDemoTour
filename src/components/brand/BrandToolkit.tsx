@@ -104,7 +104,7 @@ export default function BrandToolkit({ page }: { page: BrandToolkitPage }) {
     <details className="group rounded-2xl border border-brand/25 bg-brand/5">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-brand-ink">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-brand">
             <Lightbulb size={17} />
           </span>
           <span className="min-w-0">
@@ -118,14 +118,14 @@ export default function BrandToolkit({ page }: { page: BrandToolkitPage }) {
         </span>
         <ChevronDown
           size={18}
-          className="shrink-0 text-brand-ink transition-transform group-open:rotate-180"
+          className="shrink-0 text-brand transition-transform group-open:rotate-180"
         />
       </summary>
       <div className="border-t border-brand/15 px-4 pb-4 pt-3">
         <ul className="space-y-2 text-sm leading-relaxed text-navy">
           {content.tips.map((tip) => (
             <li key={tip} className="flex items-start gap-2.5">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-ink" />
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
               <span>{tip}</span>
             </li>
           ))}
@@ -136,7 +136,7 @@ export default function BrandToolkit({ page }: { page: BrandToolkitPage }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="inline-flex items-center rounded-full border border-brand/25 bg-white px-3 py-1.5 text-xs font-700 text-navy transition-colors hover:border-brand hover:text-brand-ink"
+                className="inline-flex items-center rounded-full border border-brand/25 bg-white px-3 py-1.5 text-xs font-700 text-navy transition-colors hover:border-brand hover:text-brand"
               >
                 {link.label}
               </Link>

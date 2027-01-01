@@ -26,7 +26,7 @@ export default async function BrandLoginPage() {
       <BrandLoginForm />
       <Link
         href="/"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-muted transition-colors hover:text-brand"
       >
         <ArrowLeft size={16} />
         Back to website
@@ -36,16 +36,16 @@ export default async function BrandLoginPage() {
         the Pickleball Demo Tour team.
       </p>
       <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted">
-        <Link href="/en/privacy" className="underline underline-offset-2 hover:text-brand-ink">
+        <Link href="/en/privacy" className="underline underline-offset-2 hover:text-brand">
           Privacy Policy
         </Link>
-        <Link href="/en/cookies" className="underline underline-offset-2 hover:text-brand-ink">
+        <Link href="/en/cookies" className="underline underline-offset-2 hover:text-brand">
           Cookie Policy
         </Link>
-        <Link href="/en/terms" className="underline underline-offset-2 hover:text-brand-ink">
+        <Link href="/en/terms" className="underline underline-offset-2 hover:text-brand">
           Terms &amp; Conditions
         </Link>
-        <Link href="/en/accessibility" className="underline underline-offset-2 hover:text-brand-ink">
+        <Link href="/en/accessibility" className="underline underline-offset-2 hover:text-brand">
           Accessibility
         </Link>
       </div>

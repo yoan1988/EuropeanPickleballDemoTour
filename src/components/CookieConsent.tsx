@@ -48,7 +48,7 @@ export default function CookieConsent() {
         {t("cookies.banner.text")}{" "}
         <Link
           href={localePath(locale, "/cookies")}
-          className="font-600 text-brand-ink underline underline-offset-2"
+          className="font-600 text-brand underline underline-offset-2"
         >
           {t("cookies.title")}
         </Link>

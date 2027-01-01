@@ -129,7 +129,7 @@ export default async function BrandScheduleEventPage({
       <div>
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
+          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand"
         >
           <ArrowLeft size={16} />
           Back to schedule
@@ -153,11 +153,11 @@ export default async function BrandScheduleEventPage({
         </h1>
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays size={15} className="text-brand-ink" />
+            <CalendarDays size={15} className="text-brand" />
             {formatEventDate(event.start_date, event.end_date)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <MapPin size={15} className="text-brand-ink" />
+            <MapPin size={15} className="text-brand" />
             {event.city}, {event.country}
           </span>
         </p>
@@ -283,7 +283,7 @@ export default async function BrandScheduleEventPage({
 
           {event.shipping_location && (displayStatus === "upcoming" || confirmed) && (
             <div className="rounded-2xl border border-line bg-white p-5 text-xs leading-relaxed">
-              <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand-ink">
+              <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand">
                 Country receiving hub — {event.country}
               </p>
               <p className="mt-1.5 text-sm font-700 text-navy">{event.shipping_location.label}</p>

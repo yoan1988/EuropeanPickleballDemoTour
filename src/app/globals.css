@@ -2,13 +2,10 @@
 
 @theme {
   /* Brand colour rule: core UI blues are limited to #0D2650 (navy) and #52B1E8 (brand).
-     Neutral greys, muted/map blue-greys, and social accents (#285AEB, #25F4EE) are exempt. */
+     Neutral greys, muted/map blue-greys, and social accents (#285AEB, #25F4EE) are exempt.
+     Use `navy` for dark blue and `brand` for all brand-blue accents and action states. */
   --color-navy: #0d2650;
   --color-brand: #52b1e8;
-  --color-brand-dark: #0d2650;
-  --color-brand-ink: #52b1e8;
-  --color-brand-bright: #52b1e8;
-  --color-sky: #52b1e8;
   --color-ice: #f4f5f6;
   --color-mist: #e8eaee;
   --color-muted: #5b6675;
@@ -38,7 +35,7 @@
   }
 
   ::selection {
-    background: var(--color-brand-ink);
+    background: var(--color-brand);
     color: #ffffff;
   }
 
@@ -78,7 +75,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--color-brand-ink);
+    color: var(--color-brand);
   }
 
   .eyebrow::before {

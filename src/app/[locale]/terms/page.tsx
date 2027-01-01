@@ -72,7 +72,7 @@ export default async function TermsPage({
                 {isConfigured(settings.contactEmail) ? (
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="font-600 text-brand-ink underline underline-offset-2"
+                    className="font-600 text-brand underline underline-offset-2"
                   >
                     {settings.contactEmail}
                   </a>

@@ -141,7 +141,7 @@ export default function BrandPortalAccess({
       </p>
 
       <div className="mt-4">
-        <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
           Readiness checklist
         </p>
         <ul className="mt-2 space-y-2">
@@ -182,7 +182,7 @@ export default function BrandPortalAccess({
         <Link
           href="/brand-portal/login"
           target="_blank"
-          className="inline-flex text-sm font-600 text-brand-ink hover:underline"
+          className="inline-flex text-sm font-600 text-brand hover:underline"
         >
           Open brand portal login
         </Link>
@@ -226,7 +226,7 @@ export default function BrandPortalAccess({
       ) : (
         <>
           <div className="mt-5 border-t border-line pt-4">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
               Portal stage
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted">
@@ -265,7 +265,7 @@ export default function BrandPortalAccess({
           </div>
 
           <div className="mt-5 border-t border-line pt-4">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
               Portal password
             </p>
             {resetState.error && (

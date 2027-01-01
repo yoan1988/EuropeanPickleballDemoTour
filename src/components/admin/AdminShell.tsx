@@ -198,7 +198,7 @@ export default function AdminShell({
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-600 transition-colors ${
                     active
-                      ? "bg-brand/10 text-brand-ink"
+                      ? "bg-brand/10 text-brand"
                       : "text-muted hover:bg-ice hover:text-navy"
                   }`}
                 >
@@ -231,7 +231,7 @@ export default function AdminShell({
       <div className="flex items-center justify-between gap-2 px-3">
         <p className="truncate text-xs text-muted" title={email}>{email}</p>
         {role === "admin" && (
-          <Link href="/admin/account" className="shrink-0 text-xs font-600 text-brand-ink hover:underline">Account</Link>
+          <Link href="/admin/account" className="shrink-0 text-xs font-600 text-brand hover:underline">Account</Link>
         )}
       </div>
       <form action={signOutAction}>
@@ -250,7 +250,7 @@ export default function AdminShell({
           <Link href={homeHref} className="block rounded-lg px-2">
             {logo}
           </Link>
-          <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-brand-ink">
+          <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-brand">
             {role === "staff" ? "Staff dashboard" : "Admin dashboard"}
           </p>
           {scopeLabel && (
@@ -309,7 +309,7 @@ export default function AdminShell({
                 <Link href={homeHref} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2">
                   {logo}
                 </Link>
-                <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-brand-ink">
+                <p className="mt-1 px-2 font-display text-xs uppercase tracking-[0.18em] text-brand">
                   {role === "staff" ? "Staff dashboard" : "Admin dashboard"}
                 </p>
                 {scopeLabel && (

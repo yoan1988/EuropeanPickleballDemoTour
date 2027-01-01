@@ -27,7 +27,7 @@ export default function AdminStatCard({
       <div className="flex items-start justify-between gap-2">
         <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">{label}</p>
         {Icon && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-ink">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
             <Icon size={16} />
           </span>
         )}

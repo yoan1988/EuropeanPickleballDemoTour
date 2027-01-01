@@ -227,7 +227,7 @@ export default function EventForm({
           </div>
 
           <div className="rounded-xl border border-brand/25 bg-brand/5 p-4 sm:col-span-2">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">Automatic event price</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Automatic event price</p>
             {previewPrice !== null ? (
               <>
                 <p className="mt-1 font-display text-2xl font-800 text-navy">
@@ -245,7 +245,7 @@ export default function EventForm({
           </div>
 
           <div className="rounded-xl border border-line bg-ice/60 p-4 sm:col-span-2">
-            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">Country receiving hub</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Country receiving hub</p>
             {shippingLocation ? (
               <>
                 <p className="mt-1 text-sm font-700 text-navy">{shippingLocation.label}</p>

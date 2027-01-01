@@ -381,7 +381,7 @@ export default async function AdminTeamPage({
                 <article key={member.id} className="rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                     <div className="flex min-w-0 flex-1 items-start gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-ink">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                         <UserRound size={20} />
                       </span>
                       <div className="min-w-0">

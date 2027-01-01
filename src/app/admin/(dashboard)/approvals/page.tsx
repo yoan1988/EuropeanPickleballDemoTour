@@ -148,7 +148,7 @@ function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
                     href={instagramUrl(athlete.instagram)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-block text-sm font-600 text-brand-ink hover:underline"
+                    className="mt-1 inline-block text-sm font-600 text-brand hover:underline"
                   >
                     @{athlete.instagram}
                   </a>
@@ -258,7 +258,7 @@ export default async function AdminApprovalsPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
           Brand content control
         </p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -299,7 +299,7 @@ export default async function AdminApprovalsPage({
 
       {submissions.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
             <ClipboardCheck size={24} />
           </span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
@@ -322,7 +322,7 @@ export default async function AdminApprovalsPage({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand-ink">
+                      <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">
                         {TYPE_LABELS[submission.type]}
                       </span>
                       <span className="rounded-lg bg-amber-100 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">

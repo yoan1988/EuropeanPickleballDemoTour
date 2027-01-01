@@ -87,7 +87,7 @@ export default function PaddleCompareModal({
                           className="object-contain p-3"
                         />
                       </div>
-                      <p className="mt-3 font-display text-xs font-700 uppercase tracking-[0.1em] text-brand-ink">
+                      <p className="mt-3 font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
                         {product.brand_name}
                       </p>
                       <p className="mt-1 font-display text-xl font-800 uppercase leading-tight text-navy">
@@ -166,7 +166,7 @@ export default function PaddleCompareModal({
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-700 text-brand-ink hover:underline"
+                          className="inline-flex items-center gap-1.5 text-sm font-700 text-brand hover:underline"
                         >
                           {t("brands.visitWebsite")}
                           <ExternalLink size={14} />

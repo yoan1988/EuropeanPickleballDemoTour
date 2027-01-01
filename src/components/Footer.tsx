@@ -85,7 +85,7 @@ export default async function Footer({
             {isConfigured(settings.contactEmail) && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-ink text-white shadow-soft transition-transform hover:scale-105"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-soft transition-transform hover:scale-105"
                 aria-label={`${t("common.email")} ${settings.contactEmail}`}
               >
                 <Mail size={19} />
@@ -103,7 +103,7 @@ export default async function Footer({
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-sm text-navy/75 transition-colors hover:text-brand-ink"
+                  className="text-sm text-navy/75 transition-colors hover:text-brand"
                 >
                   {link.label}
                 </Link>
@@ -121,7 +121,7 @@ export default async function Footer({
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-sm text-navy/75 transition-colors hover:text-brand-ink"
+                  className="text-sm text-navy/75 transition-colors hover:text-brand"
                 >
                   {link.label}
                 </Link>
@@ -131,7 +131,7 @@ export default async function Footer({
               <Link
                 href="/brand-portal/login"
                 rel="nofollow"
-                className="text-sm font-600 text-navy transition-colors hover:text-brand-ink"
+                className="text-sm font-600 text-navy transition-colors hover:text-brand"
               >
                 {t("footer.brandLogin")}
               </Link>
@@ -146,32 +146,32 @@ export default async function Footer({
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               href={localePath(locale, "/privacy")}
-              className="transition-colors hover:text-brand-ink"
+              className="transition-colors hover:text-brand"
             >
               {t("footer.privacy")}
             </Link>
             <Link
               href={localePath(locale, "/cookies")}
-              className="transition-colors hover:text-brand-ink"
+              className="transition-colors hover:text-brand"
             >
               {t("footer.cookies")}
             </Link>
             <Link
               href={localePath(locale, "/terms")}
-              className="transition-colors hover:text-brand-ink"
+              className="transition-colors hover:text-brand"
             >
               {t("footer.terms")}
             </Link>
             <Link
               href={localePath(locale, "/accessibility")}
-              className="transition-colors hover:text-brand-ink"
+              className="transition-colors hover:text-brand"
             >
               {t("footer.accessibility")}
             </Link>
             <CookieSettingsButton label={t("cookies.banner.settings")} />
             <Link
               href={localePath(locale, "/privacy")}
-              className="transition-colors hover:text-brand-ink"
+              className="transition-colors hover:text-brand"
             >
               {t("footer.doNotSell")}
             </Link>

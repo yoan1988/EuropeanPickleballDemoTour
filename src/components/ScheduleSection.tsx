@@ -112,7 +112,7 @@ export default function ScheduleSection({
         >
           {t("schedule.filters")}
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full bg-brand-ink text-white ${
+            className={`flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ${
               filtersOpen ? "" : "pulse-plus"
             }`}
           >
@@ -243,7 +243,7 @@ export default function ScheduleSection({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand-ink transition-colors hover:bg-ice"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice"
                 >
                   <RotateCcw size={14} />
                   {t("schedule.reset")}
@@ -285,7 +285,7 @@ export default function ScheduleSection({
             type="button"
             onClick={() => setShowCompleted((value) => !value)}
             aria-expanded={showCompleted}
-            className="inline-flex items-center gap-2 font-display text-base font-700 uppercase tracking-[0.1em] text-navy transition-colors hover:text-brand-ink"
+            className="inline-flex items-center gap-2 font-display text-base font-700 uppercase tracking-[0.1em] text-navy transition-colors hover:text-brand"
           >
             <Clock3 size={18} />
             {showCompleted ? t("schedule.hidePast") : t("schedule.showPast")}

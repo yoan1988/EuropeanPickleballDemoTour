@@ -34,7 +34,7 @@ export default function CollapsibleCard({
         >
           <span className="flex min-w-0 items-start gap-3">
             <span
-              className={`flex shrink-0 items-center justify-center rounded-xl bg-ice text-brand-ink group-open:bg-white/15 group-open:text-white ${
+              className={`flex shrink-0 items-center justify-center rounded-xl bg-ice text-brand group-open:bg-white/15 group-open:text-white ${
                 compact ? "h-8 w-8" : "h-10 w-10"
               }`}
             >
@@ -61,7 +61,7 @@ export default function CollapsibleCard({
                 </span>
               )}
               {!hideToggleLabel && (
-                <span className="mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand-ink group-open:text-white">
+                <span className="mt-3 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand group-open:text-white">
                   <span className="group-open:hidden">{openLabel}</span>
                   <span className="hidden group-open:inline">{closeLabel}</span>
                 </span>
@@ -69,7 +69,7 @@ export default function CollapsibleCard({
             </span>
           </span>
           <span
-            className={`flex shrink-0 items-center justify-center rounded-full bg-brand-ink text-white group-open:bg-white group-open:text-brand-ink ${
+            className={`flex shrink-0 items-center justify-center rounded-full bg-brand text-white group-open:bg-white group-open:text-brand ${
               compact ? "h-6 w-6" : "h-7 w-7"
             }`}
           >

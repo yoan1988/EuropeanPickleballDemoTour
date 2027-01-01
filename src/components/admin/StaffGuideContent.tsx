@@ -20,7 +20,7 @@ export default function StaffGuideContent() {
   return (
     <div className="space-y-6 text-navy">
       <section className="rounded-2xl border border-line bg-white p-6">
-        <p className="font-display text-sm font-700 uppercase tracking-[0.14em] text-brand-ink">Staff Guide</p>
+        <p className="font-display text-sm font-700 uppercase tracking-[0.14em] text-brand">Staff Guide</p>
         <h2 className="mt-1 font-display text-3xl font-800 uppercase leading-tight text-navy">How it works</h2>
         <p className="mt-3 font-display text-lg font-700 text-navy">Your territory. Your events. Your earnings.</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -133,7 +133,7 @@ export default function StaffGuideContent() {
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
           <div>
             <p className="flex items-center gap-2 font-display text-lg font-800 uppercase text-navy">
-              <CheckCircle2 size={18} className="text-brand-ink" /> Deductible direct event expenses
+              <CheckCircle2 size={18} className="text-brand" /> Deductible direct event expenses
             </p>
             <ul className="mt-3 space-y-2 text-sm">
               {DIRECT_EVENT_CATEGORIES.map((category) => (
@@ -206,7 +206,7 @@ export default function StaffGuideContent() {
             ["Staff payment requests", "Staff request reimbursement and commission in Accounting once eligible. Admin pays offline and marks requests paid; the settlement finalizes automatically when all due requests are paid."],
           ].map(([title, text], index) => (
             <li key={title} className="rounded-xl border border-line p-4">
-              <p className="font-700"><span className="mr-2 text-brand-ink">{index + 1}.</span>{title}</p>
+              <p className="font-700"><span className="mr-2 text-brand">{index + 1}.</span>{title}</p>
               <p className="mt-1 text-xs leading-relaxed text-muted">{text}</p>
             </li>
           ))}

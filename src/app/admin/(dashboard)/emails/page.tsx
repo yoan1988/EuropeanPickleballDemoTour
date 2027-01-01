@@ -221,7 +221,7 @@ export default async function AdminEmailsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Mailbox</p>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Mailbox</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Mailbox</h1>
           <p className="mt-2 text-sm text-muted">
             Messages sent and received from <strong className="text-navy">hello@pickleballdemotour.com</strong>, linked to their contact record.
@@ -262,7 +262,7 @@ export default async function AdminEmailsPage({
 
       {result.rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Mail size={22} /></span>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Mail size={22} /></span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No emails found</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">Sent confirmations and replies appear here automatically. Received emails appear once Resend inbound delivery is forwarded to this site.</p>
         </div>
@@ -277,7 +277,7 @@ export default async function AdminEmailsPage({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.08em] ${isInbound ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand-ink"}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.08em] ${isInbound ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand"}`}>
                         {isInbound ? <ArrowDownLeft size={12} /> : <ArrowUpRight size={12} />}
                         {isInbound ? "Received" : "Sent"}
                       </span>
@@ -302,7 +302,7 @@ export default async function AdminEmailsPage({
                       )}
                     </div>
                     <h2 className="mt-2 font-display text-xl font-800 uppercase leading-tight text-navy">
-                      <Link href={`/admin/emails/${message.id}`} className="hover:text-brand-ink">{message.subject || "(No subject)"}</Link>
+                      <Link href={`/admin/emails/${message.id}`} className="hover:text-brand">{message.subject || "(No subject)"}</Link>
                     </h2>
                     <p className="mt-1 text-xs text-muted">
                       {isInbound ? <>From <strong className="text-navy">{message.from_name ? `${message.from_name} <${message.from_email}>` : message.from_email}</strong></> : <>To <strong className="text-navy">{message.to_emails.join(", ")}</strong></>}
@@ -333,7 +333,7 @@ export default async function AdminEmailsPage({
                       )}
                     </div>
                     {contactDetails ? (
-                      <Link href={contactDetails.href} className="text-xs font-600 text-brand-ink hover:underline">
+                      <Link href={contactDetails.href} className="text-xs font-600 text-brand hover:underline">
                         {contactDetails.label}: {contactDetails.name}
                       </Link>
                     ) : contactKey ? (

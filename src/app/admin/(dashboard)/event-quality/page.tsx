@@ -16,7 +16,7 @@ export default async function AdminEventQualityPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Operations</p>
+        <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Operations</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Event quality</h1>
         <p className="mt-2 text-sm text-muted">Completed events, testers and paddle tests. Admin only.</p>
       </div>

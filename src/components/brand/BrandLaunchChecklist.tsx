@@ -37,7 +37,7 @@ export default function BrandLaunchChecklist({
     <details className="group rounded-2xl border border-line bg-white shadow-soft">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-ink">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
             <ClipboardList size={20} />
           </span>
           <span className="min-w-0">
@@ -55,7 +55,7 @@ export default function BrandLaunchChecklist({
           </span>
           <ChevronDown
             size={18}
-            className="text-brand-ink transition-transform group-open:rotate-180"
+            className="text-brand transition-transform group-open:rotate-180"
           />
         </span>
       </summary>

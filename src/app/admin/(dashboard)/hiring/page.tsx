@@ -96,7 +96,7 @@ export default async function AdminHiringPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Main admin only</p>
+          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Main admin only</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Hiring</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
             Publish job offers on the public Career page and review applications from candidates.
@@ -140,7 +140,7 @@ export default async function AdminHiringPage({
         <div className="space-y-6">
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <div className="flex items-center gap-2">
-              <Plus size={18} className="text-brand-ink" />
+              <Plus size={18} className="text-brand" />
               <h2 className="font-display text-xl font-800 uppercase text-navy">Create a job offer</h2>
             </div>
             <p className="mt-1 text-sm text-muted">Open offers are listed on the public Career page until closed or past their deadline.</p>
@@ -153,7 +153,7 @@ export default async function AdminHiringPage({
             <h2 className="font-display text-xl font-800 uppercase text-navy">Job offers ({offers.length})</h2>
             {offers.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Briefcase size={22} /></span>
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Briefcase size={22} /></span>
                 <h3 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No job offers yet</h3>
                 <p className="mt-2 text-sm text-muted">Create your first offer above. It can be published or kept as a draft.</p>
               </div>
@@ -174,7 +174,7 @@ export default async function AdminHiringPage({
                           {offer.status === "open" && expired && (
                             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">Deadline passed</span>
                           )}
-                          {live && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand-ink">Live on Career page</span>}
+                          {live && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Live on Career page</span>}
                         </div>
                         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                           <span>{EMPLOYMENT_TYPE_LABELS[offer.employment_type]}</span>
@@ -264,7 +264,7 @@ export default async function AdminHiringPage({
 
           {applications.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Users size={22} /></span>
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Users size={22} /></span>
               <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No applications found</h2>
               <p className="mt-2 text-sm text-muted">Applications submitted from the public Career page will appear here.</p>
             </div>

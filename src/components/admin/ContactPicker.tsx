@@ -169,7 +169,7 @@ export default function ContactPicker({
                   onClick={() => choose(option)}
                   className={`flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
                     selected
-                      ? "bg-brand/10 text-brand-ink"
+                      ? "bg-brand/10 text-brand"
                       : active
                         ? "bg-ice text-navy"
                         : "text-navy"

@@ -20,7 +20,7 @@ export default function AdminPageHeader({
       {back && (
         <Link
           href={back.href}
-          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
+          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand"
         >
           <ArrowLeft size={16} /> {back.label}
         </Link>
@@ -28,7 +28,7 @@ export default function AdminPageHeader({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">
+            <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
               {eyebrow}
             </p>
           )}

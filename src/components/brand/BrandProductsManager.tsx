@@ -144,7 +144,7 @@ export default function BrandProductsManager({
                   </p>
                 )}
                 {product?.play_style && (
-                  <p className="mt-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">
+                  <p className="mt-1.5 text-xs font-700 uppercase tracking-[0.08em] text-brand">
                     Playing style: {product.play_style === "all_court" ? "All-Court" : product.play_style === "power" ? "Power" : "Control"}
                   </p>
                 )}

@@ -82,10 +82,10 @@ export default function AdminSignatureForm({
         <p className="text-muted">{signature.email || "hello@pickleballdemotour.com"}</p>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
           {signature.whatsapp && (
-            <a href={whatsappHref(signature.whatsapp) || "#"} className="font-600 text-brand-ink hover:underline">WhatsApp: {signature.whatsapp}</a>
+            <a href={whatsappHref(signature.whatsapp) || "#"} className="font-600 text-brand hover:underline">WhatsApp: {signature.whatsapp}</a>
           )}
           {signature.zalo && (
-            <a href={zaloHref(signature.zalo) || "#"} className="font-600 text-brand-ink hover:underline">Zalo: {signature.zalo}</a>
+            <a href={zaloHref(signature.zalo) || "#"} className="font-600 text-brand hover:underline">Zalo: {signature.zalo}</a>
           )}
           {signature.wechat && <span className="font-600 text-navy">WeChat: {signature.wechat}</span>}
         </div>

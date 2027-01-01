@@ -52,7 +52,7 @@ export default async function AccessibilityPage({
               {isConfigured(settings.contactEmail) ? (
                 <a
                   href={`mailto:${settings.contactEmail}`}
-                  className="font-600 text-brand-ink underline underline-offset-2"
+                  className="font-600 text-brand underline underline-offset-2"
                 >
                   {settings.contactEmail}
                 </a>
@@ -62,7 +62,7 @@ export default async function AccessibilityPage({
               .{" "}
               <Link
                 href={localePath(locale, "/privacy")}
-                className="font-600 text-brand-ink underline underline-offset-2"
+                className="font-600 text-brand underline underline-offset-2"
               >
                 {t("privacy.title")}
               </Link>

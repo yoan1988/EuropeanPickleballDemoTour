@@ -39,7 +39,7 @@ const STATUS_LABELS: Record<EnquiryStatus, string> = {
   archived: "Archived",
 };
 const STATUS_HEADS: Record<EnquiryStatus, string> = {
-  new: "bg-brand-ink text-white",
+  new: "bg-brand text-white",
   in_progress: "bg-amber-500 text-white",
   done: "bg-emerald-600 text-white",
   archived: "bg-ice text-navy",
@@ -198,12 +198,12 @@ export default async function AdminPipelinePage({
     return (
       <article key={enquiry.id} className={`rounded-xl border bg-white p-4 shadow-soft ${overdue ? "border-red-300" : "border-line"} ${needsAction ? "needs-action" : ""}`}>
         <div className="flex items-start justify-between gap-2">
-          <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand-ink">
+          <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">
             {ENQUIRY_TYPE_LABELS[enquiry.type]}
           </span>
           <span className="text-[0.65rem] text-muted">{formatDateTime(enquiry.created_at)}</span>
         </div>
-        <Link href={contactHref} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand-ink">
+        <Link href={contactHref} className="mt-2 block font-display text-xl font-800 uppercase leading-tight text-navy hover:text-brand">
           {enquiry.contact_name}
         </Link>
         {enquiry.organization && <p className="mt-0.5 text-xs text-muted">{enquiry.organization}</p>}
@@ -264,7 +264,7 @@ export default async function AdminPipelinePage({
           </form>
           <Link href={`${contactHref}#add-note`} className="inline-flex h-8 items-center rounded-lg border border-line px-2.5 text-xs font-600 text-navy hover:bg-ice">Note</Link>
         </div>
-        <Link href={contactHref} className="mt-3 inline-flex items-center gap-1.5 text-xs font-600 text-brand-ink hover:underline">
+        <Link href={contactHref} className="mt-3 inline-flex items-center gap-1.5 text-xs font-600 text-brand hover:underline">
           Open contact <ExternalLink size={13} />
         </Link>
       </article>
@@ -304,7 +304,7 @@ export default async function AdminPipelinePage({
 
       {enquiries.length === 0 ? (
         <div className="rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-soft">
-          <CalendarCheck className="mx-auto text-brand-ink" size={28} />
+          <CalendarCheck className="mx-auto text-brand" size={28} />
           <p className="mt-4 font-display text-2xl font-800 uppercase text-navy">No pipeline contacts</p>
           <p className="mt-2 text-sm text-muted">New website enquiries, manually added contacts and filtered contacts appear here.</p>
           {activeFilterCount > 0 && <Link href="/admin/pipeline" className="btn btn-secondary btn-sm mt-4">Reset filters</Link>}
@@ -318,8 +318,8 @@ export default async function AdminPipelinePage({
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {enquiries.map((enquiry) => (
               <article key={enquiry.id} className="rounded-xl border border-line bg-white p-4">
-                <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-700 uppercase text-brand-ink">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
-                <Link href={`/admin/contacts/enquiry/${enquiry.id}`} className="mt-2 block font-display text-lg font-800 uppercase leading-tight text-navy hover:text-brand-ink">{enquiry.contact_name}</Link>
+                <span className="rounded-full bg-ice px-2 py-0.5 text-[0.65rem] font-700 uppercase text-brand">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
+                <Link href={`/admin/contacts/enquiry/${enquiry.id}`} className="mt-2 block font-display text-lg font-800 uppercase leading-tight text-navy hover:text-brand">{enquiry.contact_name}</Link>
                 <p className="mt-1 text-xs text-muted">{enquiry.email}</p>
                 <form action={restoreEnquiry} className="mt-3">
                   <input type="hidden" name="id" value={enquiry.id} />

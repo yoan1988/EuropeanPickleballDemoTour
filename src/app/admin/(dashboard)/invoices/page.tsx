@@ -210,7 +210,7 @@ export default async function AdminInvoicesPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
             Billing operations
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -324,7 +324,7 @@ export default async function AdminInvoicesPage({
       {tab === "credit_notes" ? (
         allCreditNotes.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Receipt size={24} /></span>
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Receipt size={24} /></span>
             <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No credit notes</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">Issue a full or partial credit note from a paid invoice in the Invoices tab.</p>
           </div>
@@ -337,7 +337,7 @@ export default async function AdminInvoicesPage({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand-ink">Credit note · {note.credit_note_number}</span>
+                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Credit note · {note.credit_note_number}</span>
                         <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
                           {note.status === "refunded" ? "Refunded" : note.status === "void" ? "Void" : "Pending refund"}
                         </span>
@@ -378,7 +378,7 @@ export default async function AdminInvoicesPage({
       ) : tab === "refunds" ? (
         allRefunds.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Receipt size={24} /></span>
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Receipt size={24} /></span>
             <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No refunds</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">Refund documents are created automatically when an event with paid brand fees is cancelled.</p>
           </div>
@@ -392,7 +392,7 @@ export default async function AdminInvoicesPage({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand-ink">Refund · {refund.refund_number}</span>
+                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Refund · {refund.refund_number}</span>
                         <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${
                           refund.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"
                         }`}>
@@ -442,7 +442,7 @@ export default async function AdminInvoicesPage({
       ) : tab === "invoices" ? (
         filteredInvoices.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
               <Receipt size={24} />
             </span>
             <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No invoice requests</h2>
@@ -461,7 +461,7 @@ export default async function AdminInvoicesPage({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand-ink">
+                        <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">
                           {invoice.status === "paid" ? "Invoice" : "Quote"} · {invoice.status === "paid" ? invoice.invoice_number ?? "Pending number" : invoice.quote_number ?? "Pending number"}
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${meta.className}`}>
@@ -483,7 +483,7 @@ export default async function AdminInvoicesPage({
                       </p>
                       {brand?.contact_email && (
                         <p className="mt-1 text-sm">
-                          <a href={`mailto:${brand.contact_email}`} className="font-600 text-brand-ink underline underline-offset-2">
+                          <a href={`mailto:${brand.contact_email}`} className="font-600 text-brand underline underline-offset-2">
                             {brand.contact_email}
                           </a>
                         </p>
@@ -552,7 +552,7 @@ export default async function AdminInvoicesPage({
         )
       ) : filteredRequests.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
             <Receipt size={24} />
           </span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No event selections</h2>
@@ -586,7 +586,7 @@ export default async function AdminInvoicesPage({
                     <p className="mt-1 text-xs text-muted">Requested {formatDateTime(request.created_at)}</p>
                     {brand?.contact_email && (
                       <p className="mt-1 text-sm">
-                        <a href={`mailto:${brand.contact_email}`} className="font-600 text-brand-ink underline underline-offset-2">
+                        <a href={`mailto:${brand.contact_email}`} className="font-600 text-brand underline underline-offset-2">
                           {brand.contact_email}
                         </a>
                       </p>

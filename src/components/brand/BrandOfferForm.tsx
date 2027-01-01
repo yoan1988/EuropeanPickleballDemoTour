@@ -104,7 +104,7 @@ export default function BrandOfferForm({
 
       {!offer && (
         <div className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3.5">
-          <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
             Offer templates
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
@@ -120,7 +120,7 @@ export default function BrandOfferForm({
                   setCode(template.code);
                   setDescription(template.description);
                 }}
-                className="rounded-full border border-brand/25 bg-white px-3 py-1.5 text-xs font-700 text-navy transition-colors hover:border-brand hover:text-brand-ink"
+                className="rounded-full border border-brand/25 bg-white px-3 py-1.5 text-xs font-700 text-navy transition-colors hover:border-brand hover:text-brand"
               >
                 {template.label}
               </button>

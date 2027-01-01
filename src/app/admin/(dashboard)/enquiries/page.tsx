@@ -32,7 +32,7 @@ const STATUS_LABELS: Record<EnquiryStatus, string> = {
   archived: "Archived",
 };
 const STATUS_STYLES: Record<EnquiryStatus, string> = {
-  new: "bg-brand/10 text-brand-ink",
+  new: "bg-brand/10 text-brand",
   in_progress: "bg-amber-100 text-amber-800",
   done: "bg-emerald-100 text-emerald-700",
   archived: "bg-ice text-muted",
@@ -156,7 +156,7 @@ export default async function AdminEnquiriesPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">CRM</p>
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">CRM</p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Website enquiries</h1>
           <p className="mt-2 text-sm text-muted">Every website and manually added enquiry. Open a record to edit contact fields, assignment, status and notes.</p>
         </div>
@@ -176,7 +176,7 @@ export default async function AdminEnquiriesPage({
         {tabs.map((tab) => (
           <Link key={tab.value} href={tabHref(tab.value)} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.06em] transition-colors ${activeType === tab.value ? "bg-navy text-white" : "bg-white text-navy shadow-soft hover:bg-ice"}`}>
             {tab.label}
-            <span className={`rounded-full px-2 py-0.5 text-xs ${activeType === tab.value ? "bg-white/15 text-white" : "bg-ice text-brand-ink"}`}>{tab.count}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs ${activeType === tab.value ? "bg-white/15 text-white" : "bg-ice text-brand"}`}>{tab.count}</span>
           </Link>
         ))}
       </div>
@@ -202,7 +202,7 @@ export default async function AdminEnquiriesPage({
 
       {result.rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink"><Inbox size={22} /></span>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand"><Inbox size={22} /></span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">No enquiries found</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">New messages from public forms appear here automatically.</p>
         </div>
@@ -213,7 +213,7 @@ export default async function AdminEnquiriesPage({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
+                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
                     <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${STATUS_STYLES[enquiry.status]}`}>{STATUS_LABELS[enquiry.status]}</span>
                     <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${enquiry.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
                       {enquiry.assigned_staff_id

@@ -81,7 +81,7 @@ export default function BrandComparisonCards({
             }`}
           >
             <div className="p-5">
-              <span className="font-display text-sm font-700 tracking-[0.12em] text-brand-ink">
+              <span className="font-display text-sm font-700 tracking-[0.12em] text-brand">
                 {card.number}
               </span>
               <h3 className="mt-1 font-display text-2xl font-800 uppercase leading-tight text-navy">

@@ -76,11 +76,11 @@ export default function BrandScheduleCard({
           {event.title}
         </span>
         <span className="mt-2 flex items-center gap-1.5 text-sm text-muted">
-          <CalendarDays size={14} className="shrink-0 text-brand-ink" />
+          <CalendarDays size={14} className="shrink-0 text-brand" />
           {formatEventDate(event.start_date, event.end_date, intlLocale)}
         </span>
         <span className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-          <MapPin size={14} className="shrink-0 text-brand-ink" />
+          <MapPin size={14} className="shrink-0 text-brand" />
           {event.city}, {event.country}
           {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
         </span>
@@ -119,7 +119,7 @@ export default function BrandScheduleCard({
             </span>
           )}
         </span>
-        <span className="mt-4 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand-ink">
+        <span className="mt-4 inline-flex items-center gap-1.5 font-display text-sm font-700 uppercase tracking-[0.08em] text-brand">
           View details
           <ArrowUpRight size={15} />
         </span>

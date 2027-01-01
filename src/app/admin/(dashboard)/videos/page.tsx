@@ -58,7 +58,7 @@ export default async function AdminVideosPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">Mailbox</p>
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">Mailbox</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Videos</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           Main admin only. Upload a video, copy its public link, and paste the link into Compose or Reply emails. Links never expire and work for anyone who has the link. Videos remain until you delete them.
@@ -102,7 +102,7 @@ export default async function AdminVideosPage({
           </form>
         </div>
         <div className="mt-4 h-3 overflow-hidden rounded-full bg-ice">
-          <span className="block h-full rounded-full bg-brand-ink transition-all" style={{ width: `${percent}%` }} />
+          <span className="block h-full rounded-full bg-brand transition-all" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-4">
           <div className="rounded-xl bg-ice p-3">

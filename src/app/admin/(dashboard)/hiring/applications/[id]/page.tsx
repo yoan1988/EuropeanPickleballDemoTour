@@ -35,7 +35,7 @@ export default async function AdminJobApplicationPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/hiring?tab=applications" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
+        <Link href="/admin/hiring?tab=applications" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
           <ArrowLeft size={16} /> Back to applications
         </Link>
         <h1 className="mt-3 font-display text-4xl font-800 uppercase text-navy">{application.full_name}</h1>
@@ -55,7 +55,7 @@ export default async function AdminJobApplicationPage({
               <div>
                 <dt className="text-xs font-700 uppercase tracking-[0.1em] text-muted">Email</dt>
                 <dd className="mt-1 break-all text-navy">
-                  <a href={`mailto:${application.email}`} className="inline-flex items-center gap-1.5 font-600 text-brand-ink underline underline-offset-2">
+                  <a href={`mailto:${application.email}`} className="inline-flex items-center gap-1.5 font-600 text-brand underline underline-offset-2">
                     <Mail size={14} /> {application.email}
                   </a>
                 </dd>

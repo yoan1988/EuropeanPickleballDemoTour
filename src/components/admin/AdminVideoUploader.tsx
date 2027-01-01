@@ -156,7 +156,7 @@ export default function AdminVideoUploader({
         {uploading && (
           <div className="mt-3">
             <div className="h-2 overflow-hidden rounded-full bg-white">
-              <span className="block h-full rounded-full bg-brand-ink transition-all" style={{ width: `${progress}%` }} />
+              <span className="block h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
             </div>
             <p className="mt-1 text-xs font-600 text-navy">Uploading… {progress}%</p>
           </div>

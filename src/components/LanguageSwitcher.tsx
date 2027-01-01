@@ -27,7 +27,7 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
         compact ? "h-10 px-0.5" : "h-11 px-2"
       }`}
     >
-      <Globe size={16} strokeWidth={2.4} className="shrink-0 text-brand-ink" aria-hidden="true" />
+      <Globe size={16} strokeWidth={2.4} className="shrink-0 text-brand" aria-hidden="true" />
       <span className="sr-only">{t("common.switchLanguage")}</span>
       <span className="relative inline-flex items-center">
         <span

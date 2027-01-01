@@ -142,7 +142,7 @@ export default function BrandsDirectory({
           aria-pressed={!selectedBrandId}
           className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
             !selectedBrandId
-              ? "bg-brand-ink text-white"
+              ? "bg-brand text-white"
               : "border border-line bg-white text-navy hover:border-brand/40"
           }`}
         >
@@ -165,7 +165,7 @@ export default function BrandsDirectory({
           aria-pressed={selectedStyle === "all"}
           className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.08em] transition-colors ${
             selectedStyle === "all"
-              ? "bg-brand-ink text-white"
+              ? "bg-brand text-white"
               : "border border-line bg-white text-navy hover:border-brand/40"
           }`}
         >
@@ -179,7 +179,7 @@ export default function BrandsDirectory({
             aria-pressed={selectedStyle === style}
             className={`rounded-lg px-3.5 py-2 font-display text-xs font-700 uppercase tracking-[0.08em] transition-colors ${
               selectedStyle === style
-                ? "bg-brand-ink text-white"
+                ? "bg-brand text-white"
                 : "border border-line bg-white text-navy hover:border-brand/40"
             }`}
           >
@@ -222,7 +222,7 @@ export default function BrandsDirectory({
                   href={selectedBrand.website_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand-ink hover:underline"
+                  className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand hover:underline"
                 >
                   {selectedBrand.website_url}
                   <ExternalLink size={15} className="shrink-0" />
@@ -442,7 +442,7 @@ export default function BrandsDirectory({
                       </span>
                       <span className="flex w-full items-center justify-between gap-3 p-5">
                         <span className="min-w-0">
-                          <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+                          <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
                             {product.brand_name}
                           </span>
                           <span className="mt-1 flex flex-wrap items-center gap-2">
@@ -456,7 +456,7 @@ export default function BrandsDirectory({
                             )}
                           </span>
                         </span>
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
                           <Plus size={17} />
                         </span>
                       </span>
@@ -468,7 +468,7 @@ export default function BrandsDirectory({
                       disabled={!isCompared && compareIds.length >= 3}
                       className={`absolute left-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                         isCompared
-                          ? "border-brand-ink bg-brand-ink text-white"
+                          ? "border-brand bg-brand text-white"
                           : "border-line bg-white/95 text-navy hover:border-brand/50"
                       }`}
                     >
@@ -487,7 +487,7 @@ export default function BrandsDirectory({
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+                        <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
                           {product.brand_name}
                         </p>
                         {product.play_style && (
@@ -508,7 +508,7 @@ export default function BrandsDirectory({
                         disabled={!isCompared && compareIds.length >= 3}
                         className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-600 transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                           isCompared
-                            ? "border-brand-ink bg-brand-ink text-white"
+                            ? "border-brand bg-brand text-white"
                             : "border-line text-navy hover:bg-ice"
                         }`}
                       >
@@ -619,7 +619,7 @@ export default function BrandsDirectory({
                       )}
                       {product.features && (
                         <div className="mt-5">
-                          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand-ink">
+                          <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
                             {t("brands.features")}
                           </p>
                           <div

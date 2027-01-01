@@ -31,7 +31,7 @@ export default function AdminTabs({
           >
             {tab.label}
             {typeof tab.count !== "undefined" && (
-              <span className={`rounded-full px-1.5 py-0.5 text-[0.65rem] ${tab.active ? "bg-white/15 text-white" : "bg-ice text-brand-ink"}`}>
+              <span className={`rounded-full px-1.5 py-0.5 text-[0.65rem] ${tab.active ? "bg-white/15 text-white" : "bg-ice text-brand"}`}>
                 {tab.count}
               </span>
             )}

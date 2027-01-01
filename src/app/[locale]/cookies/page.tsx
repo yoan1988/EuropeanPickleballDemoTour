@@ -100,7 +100,7 @@ export default async function CookiePolicyPage({
                 {isConfigured(settings.contactEmail) ? (
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="font-600 text-brand-ink underline underline-offset-2"
+                    className="font-600 text-brand underline underline-offset-2"
                   >
                     {settings.contactEmail}
                   </a>
@@ -112,7 +112,7 @@ export default async function CookiePolicyPage({
                 . {t("cookies.contact.p2")}{" "}
                 <Link
                   href={localePath(locale, "/privacy")}
-                  className="font-600 text-brand-ink underline underline-offset-2"
+                  className="font-600 text-brand underline underline-offset-2"
                 >
                   {t("cookies.contact.privacy")}
                 </Link>

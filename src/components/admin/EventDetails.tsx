@@ -88,7 +88,7 @@ export default function EventDetails({
             label="Event information link"
             value={
               event.external_url ? (
-                <a href={event.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand-ink hover:underline">
+                <a href={event.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex break-all font-600 text-brand hover:underline">
                   {event.external_url} <ExternalLink size={13} className="ml-1 shrink-0" />
                 </a>
               ) : (

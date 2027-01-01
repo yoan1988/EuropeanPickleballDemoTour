@@ -88,7 +88,7 @@ export default async function StaffOverview({
       />
 
       <section>
-        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">My work today</p>
+        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">My work today</p>
         <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <AdminStatCard label="New enquiries" value={newEnquiriesRes.count ?? 0} hint="Assigned to you" href="/admin/enquiries?status=new" tone={(newEnquiriesRes.count ?? 0) > 0 ? "amber" : "default"} />
           <AdminStatCard label="Due / overdue follow-ups" value={dueFollowUpsRes.count ?? 0} hint="Assigned contacts" href="/admin/pipeline" tone={(dueFollowUpsRes.count ?? 0) > 0 ? "amber" : "default"} />
@@ -129,7 +129,7 @@ export default async function StaffOverview({
       <section id="payments" className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Your payments</p>
+            <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Your payments</p>
             <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Payment requests</h2>
             <p className="mt-1 text-sm text-muted">Request reimbursement after event completion and commission with an invoice once settlement is ready.</p>
           </div>

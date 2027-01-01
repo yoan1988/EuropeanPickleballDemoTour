@@ -421,11 +421,11 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
         />
         <span>
           {isBrand ? t("enquiry.consentBrand") : t("enquiry.consent")}{" "}
-          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand-ink underline underline-offset-2">
+          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
             {t("enquiry.privacy")}
           </Link>{" "}
           {t("enquiry.consentAnd")}{" "}
-          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand-ink underline underline-offset-2">
+          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand underline underline-offset-2">
             {t("enquiry.cookies")}
           </Link>
           . *

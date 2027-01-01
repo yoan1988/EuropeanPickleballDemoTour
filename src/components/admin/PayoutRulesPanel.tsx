@@ -6,7 +6,7 @@ export default function PayoutRulesPanel({ guideHref = "/admin/how-it-works" }: 
     <section className="rounded-2xl border border-line bg-white p-5 text-sm leading-relaxed text-navy sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Accounting rules</p>
+          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Accounting rules</p>
           <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">How event payouts work</h2>
         </div>
         <Link href={guideHref} className="btn btn-secondary btn-sm">

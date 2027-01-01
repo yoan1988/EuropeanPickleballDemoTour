@@ -104,7 +104,7 @@ export default async function AdminTeamNotesPage({
 
       {notes.length === 0 ? (
         <div className="rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-soft">
-          <MessageSquare className="mx-auto text-brand-ink" size={28} />
+          <MessageSquare className="mx-auto text-brand" size={28} />
           <p className="mt-4 font-display text-2xl font-800 uppercase text-navy">No team notes</p>
           <p className="mt-2 text-sm text-muted">Use this space for private admin ↔ staff follow-up conversations.</p>
         </div>
@@ -121,7 +121,7 @@ export default async function AdminTeamNotesPage({
                   </span>
                   <span className="text-xs text-muted">{formatDateTime(note.updated_at)}</span>
                 </div>
-                <Link href={`/admin/pipeline/notes/${note.id}`} className="mt-2 block font-display text-2xl font-800 uppercase leading-tight text-navy hover:text-brand-ink">
+                <Link href={`/admin/pipeline/notes/${note.id}`} className="mt-2 block font-display text-2xl font-800 uppercase leading-tight text-navy hover:text-brand">
                   {note.subject}
                 </Link>
                 <p className="mt-1 text-xs text-muted">
@@ -134,7 +134,7 @@ export default async function AdminTeamNotesPage({
                     <span className="inline-flex items-center gap-1 text-muted"><Paperclip size={12} /> {note.messages.reduce((sum, message) => sum + (message.attachments?.length ?? 0), 0)} attachment(s)</span>
                   )}
                   {note.next_action_date && <span className="font-600 text-navy">Due {formatNextAction(note.next_action_date, note.next_action_time)}</span>}
-                  <Link href={`/admin/pipeline/notes/${note.id}`} className="ml-auto inline-flex items-center gap-1.5 font-600 text-brand-ink hover:underline">Open note <ExternalLink size={13} /></Link>
+                  <Link href={`/admin/pipeline/notes/${note.id}`} className="ml-auto inline-flex items-center gap-1.5 font-600 text-brand hover:underline">Open note <ExternalLink size={13} /></Link>
                 </div>
               </article>
             );

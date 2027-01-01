@@ -231,7 +231,7 @@ export default async function AdminOverviewPage() {
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Setup guide</p>
+              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Setup guide</p>
               <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Finish preparing the tour</h2>
             </div>
             <span className="rounded-full bg-ice px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.08em] text-navy">
@@ -266,10 +266,10 @@ export default async function AdminOverviewPage() {
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">Action queue</p>
+              <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">Action queue</p>
               <h2 className="mt-1 font-display text-2xl font-800 uppercase text-navy">Needs attention</h2>
             </div>
-            <Link href="/admin/pipeline" className="text-sm font-600 text-brand-ink hover:underline">
+            <Link href="/admin/pipeline" className="text-sm font-600 text-brand hover:underline">
               Open pipeline
             </Link>
           </div>
@@ -303,7 +303,7 @@ export default async function AdminOverviewPage() {
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Recent enquiries</h2>
-            <Link href="/admin/enquiries" className="text-sm font-600 text-brand-ink hover:underline">View all</Link>
+            <Link href="/admin/enquiries" className="text-sm font-600 text-brand hover:underline">View all</Link>
           </div>
           {enquiries.length === 0 ? (
             <p className="mt-4 rounded-xl bg-ice px-4 py-5 text-sm text-muted">
@@ -324,7 +324,7 @@ export default async function AdminOverviewPage() {
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.68rem] font-700 uppercase tracking-wide ${
                     enquiry.status === "new"
-                      ? "bg-brand/10 text-brand-ink"
+                      ? "bg-brand/10 text-brand"
                       : enquiry.status === "done"
                         ? "bg-emerald-100 text-emerald-700"
                         : "bg-ice text-muted"
@@ -340,7 +340,7 @@ export default async function AdminOverviewPage() {
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Upcoming events</h2>
-            <Link href="/admin/events" className="text-sm font-600 text-brand-ink hover:underline">Manage events</Link>
+            <Link href="/admin/events" className="text-sm font-600 text-brand hover:underline">Manage events</Link>
           </div>
           {upcomingCount === 0 ? (
             <div className="mt-4 rounded-xl bg-ice px-4 py-5 text-sm text-muted">
@@ -359,7 +359,7 @@ export default async function AdminOverviewPage() {
                       {event.city}, {event.country} · {formatEventDate(event.start_date, event.end_date)}
                     </p>
                   </div>
-                  <Link href={`/admin/events/${event.id}`} className="shrink-0 text-sm font-600 text-brand-ink hover:underline">Edit</Link>
+                  <Link href={`/admin/events/${event.id}`} className="shrink-0 text-sm font-600 text-brand hover:underline">Edit</Link>
                 </li>
               ))}
             </ul>

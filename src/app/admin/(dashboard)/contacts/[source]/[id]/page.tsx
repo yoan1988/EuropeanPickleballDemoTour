@@ -214,12 +214,12 @@ export default async function AdminContactProfilePage({
         <header className="z-20 -mx-4 mb-5 border-b border-line bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:top-0 lg:mx-0 lg:rounded-2xl lg:border lg:px-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <Link href="/admin/contacts" className="text-xs font-600 text-muted hover:text-brand-ink">← Back to contacts</Link>
+              <Link href="/admin/contacts" className="text-xs font-600 text-muted hover:text-brand">← Back to contacts</Link>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-3xl font-800 uppercase leading-none text-navy">{enquiry.contact_name}</h1>
-                <span className="rounded-full bg-ice px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand-ink">{enquiry.type}</span>
+                <span className="rounded-full bg-ice px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">{enquiry.type}</span>
                 <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${archived ? "bg-ice text-muted" : enquiry.status === "done" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>{STATUS_OPTIONS.find(([value]) => value === enquiry.status)?.[1] ?? enquiry.status}</span>
-                {isWebsite && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand-ink">Website enquiry</span>}
+                {isWebsite && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">Website enquiry</span>}
               </div>
               <p className="mt-1 text-xs text-muted">
                 {[enquiry.organization, [enquiry.city, enquiry.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "—"} · created {formatDateTime(enquiry.created_at)}
@@ -329,7 +329,7 @@ export default async function AdminContactProfilePage({
                     )}
                     {isWebsite && canAddChannel && (
                       <details className="rounded-xl border border-line bg-ice/40 p-3.5">
-                        <summary className="cursor-pointer font-display text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">+ Add missing contact channel</summary>
+                        <summary className="cursor-pointer font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">+ Add missing contact channel</summary>
                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                           {canFill.phone && <div><label className="admin-label" htmlFor="cp-phone">Phone</label><input id="cp-phone" name="phone" type="tel" maxLength={50} className="admin-input" /></div>}
                           {canFill.whatsapp && <div><label className="admin-label" htmlFor="cp-whatsapp">WhatsApp</label><input id="cp-whatsapp" name="whatsapp" type="tel" maxLength={50} className="admin-input" /></div>}
@@ -443,15 +443,15 @@ export default async function AdminContactProfilePage({
                           <span className="flex min-w-0 items-start gap-2 text-sm font-700 leading-snug text-navy">
                             <span className="mt-0.5 shrink-0">
                               {item.kind === "emails" ? (
-                                item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand-ink" />
+                                item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand" />
                               ) : item.kind === "notes" ? (
                                 <MessageCircle size={15} className="text-amber-600" />
                               ) : (
-                                <UserRound size={15} className="text-brand-ink" />
+                                <UserRound size={15} className="text-brand" />
                               )}
                             </span>
                             {item.kind === "emails" && item.emailId ? (
-                              <Link href={`/admin/emails/${item.emailId}`} className="min-w-0 hover:text-brand-ink hover:underline">{item.title}</Link>
+                              <Link href={`/admin/emails/${item.emailId}`} className="min-w-0 hover:text-brand hover:underline">{item.title}</Link>
                             ) : (
                               <span className="min-w-0">{item.title}</span>
                             )}
@@ -556,10 +556,10 @@ export default async function AdminContactProfilePage({
       <header className="z-20 -mx-4 mb-5 border-b border-line bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:top-0 lg:mx-0 lg:rounded-2xl lg:border lg:px-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href="/admin/contacts?tab=tester" className="text-xs font-600 text-muted hover:text-brand-ink">← Back to testers</Link>
+            <Link href="/admin/contacts?tab=tester" className="text-xs font-600 text-muted hover:text-brand">← Back to testers</Link>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <h1 className="font-display text-3xl font-800 uppercase leading-none text-navy">{tester.full_name}</h1>
-              <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand-ink">Tester</span>
+              <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">Tester</span>
             </div>
             <p className="mt-1 text-xs text-muted">{[tester.city, tester.country].filter(Boolean).join(", ")} · created {formatDateTime(tester.created_at)}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -679,9 +679,9 @@ export default async function AdminContactProfilePage({
                       <div className="flex items-start justify-between gap-3">
                         <span className="flex min-w-0 items-start gap-2 text-sm font-700 leading-snug text-navy">
                           <span className="mt-0.5 shrink-0">
-                            {item.kind === "emails" ? (item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand-ink" />) : item.kind === "notes" ? <MessageCircle size={15} className="text-amber-600" /> : <UserRound size={15} className="text-brand-ink" />}
+                            {item.kind === "emails" ? (item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand" />) : item.kind === "notes" ? <MessageCircle size={15} className="text-amber-600" /> : <UserRound size={15} className="text-brand" />}
                           </span>
-                          {item.kind === "emails" && item.emailId ? <Link href={`/admin/emails/${item.emailId}`} className="min-w-0 hover:text-brand-ink hover:underline">{item.title}</Link> : <span className="min-w-0">{item.title}</span>}
+                          {item.kind === "emails" && item.emailId ? <Link href={`/admin/emails/${item.emailId}`} className="min-w-0 hover:text-brand hover:underline">{item.title}</Link> : <span className="min-w-0">{item.title}</span>}
                         </span>
                         <span className="shrink-0 text-[0.65rem] text-muted">{formatDateTime(item.at)}</span>
                       </div>

@@ -114,7 +114,7 @@ export default async function AdminEventsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">
+          <p className="font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">
             Schedule
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -200,7 +200,7 @@ export default async function AdminEventsPage({
         </>
       ) : allEvents.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
             <Plus size={22} />
           </span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
@@ -248,7 +248,7 @@ export default async function AdminEventsPage({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">
+                    <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">
                       {formatCategory(event.category)}
                     </span>
                     <span

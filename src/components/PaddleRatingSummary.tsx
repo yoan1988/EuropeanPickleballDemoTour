@@ -18,7 +18,7 @@ export default function PaddleRatingSummary({
   if (!hasPublicRatings(summary) || !summary) return null;
   return (
     <div className={`rounded-xl border border-line bg-ice/40 p-4 ${className}`}>
-      <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand-ink">
+      <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
         {t("ratings.playerRatings")}
       </p>
       <dl className="mt-3 space-y-2">
@@ -29,7 +29,7 @@ export default function PaddleRatingSummary({
               <dt className="font-600 text-navy">{t(criterion.labelKey)}</dt>
               <dd className="h-1.5 overflow-hidden rounded-full bg-white">
                 <span
-                  className="block h-full rounded-full bg-brand-ink"
+                  className="block h-full rounded-full bg-brand"
                   style={{ width: `${Math.max(0, Math.min(100, (value / 10) * 100))}%` }}
                 />
               </dd>

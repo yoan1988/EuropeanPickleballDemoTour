@@ -44,7 +44,7 @@ export default async function BrandPortalOffersPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
             Sales &amp; promotions
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">

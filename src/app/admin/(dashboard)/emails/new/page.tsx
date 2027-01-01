@@ -30,10 +30,10 @@ export default async function AdminComposeEmailPage({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <Link href="/admin/emails" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand-ink">
+        <Link href="/admin/emails" className="inline-flex items-center gap-1.5 text-sm font-600 text-muted hover:text-brand">
           <ArrowLeft size={16} /> Back to emails
         </Link>
-        <p className="mt-4 font-display text-sm font-700 uppercase tracking-[0.18em] text-brand-ink">Mailbox</p>
+        <p className="mt-4 font-display text-sm font-700 uppercase tracking-[0.18em] text-brand">Mailbox</p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Compose email</h1>
         <p className="mt-2 text-sm text-muted">
           Send an email from <strong className="text-navy">hello@pickleballdemotour.com</strong>. It is logged in Emails and attached to the selected contact.

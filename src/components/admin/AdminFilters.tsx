@@ -142,7 +142,7 @@ export default function AdminFilters({
                         aria-pressed={active}
                         className={`rounded-full border px-3 py-1.5 text-xs font-600 transition-colors ${
                           active
-                            ? "border-brand bg-brand-ink text-white"
+                            ? "border-brand bg-brand text-white"
                             : "border-line bg-white text-navy hover:bg-ice"
                         }`}
                       >

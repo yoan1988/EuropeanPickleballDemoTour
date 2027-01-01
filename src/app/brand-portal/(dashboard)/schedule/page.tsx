@@ -107,7 +107,7 @@ export default async function BrandPortalSchedulePage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
-          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
             Event calendar
           </p>
           <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -128,7 +128,7 @@ export default async function BrandPortalSchedulePage({
       )}
 
       <section className="rounded-2xl border border-brand/25 bg-brand/5 p-5 sm:p-6">
-        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">
           Country shipping destinations
         </p>
         <h2 className="mt-1 font-display text-2xl font-800 uppercase leading-tight text-navy">
@@ -161,7 +161,7 @@ export default async function BrandPortalSchedulePage({
                     </span>
                   </summary>
                   <div className="border-t border-line px-4 pb-4 pt-3 text-xs leading-relaxed text-navy">
-                    <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand-ink">
+                    <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand">
                       Receiving hub — {destination.country}
                     </p>
                     <p className="mt-1 text-sm font-700 text-navy">{destination.location.label}</p>
@@ -256,7 +256,7 @@ export default async function BrandPortalSchedulePage({
         </>
       ) : scopeEvents.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
             <CalendarDays size={24} />
           </span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">

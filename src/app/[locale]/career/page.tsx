@@ -61,7 +61,7 @@ export default async function CareerPage({
               <section className="rounded-2xl border border-brand/20 bg-brand/5 p-6 sm:p-8">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div className="max-w-3xl">
-                    <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+                    <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
                       {t("career.networkRecruitingEyebrow")}
                     </p>
                     <h2 className="mt-2 font-display text-3xl font-800 uppercase leading-tight text-navy sm:text-4xl">

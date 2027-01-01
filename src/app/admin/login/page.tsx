@@ -26,7 +26,7 @@ export default async function AdminLoginPage() {
       <LoginForm />
       <Link
         href="/"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-600 text-muted transition-colors hover:text-brand"
       >
         <ArrowLeft size={16} />
         Back to website

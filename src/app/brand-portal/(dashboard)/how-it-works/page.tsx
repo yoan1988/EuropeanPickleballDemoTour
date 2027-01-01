@@ -16,7 +16,7 @@ export default async function BrandHowItWorksPage() {
   return (
     <div className="space-y-8">
       <div className="max-w-3xl">
-        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
           Brand guide
         </p>
         <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">
@@ -32,7 +32,7 @@ export default async function BrandHowItWorksPage() {
 
       <section className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">
             For players
           </p>
           <h2 className="mt-2 font-display text-2xl font-800 uppercase text-navy">
@@ -45,7 +45,7 @@ export default async function BrandHowItWorksPage() {
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">
             For your brand
           </p>
           <h2 className="mt-2 font-display text-2xl font-800 uppercase text-navy">
@@ -59,7 +59,7 @@ export default async function BrandHowItWorksPage() {
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">
             Sales model
           </p>
           <h2 className="mt-2 font-display text-2xl font-800 uppercase text-navy">
@@ -93,7 +93,7 @@ export default async function BrandHowItWorksPage() {
 
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           <article className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-            <p className="font-display text-sm font-700 uppercase tracking-[0.12em] text-brand-ink">
+            <p className="font-display text-sm font-700 uppercase tracking-[0.12em] text-brand">
               What is included
             </p>
             <ul className="mt-4 space-y-2 text-sm text-navy">
@@ -112,7 +112,7 @@ export default async function BrandHowItWorksPage() {
             </ul>
           </article>
           <article className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-            <p className="font-display text-sm font-700 uppercase tracking-[0.12em] text-brand-ink">
+            <p className="font-display text-sm font-700 uppercase tracking-[0.12em] text-brand">
               Per-event fees by region
             </p>
             {pricingRows.length === 0 ? (

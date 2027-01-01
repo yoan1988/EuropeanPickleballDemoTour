@@ -343,7 +343,7 @@ export default function TesterForm({
                       className="h-7 w-auto max-w-[88px] shrink-0 object-contain"
                     />
                   ) : (
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-ink text-xs font-800 uppercase text-white">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-800 uppercase text-white">
                       {brand.name.slice(0, 1)}
                     </span>
                   )}
@@ -565,11 +565,11 @@ export default function TesterForm({
         />
         <span>
           {t("tester.consent")}{" "}
-          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand-ink underline underline-offset-2">
+          <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
             {t("tester.privacy")}
           </Link>{" "}
           {t("enquiry.consentAnd")}{" "}
-          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand-ink underline underline-offset-2">
+          <Link href={localePath(locale, "/cookies")} className="font-600 text-brand underline underline-offset-2">
             {t("cookies.title")}
           </Link>
           . *

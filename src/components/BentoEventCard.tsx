@@ -80,13 +80,13 @@ export default function BentoEventCard({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover"
             />
-            <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-brand-ink text-white shadow-card transition-transform duration-200 group-hover:scale-110">
+            <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-card transition-transform duration-200 group-hover:scale-110">
               <Plus size={18} />
             </span>
           </span>
           <span className="block w-full p-5">
             <span className="min-w-0">
-              <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+              <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
                 {categoryLabel}
               </span>
               <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
@@ -105,12 +105,12 @@ export default function BentoEventCard({
                 </span>
               )}
               <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
-                <MapPin size={14} className="shrink-0 text-brand-ink" />
+                <MapPin size={14} className="shrink-0 text-brand" />
                 {event.city}, {event.country}
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
               </span>
               {showParticipationFee && typeof event.price_cents === "number" && event.price_cents > 0 && (
-                <span className="mt-1 block text-xs font-600 text-brand-ink">
+                <span className="mt-1 block text-xs font-600 text-brand">
                   {t("event.participation")} {formatEuros(event.price_cents, event.currency ?? "EUR")}
                    · {t(`category.${event.category.toLowerCase()}`)}
                 </span>
@@ -189,7 +189,7 @@ export default function BentoEventCard({
 
           <div className={`${event.description ? "mt-4" : ""} space-y-2 text-sm text-muted`}>
             <p className="flex items-center gap-2">
-              <MapPin size={15} className="shrink-0 text-brand-ink" />
+              <MapPin size={15} className="shrink-0 text-brand" />
               <span className="font-600 text-navy">
                 {event.city}, {event.country}
                 {event.region ? ` · ${t(`region.${event.region}`)}` : ""}
@@ -210,7 +210,7 @@ export default function BentoEventCard({
 
           {event.shipping_location && (
             <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed">
-              <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand-ink">
+              <p className="font-display text-[0.68rem] font-700 uppercase tracking-[0.12em] text-brand">
                 {t("event.shippingDestination")}
               </p>
               <p className="mt-1.5 text-sm font-700 text-navy">{event.shipping_location.label}</p>

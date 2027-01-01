@@ -79,7 +79,7 @@ export default async function BrandPortalTestersPage({
             </span>
           )}
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
               Brand performance
             </p>
             <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Testers</h1>
@@ -90,7 +90,7 @@ export default async function BrandPortalTestersPage({
         </div>
         <BrandToolkit page="testers" />
         <section className="rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
             <ClipboardList size={24} />
           </span>
           <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">
@@ -125,7 +125,7 @@ export default async function BrandPortalTestersPage({
             </span>
           )}
           <div>
-            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand-ink">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.16em] text-brand">
               Brand performance
             </p>
             <h1 className="mt-1 font-display text-4xl font-800 uppercase text-navy">Testers</h1>
@@ -371,7 +371,7 @@ export default async function BrandPortalTestersPage({
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
         <div className="flex items-start gap-3">
-          <ClipboardList size={18} className="mt-0.5 shrink-0 text-brand-ink" />
+          <ClipboardList size={18} className="mt-0.5 shrink-0 text-brand" />
           <div>
             <h2 className="font-display text-lg font-800 uppercase text-navy">PDF reports</h2>
             <p className="mt-1 text-xs text-muted">Aggregated statistics, same design as invoices.</p>

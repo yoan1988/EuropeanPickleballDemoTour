@@ -79,7 +79,7 @@ export default function InvoiceActionsDropdown({
               onClick={() => setOpen(false)}
               className={itemClass}
             >
-              <Download size={15} className="shrink-0 text-brand-ink" />
+              <Download size={15} className="shrink-0 text-brand" />
               Download quote PDF
             </a>
           ) : (
@@ -97,7 +97,7 @@ export default function InvoiceActionsDropdown({
               onClick={() => setOpen(false)}
               className={itemClass}
             >
-              <Download size={15} className="shrink-0 text-brand-ink" />
+              <Download size={15} className="shrink-0 text-brand" />
               Download invoice PDF
             </a>
           ) : (
@@ -109,14 +109,14 @@ export default function InvoiceActionsDropdown({
           <form action={generateInvoiceDocument}>
             <input type="hidden" name="invoice_id" value={invoiceId} />
             <button type="submit" role="menuitem" className={itemClass}>
-              <RefreshCw size={15} className="shrink-0 text-brand-ink" />
+              <RefreshCw size={15} className="shrink-0 text-brand" />
               Generate / regenerate invoice PDF
             </button>
           </form>
           <form action={sendInvoiceDocument}>
             <input type="hidden" name="invoice_id" value={invoiceId} />
             <button type="submit" role="menuitem" className={itemClass}>
-              <Send size={15} className="shrink-0 text-brand-ink" />
+              <Send size={15} className="shrink-0 text-brand" />
               Send invoice to brand
             </button>
           </form>

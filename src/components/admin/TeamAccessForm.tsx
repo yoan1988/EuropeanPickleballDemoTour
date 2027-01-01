@@ -64,7 +64,7 @@ export default function TeamAccessForm({
               if (regionCountries.length === 0) return null;
               return (
                 <div key={region.code}>
-                  <p className="font-display text-xs font-700 uppercase tracking-[0.08em] text-brand-ink">{region.name}</p>
+                  <p className="font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">{region.name}</p>
                   <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                     {regionCountries.map((country) => (
                       <label key={country.code} className="flex cursor-pointer items-center gap-2 text-sm text-navy">

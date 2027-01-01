@@ -65,7 +65,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
   if (offers.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center shadow-soft">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
           <Briefcase size={22} />
         </span>
         <h2 className="mt-4 font-display text-2xl font-800 uppercase text-navy">{t("career.noOffersTitle")}</h2>
@@ -109,14 +109,14 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                 </span>
                 <span className="flex w-full items-center justify-between gap-3 p-5">
                   <span className="min-w-0">
-                    <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand-ink">
+                    <span className="block font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
                       {employmentLabel} · {workModeLabel}
                     </span>
                     <span className="mt-1 block font-display text-2xl font-800 uppercase leading-tight text-navy">
                       {offer.title}
                     </span>
                     <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
-                      <MapPin size={14} className="shrink-0 text-brand-ink" />
+                      <MapPin size={14} className="shrink-0 text-brand" />
                       {locationLabel}
                     </span>
                     {deadline && (
@@ -131,12 +131,12 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                       </span>
                     )}
                     {offer.compensation && (
-                      <span className="mt-1 block text-xs font-600 text-brand-ink">
+                      <span className="mt-1 block text-xs font-600 text-brand">
                         {offer.compensation}
                       </span>
                     )}
                   </span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-ink text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
                     <Plus size={17} />
                   </span>
                 </span>
@@ -206,7 +206,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                 </div>
                 <div className="mt-4 space-y-2 text-sm text-muted">
                   <p className="flex items-center gap-2">
-                    <MapPin size={15} className="shrink-0 text-brand-ink" />
+                    <MapPin size={15} className="shrink-0 text-brand" />
                     <span className="font-600 text-navy">{locationLabel}</span>
                   </p>
                   {offer.compensation && (
@@ -259,7 +259,7 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                     onClick={() => setApplyOpen(false)}
                     aria-expanded={applyOpen}
                     aria-controls="career-apply-panel"
-                    className="inline-flex items-center gap-1.5 text-sm font-600 text-brand-ink transition-colors hover:text-brand-dark"
+                    className="inline-flex items-center gap-1.5 text-sm font-600 text-brand transition-colors hover:text-navy"
                   >
                     {t("common.close")}
                     <Minus size={15} />
@@ -408,11 +408,11 @@ export default function CareerOffers({ offers }: { offers: JobOffer[] }) {
                             <input type="checkbox" name="consent" value="yes" required className="mt-1 h-4 w-4 accent-[#52b1e8]" />
                             <span>
                               {t("career.consentLead")}{" "}
-                              <Link href={localePath(locale, "/privacy")} className="font-600 text-brand-ink underline underline-offset-2">
+                              <Link href={localePath(locale, "/privacy")} className="font-600 text-brand underline underline-offset-2">
                                 {t("privacy.title")}
                               </Link>{" "}
                               {t("enquiry.consentAnd")}{" "}
-                              <Link href={localePath(locale, "/cookies")} className="font-600 text-brand-ink underline underline-offset-2">
+                              <Link href={localePath(locale, "/cookies")} className="font-600 text-brand underline underline-offset-2">
                                 {t("cookies.title")}
                               </Link>
                               . *

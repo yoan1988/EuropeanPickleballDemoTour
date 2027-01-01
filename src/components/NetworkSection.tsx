@@ -105,7 +105,7 @@ function ManagerCard({ manager, countryName, countryCode }: { manager: PublicNet
         </span>
       </div>
       <div className="p-5 sm:p-6">
-        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+        <p className="font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">
           {countryName} · {t("network.role")}
         </p>
         <h3 className="mt-1 font-display text-3xl font-800 uppercase leading-tight text-navy">
@@ -122,10 +122,10 @@ function CountryRecruitCard({ country }: { country: PublicNetworkCountry }) {
   const recruiting = country.status === "recruiting";
   return (
     <article className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand-ink">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
         <MapPin size={22} />
       </span>
-      <p className="mt-4 font-display text-xs font-700 uppercase tracking-[0.14em] text-brand-ink">
+      <p className="mt-4 font-display text-xs font-700 uppercase tracking-[0.14em] text-brand">
         {flagEmoji(country.country_code)} {country.country_name}
       </p>
       <h3 className="mt-1 font-display text-2xl font-800 uppercase leading-tight text-navy">
@@ -324,7 +324,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                 <CountryRecruitCard country={selectedCountry} />
               ) : (
                 <article className="rounded-2xl border border-dashed border-line bg-white p-6 text-center shadow-soft">
-                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand-ink">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
                     <MapPin size={22} />
                   </span>
                   <h3 className="mt-4 font-display text-2xl font-800 uppercase leading-tight text-navy">

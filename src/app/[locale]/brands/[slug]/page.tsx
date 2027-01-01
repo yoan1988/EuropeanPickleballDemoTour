@@ -113,7 +113,7 @@ export default async function BrandDetailPage({
         <div className="container-page">
           <Link
             href={localePath(locale, "/brands/directory")}
-            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand-ink hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-600 text-brand hover:underline"
           >
             ← {t("brands.allBrands")}
           </Link>
@@ -147,7 +147,7 @@ export default async function BrandDetailPage({
                     href={brand.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand-ink hover:underline"
+                    className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-600 text-brand hover:underline"
                   >
                     {brand.website_url}
                     <ExternalLink size={15} className="shrink-0" />
@@ -185,7 +185,7 @@ export default async function BrandDetailPage({
                         href={instagramUrl(athlete.instagram)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1.5 text-sm font-700 text-brand-ink hover:underline"
+                        className="mt-2 inline-flex items-center gap-1.5 text-sm font-700 text-brand hover:underline"
                       >
                         @{athlete.instagram}
                         <ExternalLink size={14} />

@@ -212,13 +212,13 @@ export default function EventFilterBar({
             type="button"
             onClick={() => void reset()}
             disabled={busy}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand-ink transition-colors hover:bg-ice disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-600 text-brand transition-colors hover:bg-ice disabled:opacity-50"
           >
             <RotateCcw size={14} />
             Reset filters
           </button>
         )}
-        {savedNotice && <span className="text-xs font-600 text-brand-ink">Filters saved</span>}
+        {savedNotice && <span className="text-xs font-600 text-brand">Filters saved</span>}
       </div>
     </section>
   );

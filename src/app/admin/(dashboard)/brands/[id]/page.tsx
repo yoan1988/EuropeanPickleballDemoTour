@@ -54,7 +54,7 @@ export default async function EditBrandPage({
       <div>
         <Link
           href="/admin/brands"
-          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand-ink"
+          className="inline-flex items-center gap-1.5 text-sm font-600 text-muted transition-colors hover:text-brand"
         >
           <ArrowLeft size={16} />
           Back to brands
