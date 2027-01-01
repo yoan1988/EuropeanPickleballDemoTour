@@ -77,7 +77,7 @@ function LocationFields({
       </div>
       <div className="sm:col-span-2">
         <label className="flex items-center gap-2 text-sm font-600 text-navy">
-          <input type="checkbox" name="active" defaultChecked={location ? location.active : true} className="h-4 w-4 accent-[#52b1e8]" />
+          <input type="checkbox" name="active" defaultChecked={location ? location.active : true} className="h-4 w-4 accent-brand" />
           Active — used for events and brand shipping in this country
         </label>
       </div>

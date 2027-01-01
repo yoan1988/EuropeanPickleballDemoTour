@@ -92,7 +92,7 @@ export default function ClubComparisonCards({
                     {card.selfValue}
                   </dd>
                 </div>
-                <div className="rounded-xl bg-[#52B1E8] px-3 py-2.5 text-white">
+                <div className="rounded-xl bg-brand px-3 py-2.5 text-white">
                   <dt className="font-display text-[0.65rem] font-700 uppercase tracking-[0.08em] text-white">
                     {card.tourLabel}
                   </dt>

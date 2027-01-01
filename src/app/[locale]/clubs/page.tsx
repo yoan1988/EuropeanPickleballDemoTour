@@ -105,7 +105,7 @@ export default async function ClubsPage({
                 </th>
                 <th
                   scope="col"
-                  className="border-b border-x-2 border-[#52B1E8] bg-[#52B1E8] px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] text-white"
+                  className="border-b border-x-2 border-brand bg-brand px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] text-white"
                 >
                   {t("clubsLanding.compareTour")}
                 </th>
@@ -123,7 +123,7 @@ export default async function ClubsPage({
                   <td className="border-b border-line bg-[#F1F3F5] px-4 py-4 align-top text-muted">
                     {t(`clubsLanding.${selfKey}`)}
                   </td>
-                  <td className="border-b border-x-2 border-[#52B1E8] bg-[#52B1E8] px-4 py-4 align-top font-600 text-white">
+                  <td className="border-b border-x-2 border-brand bg-brand px-4 py-4 align-top font-600 text-white">
                     {t(`clubsLanding.${tourKey}`)}
                   </td>
                 </tr>

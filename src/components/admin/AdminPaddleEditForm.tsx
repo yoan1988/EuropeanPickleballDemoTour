@@ -75,7 +75,7 @@ export default function AdminPaddleEditForm({
                     value={style}
                     required
                     defaultChecked={playStyle === style}
-                    className="h-4 w-4 accent-[#52b1e8]"
+                    className="h-4 w-4 accent-brand"
                   />
                   {style === "all_court" ? "All-Court" : style === "power" ? "Power" : "Control"}
                 </label>
@@ -153,7 +153,7 @@ export default function AdminPaddleEditForm({
                   <Image src={url} alt={`${product.name} image ${index + 1}`} fill sizes="200px" className="object-contain p-2" />
                 </span>
                 <span className="flex items-center gap-2 p-2 text-xs font-600 text-navy">
-                  <input type="checkbox" name="keep_image" value={url} defaultChecked className="h-3.5 w-3.5 accent-[#52b1e8]" />
+                  <input type="checkbox" name="keep_image" value={url} defaultChecked className="h-3.5 w-3.5 accent-brand" />
                   Keep image
                 </span>
               </label>

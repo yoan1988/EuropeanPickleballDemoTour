@@ -7,6 +7,8 @@ Core UI blues are limited to two colours and two canonical tokens:
 
 There are no other core blue tokens or aliases. Use `brand` for every brand-blue accent and `navy` for dark blue; do not introduce another blue hex.
 
+On Display P3 screens, the canonical tokens are redeclared in `color(display-p3 …)` so the rendered screen/picker values stay numerically equal to `#0D2650` and `#52B1E8` instead of shifting to P3 equivalents such as `#6BAFE3`. On sRGB screens the canonical sRGB hex values are used.
+
 Allowed exceptions:
 
 - Neutral greys and cool grey backgrounds/borders.

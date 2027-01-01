@@ -266,10 +266,10 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                       className={`cursor-pointer stroke-white transition-colors [stroke-width:0.7] ${
                         active
                           ? selected
-                            ? "fill-[#0d2650]"
-                            : "fill-[#52b1e8] hover:fill-[#0d2650]"
+                            ? "fill-navy"
+                            : "fill-brand hover:fill-navy"
                           : selected
-                            ? "fill-[#f7d34b] stroke-[#0d2650] [stroke-width:1.2]"
+                            ? "fill-[#f7d34b] stroke-navy [stroke-width:1.2]"
                             : "fill-[url(#network-coming-soon-pattern)] hover:fill-[#b8c2d0]"
                       }`}
                     >
@@ -287,7 +287,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
               </svg>
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-muted">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-sm bg-[#52b1e8]" />
+                  <span className="h-3 w-3 rounded-sm bg-brand" />
                   {t("network.legendActive")}
                 </span>
                 <span className="inline-flex items-center gap-1.5">

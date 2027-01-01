@@ -70,7 +70,7 @@ export default function AdminSignatureForm({
           <input id="sig-admin-wechat" name="wechat" maxLength={80} defaultValue={signature.wechat} className="admin-input" placeholder="WeChat ID" />
         </div>
         <label className="flex items-center gap-2 self-end text-sm font-600 text-navy">
-          <input type="checkbox" name="enabled" defaultChecked={signature.enabled} className="h-4 w-4 accent-[#52b1e8]" />
+          <input type="checkbox" name="enabled" defaultChecked={signature.enabled} className="h-4 w-4 accent-brand" />
           Include this signature in sent emails
         </label>
       </div>

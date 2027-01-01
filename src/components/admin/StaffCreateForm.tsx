@@ -55,7 +55,7 @@ export default function StaffCreateForm({
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {regions.map((region) => (
               <label key={region.code} className="flex items-center gap-2 text-sm text-navy">
-                <input type="checkbox" name="regions" value={region.code} className="h-4 w-4 accent-[#52b1e8]" />
+                <input type="checkbox" name="regions" value={region.code} className="h-4 w-4 accent-brand" />
                 {region.name}
               </label>
             ))}
@@ -79,7 +79,7 @@ export default function StaffCreateForm({
                 <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                   {regionCountries.map((country) => (
                     <label key={country.code} className="flex items-center gap-2 text-sm text-navy">
-                      <input type="checkbox" name="countries" value={country.name} className="h-4 w-4 accent-[#52b1e8]" />
+                      <input type="checkbox" name="countries" value={country.name} className="h-4 w-4 accent-brand" />
                       {country.name}
                     </label>
                   ))}

@@ -44,7 +44,7 @@ export default function StaffSignatureForm({
         </div>
         <div className="flex flex-wrap items-center gap-4 lg:col-span-12">
           <label className="flex h-10 items-center gap-2 text-sm font-600 text-navy">
-            <input type="checkbox" name="signature_enabled" defaultChecked={signature?.enabled !== false} className="h-4 w-4 accent-[#52b1e8]" />
+            <input type="checkbox" name="signature_enabled" defaultChecked={signature?.enabled !== false} className="h-4 w-4 accent-brand" />
             Signature enabled
           </label>
           <button type="submit" className="btn btn-primary btn-sm">

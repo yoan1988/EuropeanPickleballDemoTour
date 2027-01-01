@@ -113,7 +113,7 @@ export default function StaffPublicProfileForm({
               </div>
               <div className="flex items-end pb-1">
                 <label className="flex cursor-pointer items-center gap-2 text-sm font-600 text-navy">
-                  <input type="checkbox" name="is_featured" defaultChecked={profile?.is_featured ?? false} className="h-4 w-4 accent-[#52b1e8]" />
+                  <input type="checkbox" name="is_featured" defaultChecked={profile?.is_featured ?? false} className="h-4 w-4 accent-brand" />
                   Featured
                 </label>
               </div>
@@ -143,7 +143,7 @@ export default function StaffPublicProfileForm({
                   <Image src={profile.photo_url} alt={`${profile.public_name} profile photo`} fill sizes="80px" className="object-cover" />
                 </div>
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-navy">
-                  <input type="checkbox" name="remove_photo" value="yes" className="h-4 w-4 accent-[#52b1e8]" />
+                  <input type="checkbox" name="remove_photo" value="yes" className="h-4 w-4 accent-brand" />
                   Remove current photo
                 </label>
               </div>
@@ -154,7 +154,7 @@ export default function StaffPublicProfileForm({
 
           <div className="space-y-3 rounded-xl border border-line bg-white p-4">
             <label className="flex cursor-pointer items-start gap-2.5 text-sm font-600 text-navy">
-              <input type="checkbox" name="consent_confirmed" defaultChecked={Boolean(profile?.consent_confirmed_at)} className="mt-0.5 h-4 w-4 accent-[#52b1e8]" />
+              <input type="checkbox" name="consent_confirmed" defaultChecked={Boolean(profile?.consent_confirmed_at)} className="mt-0.5 h-4 w-4 accent-brand" />
               <span>
                 The manager has given written consent to publish their name, photo and short bio.
                 {profile?.consent_confirmed_at && (
@@ -163,7 +163,7 @@ export default function StaffPublicProfileForm({
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5 border-t border-line pt-3 text-sm font-600 text-navy">
-              <input type="checkbox" name="is_published" defaultChecked={profile?.is_published ?? false} className="mt-0.5 h-4 w-4 accent-[#52b1e8]" />
+              <input type="checkbox" name="is_published" defaultChecked={profile?.is_published ?? false} className="mt-0.5 h-4 w-4 accent-brand" />
               <span>
                 Publish this profile on the public network map
                 <span className="mt-1 block text-xs font-400 text-muted">The map requires {threshold} published profile{threshold === 1 ? "" : "s"}. Unpublishing hides the manager immediately.</span>

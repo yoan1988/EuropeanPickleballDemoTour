@@ -20,6 +20,19 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Wide-gamut displays (Display P3): keep the rendered screen values numerically
+   equal to the canonical brand hex values. Without this, sRGB #52B1E8 is
+   colour-managed to about #6BAFE3 in P3 screen/screenshot pickers. */
+@supports (color: color(display-p3 1 1 1)) {
+  @media (color-gamut: p3) {
+    :root,
+    :host {
+      --color-navy: color(display-p3 0.0509803922 0.1490196078 0.3137254902);
+      --color-brand: color(display-p3 0.3215686275 0.6941176471 0.9098039216);
+    }
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -331,7 +344,7 @@
   z-index: -1;
   background-image:
     radial-gradient(circle at 85% 15%, rgba(82, 177, 232, 0.55), transparent 55%),
-    linear-gradient(135deg, #0d2650 0%, #0d2650 50%, #52b1e8 140%);
+    linear-gradient(135deg, var(--color-navy) 0%, var(--color-navy) 50%, var(--color-brand) 140%);
 }
 
 .destination-card::after {
@@ -544,7 +557,7 @@ tr.needs-action > td:last-child {
 .data-flow-h {
   width: 2.5rem;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #52b1e8, transparent);
+  background: linear-gradient(90deg, transparent, var(--color-brand), transparent);
   background-size: 200% 100%;
   animation: data-flow-x 1.8s linear infinite;
 }
@@ -552,7 +565,7 @@ tr.needs-action > td:last-child {
 .data-flow-v {
   width: 1px;
   height: 1.5rem;
-  background: linear-gradient(180deg, transparent, #52b1e8, transparent);
+  background: linear-gradient(180deg, transparent, var(--color-brand), transparent);
   background-size: 100% 200%;
   animation: data-flow-y 1.8s linear infinite;
 }

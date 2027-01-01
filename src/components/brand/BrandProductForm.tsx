@@ -177,7 +177,7 @@ export default function BrandProductForm({
                     value={style}
                     required
                     defaultChecked={playStyle === style}
-                    className="h-4 w-4 accent-[#52b1e8]"
+                    className="h-4 w-4 accent-brand"
                   />
                   {style === "all_court" ? "All-Court" : style === "power" ? "Power" : "Control"}
                 </label>
@@ -295,7 +295,7 @@ export default function BrandProductForm({
                     name="keep_image"
                     value={url}
                     defaultChecked
-                    className="h-3.5 w-3.5 accent-[#52b1e8]"
+                    className="h-3.5 w-3.5 accent-brand"
                   />
                   Keep image
                 </span>

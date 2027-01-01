@@ -622,14 +622,14 @@ export default async function AdminContactProfilePage({
                     <div className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {brands.map((brand) => (
                         <label key={brand.id} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-500 text-navy hover:bg-ice">
-                          <input type="checkbox" name="brand_ids" value={brand.id} defaultChecked={(tester.brand_ids ?? []).includes(brand.id)} className="h-4 w-4 accent-[#52b1e8]" />
+                          <input type="checkbox" name="brand_ids" value={brand.id} defaultChecked={(tester.brand_ids ?? []).includes(brand.id)} className="h-4 w-4 accent-brand" />
                           {brand.name}
                         </label>
                       ))}
                     </div>
                   </div>
                   <label className="flex cursor-pointer items-center gap-3 text-sm text-muted sm:col-span-2 lg:col-span-3">
-                    <input type="checkbox" name="consent_marketing" value="yes" defaultChecked={tester.consent_marketing} className="h-4 w-4 accent-[#52b1e8]" />
+                    <input type="checkbox" name="consent_marketing" value="yes" defaultChecked={tester.consent_marketing} className="h-4 w-4 accent-brand" />
                     Marketing consent given
                   </label>
                 </div>

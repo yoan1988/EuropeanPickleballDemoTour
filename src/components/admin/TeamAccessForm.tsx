@@ -43,7 +43,7 @@ export default function TeamAccessForm({
                   name="regions"
                   value={region.code}
                   defaultChecked={(member.regions ?? []).includes(region.code)}
-                  className="h-3.5 w-3.5 accent-[#52b1e8]"
+                  className="h-3.5 w-3.5 accent-brand"
                 />
                 {region.name}
               </label>
@@ -75,7 +75,7 @@ export default function TeamAccessForm({
                           defaultChecked={(member.countries ?? []).some(
                             (value) => value.trim().toLowerCase() === country.name.trim().toLowerCase(),
                           )}
-                          className="h-4 w-4 accent-[#52b1e8]"
+                          className="h-4 w-4 accent-brand"
                         />
                         {country.name}
                       </label>
@@ -89,7 +89,7 @@ export default function TeamAccessForm({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-600 text-navy">
-            <input type="checkbox" name="active" defaultChecked={member.active} className="h-4 w-4 accent-[#52b1e8]" />
+            <input type="checkbox" name="active" defaultChecked={member.active} className="h-4 w-4 accent-brand" />
             Active staff account
           </label>
           <button type="submit" className="btn btn-primary btn-sm">

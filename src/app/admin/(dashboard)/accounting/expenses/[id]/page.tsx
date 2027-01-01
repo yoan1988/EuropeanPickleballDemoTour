@@ -246,7 +246,7 @@ export default async function AdminExpenseDetailPage({
                     <input type="hidden" name="expense_id" value={expense.id} />
                     {expense.category === "other_event" && (
                       <label className="flex items-start gap-2 text-xs leading-relaxed text-muted">
-                        <input type="checkbox" name="pre_approved" value="yes" className="mt-0.5 h-4 w-4 accent-[#52b1e8]" />
+                        <input type="checkbox" name="pre_approved" value="yes" className="mt-0.5 h-4 w-4 accent-brand" />
                         <span>I confirm this other event expense was pre-approved by admin.</span>
                       </label>
                     )}

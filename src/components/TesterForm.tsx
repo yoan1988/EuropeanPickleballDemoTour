@@ -332,7 +332,7 @@ export default function TesterForm({
                     value={brand.id}
                     checked={checked}
                     onChange={(event) => toggleBrand(brand.id, event.target.checked)}
-                    className="h-4 w-4 shrink-0 accent-[#52b1e8]"
+                    className="h-4 w-4 shrink-0 accent-brand"
                   />
                   {brand.logo_url ? (
                     <Image
@@ -370,7 +370,7 @@ export default function TesterForm({
                                 value={model.demo_paddle_id}
                                 checked={modelChecked}
                                 onChange={(event) => toggleModel(model.demo_paddle_id, event.target.checked)}
-                                className="h-4 w-4 shrink-0 accent-[#52b1e8]"
+                                className="h-4 w-4 shrink-0 accent-brand"
                               />
                               <Image
                                 src={model.image_url || "/images/pickleball-event-placeholder.svg"}
@@ -561,7 +561,7 @@ export default function TesterForm({
           name="consent_marketing"
           value="yes"
           required
-          className="mt-1 h-4 w-4 shrink-0 accent-[#52b1e8]"
+          className="mt-1 h-4 w-4 shrink-0 accent-brand"
         />
         <span>
           {t("tester.consent")}{" "}

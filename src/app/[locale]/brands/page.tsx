@@ -78,7 +78,7 @@ export default async function BrandsPage({
         { label: t("brandsLanding.compareAds"), className: "bg-[#F1F3F5] text-navy" },
         { label: t("brandsLanding.compareAmbassadors"), className: "bg-white text-navy" },
         { label: t("brandsLanding.compareReps"), className: "bg-[#F1F3F5] text-navy" },
-        { label: t("brandsLanding.compareTour"), className: "bg-[#52B1E8] text-white" },
+        { label: t("brandsLanding.compareTour"), className: "bg-brand text-white" },
       ],
       rows: [
         ["compareRowTesting", "compareAdsTesting", "compareAmbTesting", "compareRepsTesting", "compareTourTesting"],
@@ -146,7 +146,7 @@ export default async function BrandsPage({
                   <th
                     key={column.label}
                     scope="col"
-                    className={`border-b border-line px-3 py-3 font-display text-sm font-800 uppercase leading-tight tracking-[0.04em] md:px-4 md:py-4 md:text-base ${column.className} ${index === 3 ? "border-x-2 border-[#52B1E8]" : ""}`}
+                    className={`border-b border-line px-3 py-3 font-display text-sm font-800 uppercase leading-tight tracking-[0.04em] md:px-4 md:py-4 md:text-base ${column.className} ${index === 3 ? "border-x-2 border-brand" : ""}`}
                   >
                     {column.label}
                   </th>
@@ -165,7 +165,7 @@ export default async function BrandsPage({
                   <td className="border-b border-line bg-[#F1F3F5] px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${adsKey}`)}</td>
                   <td className="border-b border-line px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${ambKey}`)}</td>
                   <td className="border-b border-line bg-[#F1F3F5] px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${repsKey}`)}</td>
-                  <td className="border-b border-x-2 border-[#52B1E8] bg-[#52B1E8] px-3 py-3 align-top font-600 text-white md:px-4 md:py-4">
+                  <td className="border-b border-x-2 border-brand bg-brand px-3 py-3 align-top font-600 text-white md:px-4 md:py-4">
                     {t(`brandsLanding.${tourKey}`)}
                   </td>
                 </tr>
