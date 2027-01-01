@@ -147,7 +147,7 @@ export default function ScheduleSection({
                   className={`rounded-lg px-4 py-2 font-display text-sm font-700 uppercase tracking-[0.08em] transition-colors ${
                     category === value
                       ? "bg-navy text-white"
-                      : "bg-ice text-navy hover:bg-mist"
+                      : "bg-ice text-navy hover:bg-ice"
                   }`}
                 >
                   {label}
@@ -289,7 +289,7 @@ export default function ScheduleSection({
           >
             <Clock3 size={18} />
             {showCompleted ? t("schedule.hidePast") : t("schedule.showPast")}
-            <span className="rounded-full bg-mist px-2.5 py-0.5 text-sm">
+            <span className="rounded-full bg-ice px-2.5 py-0.5 text-sm">
               {completed.length}
             </span>
           </button>

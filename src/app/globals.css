@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand colour rule: core UI blues are limited to #0D2650 (navy) and #52B1E8 (brand).
-     Neutral greys, muted/map blue-greys, and social accents (#285AEB, #25F4EE) are exempt.
-     Use `navy` for dark blue and `brand` for all brand-blue accents and action states. */
+  /* Brand colour rules:
+     - Blue: core UI blues are only #0D2650 (navy) and #52B1E8 (brand).
+     - Yellow: the only yellow is #EBED00 (public and dashboard); use `ball`.
+     - Grey: surfaces/backgrounds use #F1F5F9 (ice); borders/dividers use #E2E8F0 (line).
+     - Muted text (#5B6675), muted map blue-greys and social accents (#285AEB, #25F4EE) are exempt. */
   --color-navy: #0d2650;
   --color-brand: #52b1e8;
-  --color-ice: #f4f5f6;
-  --color-mist: #e8eaee;
+  --color-ice: #f1f5f9;
   --color-muted: #5b6675;
-  --color-line: #e2e5ea;
+  --color-line: #e2e8f0;
   --color-ball: #ebed00;
   --shadow-card: 0 20px 45px -34px rgba(13, 38, 80, 0.38);
   --shadow-soft: 0 10px 24px -20px rgba(13, 38, 80, 0.22);

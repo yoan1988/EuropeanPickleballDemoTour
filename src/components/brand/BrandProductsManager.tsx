@@ -151,7 +151,7 @@ export default function BrandProductsManager({
                 {(() => {
                   const reviewCount = product ? ratingSummaries[product.id]?.reviewCount ?? 0 : 0;
                   return (
-                    <div className="mt-3 rounded-xl border border-line bg-ice/50 px-3.5 py-2.5 text-xs">
+                    <div className="mt-3 rounded-xl border border-line bg-ice px-3.5 py-2.5 text-xs">
                       <p className="font-700 text-navy">
                         Number of player reviews: {reviewCount}
                       </p>

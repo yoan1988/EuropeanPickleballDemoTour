@@ -201,7 +201,7 @@ export default function EventProposalForm({
         <p className="mt-1 text-sm text-muted">JPG, PNG, WebP or GIF — max 5 MB. Optional.</p>
         {proposal?.image_url && (
           <div className="mt-4">
-            <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-xl bg-mist">
+            <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-xl bg-ice">
               <Image src={proposal.image_url} alt="Current proposal image" fill sizes="384px" className="object-cover" />
             </div>
             <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-navy">

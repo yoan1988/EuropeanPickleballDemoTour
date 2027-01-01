@@ -596,7 +596,7 @@ export default function BrandsDirectory({
                             {t("brands.technicalSpecs")}
                           </p>
                           <table className="w-full text-left text-xs">
-                            <thead className="bg-ice/60 text-navy">
+                            <thead className="bg-ice text-navy">
                               <tr>
                                 <th className="px-3 py-1.5 font-600">{t("brands.specification")}</th>
                                 <th className="px-3 py-1.5 font-600">{t("brands.value")}</th>

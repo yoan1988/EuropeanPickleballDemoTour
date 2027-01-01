@@ -84,7 +84,7 @@ export default function ClubComparisonCards({
                 {card.title}
               </h3>
               <dl className="mt-4 space-y-2">
-                <div className="rounded-xl bg-[#F1F3F5] px-3 py-2.5">
+                <div className="rounded-xl bg-ice px-3 py-2.5">
                   <dt className="font-display text-[0.65rem] font-700 uppercase tracking-[0.08em] text-muted">
                     {card.selfLabel}
                   </dt>
@@ -110,7 +110,7 @@ export default function ClubComparisonCards({
           <span
             key={card.title}
             className={`h-1.5 rounded-full transition-all duration-300 ${
-              activeIndex === index ? "w-5 bg-brand" : "w-1.5 bg-line"
+              activeIndex === index ? "w-5 bg-brand" : "w-1.5 bg-ice"
             }`}
           />
         ))}

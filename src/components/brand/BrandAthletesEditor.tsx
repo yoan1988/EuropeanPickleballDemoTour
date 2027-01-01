@@ -122,7 +122,7 @@ export default function BrandAthletesEditor({
       )}
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line bg-ice/50 px-5 py-8 text-center">
+        <div className="rounded-xl border border-dashed border-line bg-ice px-5 py-8 text-center">
           <p className="text-sm text-muted">No brand athletes added yet.</p>
           <button type="button" onClick={addRow} className="btn btn-secondary btn-sm mt-4">
             <Plus size={15} />
@@ -134,7 +134,7 @@ export default function BrandAthletesEditor({
           {rows.map((row, index) => {
             const preview = row.previewUrl || row.photoUrl;
             return (
-              <div key={row.key} className="rounded-xl border border-line bg-ice/30 p-4">
+              <div key={row.key} className="rounded-xl border border-line bg-ice p-4">
                 <input type="hidden" name="athlete_id" value={row.id} />
                 <input type="hidden" name="athlete_photo_url" value={row.photoUrl} />
                 <div className="grid gap-4 md:grid-cols-[150px_1fr]">

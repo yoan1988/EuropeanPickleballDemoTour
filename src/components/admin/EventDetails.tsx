@@ -29,11 +29,11 @@ export default function EventDetails({
   return (
     <div className="space-y-4">
       {event.image_url && (
-        <div className="relative h-44 w-full overflow-hidden rounded-xl bg-mist sm:max-w-md">
+        <div className="relative h-44 w-full overflow-hidden rounded-xl bg-ice sm:max-w-md">
           <Image src={event.image_url} alt={event.title} fill sizes="448px" className="object-cover" />
         </div>
       )}
-      <div className="grid gap-4 rounded-xl bg-ice/60 p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 rounded-xl bg-ice p-4 sm:grid-cols-2 lg:grid-cols-4">
         <DetailItem label="Status" value={EVENT_STATUS_LABELS[displayStatus]} />
         <DetailItem label="Category" value={formatCategory(event.category)} />
         <DetailItem label="Dates" value={formatEventDate(event.start_date, event.end_date)} />

@@ -103,7 +103,7 @@ export default async function AdminPipelineNotePage({
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-navy">{message.body}</p>
               {(message.attachments?.length ?? 0) > 0 && (
-                <div className="mt-3 border-t border-line/70 pt-3">
+                <div className="mt-3 border-t border-line pt-3">
                   <p className="flex items-center gap-1.5 text-[0.68rem] font-700 uppercase tracking-[0.06em] text-muted">
                     <Paperclip size={12} /> Attachments ({message.attachments?.length ?? 0})
                   </p>
@@ -112,7 +112,7 @@ export default async function AdminPipelineNotePage({
                       <a
                         key={attachment.id}
                         href={`/api/note-attachments/${attachment.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-ice px-3 py-1 text-xs font-600 text-navy hover:bg-mist"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-ice px-3 py-1 text-xs font-600 text-navy hover:bg-ice"
                       >
                         <Download size={12} /> {attachment.filename}
                       </a>

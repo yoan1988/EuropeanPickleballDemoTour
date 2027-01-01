@@ -190,7 +190,7 @@ export default async function AdminEmailDetailPage({
           <p className="mt-1 text-xs text-muted">All messages in this email thread, oldest first.</p>
           <div className="mt-4 divide-y divide-line">
             {threadMessages.map((item) => (
-              <div key={item.id} className={`py-3 ${item.id === message.id ? "rounded-lg bg-ice/60 px-3" : ""}`}>
+              <div key={item.id} className={`py-3 ${item.id === message.id ? "rounded-lg bg-ice px-3" : ""}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                   <span className="flex items-center gap-1.5 font-600 text-navy">
                     {item.direction === "inbound" ? <ArrowDownLeft size={13} /> : <ArrowUpRight size={13} />}

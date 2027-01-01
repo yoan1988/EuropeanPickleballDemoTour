@@ -332,7 +332,7 @@ export default async function BrandScheduleEventPage({
           )}
 
           {registrationMessage && (
-            <div className="rounded-2xl border border-line bg-ice/60 p-4 text-sm leading-relaxed text-muted">
+            <div className="rounded-2xl border border-line bg-ice p-4 text-sm leading-relaxed text-muted">
               {registrationMessage}
             </div>
           )}

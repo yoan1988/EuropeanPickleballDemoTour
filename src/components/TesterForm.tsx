@@ -496,7 +496,7 @@ export default function TesterForm({
             ))}
           </div>
 
-          <div className="mt-4 rounded-xl border border-line bg-ice/40 p-4">
+          <div className="mt-4 rounded-xl border border-line bg-ice p-4">
             <p className="font-display text-sm font-800 uppercase text-navy">
               {t("tester.ratingsTitle")}
             </p>

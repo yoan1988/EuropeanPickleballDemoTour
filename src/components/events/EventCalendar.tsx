@@ -146,7 +146,7 @@ export default function EventCalendar({
             ))}
             {cells.map((cell, index) => {
               if (!cell) {
-                return <div key={`blank-${index}`} className="min-h-[112px] rounded-xl bg-ice/40" />;
+                return <div key={`blank-${index}`} className="min-h-[112px] rounded-xl bg-ice" />;
               }
               const dayEvents = eventsByDate.get(cell.date) ?? [];
               const visibleEvents = dayEvents.slice(0, 2);
@@ -206,7 +206,7 @@ export default function EventCalendar({
       </div>
 
       {expandedDate && expandedEvents.length > 0 && (
-        <div className="mt-3 rounded-xl border border-line bg-ice/50 p-3">
+        <div className="mt-3 rounded-xl border border-line bg-ice p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="font-display text-sm font-700 uppercase tracking-[0.08em] text-navy">
               Events on {formatEventDate(expandedDate)}

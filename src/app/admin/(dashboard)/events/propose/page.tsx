@@ -245,11 +245,11 @@ export default async function StaffEventsPage({
                     </span>
                   </div>
                   {proposal.image_url && (
-                    <div className="relative h-44 w-full overflow-hidden rounded-xl bg-mist sm:max-w-md">
+                    <div className="relative h-44 w-full overflow-hidden rounded-xl bg-ice sm:max-w-md">
                       <Image src={proposal.image_url} alt={proposal.title} fill sizes="448px" className="object-cover" />
                     </div>
                   )}
-                  <div className="grid gap-4 rounded-xl bg-ice/60 p-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid gap-4 rounded-xl bg-ice p-4 sm:grid-cols-2 lg:grid-cols-4">
                     <DetailItem label="Status" value={PROPOSAL_STATUS_LABELS[proposal.status]} />
                     <DetailItem label="Category" value={formatCategory(proposal.category)} />
                     <DetailItem label="Dates" value={formatEventDate(proposal.start_date, proposal.end_date)} />

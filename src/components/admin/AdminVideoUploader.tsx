@@ -119,7 +119,7 @@ export default function AdminVideoUploader({
           </p>
         </div>
       )}
-      <div className="rounded-xl border border-line bg-ice/40 p-4">
+      <div className="rounded-xl border border-line bg-ice p-4">
         <p className="text-xs leading-relaxed text-muted">
           Standard phone video formats are accepted. MP4 H.264/AAC plays in all browsers; MOV/HEVC may not play in every browser.
           Upload, then copy the generated link and paste it into your email message.

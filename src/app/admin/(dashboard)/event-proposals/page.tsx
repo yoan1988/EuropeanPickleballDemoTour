@@ -163,12 +163,12 @@ export default async function AdminEventProposalsPage({
                 </div>
 
                 {proposal.image_url && (
-                  <div className="relative mt-4 h-44 w-full overflow-hidden rounded-xl bg-mist sm:max-w-md">
+                  <div className="relative mt-4 h-44 w-full overflow-hidden rounded-xl bg-ice sm:max-w-md">
                     <Image src={proposal.image_url} alt={proposal.title} fill sizes="448px" className="object-cover" />
                   </div>
                 )}
 
-                <div className="mt-4 grid gap-3 rounded-xl bg-ice/60 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-4 grid gap-3 rounded-xl bg-ice p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <p className="text-[0.68rem] font-700 uppercase tracking-[0.06em] text-muted">Region</p>
                     <p className="mt-1 text-navy">{proposal.region}</p>

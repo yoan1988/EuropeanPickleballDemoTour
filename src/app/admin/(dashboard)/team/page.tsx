@@ -290,7 +290,7 @@ export default async function AdminTeamPage({
             </p>
           )}
           {linkedHubs.length === 0 ? (
-            <p className="mt-4 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+            <p className="mt-4 rounded-xl border border-dashed border-line bg-ice px-4 py-4 text-sm text-muted">
               No hub is linked to this manager yet. Add a hub or assign an existing hub in the Hubs tab.
             </p>
           ) : (
@@ -513,7 +513,7 @@ export default async function AdminTeamPage({
         </form>
 
         {visibleRecruiting.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+          <p className="mt-4 rounded-xl border border-dashed border-line bg-ice px-4 py-4 text-sm text-muted">
             No coming-soon or recruiting countries added yet.
           </p>
         ) : (

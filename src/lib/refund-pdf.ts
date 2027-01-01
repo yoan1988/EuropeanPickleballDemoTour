@@ -7,8 +7,8 @@ import type { BrandRefund } from "@/lib/types";
 const NAVY = "#0d2650";
 const BRAND = "#52b1e8";
 const MUTED = "#5b6675";
-const LINE = "#e2e5ea";
-const ICE = "#f4f5f6";
+const LINE = "#e2e8f0";
+const ICE = "#f1f5f9";
 
 function one<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null;

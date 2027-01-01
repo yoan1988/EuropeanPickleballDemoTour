@@ -73,7 +73,7 @@ export default function StaffPublicProfileForm({
       )}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-line bg-ice/40 p-4 lg:col-span-4">
+        <div className="rounded-xl border border-line bg-ice p-4 lg:col-span-4">
           <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Publishing checklist</p>
           <ul className="mt-3 space-y-2">
             <Checklist done={active} label={active ? "Staff account is active" : "Activate the staff account"} />

@@ -62,7 +62,7 @@ export default function StaffCreateForm({
           </div>
         </div>
       </div>
-      <details className="rounded-xl border border-line bg-ice/40 p-4">
+      <details className="rounded-xl border border-line bg-ice p-4">
         <summary className="cursor-pointer font-display text-sm font-700 uppercase tracking-[0.06em] text-navy">
           Country overrides (optional)
         </summary>

@@ -262,7 +262,7 @@ export default async function BrandPortalBillingPage({
             Credit notes reduce the amount of a paid invoice. Refunds are processed manually by the tour team.
           </p>
           {creditNotes.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+            <p className="mt-3 rounded-xl border border-dashed border-line bg-ice px-4 py-4 text-sm text-muted">
               No credit notes.
             </p>
           ) : (
@@ -301,7 +301,7 @@ export default async function BrandPortalBillingPage({
             Refund documents for cancelled events. Refunds are processed manually by the tour team.
           </p>
           {refunds.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+            <p className="mt-3 rounded-xl border border-dashed border-line bg-ice px-4 py-4 text-sm text-muted">
               No refunds. Refund documents appear here if an event with paid participation fees is cancelled.
             </p>
           ) : (

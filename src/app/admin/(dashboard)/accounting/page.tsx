@@ -624,7 +624,7 @@ export default async function AdminAccountingPage({
                   {attachments.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {attachments.map((attachment) => (
-                        <a key={attachment.id} href={`/api/expense-attachments/${attachment.id}`} className="inline-flex items-center gap-1 rounded-full bg-ice px-2.5 py-1 text-xs font-600 text-navy hover:bg-mist">
+                        <a key={attachment.id} href={`/api/expense-attachments/${attachment.id}`} className="inline-flex items-center gap-1 rounded-full bg-ice px-2.5 py-1 text-xs font-600 text-navy hover:bg-ice">
                           <Receipt size={12} /> {attachment.filename}
                         </a>
                       ))}

@@ -99,7 +99,7 @@ export default async function ClubsPage({
                 </th>
                 <th
                   scope="col"
-                  className="border-b border-line bg-[#F1F3F5] px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] text-navy"
+                  className="border-b border-line bg-ice px-4 py-4 font-display text-base font-800 uppercase leading-tight tracking-[0.04em] text-navy"
                 >
                   {t("clubsLanding.compareSelf")}
                 </th>
@@ -120,7 +120,7 @@ export default async function ClubsPage({
                   >
                     {t(`clubsLanding.${rowKey}`)}
                   </th>
-                  <td className="border-b border-line bg-[#F1F3F5] px-4 py-4 align-top text-muted">
+                  <td className="border-b border-line bg-ice px-4 py-4 align-top text-muted">
                     {t(`clubsLanding.${selfKey}`)}
                   </td>
                   <td className="border-b border-x-2 border-brand bg-brand px-4 py-4 align-top font-600 text-white">
@@ -204,7 +204,7 @@ export default async function ClubsPage({
   );
 
   const finalCta = (
-    <section id="host-demo-event" className="section bg-ice/60">
+    <section id="host-demo-event" className="section bg-ice">
       <div className="container-page">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">

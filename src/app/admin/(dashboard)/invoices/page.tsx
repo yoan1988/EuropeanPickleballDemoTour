@@ -525,7 +525,7 @@ export default async function AdminInvoicesPage({
                         </p>
                       )}
                       {(invoice.status === "paid" || invoice.status === "partially_refunded") && (
-                        <details className="mt-2 w-full max-w-sm rounded-lg border border-line bg-ice/50 p-3 text-xs">
+                        <details className="mt-2 w-full max-w-sm rounded-lg border border-line bg-ice p-3 text-xs">
                           <summary className="cursor-pointer font-700 text-navy">
                             Issue credit note · remaining {formatEuros(invoice.amount_cents - (invoice.refunded_amount_cents ?? 0))}
                           </summary>

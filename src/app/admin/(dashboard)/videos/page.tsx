@@ -136,7 +136,7 @@ export default async function AdminVideosPage({
           <p className="text-xs text-muted">{visibleVideos.length} stored</p>
         </div>
         {visibleVideos.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-line bg-ice/50 px-4 py-8 text-center text-sm text-muted">
+          <p className="mt-4 rounded-xl border border-dashed border-line bg-ice px-4 py-8 text-center text-sm text-muted">
             No videos uploaded yet.
           </p>
         ) : (

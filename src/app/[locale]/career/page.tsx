@@ -205,7 +205,7 @@ export default async function CareerPage({
             </div>
 
             <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl bg-[#F1F3F5] p-5 sm:p-6">
+              <div className="rounded-2xl bg-ice p-5 sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2
                     size={20}
@@ -221,7 +221,7 @@ export default async function CareerPage({
                   {t("careerLanding.fitGreatText")}
                 </p>
               </div>
-              <div className="rounded-2xl bg-[#F1F3F5] p-5 sm:p-6">
+              <div className="rounded-2xl bg-ice p-5 sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <XCircle
                     size={20}

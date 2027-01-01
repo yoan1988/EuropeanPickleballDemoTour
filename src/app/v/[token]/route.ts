@@ -44,7 +44,7 @@ function noIndexHeaders(extra?: Record<string, string>): Headers {
 }
 
 function messagePage(status: number, title: string, message: string): Response {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title}</title></head><body style="margin:0;background:#f4f5f6;font-family:Arial,Helvetica,sans-serif;color:#0d2650;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px"><div style="max-width:520px;background:#fff;border:1px solid #e2e5ea;border-radius:16px;padding:28px;text-align:center"><h1 style="margin:0;font-size:24px">${title}</h1><p style="margin:12px 0 0;color:#5b6675;line-height:1.6">${message}</p></div></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title}</title></head><body style="margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0d2650;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px"><div style="max-width:520px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;text-align:center"><h1 style="margin:0;font-size:24px">${title}</h1><p style="margin:12px 0 0;color:#5b6675;line-height:1.6">${message}</p></div></body></html>`;
   return new Response(html, {
     status,
     headers: noIndexHeaders({ "Content-Type": "text/html; charset=utf-8" }),

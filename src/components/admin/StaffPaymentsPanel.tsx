@@ -152,7 +152,7 @@ function CompanyInvoiceBlock({ settings }: { settings: InvoiceSettings }) {
     settings.website,
   ].filter(Boolean);
   return (
-    <div className="rounded-xl border border-line bg-ice/60 p-3 text-xs leading-relaxed text-navy">
+    <div className="rounded-xl border border-line bg-ice p-3 text-xs leading-relaxed text-navy">
       <p className="flex items-center gap-2 font-700 uppercase tracking-[0.06em] text-muted">
         <Building2 size={14} className="text-brand" /> Invoice addressed to
       </p>
@@ -235,7 +235,7 @@ function StaffRequestSection({
                           Previous request rejected: {latestRejectedReimbursement.rejection_reason ?? "No reason provided."}
                         </p>
                       )}
-                      <div className="mt-3 rounded-xl bg-ice/60 p-3 text-xs">
+                      <div className="mt-3 rounded-xl bg-ice p-3 text-xs">
                         <p className="font-700 uppercase tracking-[0.06em] text-muted">Approved staff-paid expenses</p>
                         <ul className="mt-2 space-y-1.5">
                           {settlement.reimbursableExpenses.map((expense) => (

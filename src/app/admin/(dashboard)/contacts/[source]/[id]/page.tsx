@@ -328,7 +328,7 @@ export default async function AdminContactProfilePage({
                       />
                     )}
                     {isWebsite && canAddChannel && (
-                      <details className="rounded-xl border border-line bg-ice/40 p-3.5">
+                      <details className="rounded-xl border border-line bg-ice p-3.5">
                         <summary className="cursor-pointer font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">+ Add missing contact channel</summary>
                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                           {canFill.phone && <div><label className="admin-label" htmlFor="cp-phone">Phone</label><input id="cp-phone" name="phone" type="tel" maxLength={50} className="admin-input" /></div>}
@@ -345,7 +345,7 @@ export default async function AdminContactProfilePage({
                   </form>
 
                   {isWebsite && (
-                    <details className="mt-4 rounded-xl border border-line bg-ice/40 p-4">
+                    <details className="mt-4 rounded-xl border border-line bg-ice p-4">
                       <summary className="cursor-pointer font-display text-sm font-700 uppercase tracking-[0.06em] text-navy">Original website submission</summary>
                       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                         {originalDetails.map(([label, value]) => (

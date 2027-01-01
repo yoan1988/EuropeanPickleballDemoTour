@@ -75,9 +75,9 @@ export default async function BrandsPage({
     {
       key: "compare",
       columns: [
-        { label: t("brandsLanding.compareAds"), className: "bg-[#F1F3F5] text-navy" },
+        { label: t("brandsLanding.compareAds"), className: "bg-ice text-navy" },
         { label: t("brandsLanding.compareAmbassadors"), className: "bg-white text-navy" },
-        { label: t("brandsLanding.compareReps"), className: "bg-[#F1F3F5] text-navy" },
+        { label: t("brandsLanding.compareReps"), className: "bg-ice text-navy" },
         { label: t("brandsLanding.compareTour"), className: "bg-brand text-white" },
       ],
       rows: [
@@ -162,9 +162,9 @@ export default async function BrandsPage({
                   >
                     {t(`brandsLanding.${rowKey}`)}
                   </th>
-                  <td className="border-b border-line bg-[#F1F3F5] px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${adsKey}`)}</td>
+                  <td className="border-b border-line bg-ice px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${adsKey}`)}</td>
                   <td className="border-b border-line px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${ambKey}`)}</td>
-                  <td className="border-b border-line bg-[#F1F3F5] px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${repsKey}`)}</td>
+                  <td className="border-b border-line bg-ice px-3 py-3 align-top text-muted md:px-4 md:py-4">{t(`brandsLanding.${repsKey}`)}</td>
                   <td className="border-b border-x-2 border-brand bg-brand px-3 py-3 align-top font-600 text-white md:px-4 md:py-4">
                     {t(`brandsLanding.${tourKey}`)}
                   </td>
@@ -251,7 +251,7 @@ export default async function BrandsPage({
         </div>
 
         {pricingGroups.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-dashed border-line bg-ice/40 px-4 py-4 text-sm text-muted">
+          <p className="mt-6 rounded-xl border border-dashed border-line bg-ice px-4 py-4 text-sm text-muted">
             {t("brandsLanding.pricingUnavailable")}
           </p>
         ) : (
@@ -259,7 +259,7 @@ export default async function BrandsPage({
             <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-line bg-white shadow-soft md:block">
               <table className="w-full min-w-[560px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-ice/60">
+                  <tr className="border-b border-line bg-ice">
                     <th className="px-5 py-4 font-display text-xs font-700 uppercase tracking-[0.1em] text-muted">
                       {t("brandsLanding.pricingRegion")}
                     </th>
@@ -348,7 +348,7 @@ export default async function BrandsPage({
   );
 
   const finalCta = (
-    <section id="request-portal-access" className="section bg-ice/60">
+    <section id="request-portal-access" className="section bg-ice">
       <div className="container-page">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="display-section text-4xl leading-tight text-navy sm:text-5xl">

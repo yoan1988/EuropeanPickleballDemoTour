@@ -244,7 +244,7 @@ export default function EventForm({
             )}
           </div>
 
-          <div className="rounded-xl border border-line bg-ice/60 p-4 sm:col-span-2">
+          <div className="rounded-xl border border-line bg-ice p-4 sm:col-span-2">
             <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">Country receiving hub</p>
             {shippingLocation ? (
               <>
@@ -381,7 +381,7 @@ export default function EventForm({
 
         {event?.image_url && (
           <div className="mt-4">
-            <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-xl bg-mist">
+            <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-xl bg-ice">
               <Image
                 src={event.image_url}
                 alt="Current event image"

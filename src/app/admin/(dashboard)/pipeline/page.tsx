@@ -222,16 +222,16 @@ export default async function AdminPipelinePage({
             </a>
           )}
           {enquiry.phone && (
-            <a href={`tel:${enquiry.phone}`} aria-label={`Call ${enquiry.contact_name}`} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ice text-navy hover:bg-mist">
+            <a href={`tel:${enquiry.phone}`} aria-label={`Call ${enquiry.contact_name}`} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ice text-navy hover:bg-ice">
               <Phone size={14} />
             </a>
           )}
-          <a href={`mailto:${enquiry.email}`} aria-label={`Email ${enquiry.contact_name}`} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ice text-navy hover:bg-mist">
+          <a href={`mailto:${enquiry.email}`} aria-label={`Email ${enquiry.contact_name}`} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ice text-navy hover:bg-ice">
             <Mail size={14} />
           </a>
         </div>
 
-        <form action={updateEnquiryNextAction} className="mt-3 rounded-lg border border-line bg-ice/60 p-2.5">
+        <form action={updateEnquiryNextAction} className="mt-3 rounded-lg border border-line bg-ice p-2.5">
           <input type="hidden" name="id" value={enquiry.id} />
           <div className="flex items-center justify-between gap-2">
             <label htmlFor={`next-${enquiry.id}`} className="text-[0.62rem] font-700 uppercase tracking-[0.1em] text-muted">Next action</label>
@@ -335,7 +335,7 @@ export default async function AdminPipelinePage({
           {ACTIVE_STATUSES.map((columnStatus) => {
             const items = enquiries.filter((item) => item.status === columnStatus);
             return (
-              <section key={columnStatus} className="rounded-2xl border border-line bg-ice/60 p-3">
+              <section key={columnStatus} className="rounded-2xl border border-line bg-ice p-3">
                 <div className={`flex items-center justify-between rounded-xl px-4 py-3 ${STATUS_HEADS[columnStatus]}`}>
                   <h2 className="font-display text-sm font-800 uppercase tracking-[0.08em]">{STATUS_LABELS[columnStatus]}</h2>
                   <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-display text-xs font-700">{items.length}</span>

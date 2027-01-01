@@ -236,7 +236,7 @@ export default async function AdminEventsPage({
               className={`rounded-2xl border border-line bg-white p-4 shadow-soft sm:p-5 ${needsSetup ? "needs-action" : ""}`}
             >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-                <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-mist sm:h-24 sm:w-40">
+                <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-ice sm:h-24 sm:w-40">
                   <Image
                     src={event.image_url || "/images/pickleball-event-placeholder.svg"}
                     alt={event.title}

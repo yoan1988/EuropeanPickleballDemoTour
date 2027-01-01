@@ -17,7 +17,7 @@ export default function PaddleRatingSummary({
   const { t } = useI18n();
   if (!hasPublicRatings(summary) || !summary) return null;
   return (
-    <div className={`rounded-xl border border-line bg-ice/40 p-4 ${className}`}>
+    <div className={`rounded-xl border border-line bg-ice p-4 ${className}`}>
       <p className="font-display text-xs font-700 uppercase tracking-[0.1em] text-brand">
         {t("ratings.playerRatings")}
       </p>

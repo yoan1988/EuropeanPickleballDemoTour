@@ -6,7 +6,7 @@ import { INVOICE_LOGO_PNG_BASE64 } from "@/lib/invoice-logo";
 const NAVY = "#0d2650";
 const BRAND = "#52b1e8";
 const MUTED = "#5b6675";
-const LINE = "#e2e5ea";
+const LINE = "#e2e8f0";
 
 function money(cents: number, currency: string): string {
   return `${currency} ${(cents / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -77,7 +77,7 @@ function renderCreditNote({
     doc.text(buyerLines.join("\n"), 310, y + 16, { lineGap: 2 });
 
     y = 245;
-    doc.roundedRect(48, y, width, 48, 8).fill("#f4f5f6");
+    doc.roundedRect(48, y, width, 48, 8).fill("#f1f5f9");
     doc.font("Helvetica-Bold").fontSize(10).fillColor(MUTED).text("CREDIT NOTE NUMBER", 62, y + 10);
     doc.text("ISSUE DATE", 250, y + 10);
     doc.text("ORIGINAL INVOICE", 390, y + 10);

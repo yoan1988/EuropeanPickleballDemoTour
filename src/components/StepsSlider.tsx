@@ -107,7 +107,7 @@ export default function StepsSlider({ steps }: { steps: Step[] }) {
         <span
           key={step.number}
           className={`h-1.5 rounded-full transition-all duration-300 ${
-            activeIndex === index ? "w-5 bg-brand" : "w-1.5 bg-line"
+            activeIndex === index ? "w-5 bg-brand" : "w-1.5 bg-ice"
           }`}
         />
       ))}
