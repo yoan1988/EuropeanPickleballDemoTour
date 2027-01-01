@@ -76,7 +76,7 @@ export const EXPENSE_STATUS_LABELS: Record<ExpenseStatus, string> = {
 
 export const EXPENSE_STATUS_STYLES: Record<ExpenseStatus, string> = {
   recorded: "bg-ice text-muted",
-  submitted: "bg-amber-100 text-amber-800",
+  submitted: "bg-[#EBED00]/20 text-navy",
   approved: "bg-emerald-100 text-emerald-700",
   rejected: "bg-red-100 text-red-700",
   reimbursed: "bg-brand text-white",

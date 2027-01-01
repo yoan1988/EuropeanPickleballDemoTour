@@ -162,7 +162,7 @@ export default async function AdminEmailDetailPage({
             <>Visible to admin only. Assign it to one staff member below to share it with them.</>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] ${message.handled_at ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.65rem] font-700 uppercase tracking-[0.08em] ${message.handled_at ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"}`}>
               {message.handled_at ? <CheckCircle2 size={13} /> : null}
               {message.handled_at ? "Handled" : "Needs handling"}
             </span>
@@ -256,7 +256,7 @@ export default async function AdminEmailDetailPage({
               </p>
             )}
             {message.error && (message.body_text || message.body_html) && (
-              <p className="mt-3 text-xs text-amber-700">{message.error}</p>
+              <p className="mt-3 text-xs text-navy">{message.error}</p>
             )}
           </section>
 
@@ -274,7 +274,7 @@ export default async function AdminEmailDetailPage({
                         {attachment.content_type || "File"}
                         {attachment.size_bytes ? ` · ${(attachment.size_bytes / 1024 / 1024).toFixed(attachment.size_bytes >= 1024 * 1024 ? 1 : 2)} MB` : ""}
                       </p>
-                      {attachment.fetch_error && <p className="mt-1 text-xs text-amber-700">{attachment.fetch_error}</p>}
+                      {attachment.fetch_error && <p className="mt-1 text-xs text-navy">{attachment.fetch_error}</p>}
                     </div>
                     {attachment.storage_path ? (
                       <a href={`/api/email-attachments/${attachment.id}`} className="btn btn-secondary btn-sm">Download</a>

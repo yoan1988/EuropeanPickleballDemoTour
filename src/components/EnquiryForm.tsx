@@ -434,7 +434,7 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
       <FieldError errors={errors} name="consent" />
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button type="submit" className="btn bg-ball text-black shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95 disabled:opacity-60" disabled={pending}>
+        <button type="submit" className="btn bg-ball text-black shadow-[0_10px_22px_-14px_rgba(235,237,0,0.85)] hover:bg-[#ebed00] hover:brightness-95 disabled:opacity-60" disabled={pending}>
           {pending ? (
             <Loader2 size={18} className="animate-spin" />
           ) : (

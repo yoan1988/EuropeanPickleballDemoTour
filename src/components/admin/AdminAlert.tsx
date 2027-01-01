@@ -13,7 +13,7 @@ export default function AdminAlert({
   const styles = {
     success: "border-emerald-200 bg-emerald-50 text-emerald-800",
     error: "border-red-200 bg-red-50 text-red-700",
-    warning: "border-amber-200 bg-amber-50 text-amber-900",
+    warning: "border-[#EBED00]/60 bg-[#EBED00]/10 text-navy",
     info: "border-brand/20 bg-brand/5 text-navy",
   }[tone];
   const Icon = { success: CheckCircle2, error: CircleAlert, warning: AlertTriangle, info: Info }[tone];

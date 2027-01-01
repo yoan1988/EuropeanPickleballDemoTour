@@ -84,7 +84,7 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
 
 export const APPLICATION_STATUS_STYLES: Record<ApplicationStatus, string> = {
   new: "bg-brand/10 text-brand",
-  reviewing: "bg-amber-100 text-amber-800",
+  reviewing: "bg-[#EBED00]/20 text-navy",
   shortlisted: "bg-brand text-white",
   rejected: "bg-ice text-muted",
   hired: "bg-emerald-100 text-emerald-700",

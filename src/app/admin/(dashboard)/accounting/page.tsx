@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin - Accounting", robots: { index: false, follow: false } };
 
 const SETTLEMENT_STATUS_STYLE: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-800",
+  pending: "bg-[#EBED00]/20 text-navy",
   ready: "bg-brand text-white",
   paid: "bg-emerald-100 text-emerald-700",
   cancelled: "bg-ice text-muted",
@@ -274,7 +274,7 @@ export default async function AdminAccountingPage({
                       <td className="py-2.5 pr-3 font-600 text-navy">{regionNames[row.region] ?? row.region}</td>
                       <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.netRevenueCents)}</td>
                       <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.directApprovedCents)}</td>
-                      <td className="py-2.5 pr-3 text-right text-amber-800">{formatEuros(row.directPendingCents)}</td>
+                      <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.directPendingCents)}</td>
                       <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.companyExpensesCents)}</td>
                       <td className="py-2.5 pr-3 text-right text-navy">{formatEuros(row.staffPaidCents)}</td>
                       <td className={`py-2.5 text-right font-700 ${row.netCompanyCents < 0 ? "text-red-700" : "text-navy"}`}>{formatEuros(row.netCompanyCents)}</td>
@@ -379,10 +379,10 @@ export default async function AdminAccountingPage({
                           Budget {formatEuros(item.budgetCents)} · Financial {item.financialStatus}
                         </p>
                         {!paid && item.financialStatus !== "cleared" && item.clearanceReasons.length > 0 && (
-                          <p className="mt-1 text-xs text-amber-800">Clearance: {item.clearanceReasons.join(" ")}</p>
+                          <p className="mt-1 text-xs text-navy">Clearance: {item.clearanceReasons.join(" ")}</p>
                         )}
                         {!paid && item.financialStatus === "cleared" && item.readinessReasons.length > 0 && (
-                          <p className="mt-1 text-xs text-amber-800">{item.readinessReasons.join(" ")}</p>
+                          <p className="mt-1 text-xs text-navy">{item.readinessReasons.join(" ")}</p>
                         )}
                         {item.openInvoiceCount > 0 && (
                           <p className="mt-1 text-xs text-muted">{formatEuros(item.openInvoiceCents)} in open invoices</p>
@@ -390,7 +390,7 @@ export default async function AdminAccountingPage({
                       </td>
                       <td className="py-3 pr-3 text-right text-navy">{formatEuros(item.paidRevenueCents)}</td>
                       <td className="py-3 pr-3 text-right text-navy">{formatEuros(item.approvedDeductibleCents)}</td>
-                      <td className="py-3 pr-3 text-right text-amber-800">{formatEuros(item.pendingDirectCents)}</td>
+                      <td className="py-3 pr-3 text-right text-navy">{formatEuros(item.pendingDirectCents)}</td>
                       <td className={`py-3 pr-3 text-right font-600 ${item.netPoolCents < 0 ? "text-red-700" : "text-navy"}`}>
                         {formatEuros(item.netPoolCents)}
                       </td>
@@ -481,7 +481,7 @@ export default async function AdminAccountingPage({
           <p className="mt-2 font-display text-3xl font-800 text-navy">{formatEuros(totalExpenses)}</p>
           <p className="mt-1 text-xs text-muted">{expenses.length} item(s), event + company</p>
         </div>
-        <div className={`rounded-2xl border p-4 shadow-soft ${missingReceipts.length ? "border-amber-200 bg-amber-50" : "border-line bg-white"}`}>
+        <div className={`rounded-2xl border p-4 shadow-soft ${missingReceipts.length ? "border-[#EBED00]/60 bg-[#EBED00]/10" : "border-line bg-white"}`}>
           <p className="text-xs font-700 uppercase tracking-[0.08em] text-muted">Missing receipts</p>
           <p className="mt-2 font-display text-3xl font-800 text-navy">{missingReceipts.length}</p>
           <p className="mt-1 text-xs text-muted">{formatEuros(missingTotal)} without receipt</p>
@@ -599,7 +599,7 @@ export default async function AdminAccountingPage({
                           {EXPENSE_TYPE_LABELS[expense.expense_type] ?? expense.expense_type}
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] ${EXPENSE_STATUS_STYLES[expense.status]}`}>{EXPENSE_STATUS_LABELS[expense.status]}</span>
-                        {attachments.length === 0 && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] text-amber-800">Receipt required</span>}
+                        {attachments.length === 0 && <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.06em] text-navy">Receipt required</span>}
                       </div>
                       <h3 className="mt-2 font-display text-xl font-800 uppercase text-navy">{expense.description}</h3>
                       <p className="mt-1 text-xs text-muted">

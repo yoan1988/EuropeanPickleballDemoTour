@@ -122,7 +122,7 @@ export default async function BrandPortalSchedulePage({
       <BrandToolkit page="schedule" />
 
       {prelaunch && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+        <div className="rounded-xl border border-[#EBED00] bg-[#EBED00]/10 px-4 py-3 text-sm leading-relaxed text-navy">
           <strong className="font-700">Pre-launch preview:</strong> you can browse the calendar, but event selection opens when your portal switches to live. Your tour contact will confirm when you are ready.
         </div>
       )}
@@ -156,7 +156,7 @@ export default async function BrandPortalSchedulePage({
                         {destination.location.label} · {destination.location.city}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.04em] ${received ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-700 uppercase tracking-[0.04em] ${received ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"}`}>
                       {received ? `${destination.receivedTotal} received` : "Send paddles first"}
                     </span>
                   </summary>

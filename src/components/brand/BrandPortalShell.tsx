@@ -92,7 +92,7 @@ export default function BrandPortalShell({
                   className={`rounded-full px-2 py-0.5 text-[0.58rem] tracking-[0.08em] ${
                     portalStage === "live"
                       ? "bg-emerald-100 text-emerald-700"
-                      : "bg-amber-100 text-amber-800"
+                      : "bg-[#EBED00]/20 text-navy"
                   }`}
                 >
                   {portalStage === "live" ? "Live" : "Pre-launch"}
@@ -245,7 +245,7 @@ export default function BrandPortalShell({
 
       <main className="container-page py-8 lg:py-10">
         {portalStage !== "live" && (
-          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          <div className="mb-6 rounded-2xl border border-[#EBED00] bg-[#EBED00]/10 px-4 py-3 text-sm leading-relaxed text-navy">
             <strong className="font-700">Pre-launch mode.</strong> Your brand page and portal are being prepared.
             You can edit content now; event selection, billing and live tester data activate when the tour team switches your portal to live.
           </div>

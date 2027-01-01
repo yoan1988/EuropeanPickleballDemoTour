@@ -172,7 +172,7 @@ export default async function AdminHiringPage({
                             {JOB_OFFER_STATUS_LABELS[offer.status]}
                           </span>
                           {offer.status === "open" && expired && (
-                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">Deadline passed</span>
+                            <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-navy">Deadline passed</span>
                           )}
                           {live && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Live on Career page</span>}
                         </div>

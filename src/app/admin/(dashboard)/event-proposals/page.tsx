@@ -100,7 +100,7 @@ export default async function AdminEventProposalsPage({
               Review staff-submitted event proposals. Approved proposals are published to the schedule with the proposing staff member as event manager. Rejected proposals notify the staff member with your note.
             </p>
           </div>
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] text-amber-800">
+          <span className="rounded-full bg-[#EBED00]/20 px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] text-navy">
             {pendingCount} pending
           </span>
         </div>
@@ -133,7 +133,7 @@ export default async function AdminEventProposalsPage({
           {proposals.map((proposal, index) => {
             const check = configChecks[index];
             return (
-              <article key={proposal.id} className={`rounded-2xl border bg-white p-5 shadow-soft sm:p-6 ${proposal.status === "pending" ? "border-amber-200 needs-action" : "border-line"}`}>
+              <article key={proposal.id} className={`rounded-2xl border bg-white p-5 shadow-soft sm:p-6 ${proposal.status === "pending" ? "border-[#EBED00]/60 needs-action" : "border-line"}`}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -196,7 +196,7 @@ export default async function AdminEventProposalsPage({
                 </div>
 
                 {proposal.status === "pending" && check && (!check.priceConfigured || !check.shippingConfigured || !check.staffScopeOk) && (
-                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  <div className="mt-4 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
                     <p className="font-700">Setup required before approval</p>
                     <p className="mt-1">
                       {!check.staffScopeOk && "The proposing staff member no longer has scope access to this region/country. Update staff scope or reject the proposal. "}

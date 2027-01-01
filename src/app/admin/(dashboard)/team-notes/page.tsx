@@ -69,7 +69,7 @@ export default async function AdminTeamNotesPage({
                 ))}
               </select>
               {staffList.filter((member) => member.active).length === 0 && (
-                <p className="mt-1 text-xs text-amber-700">No active staff accounts yet. Create staff in Team &amp; Network first.</p>
+                <p className="mt-1 text-xs text-navy">No active staff accounts yet. Create staff in Team &amp; Network first.</p>
               )}
             </div>
           ) : (
@@ -114,9 +114,9 @@ export default async function AdminTeamNotesPage({
             const unread = context.role === "admin" ? note.admin_unread : note.staff_unread;
             const last = note.messages[note.messages.length - 1];
             return (
-              <article key={note.id} className={`rounded-2xl border bg-white p-5 shadow-soft ${unread ? "border-amber-300 needs-action" : "border-line"}`}>
+              <article key={note.id} className={`rounded-2xl border bg-white p-5 shadow-soft ${unread ? "border-[#EBED00] needs-action" : "border-line"}`}>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-amber-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EBED00]/20 px-2.5 py-0.5 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-navy">
                     <MessageSquare size={11} /> Team note
                   </span>
                   <span className="text-xs text-muted">{formatDateTime(note.updated_at)}</span>

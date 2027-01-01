@@ -238,7 +238,7 @@ export default function EventForm({
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-sm font-600 text-amber-800">
+              <p className="mt-1 text-sm font-600 text-navy">
                 No price is configured for this region and event type. Set it in Settings → Event pricing before saving.
               </p>
             )}
@@ -262,7 +262,7 @@ export default function EventForm({
                 <p className="mt-1 text-xs text-muted">One active receiving hub per country. Brands must send demo paddles to this hub to participate in events in this country.</p>
               </>
             ) : (
-              <p className="mt-1 text-sm font-600 text-amber-800">
+              <p className="mt-1 text-sm font-600 text-navy">
                 No active country hub is configured for this country. Add and assign it in Team & Network → Hubs before saving.
               </p>
             )}

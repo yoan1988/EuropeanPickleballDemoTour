@@ -325,7 +325,7 @@ export default async function AdminApprovalsPage({
                       <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">
                         {TYPE_LABELS[submission.type]}
                       </span>
-                      <span className="rounded-lg bg-amber-100 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">
+                      <span className="rounded-lg bg-[#EBED00]/20 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-navy">
                         Pending
                       </span>
                     </div>

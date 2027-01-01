@@ -196,7 +196,7 @@ export default async function BrandScheduleEventPage({
       )}
 
       {request && !confirmed && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900">
+        <div className="rounded-2xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-5 py-4 text-navy">
           <h2 className="font-display text-xl font-800 uppercase">Your participation status</h2>
           <p className="mt-1 text-sm">
             {requestLabel}.{" "}

@@ -207,7 +207,7 @@ export default async function AdminExpenseDetailPage({
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 className="font-display text-xl font-800 uppercase text-navy">Receipts ({attachments.length})</h2>
             {attachments.length === 0 ? (
-              <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">No receipt attached yet.</p>
+              <p className="mt-3 rounded-xl bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">No receipt attached yet.</p>
             ) : (
               <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                 {attachments.map((attachment) => (

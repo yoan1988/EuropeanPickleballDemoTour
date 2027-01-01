@@ -14,7 +14,7 @@ function Checklist({ done, label }: { done: boolean; label: string }) {
       {done ? (
         <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-600" />
       ) : (
-        <Circle size={15} className="mt-0.5 shrink-0 text-amber-500" />
+        <Circle size={15} className="mt-0.5 shrink-0 text-[#EBED00]" />
       )}
       <span>{label}</span>
     </li>

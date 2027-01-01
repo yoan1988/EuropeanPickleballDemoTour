@@ -93,7 +93,7 @@ export default async function AdminPipelineNotePage({
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
           {thread.messages.map((message) => (
-            <article key={message.id} className={`rounded-2xl border p-4 shadow-soft ${message.from_role === "admin" ? "border-brand/20 bg-white" : "border-amber-200 bg-amber-50/40"}`}>
+            <article key={message.id} className={`rounded-2xl border p-4 shadow-soft ${message.from_role === "admin" ? "border-brand/20 bg-white" : "border-[#EBED00]/60 bg-[#EBED00]/5"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-700 text-navy">
                   {message.from_email ?? (message.from_role === "admin" ? "Admin" : "Staff")}

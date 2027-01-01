@@ -78,7 +78,7 @@ export default async function EditEventPage({
         </div>
       )}
       {pick("settlement_error") && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           {pick("settlement_error") === "not_clearable"
             ? "This event cannot be financially cleared yet. Check the clearance requirements below."
             : "Could not update the financial status. Please try again."}
@@ -121,7 +121,7 @@ export default async function EditEventPage({
                 ? "bg-emerald-100 text-emerald-700"
                 : event.status === "cancelled"
                   ? "bg-red-100 text-red-700"
-                  : "bg-amber-100 text-amber-800"
+                  : "bg-[#EBED00]/20 text-navy"
             }`}>
               {event.status === "cancelled" ? "Cancelled" : `Financial ${settlement.financialStatus}`}
             </span>
@@ -151,7 +151,7 @@ export default async function EditEventPage({
           ) : (
             <>
               {settlement.financialStatus !== "cleared" && (
-                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <div className="mt-4 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
                   <p className="font-700">Not financially cleared yet</p>
                   {settlement.clearanceReasons.length > 0 ? (
                     <ul className="mt-1 list-disc space-y-0.5 pl-5">

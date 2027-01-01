@@ -57,7 +57,7 @@ export default function BrandForm({
         </div>
 
         {state.portalError && (
-          <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="flex items-start gap-2 rounded-xl border border-[#EBED00] bg-[#EBED00]/10 p-4 text-sm text-navy">
             <TriangleAlert size={18} className="mt-0.5 shrink-0" />
             <span>{state.portalError}</span>
           </div>
@@ -92,7 +92,7 @@ export default function BrandForm({
                   </code>
                 </p>
               )}
-              <p className={`text-xs leading-relaxed ${state.portal.emailSent ? "text-emerald-800" : "text-amber-800"}`}>
+              <p className={`text-xs leading-relaxed ${state.portal.emailSent ? "text-emerald-800" : "text-navy"}`}>
                 {state.portal.emailSent
                   ? `A branded invitation email was sent automatically to ${state.portal.email} with the login link and temporary password.`
                   : "The invitation email could not be sent automatically. Share the login email, access link and password securely with the brand. The password stays valid until you generate a new one from the brand admin page."}

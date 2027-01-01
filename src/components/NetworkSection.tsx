@@ -269,7 +269,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                             ? "fill-navy"
                             : "fill-brand hover:fill-navy"
                           : selected
-                            ? "fill-[#f7d34b] stroke-navy [stroke-width:1.2]"
+                            ? "fill-[#ebed00] stroke-navy [stroke-width:1.2]"
                             : "fill-[url(#network-coming-soon-pattern)] hover:fill-[#b8c2d0]"
                       }`}
                     >

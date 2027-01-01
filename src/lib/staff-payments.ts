@@ -16,7 +16,7 @@ export const PAYMENT_REQUEST_STATUS_LABELS: Record<StaffPaymentRequestStatus, st
 };
 
 export const PAYMENT_REQUEST_STATUS_STYLES: Record<StaffPaymentRequestStatus, string> = {
-  pending: "bg-amber-100 text-amber-800",
+  pending: "bg-[#EBED00]/20 text-navy",
   paid: "bg-emerald-100 text-emerald-700",
   rejected: "bg-red-100 text-red-700",
 };

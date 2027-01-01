@@ -29,7 +29,7 @@ const STAGE_COPY: Record<BrandPortalStage, { label: string; className: string; d
   },
   prelaunch: {
     label: "Pre-launch",
-    className: "bg-amber-100 text-amber-800",
+    className: "bg-[#EBED00]/20 text-navy",
     description: "Portal is open for preparation. Schedule selection and billing are preview-only until launched.",
   },
   live: {
@@ -53,7 +53,7 @@ function ChecklistItem({
       {done ? (
         <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />
       ) : (
-        <Circle size={18} className="mt-0.5 shrink-0 text-amber-500" />
+        <Circle size={18} className="mt-0.5 shrink-0 text-[#EBED00]" />
       )}
       <span>
         <span className="block text-sm font-600 text-navy">{label}</span>
@@ -218,7 +218,7 @@ export default function BrandPortalAccess({
             </button>
           </form>
           {!readiness.canOpenPortal && (
-            <p className="mt-2 text-xs leading-relaxed text-amber-800">
+            <p className="mt-2 text-xs leading-relaxed text-navy">
               Complete the required checklist items above to enable portal access.
             </p>
           )}
@@ -248,7 +248,7 @@ export default function BrandPortalAccess({
                   </button>
                 </form>
                 {!canSwitchLive && (
-                  <p className="mt-2 text-xs leading-relaxed text-amber-800">
+                  <p className="mt-2 text-xs leading-relaxed text-navy">
                     Portal account and all readiness checklist items are required before switching to live.
                   </p>
                 )}

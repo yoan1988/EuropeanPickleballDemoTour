@@ -51,7 +51,7 @@ export default function BrandProfileForm({
   return (
     <form action={formAction} className="space-y-6">
       {pendingProfile && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           <strong>Pending admin review.</strong> Submitted{" "}
           {formatDateTime(pendingProfile.created_at)}. Saving this form updates
           your pending submission.

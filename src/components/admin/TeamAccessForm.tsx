@@ -25,7 +25,7 @@ export default function TeamAccessForm({
           </p>
         </div>
         {publishedProfile && (
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">
+          <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-navy">
             Public profile published — scope changes are validated
           </span>
         )}

@@ -199,7 +199,7 @@ export default async function AdminOverviewPage() {
       />
 
       {(!hasEmailKey || !notificationRecipient) && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-5 py-4 text-sm leading-relaxed text-navy sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-3">
             <AlertTriangle size={18} className="mt-0.5 shrink-0" />
             <span>
@@ -208,7 +208,7 @@ export default async function AdminOverviewPage() {
               {!hasEmailKey && "Add RESEND_API_KEY in Vercel to send email notifications."}
             </span>
           </p>
-          <Link href="/admin/settings" className="shrink-0 font-600 text-amber-900 underline underline-offset-2">
+          <Link href="/admin/settings" className="shrink-0 font-600 text-navy underline underline-offset-2">
             Open settings
           </Link>
         </div>
@@ -285,7 +285,7 @@ export default async function AdminOverviewPage() {
                       className={`needs-action flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors hover:bg-ice ${
                         "tone" in item && item.tone === "red"
                           ? "border-red-200 bg-red-50/50"
-                          : "border-amber-200 bg-amber-50/40"
+                          : "border-[#EBED00]/60 bg-[#EBED00]/5"
                       }`}
                     >
                       <span className="text-sm font-600 leading-tight text-navy">{item.label}</span>

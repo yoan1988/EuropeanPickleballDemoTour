@@ -40,7 +40,7 @@ const PAGE_SIZE = 30;
 const STATUS_META = {
   requested: {
     label: "Quote requested",
-    className: "bg-amber-100 text-amber-800",
+    className: "bg-[#EBED00]/20 text-navy",
   },
   sent: { label: "Quote sent", className: "bg-brand text-white" },
   paid: { label: "Invoice paid", className: "bg-emerald-100 text-emerald-700" },
@@ -50,7 +50,7 @@ const STATUS_META = {
 } as const;
 
 const REQUEST_STATUS_META = {
-  requested: { label: "Requested", className: "bg-amber-100 text-amber-800" },
+  requested: { label: "Requested", className: "bg-[#EBED00]/20 text-navy" },
   invoiced: { label: "Invoiced", className: "bg-brand text-white" },
   paid: { label: "Paid", className: "bg-emerald-100 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-ice text-muted" },
@@ -338,7 +338,7 @@ export default async function AdminInvoicesPage({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Credit note · {note.credit_note_number}</span>
-                        <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                        <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"}`}>
                           {note.status === "refunded" ? "Refunded" : note.status === "void" ? "Void" : "Pending refund"}
                         </span>
                       </div>
@@ -394,7 +394,7 @@ export default async function AdminInvoicesPage({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-lg bg-brand/10 px-2.5 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] text-brand">Refund · {refund.refund_number}</span>
                         <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${
-                          refund.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"
+                          refund.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"
                         }`}>
                           {refund.status === "refunded" ? "Refunded" : "Pending manual refund"}
                         </span>
@@ -511,7 +511,7 @@ export default async function AdminInvoicesPage({
                         status={invoice.status}
                       />
                       {invoice.document_error && (
-                        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{invoice.document_error}</p>
+                        <p className="mt-2 rounded-lg bg-[#EBED00]/10 px-3 py-2 text-xs text-navy">{invoice.document_error}</p>
                       )}
                     </div>
                     <div className="flex flex-col items-start gap-1 lg:items-end">

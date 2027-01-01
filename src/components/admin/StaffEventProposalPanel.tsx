@@ -44,7 +44,7 @@ export default function StaffEventProposalPanel({
       {open && (
         <div id="staff-proposal-form" className="mt-5 border-t border-line pt-5">
           {countries.length === 0 || regions.length === 0 ? (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
               Your staff account has no allowed region/country scope for event proposals. Contact an administrator to update your staff scope.
             </p>
           ) : (

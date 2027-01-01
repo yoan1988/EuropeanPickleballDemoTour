@@ -40,7 +40,7 @@ const STATUS_LABELS: Record<EnquiryStatus, string> = {
 };
 const STATUS_HEADS: Record<EnquiryStatus, string> = {
   new: "bg-brand text-white",
-  in_progress: "bg-amber-500 text-white",
+  in_progress: "bg-[#EBED00] text-black",
   done: "bg-emerald-600 text-white",
   archived: "bg-ice text-navy",
 };
@@ -209,7 +209,7 @@ export default async function AdminPipelinePage({
         {enquiry.organization && <p className="mt-0.5 text-xs text-muted">{enquiry.organization}</p>}
         <p className="mt-1 truncate text-xs text-muted">{enquiry.email}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-700 uppercase tracking-[0.06em] ${enquiry.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-700 uppercase tracking-[0.06em] ${enquiry.assigned_staff_id ? "bg-[#EBED00]/20 text-navy" : "bg-ice text-muted"}`}>
             {enquiry.assigned_staff_id
               ? context.role === "admin"
                 ? `Admin + ${staffEmails.get(enquiry.assigned_staff_id) ?? "Staff"}`
@@ -236,7 +236,7 @@ export default async function AdminPipelinePage({
           <div className="flex items-center justify-between gap-2">
             <label htmlFor={`next-${enquiry.id}`} className="text-[0.62rem] font-700 uppercase tracking-[0.1em] text-muted">Next action</label>
             {(overdue || dueToday) && (
-              <span className={`text-[0.62rem] font-700 uppercase ${overdue ? "text-red-600" : "text-amber-700"}`}>
+              <span className={`text-[0.62rem] font-700 uppercase ${overdue ? "text-red-600" : "text-navy"}`}>
                 {overdue ? "Overdue" : "Due today"}
               </span>
             )}

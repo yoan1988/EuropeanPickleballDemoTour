@@ -31,7 +31,7 @@ export interface BrandProductManagerItem {
 const STATUS_META: Record<ProductStatus, { label: string; className: string }> = {
   description_required: {
     label: "Description required",
-    className: "bg-amber-100 text-amber-800",
+    className: "bg-[#EBED00]/20 text-navy",
   },
   submission_pending: {
     label: "Submission pending",
@@ -39,7 +39,7 @@ const STATUS_META: Record<ProductStatus, { label: string; className: string }> =
   },
   update_pending: {
     label: "Update pending",
-    className: "bg-amber-100 text-amber-800",
+    className: "bg-[#EBED00]/20 text-navy",
   },
   revoke_pending: {
     label: "Revocation pending",

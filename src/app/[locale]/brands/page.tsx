@@ -327,7 +327,7 @@ export default async function BrandsPage({
         <div className="mt-7">
           <a
             href="#contact-brands"
-            className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+            className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(235,237,0,0.85)] hover:bg-[#ebed00] hover:brightness-95"
           >
             {t("brandsLanding.cta")}
             <ArrowRight size={17} />
@@ -360,7 +360,7 @@ export default async function BrandsPage({
           <div className="mt-7 flex flex-col items-center">
             <a
               href="#contact-brands"
-              className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+              className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(235,237,0,0.85)] hover:bg-[#ebed00] hover:brightness-95"
             >
               {t("brandsLanding.cta")}
               <ArrowRight size={17} />

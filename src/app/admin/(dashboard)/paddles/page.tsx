@@ -246,7 +246,7 @@ export default async function AdminPaddlesPage({
                   </div>
                 </div>
               </div>
-              <span className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] ${selectedProduct.ratings.reviewCount >= PUBLIC_REVIEW_THRESHOLD ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+              <span className={`rounded-full px-3 py-1 font-display text-xs font-700 uppercase tracking-[0.06em] ${selectedProduct.ratings.reviewCount >= PUBLIC_REVIEW_THRESHOLD ? "bg-emerald-100 text-emerald-800" : "bg-[#EBED00]/20 text-navy"}`}>
                 {selectedProduct.ratings.reviewCount >= PUBLIC_REVIEW_THRESHOLD ? "Visible publicly" : "Hidden publicly (< 10 reviews)"}
               </span>
             </div>

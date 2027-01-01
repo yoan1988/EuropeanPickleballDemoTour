@@ -36,7 +36,7 @@ export const PROPOSAL_STATUS_LABELS: Record<EventProposalStatus, string> = {
 };
 
 export const PROPOSAL_STATUS_STYLES: Record<EventProposalStatus, string> = {
-  pending: "bg-amber-100 text-amber-800",
+  pending: "bg-[#EBED00]/20 text-navy",
   approved: "bg-emerald-100 text-emerald-700",
   rejected: "bg-red-100 text-red-700",
 };

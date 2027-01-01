@@ -286,7 +286,7 @@ export default async function AdminEmailsPage({
                         <span className="rounded-full bg-red-100 px-2 py-0.5 text-[0.65rem] font-700 uppercase text-red-700">{message.status}</span>
                       )}
                       {isInbound && (
-                        <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${message.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${message.assigned_staff_id ? "bg-[#EBED00]/20 text-navy" : "bg-ice text-muted"}`}>
                           {message.assigned_staff_id
                             ? context.role === "admin"
                               ? `Assigned: ${staffEmails.get(message.assigned_staff_id) ?? "Staff"}`

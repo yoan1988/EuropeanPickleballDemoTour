@@ -66,7 +66,7 @@ export default async function BrandPortalOffersPage({
       <BrandToolkit page="offers" />
 
       {prelaunch && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+        <div className="rounded-xl border border-[#EBED00] bg-[#EBED00]/10 px-4 py-3 text-sm leading-relaxed text-navy">
           <strong className="font-700">Pre-launch:</strong> you can prepare offers now. They appear publicly only after your portal is live and the admin approves them.
         </div>
       )}
@@ -83,17 +83,17 @@ export default async function BrandPortalOffersPage({
         </div>
       )}
       {params.pending && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           This offer already has a pending submission awaiting admin review.
         </div>
       )}
 
       {pendingCreates.length > 0 && (
-        <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+        <section className="rounded-2xl border border-[#EBED00]/60 bg-[#EBED00]/10 p-5">
           <h2 className="font-display text-lg font-800 uppercase text-navy">
             Pending new offers
           </h2>
-          <ul className="mt-3 space-y-2 text-sm text-amber-950">
+          <ul className="mt-3 space-y-2 text-sm text-navy">
             {pendingCreates.map((submission) => (
               <li key={submission.id}>
                 <span className="font-600">
@@ -102,7 +102,7 @@ export default async function BrandPortalOffersPage({
                 <span className="font-mono text-xs">
                   {payloadString(submission.payload, "code")}
                 </span>{" "}
-                <span className="text-xs uppercase tracking-wide text-amber-700">
+                <span className="text-xs uppercase tracking-wide text-navy">
                   - Pending admin approval
                 </span>
               </li>
@@ -155,7 +155,7 @@ export default async function BrandPortalOffersPage({
                         {offer.active ? "Active" : "Inactive"}
                       </span>
                       {pendingChange && (
-                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-amber-800">
+                        <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-navy">
                           {pendingChange.type === "offer_delete"
                             ? "Deletion pending"
                             : "Changes pending"}

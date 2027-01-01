@@ -33,7 +33,7 @@ const STATUS_LABELS: Record<EnquiryStatus, string> = {
 };
 const STATUS_STYLES: Record<EnquiryStatus, string> = {
   new: "bg-brand/10 text-brand",
-  in_progress: "bg-amber-100 text-amber-800",
+  in_progress: "bg-[#EBED00]/20 text-navy",
   done: "bg-emerald-100 text-emerald-700",
   archived: "bg-ice text-muted",
 };
@@ -215,7 +215,7 @@ export default async function AdminEnquiriesPage({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-ice px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-brand">{ENQUIRY_TYPE_LABELS[enquiry.type]}</span>
                     <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${STATUS_STYLES[enquiry.status]}`}>{STATUS_LABELS[enquiry.status]}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${enquiry.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                    <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] ${enquiry.assigned_staff_id ? "bg-[#EBED00]/20 text-navy" : "bg-ice text-muted"}`}>
                       {enquiry.assigned_staff_id
                         ? context.role === "admin"
                           ? `Admin + ${staffEmails.get(enquiry.assigned_staff_id) ?? "Staff"}`

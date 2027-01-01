@@ -121,7 +121,7 @@ export default async function StaffOverview({
       </div>
 
       {totalPendingExpenses > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           {formatEuros(totalPendingExpenses)} of direct expenses are still pending review and are not deducted yet.
         </div>
       )}

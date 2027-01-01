@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CareerOffers from "@/components/CareerOffers";
@@ -133,7 +133,7 @@ export default async function CareerPage({
                 <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
                   <a
                     href="#open-roles"
-                    className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(247,211,75,0.85)] hover:bg-[#f7d34b] hover:brightness-95"
+                    className="btn bg-ball text-navy shadow-[0_10px_22px_-14px_rgba(235,237,0,0.85)] hover:bg-[#ebed00] hover:brightness-95"
                   >
                     {t("careerLanding.heroCta")}
                     <ArrowRight size={18} />
@@ -205,19 +205,35 @@ export default async function CareerPage({
             </div>
 
             <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-brand/20 bg-brand/5 p-5 sm:p-6">
-                <h3 className="font-display text-sm font-800 uppercase tracking-[0.1em] text-brand">
-                  {t("careerLanding.fitGreatTitle")}
-                </h3>
+              <div className="rounded-2xl bg-[#F1F3F5] p-5 sm:p-6">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2
+                    size={20}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                    className="shrink-0 text-ball"
+                  />
+                  <h3 className="font-display text-sm font-800 uppercase tracking-[0.1em] text-navy">
+                    {t("careerLanding.fitGreatTitle")}
+                  </h3>
+                </div>
                 <p className="mt-2 text-sm leading-relaxed text-navy">
                   {t("careerLanding.fitGreatText")}
                 </p>
               </div>
-              <div className="rounded-2xl border border-line bg-ice/60 p-5 sm:p-6">
-                <h3 className="font-display text-sm font-800 uppercase tracking-[0.1em] text-navy">
-                  {t("careerLanding.fitNotTitle")}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
+              <div className="rounded-2xl bg-[#F1F3F5] p-5 sm:p-6">
+                <div className="flex items-center gap-2.5">
+                  <XCircle
+                    size={20}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                    className="shrink-0 text-red-600"
+                  />
+                  <h3 className="font-display text-sm font-800 uppercase tracking-[0.1em] text-navy">
+                    {t("careerLanding.fitNotTitle")}
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-navy">
                   {t("careerLanding.fitNotText")}
                 </p>
               </div>

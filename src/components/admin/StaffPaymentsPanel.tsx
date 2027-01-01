@@ -216,7 +216,7 @@ function StaffRequestSection({
                     <Receipt size={16} className="text-brand" /> Expense reimbursement
                   </h4>
                   {pendingReimbursement ? (
-                    <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    <div className="mt-3 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 p-3 text-xs text-navy">
                       <p className="flex items-center gap-1.5 font-700">
                         <Clock size={14} /> Reimbursement request pending — {formatEuros(pendingReimbursement.amount_cents)}
                       </p>
@@ -280,7 +280,7 @@ function StaffRequestSection({
                     <FileText size={16} className="text-brand" /> Commission invoice
                   </h4>
                   {pendingCommission ? (
-                    <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    <div className="mt-3 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 p-3 text-xs text-navy">
                       <p className="flex items-center gap-1.5 font-700">
                         <Clock size={14} /> Commission invoice pending — {formatEuros(pendingCommission.amount_cents)}
                       </p>
@@ -317,7 +317,7 @@ function StaffRequestSection({
                         </p>
                       )}
                       {missingRecipient.length > 0 ? (
-                        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                        <p className="mt-3 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-3 py-2 text-xs text-navy">
                           Admin must complete company invoicing details before a commission invoice can be requested: {missingRecipient.join(", ")}.
                         </p>
                       ) : (
@@ -400,7 +400,7 @@ function StaffRequestSection({
                     <div className="mt-3 rounded-xl bg-ice px-3 py-2 text-xs text-muted">
                       <p>Available once the event settlement is ready.</p>
                       {settlement.readinessReasons.length > 0 && (
-                        <p className="mt-1 text-amber-800">{settlement.readinessReasons.join(" ")}</p>
+                        <p className="mt-1 text-navy">{settlement.readinessReasons.join(" ")}</p>
                       )}
                     </div>
                   )}
@@ -441,7 +441,7 @@ export default function StaffPaymentsPanel({
             </p>
           </div>
           {pendingCount > 0 && (
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-700 text-amber-800">
+            <span className="rounded-full bg-[#EBED00]/20 px-3 py-1 text-xs font-700 text-navy">
               {pendingCount} pending
             </span>
           )}
@@ -502,13 +502,13 @@ export default function StaffPaymentsPanel({
             <article
               key={request.id}
               className={`rounded-2xl border p-4 shadow-soft sm:p-5 ${
-                request.status === "pending" ? "border-amber-200 bg-amber-50/30 needs-action" : "border-line bg-white"
+                request.status === "pending" ? "border-[#EBED00]/60 bg-[#EBED00]/5 needs-action" : "border-line bg-white"
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <RequestDetails request={request} />
                 {request.status === "pending" && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-700 text-amber-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EBED00]/20 px-2.5 py-1 text-xs font-700 text-navy">
                     <Clock size={13} /> Action needed
                   </span>
                 )}

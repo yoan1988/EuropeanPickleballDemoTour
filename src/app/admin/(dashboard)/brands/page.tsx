@@ -178,14 +178,14 @@ export default async function AdminBrandsPage({
                         (brand.portal_stage ?? "draft") === "live"
                           ? "bg-emerald-100 text-emerald-700"
                           : (brand.portal_stage ?? "draft") === "prelaunch"
-                            ? "bg-amber-100 text-amber-800"
+                            ? "bg-[#EBED00]/20 text-navy"
                             : "bg-ice text-muted"
                       }`}
                     >
                       Portal: {brandPortalStageLabel(brand.portal_stage)}
                     </span>
                     {!brand.logo_url && (
-                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">
+                      <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-navy">
                         Logo required
                       </span>
                     )}

@@ -203,7 +203,7 @@ export default async function EditBrandPage({
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-600 text-navy">{paddle.model_name}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-wide ${
-                      paddle.revoked_at ? "bg-red-100 text-red-700" : paddle.used ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"
+                      paddle.revoked_at ? "bg-red-100 text-red-700" : paddle.used ? "bg-[#EBED00]/20 text-navy" : "bg-emerald-100 text-emerald-700"
                     }`}>
                       {paddle.revoked_at ? "Revoked" : paddle.used ? "Linked / pending" : "Unused"}
                     </span>
@@ -244,7 +244,7 @@ export default async function EditBrandPage({
                       <td className="py-2 pr-3 text-navy">{shippingLocations.find((location) => location.id === row.locationId)?.label ?? row.locationId}</td>
                       <td className="py-2 pr-3 text-navy">{demoPaddles.find((paddle) => paddle.id === row.demoPaddleId)?.model_name ?? "Generic / legacy stock"}</td>
                       <td className="py-2 pr-3 text-right text-navy">{row.received}</td>
-                      <td className="py-2 pr-3 text-right text-amber-800">{row.allocated}</td>
+                      <td className="py-2 pr-3 text-right text-navy">{row.allocated}</td>
                       <td className="py-2 text-right font-700 text-navy">{row.available}</td>
                     </tr>
                   ))}

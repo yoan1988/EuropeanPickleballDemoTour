@@ -80,7 +80,7 @@ export default function EventProposalForm({
               Complete all event information for admin review. Approved proposals are published as upcoming events with you as event manager.
             </p>
           </div>
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] text-amber-800">
+          <span className="rounded-full bg-[#EBED00]/20 px-3 py-1 text-xs font-700 uppercase tracking-[0.06em] text-navy">
             Pending admin approval
           </span>
         </div>

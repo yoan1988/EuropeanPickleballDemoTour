@@ -14,3 +14,12 @@ Allowed exceptions:
 - Neutral greys and cool grey backgrounds/borders.
 - Muted blue-grey tones used for secondary text and the international network map (including map patterns, legends, outlines and inactive states).
 - Social/brand accent colours: `#285AEB` (Instagram gradient blue) and `#25F4EE` (TikTok cyan-blue).
+
+
+## Yellow Rule
+
+The only yellow on the platform, on both public pages and dashboards, is:
+
+- `#EBED00` — Brand yellow (`ball`).
+
+Buttons, highlights, pulses, comparison accents, badges, warning borders and status surfaces must use `#EBED00`. Translucent tints and shadows may be derived from `#EBED00` with opacity. No other yellow hex or amber/yellow utility shade is allowed.

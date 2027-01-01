@@ -528,7 +528,7 @@ export default async function AdminContactsPage({
               Active filters:
             </span>
             {activeChips.map((chip) => (
-              <span key={chip} className="rounded-full bg-amber-50 px-3 py-1 text-xs font-600 text-amber-900">
+              <span key={chip} className="rounded-full bg-[#EBED00]/10 px-3 py-1 text-xs font-600 text-navy">
                 {chip}
               </span>
             ))}
@@ -571,7 +571,7 @@ export default async function AdminContactsPage({
                   <dt className="font-700 uppercase tracking-[0.06em] text-muted">Assignment</dt>
                   <dd className="mt-1">
                     {row.source === "enquiry" ? (
-                      <span className={`inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${row.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                      <span className={`inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${row.assigned_staff_id ? "bg-[#EBED00]/20 text-navy" : "bg-ice text-muted"}`}>
                         {row.assigned_staff_id
                           ? context.role === "admin"
                             ? `Admin + ${staffEmails.get(row.assigned_staff_id) ?? "Staff"}`
@@ -660,7 +660,7 @@ export default async function AdminContactsPage({
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{formatDateTime(row.created_at)}</td>
                     <td className="min-w-[150px] px-4 py-3">
                       {row.source === "enquiry" ? (
-                        <span className={`inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${row.assigned_staff_id ? "bg-amber-100 text-amber-800" : "bg-ice text-muted"}`}>
+                        <span className={`inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${row.assigned_staff_id ? "bg-[#EBED00]/20 text-navy" : "bg-ice text-muted"}`}>
                           {row.assigned_staff_id
                             ? context.role === "admin"
                               ? `Admin + ${staffEmails.get(row.assigned_staff_id) ?? "Staff"}`

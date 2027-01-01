@@ -27,7 +27,7 @@ function statusBadge(video: AdminVideoItem) {
     return <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-emerald-700">Ready</span>;
   }
   if (video.status === "pending") {
-    return <span className="rounded-full bg-amber-100 px-2.5 py-1 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-amber-800">Pending</span>;
+    return <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-1 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-navy">Pending</span>;
   }
   if (video.status === "deleted") {
     return <span className="rounded-full bg-ice px-2.5 py-1 font-display text-[0.65rem] font-700 uppercase tracking-[0.06em] text-muted">Deleted</span>;

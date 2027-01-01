@@ -21,7 +21,7 @@ const PARTICIPATION_LABELS: Record<BrandEventRequest["status"], string> = {
 };
 
 const PARTICIPATION_STYLES: Record<BrandEventRequest["status"], string> = {
-  requested: "bg-amber-100 text-amber-800",
+  requested: "bg-[#EBED00]/20 text-navy",
   invoiced: "bg-brand text-white",
   paid: "bg-emerald-100 text-emerald-700",
   cancelled: "bg-ice text-muted",
@@ -109,7 +109,7 @@ export default function BrandScheduleCard({
                 Paddles received in {event.country}
               </span>
             ) : (
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-700 text-amber-800">
+              <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-1 text-xs font-700 text-navy">
                 Send paddles to {event.country} first
               </span>
             )

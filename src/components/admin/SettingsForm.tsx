@@ -51,7 +51,7 @@ export default function SettingsForm({
       )}
 
       {!emailConfigured && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+        <div className="flex items-start gap-3 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm leading-relaxed text-navy">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
           <p>
             <strong>Email notifications are not active yet.</strong> Enquiries

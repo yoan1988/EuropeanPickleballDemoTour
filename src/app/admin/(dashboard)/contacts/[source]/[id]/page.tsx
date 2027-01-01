@@ -218,7 +218,7 @@ export default async function AdminContactProfilePage({
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-3xl font-800 uppercase leading-none text-navy">{enquiry.contact_name}</h1>
                 <span className="rounded-full bg-ice px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">{enquiry.type}</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${archived ? "bg-ice text-muted" : enquiry.status === "done" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>{STATUS_OPTIONS.find(([value]) => value === enquiry.status)?.[1] ?? enquiry.status}</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] ${archived ? "bg-ice text-muted" : enquiry.status === "done" ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"}`}>{STATUS_OPTIONS.find(([value]) => value === enquiry.status)?.[1] ?? enquiry.status}</span>
                 {isWebsite && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[0.65rem] font-700 uppercase tracking-[0.06em] text-brand">Website enquiry</span>}
               </div>
               <p className="mt-1 text-xs text-muted">
@@ -445,7 +445,7 @@ export default async function AdminContactProfilePage({
                               {item.kind === "emails" ? (
                                 item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand" />
                               ) : item.kind === "notes" ? (
-                                <MessageCircle size={15} className="text-amber-600" />
+                                <MessageCircle size={15} className="text-[#EBED00]" />
                               ) : (
                                 <UserRound size={15} className="text-brand" />
                               )}
@@ -679,7 +679,7 @@ export default async function AdminContactProfilePage({
                       <div className="flex items-start justify-between gap-3">
                         <span className="flex min-w-0 items-start gap-2 text-sm font-700 leading-snug text-navy">
                           <span className="mt-0.5 shrink-0">
-                            {item.kind === "emails" ? (item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand" />) : item.kind === "notes" ? <MessageCircle size={15} className="text-amber-600" /> : <UserRound size={15} className="text-brand" />}
+                            {item.kind === "emails" ? (item.direction === "inbound" ? <ArrowDownLeft size={15} className="text-emerald-600" /> : <ArrowUpRight size={15} className="text-brand" />) : item.kind === "notes" ? <MessageCircle size={15} className="text-[#EBED00]" /> : <UserRound size={15} className="text-brand" />}
                           </span>
                           {item.kind === "emails" && item.emailId ? <Link href={`/admin/emails/${item.emailId}`} className="min-w-0 hover:text-brand hover:underline">{item.title}</Link> : <span className="min-w-0">{item.title}</span>}
                         </span>

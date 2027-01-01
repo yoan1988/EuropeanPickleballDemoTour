@@ -285,7 +285,7 @@ export default async function AdminTeamPage({
             </Link>
           </div>
           {missingHubCountries.length > 0 && (
-            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="mt-4 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
               Missing active hub coverage for: <strong>{missingHubCountries.slice(0, 6).join(", ")}{missingHubCountries.length > 6 ? "…" : ""}</strong>
             </p>
           )}
@@ -390,7 +390,7 @@ export default async function AdminTeamPage({
                           <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${member.active ? "bg-emerald-100 text-emerald-700" : "bg-ice text-muted"}`}>
                             {member.active ? "Active" : "Inactive"}
                           </span>
-                          <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${profile?.is_published ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                          <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${profile?.is_published ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"}`}>
                             {profile?.is_published ? "Public profile live" : "Profile not published"}
                           </span>
                         </div>
@@ -440,7 +440,7 @@ export default async function AdminTeamPage({
         {flash}
         <AdminTabs ariaLabel="Team & Network sections" tabs={tabs} />
         {activeStaffCoverage.length > 0 && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
             <strong>Hub gaps:</strong>{" "}
             {activeStaffCoverage.map((item) => `${item.member.email} (${item.missing.length} countries)`).join(" · ")}
           </div>
@@ -530,7 +530,7 @@ export default async function AdminTeamPage({
                       <p className="text-xs text-muted">{country.country_code}</p>
                     </td>
                     <td className="py-2.5 pr-3">
-                      <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${country.status === "recruiting" ? "bg-amber-100 text-amber-800" : "bg-ice text-navy"}`}>
+                      <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${country.status === "recruiting" ? "bg-[#EBED00]/20 text-navy" : "bg-ice text-navy"}`}>
                         {country.status === "recruiting" ? "Recruiting" : "Coming soon"}
                       </span>
                     </td>

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const INVOICE_STATUS = {
   requested: {
     label: "Quote requested",
-    className: "bg-amber-100 text-amber-800",
+    className: "bg-[#EBED00]/20 text-navy",
   },
   sent: {
     label: "Quote sent",
@@ -113,7 +113,7 @@ export default async function BrandPortalBillingPage({
       <BrandToolkit page="billing" />
 
       {prelaunch && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+        <div className="rounded-xl border border-[#EBED00] bg-[#EBED00]/10 px-4 py-3 text-sm leading-relaxed text-navy">
           <strong className="font-700">Pre-launch:</strong> billing is preview-only. No payment is due now. Complete your invoicing details in the Brand page so quotes can be prepared at launch.
         </div>
       )}
@@ -133,9 +133,9 @@ export default async function BrandPortalBillingPage({
       )}
 
       {!prelaunch && eventsWithoutInvoice.length > 0 && (
-        <div className="needs-action flex flex-wrap items-start justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="needs-action flex flex-wrap items-start justify-between gap-4 rounded-xl border border-[#EBED00] bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           <div className="flex items-start gap-3">
-            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-700" />
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-navy" />
             <div>
               <p className="font-700">
                 Action required: {eventsWithoutInvoice.length} selected event(s) need an invoice request.
@@ -273,7 +273,7 @@ export default async function BrandPortalBillingPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-600 text-navy">{note.brand_invoices?.title ?? note.events?.title ?? "Event participation"} — credit note</p>
                       <span className="text-xs font-600 text-muted">{note.credit_note_number}</span>
-                      <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+                      <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${note.status === "refunded" ? "bg-emerald-100 text-emerald-700" : "bg-[#EBED00]/20 text-navy"}`}>
                         {note.status === "refunded" ? "Refunded" : note.status === "void" ? "Void" : "Pending refund"}
                       </span>
                     </div>
@@ -320,7 +320,7 @@ export default async function BrandPortalBillingPage({
                       <span className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${
                         refund.status === "refunded"
                           ? "bg-emerald-100 text-emerald-700"
-                          : "bg-amber-100 text-amber-800"
+                          : "bg-[#EBED00]/20 text-navy"
                       }`}>
                         {refund.status === "refunded" ? "Refunded" : "Pending refund"}
                       </span>

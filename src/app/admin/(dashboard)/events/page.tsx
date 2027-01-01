@@ -147,7 +147,7 @@ export default async function AdminEventsPage({
       />
 
       {pendingProposals > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 needs-action">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy needs-action">
           <span><strong>{pendingProposals}</strong> staff event proposal(s) waiting for admin review.</span>
           <Link href="/admin/event-proposals" className="btn btn-primary btn-sm">Review proposals</Link>
         </div>
@@ -174,7 +174,7 @@ export default async function AdminEventsPage({
       )}
 
       {needsSetupOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           <span>Showing upcoming events that need a participation price or country receiving hub.</span>
           <Link href={clearNeedsSetupHref} className="font-700 underline">Show all events</Link>
         </div>
@@ -257,7 +257,7 @@ export default async function AdminEventsPage({
                       {EVENT_STATUS_LABELS[displayStatus]}
                     </span>
                     {needsSetup && (
-                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-amber-800">
+                      <span className="rounded-full bg-[#EBED00]/20 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.08em] text-navy">
                         Setup needed
                       </span>
                     )}

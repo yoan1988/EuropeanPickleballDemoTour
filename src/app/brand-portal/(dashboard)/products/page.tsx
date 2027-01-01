@@ -157,7 +157,7 @@ export default async function BrandPortalProductsPage({
         </div>
       )}
       {params.pending && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-xl border border-[#EBED00]/60 bg-[#EBED00]/10 px-4 py-3 text-sm text-navy">
           A request is already pending admin review for this model.
         </div>
       )}
