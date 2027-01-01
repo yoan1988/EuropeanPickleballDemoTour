@@ -41,11 +41,11 @@ export default async function ClubsPage({
 
   const stepImages = [
     {
-      image: "/images/pickleball-court-facility.webp",
+      image: "/images/pickleball-club-demo-event-request-form.png",
       alt: t("clubsLanding.step1.alt"),
     },
     {
-      image: "/images/pickleball-venue-selection-laptop-court.webp",
+      image: "/images/pickleball-club-demo-event-confirmation.png",
       alt: t("clubsLanding.step2.alt"),
     },
     {
