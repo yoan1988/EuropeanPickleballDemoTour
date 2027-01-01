@@ -7,4 +7,7 @@ export const CLUBS_FAQ_KEYS = [
   { question: "clubs.faq.q7", answer: "clubs.faq.a7" },
   { question: "clubs.faq.q5", answer: "clubs.faq.a5" },
   { question: "clubs.faq.q8", answer: "clubs.faq.a8" },
+  { question: "clubs.faq.q9", answer: "clubs.faq.a9" },
+  { question: "clubs.faq.q10", answer: "clubs.faq.a10" },
+  { question: "clubs.faq.q11", answer: "clubs.faq.a11" },
 ] as const;

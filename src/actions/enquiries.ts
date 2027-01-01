@@ -84,13 +84,11 @@ async function handleEnquiry(
   if (!isEmail(email)) {
     fieldErrors.email = t("form.error.emailInvalid");
   }
-  if (type !== "brand") {
-    if (message.length < 5) {
-      fieldErrors.message = t("form.error.messageRequired");
-    }
-    if (message.length > 5000) {
-      fieldErrors.message = t("form.error.messageTooLong");
-    }
+  if (type === "player" && message.length < 5) {
+    fieldErrors.message = t("form.error.messageRequired");
+  }
+  if (message.length > 5000) {
+    fieldErrors.message = t("form.error.messageTooLong");
   }
   if (rawRegion) {
     const regions = await getRegions();
@@ -159,6 +157,20 @@ async function handleEnquiry(
   }
 
   const locale = await resolveLocale(value(formData, "_locale"));
+  let resolvedRegion = rawRegion || null;
+  if (type === "club" && country) {
+    const { data: marketCountries } = await supabase
+      .from("market_countries")
+      .select("code, name, region_code");
+    const normalized = country.trim().toLowerCase();
+    const match = ((marketCountries ?? []) as { code: string; name: string; region_code: string | null }[])
+      .find(
+        (row) =>
+          row.name?.toLowerCase() === normalized ||
+          row.code?.toLowerCase() === normalized,
+      );
+    if (match?.region_code) resolvedRegion = match.region_code;
+  }
   const payload = {
     type,
     contact_name: contactName.slice(0, 200),
@@ -169,7 +181,7 @@ async function handleEnquiry(
     zalo: zalo ? zalo.slice(0, 100) : null,
     organization: organization ? organization.slice(0, 200) : null,
     country: country ? country.slice(0, 120) : null,
-    region: rawRegion || null,
+    region: resolvedRegion,
     city: city ? city.slice(0, 120) : null,
     website: website ? website.slice(0, 300) : null,
     instagram: instagram ? instagram.slice(0, 200) : null,

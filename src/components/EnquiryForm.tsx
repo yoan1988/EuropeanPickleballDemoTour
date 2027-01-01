@@ -323,7 +323,6 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
               />
               <FieldError errors={errors} name="country" />
             </div>
-            <RegionSelect id="club-region" label={t("enquiry.regionOptional")} />
             <div className="sm:col-span-2">
               <label className="field-label" htmlFor="club-participants">
                 {t("enquiry.participantsLabel")}
@@ -399,12 +398,12 @@ export default function EnquiryForm({ type }: { type: PublicEnquiryType }) {
       {!isBrand && (
         <div className="mt-5">
           <label className="field-label" htmlFor={`${type}-message`}>
-            {t("enquiry.message")}
+            {isClub ? t("enquiry.messageOptional") : t("enquiry.message")}
           </label>
           <textarea
             id={`${type}-message`}
             name="message"
-            required
+            required={!isClub}
             className="field-input"
             placeholder={
               isClub

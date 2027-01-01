@@ -44,7 +44,7 @@ export default function ContactForms({
       icon: Building2,
       title: t("contact.clubs.title"),
       text: t("contact.clubs.text"),
-      cta: t("contact.clubs.cta"),
+      cta: t("clubsLanding.cta"),
       formTitle: t("contact.clubs.formTitle"),
     },
   ];

@@ -12,7 +12,7 @@ export default function FoundingCohortSection({
 }: {
   title: string;
   text: string;
-  tourText: string;
+  tourText?: string;
   imageAlt: string;
   notice: string;
 }) {
@@ -51,9 +51,11 @@ export default function FoundingCohortSection({
             <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted">
               {text}
             </p>
-            <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">
-              {tourText}
-            </p>
+            {tourText && (
+              <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">
+                {tourText}
+              </p>
+            )}
           </div>
           <div className="lg:col-span-5">
             <div className="relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[260px]">
