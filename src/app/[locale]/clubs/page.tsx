@@ -49,8 +49,8 @@ export default async function ClubsPage({
       alt: t("clubsLanding.step2.alt"),
     },
     {
-      image: "/images/pickleball-players-unboxing-paddles.webp",
-      alt: t("clubsLanding.step3.alt"),
+      image: "/images/pickleball-player-comparing-demo-paddles.webp",
+      alt: t("brands.howItWorks.step2.alt"),
     },
     {
       image: "/images/pickleball-court-promotion-discount.webp",
