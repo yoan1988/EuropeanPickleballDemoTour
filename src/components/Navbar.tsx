@@ -54,7 +54,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
           aria-label={t("common.homeAria")}
           onClick={() => setOpen(false)}
         >
-          <Logo alt={t("site.name")} />
+          <Logo alt={t("common.logoAlt")} />
         </a>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">

@@ -97,7 +97,7 @@ export default async function HomePage({
                 "@id": `${SITE_URL}/#organization`,
                 name: "Pickleball Demo Tour",
                 url: SITE_URL,
-                logo: `${SITE_URL}/images/pickleball-demo-tour-logo.webp`,
+                logo: `${SITE_URL}/images/pickleball-demo-tour-official-logo.png`,
               },
               performer: {
                 "@type": "PerformingGroup",

@@ -40,7 +40,7 @@ export default async function Footer({
     <footer className="border-t border-line bg-white text-navy">
       <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-14">
         <div className="lg:col-span-5">
-          <Logo alt={t("site.name")} />
+          <Logo alt={t("common.logoAlt")} />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             {settings.footerDescription}
           </p>
