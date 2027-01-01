@@ -23,6 +23,8 @@ export default function BrandComparisonCards({
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const pulseIndex =
+    cards.length === 0 ? -1 : Math.min(activeIndex + 1, cards.length - 1);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -74,7 +76,9 @@ export default function BrandComparisonCards({
             ref={(el) => {
               cardRefs.current[index] = el;
             }}
-            className="w-[88%] shrink-0 snap-center overflow-hidden rounded-2xl border border-ball bg-white transition-colors"
+            className={`w-[88%] shrink-0 snap-center overflow-hidden rounded-2xl border border-ball bg-white transition-colors ${
+              pulseIndex === index ? "step-pulse relative z-10" : ""
+            }`}
           >
             <div className="p-5">
               <span className="font-display text-sm font-700 tracking-[0.12em] text-brand-ink">
