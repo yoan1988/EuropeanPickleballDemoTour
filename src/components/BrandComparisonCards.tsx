@@ -76,7 +76,7 @@ export default function BrandComparisonCards({
             ref={(el) => {
               cardRefs.current[index] = el;
             }}
-            className={`w-[88%] shrink-0 snap-center overflow-hidden rounded-2xl border border-ball bg-white transition-colors ${
+            className={`w-[88%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-white transition-colors ${
               pulseIndex === index ? "step-pulse relative z-10" : ""
             }`}
           >
