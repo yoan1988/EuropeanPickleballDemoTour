@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  /* Brand colour rule: core UI blues are limited to #0D2650 (navy) and #52B1E8 (brand).
+     Neutral greys, muted/map blue-greys, and social accents (#285AEB, #25F4EE) are exempt. */
   --color-navy: #0d2650;
   --color-brand: #52b1e8;
   --color-brand-dark: #0d2650;

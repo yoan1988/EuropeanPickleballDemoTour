@@ -267,7 +267,7 @@ export default function NetworkSection({ data }: { data: PublicNetworkData }) {
                         active
                           ? selected
                             ? "fill-[#0d2650]"
-                            : "fill-[#52b1e8] hover:fill-[#2f8fca]"
+                            : "fill-[#52b1e8] hover:fill-[#0d2650]"
                           : selected
                             ? "fill-[#f7d34b] stroke-[#0d2650] [stroke-width:1.2]"
                             : "fill-[url(#network-coming-soon-pattern)] hover:fill-[#b8c2d0]"
