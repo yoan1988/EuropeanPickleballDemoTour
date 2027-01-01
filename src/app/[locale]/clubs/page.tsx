@@ -250,10 +250,10 @@ export default async function ClubsPage({
       eyebrow={t("clubsLanding.heroEyebrow")}
       title={t("clubsLanding.heroTitle")}
       text={t("clubsLanding.heroText")}
-      heroImage="/images/pickleball-court-facility.webp"
+      heroImage="/images/pickleball-doubles-match-aerial-view-blue-court.png"
       heroImageAlt={t("clubs.heroAlt")}
-      heroImageWidth={1300}
-      heroImageHeight={1300}
+      heroImageWidth={1254}
+      heroImageHeight={1254}
       features={[]}
       image="/images/pickleball-woman-happy-on-court.webp"
       imageAlt={t("home.step.3.alt")}

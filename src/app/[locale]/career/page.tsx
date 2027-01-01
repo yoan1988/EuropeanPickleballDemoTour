@@ -143,7 +143,7 @@ export default async function CareerPage({
               <div className="flex justify-center lg:col-span-6">
                 <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-ice md:max-w-[600px]">
                   <Image
-                    src="/images/pickleball-demo-tour-find-us.webp"
+                    src="/images/pickleball-paddle-demo-action-blue-court.png"
                     alt={t("careerLanding.heroAlt")}
                     fill
                     priority

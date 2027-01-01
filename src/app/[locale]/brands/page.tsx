@@ -401,10 +401,10 @@ export default async function BrandsPage({
       eyebrow={t("brandsLanding.heroEyebrow")}
       title={t("brandsLanding.heroTitle")}
       text={t("brandsLanding.heroText")}
-      heroImage="/images/pickleball-demo-tour-paddle-handover.webp"
+      heroImage="/images/pickleball-paddle-demo-presentation-blue-court.png"
       heroImageAlt={t("brands.heroAlt")}
-      heroImageWidth={1328}
-      heroImageHeight={1348}
+      heroImageWidth={1241}
+      heroImageHeight={1268}
       panelTitle1={t("home.brandsSection.cardTitle1")}
       panelTitle2={t("home.brandsSection.cardTitle2")}
       panelText={t("home.brandsSection.cardText")}
