@@ -33,8 +33,8 @@ export default async function NewBrandOfferPage() {
       <div className="max-w-3xl rounded-2xl border border-line bg-white p-5 text-sm leading-relaxed text-muted shadow-soft sm:p-6">
         <p>
           At events, players interested in purchasing your paddles are directed
-          to your own website to complete their orders. You can optionally
-          offer discount codes by adding them in the{" "}
+          to your own website to complete their orders. Add an attribution code
+          for tester emails, or an optional public discount/perk offer, in the{" "}
           <Link href="/brand-portal/offers" className="font-600 text-brand underline underline-offset-2">
             Offers
           </Link>{" "}

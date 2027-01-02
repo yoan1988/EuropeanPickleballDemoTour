@@ -69,8 +69,8 @@ export default async function BrandPortalProfilePage({
     },
     {
       key: "offer",
-      label: "Add a launch offer",
-      description: "Optional: a discount code or offer drives testers to buy on your website.",
+      label: "Add an attribution code or offer",
+      description: "Attribution codes are used in tester emails; public discounts and perks are optional and brand-controlled.",
       href: "/brand-portal/offers",
       done: onboarding.hasActiveOffer,
       optional: true,

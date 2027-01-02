@@ -51,10 +51,12 @@ export default async function BrandPortalOffersPage({
             Offers &amp; codes
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Share promotional offers and discount codes with players. Purchases
-            are completed directly on your website - the tour never sells
-            paddles or processes orders. Up to 3 offers per brand; only one can
-            be active publicly at a time.
+            Manage attribution codes, discount codes and perks for testers.
+            Purchases are completed directly on your website - the tour never
+            sells paddles or processes orders. Up to 3 codes per brand; only one
+            public discount/perk offer can be active publicly at a time.
+            Attribution codes are used in tester emails and stay hidden from
+            the public brand page.
           </p>
         </div>
         <Link href="/brand-portal/offers/new" className="btn btn-primary btn-sm">
@@ -117,8 +119,9 @@ export default async function BrandPortalOffersPage({
             No offers published yet
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-            Add a discount code or promotional offer for players. It appears on
-            your brand page once approved.
+            Add an attribution code or a public discount/perk offer. Public
+            offers appear on your brand page once approved; attribution codes
+            are used in tester emails only.
           </p>
           <Link href="/brand-portal/offers/new" className="btn btn-primary btn-sm mt-5">
             <Plus size={16} />
@@ -145,6 +148,9 @@ export default async function BrandPortalOffersPage({
                       <h2 className="font-display text-xl font-800 uppercase text-navy">
                         {offer.title}
                       </h2>
+                      <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] text-navy">
+                        {offer.code_type === "attribution" ? "Attribution" : offer.code_type === "perk" ? "Perk" : "Discount"}
+                      </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-display text-xs font-700 uppercase tracking-[0.06em] ${
                           offer.active

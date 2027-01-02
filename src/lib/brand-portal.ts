@@ -413,8 +413,9 @@ async function loadPublicCatalogOffers(locale = "en"): Promise<CatalogOffer[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("brand_offers")
-    .select("id, brand_id, title, code, description, expires_at, active")
+    .select("id, brand_id, title, code, code_type, description, expires_at, active")
     .eq("active", true)
+    .in("code_type", ["discount", "perk"])
     .order("created_at", { ascending: false });
   if (error) {
     console.error("Failed to load catalog offers:", error.message);

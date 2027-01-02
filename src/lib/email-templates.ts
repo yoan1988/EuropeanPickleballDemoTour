@@ -58,6 +58,7 @@ export function escapeEmailHtml(value: string): string {
 export interface ConsentPromotionalBrand {
   name: string;
   logoUrl?: string | null;
+  attributionCode: string;
   models: { name: string; url: string | null }[];
   offers: { title: string; code: string; expiresLabel?: string | null }[];
 }
@@ -83,6 +84,8 @@ export function renderConsentPromotionalEmail({
   const intro = t("email.tester.intro");
   const eventLine = `${t("email.label.event")}: ${eventTitle || "—"}`;
   const modelsLabel = t("email.tester.models");
+  const attributionLabel = t("email.tester.attributionCode");
+  const attributionNote = t("email.tester.attributionNote");
   const offersLabel = t("email.tester.offers");
   const viewProduct = t("email.tester.viewProduct");
   const validUntil = t("email.tester.validUntil");
@@ -101,6 +104,8 @@ export function renderConsentPromotionalEmail({
       });
       return [
         brand.name,
+        `${attributionLabel}: ${brand.attributionCode}`,
+        attributionNote,
         `${modelsLabel}:`,
         ...modelLines,
         ...(offerLines.length > 0 ? ["", `${offersLabel}:`, ...offerLines] : []),
@@ -143,7 +148,7 @@ export function renderConsentPromotionalEmail({
             })
             .join("")}</ul>`
         : "";
-      return `<div style="margin:14px 0;padding:14px 16px;border:1px solid #e2e8f0;border-radius:10px">${logo}<p style="margin:0 0 6px;font-size:15px;font-weight:700;color:#0d2650">${escapeEmailHtml(brand.name)}</p><p style="margin:0 0 4px;font-size:13px;font-weight:700;color:#0d2650">${escapeEmailHtml(modelsLabel)}</p><ul style="margin:0;padding-left:18px;font-size:13px;color:#0d2650">${modelItems}</ul>${offers}</div>`;
+      return `<div style="margin:14px 0;padding:14px 16px;border:1px solid #e2e8f0;border-radius:10px">${logo}<p style="margin:0 0 6px;font-size:15px;font-weight:700;color:#0d2650">${escapeEmailHtml(brand.name)}</p><p style="margin:0 0 4px;font-size:13px;color:#0d2650">${escapeEmailHtml(attributionLabel)}: <strong>${escapeEmailHtml(brand.attributionCode)}</strong></p><p style="margin:0 0 10px;font-size:12px;color:#5b6675">${escapeEmailHtml(attributionNote)}</p><p style="margin:0 0 4px;font-size:13px;font-weight:700;color:#0d2650">${escapeEmailHtml(modelsLabel)}</p><ul style="margin:0;padding-left:18px;font-size:13px;color:#0d2650">${modelItems}</ul>${offers}</div>`;
     })
     .join("");
 

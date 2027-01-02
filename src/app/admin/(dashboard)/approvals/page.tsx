@@ -180,6 +180,7 @@ function SubmissionPayload({ submission }: { submission: BrandSubmission }) {
     return (
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Detail label="Title" value={payloadString(p, "title")} />
+        <Detail label="Code type" value={payloadString(p, "code_type") || "discount"} />
         <Detail label="Code" value={payloadString(p, "code")} />
         <Detail label="Description" value={payloadString(p, "description")} />
         <Detail label="Expires" value={payloadString(p, "expires_at") || "No expiry"} />

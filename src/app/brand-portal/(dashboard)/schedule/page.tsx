@@ -137,6 +137,12 @@ export default async function BrandPortalSchedulePage({
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           Each country has its own receiving hub and country manager. Demo paddles received in one country only unlock events in that country. Send a separate shipment for every country where you want to participate.
         </p>
+        <ul className="mt-3 max-w-3xl space-y-1.5 text-xs leading-relaxed text-navy">
+          <li>• Ship only after confirming a country and active events in your portal. Each lot unlocks only event dates at the receiving country hub.</li>
+          <li>• Recommended stock: 2–3 demo paddles per flagship model, plus 1–2 weight/grip variants where available.</li>
+          <li>• Label shipments with the operational reference PDT-[COUNTRY]-[BRAND]. The exact hub address below is visible only after account validation.</li>
+          <li>• Customs: declare demo samples with a proforma invoice marked “Demo / No Commercial Value — Returnable”, include sender EORI/VAT, and pay import duties/taxes (or agree DDP).</li>
+        </ul>
         {shippingDestinations.length === 0 ? (
           <p className="mt-4 rounded-xl border border-dashed border-line bg-white px-4 py-4 text-sm text-muted">
             No active country receiving hubs are available yet. The tour team will publish them as country managers are confirmed.

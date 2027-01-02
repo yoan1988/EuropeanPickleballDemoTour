@@ -28,8 +28,8 @@ const steps = [
   },
   {
     icon: BadgePercent,
-    title: "3. Add optional offers",
-    text: "You can add discount codes and promotional offers. Players are always redirected to your own website to buy - the tour never sells paddles, processes orders or takes sales commissions.",
+    title: "3. Add attribution codes & optional offers",
+    text: "Add an attribution code for tester emails plus optional public discount or perk offers. Discounts are never mandatory; your brand controls the code type. Players are always redirected to your own website to buy - the tour never sells paddles, processes orders or takes sales commissions.",
     image: "/images/pickleball-brand-discount-offers.webp",
     alt: "Brand managing promotional offers online",
   },

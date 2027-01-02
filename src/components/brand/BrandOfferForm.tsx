@@ -65,6 +65,9 @@ export default function BrandOfferForm({
   const [description, setDescription] = useState(
     pick<string>("description", offer?.description ?? ""),
   );
+  const [codeType, setCodeType] = useState<"attribution" | "discount" | "perk">(
+    pick<"attribution" | "discount" | "perk">("code_type", offer?.code_type ?? "discount"),
+  );
   const [expiresAt, setExpiresAt] = useState(
     pick<string | null>("expires_at", offer?.expires_at ?? null) ?? "",
   );
@@ -116,6 +119,7 @@ export default function BrandOfferForm({
                 key={template.code}
                 type="button"
                 onClick={() => {
+                  setCodeType("discount");
                   setTitle(template.title);
                   setCode(template.code);
                   setDescription(template.description);
@@ -131,9 +135,26 @@ export default function BrandOfferForm({
 
       <section className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-xl font-800 uppercase text-navy">
-          Promotional offer
+          Offer / attribution code
         </h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="admin-label" htmlFor="offer-code-type">
+              Code type *
+            </label>
+            <select
+              id="offer-code-type"
+              name="code_type"
+              value={codeType}
+              onChange={(event) => setCodeType(event.target.value as "attribution" | "discount" | "perk")}
+              className="admin-input"
+              required
+            >
+              <option value="attribution">Attribution code (tester email only, hidden from public page)</option>
+              <option value="discount">Discount code (public page + tester email)</option>
+              <option value="perk">Perk / bundle code (public page + tester email)</option>
+            </select>
+          </div>
           <div>
             <label className="admin-label" htmlFor="offer-title">
               Offer title *
@@ -152,7 +173,7 @@ export default function BrandOfferForm({
           </div>
           <div>
             <label className="admin-label" htmlFor="offer-code">
-              Discount code *
+              Code *
             </label>
             <input
               id="offer-code"
@@ -203,16 +224,23 @@ export default function BrandOfferForm({
                 defaultChecked={pick<boolean>("active", offer?.active ?? true)}
                 className="h-4 w-4 accent-brand"
               />
-              Offer active on the public brand page
+              {codeType === "attribution"
+                ? "Active for tester emails (never shown publicly)"
+                : "Active public offer (also included in tester emails)"}
             </label>
           </div>
         </div>
         <p className="mt-4 rounded-xl bg-ice px-4 py-3 text-xs leading-relaxed text-muted">
           Players are directed to your own website to complete purchases. The
-          tour platform never sells paddles or processes orders. You can have up
-          to 3 offers, and only one offer can be active publicly at a time.
-          Activating this offer will replace the current active one once
-          approved.
+          tour never sells paddles or processes orders. You can have up to 3
+          codes. Only one public discount or perk code can be active at a time;
+          activating a public code replaces the current public one once
+          approved. Attribution codes are used in tester emails, are hidden
+          from the public brand page, and do not replace your public offer. If
+          no attribution code is active, the Tour falls back to
+          PDT-[BRAND]-TEST for tester emails. Discounts are never mandatory:
+          your brand controls whether a code gives a discount, a perk, or only
+          attribution.
         </p>
       </section>
 

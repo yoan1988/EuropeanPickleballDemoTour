@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePublicContent } from "@/lib/revalidate-public";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizeOfferCodeType } from "@/lib/attribution";
 import type { BrandSubmission, SubmissionType } from "@/lib/types";
 import { normalizeSpecs } from "@/lib/specs";
 import { normalizePlayStyle } from "@/lib/paddles";
@@ -287,18 +288,24 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       fail("This brand already has 3 offers. Reject this submission or ask the brand to delete one.");
     }
     const active = payload.active !== false;
+    const codeType = normalizeOfferCodeType(text(payload, "code_type"));
     if (active) {
-      const { error: deactivateError } = await admin
+      let deactivateQuery = admin
         .from("brand_offers")
         .update({ active: false, updated_at: now })
         .eq("brand_id", brandId)
         .eq("active", true);
+      deactivateQuery = codeType === "attribution"
+        ? deactivateQuery.eq("code_type", "attribution")
+        : deactivateQuery.in("code_type", ["discount", "perk"]);
+      const { error: deactivateError } = await deactivateQuery;
       if (deactivateError) fail(`Could not update active offer: ${deactivateError.message}`);
     }
     const { error } = await admin.from("brand_offers").insert({
       brand_id: brandId,
       title: text(payload, "title") ?? "Offer",
       code: text(payload, "code") ?? "OFFER",
+      code_type: codeType,
       description: text(payload, "description"),
       expires_at: text(payload, "expires_at"),
       active,
@@ -314,13 +321,18 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .maybeSingle();
     if (!existing) fail("Offer not found for this brand.");
     const active = payload.active !== false;
+    const codeType = normalizeOfferCodeType(text(payload, "code_type"));
     if (active) {
-      const { error: deactivateError } = await admin
+      let deactivateQuery = admin
         .from("brand_offers")
         .update({ active: false, updated_at: now })
         .eq("brand_id", brandId)
         .eq("active", true)
         .neq("id", submission.target_id);
+      deactivateQuery = codeType === "attribution"
+        ? deactivateQuery.eq("code_type", "attribution")
+        : deactivateQuery.in("code_type", ["discount", "perk"]);
+      const { error: deactivateError } = await deactivateQuery;
       if (deactivateError) fail(`Could not update active offer: ${deactivateError.message}`);
     }
     const { error } = await admin
@@ -328,6 +340,7 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
       .update({
         title: text(payload, "title") ?? "Offer",
         code: text(payload, "code") ?? "OFFER",
+        code_type: codeType,
         description: text(payload, "description"),
         expires_at: text(payload, "expires_at"),
         active,

@@ -42,12 +42,14 @@ const TOOLKITS: Record<
   },
   offers: {
     title: "Offers toolkit",
-    intro: "Drive testers to your website with a clear discount code or launch offer.",
+    intro: "Manage attribution codes, discount codes and perks for testers.",
     tips: [
-      "Add up to 3 offers; only one can be active publicly at a time.",
-      "Use a short title, a memorable code and an expiry date so players know when it ends.",
-      "Players redeem offers directly on your website — the tour never processes orders or takes sales commissions.",
-      "New and edited offers are reviewed by admin before they go live.",
+      "Add up to 3 codes: attribution (tester email only, hidden publicly), discount, or perk.",
+      "Only one public discount/perk offer can be active at a time; attribution codes never replace your public offer.",
+      "If you do not configure an attribution code, tester emails use the fallback PDT-[BRAND]-TEST.",
+      "Discounts are never mandatory: your brand controls whether a code is tracking only, a discount or a perk.",
+      "Players redeem public offers directly on your website — the tour never processes orders or takes sales commissions.",
+      "New and edited codes are reviewed by admin before they go live.",
     ],
   },
   schedule: {
@@ -55,7 +57,9 @@ const TOOLKITS: Record<
     intro: "Choose the tour stops where you want your demo paddles in front of players.",
     tips: [
       "Browse events by country and open an event to see its receiving hub, player estimate and participation fee.",
-      "Demo paddles must be sent separately to each country where you want events and received at that country's hub before selecting an event.",
+      "Ship only after confirming a country and active events in your portal. Each lot unlocks only event dates at the receiving country hub.",
+      "Recommended stock: 2–3 demo paddles per flagship model, plus 1–2 weight/grip variants where available. Use shipment reference PDT-[COUNTRY]-[BRAND].",
+      "Declare demo samples with a proforma marked Demo / No Commercial Value — Returnable, include sender EORI/VAT, and pay import duties/taxes (or agree DDP).",
       "A selection is locked once requested so the tour team can plan the demo collection.",
       "Participation is confirmed only after payment is confirmed by the tour team.",
     ],
@@ -65,7 +69,7 @@ const TOOLKITS: Record<
     intro: "Understand who tested your paddles, which models performed and who bought.",
     tips: [
       "Only players who tested at least one of your paddles are listed. Counts update after live events.",
-      "Click “Made a purchase” when a player buys to track your buyer conversion.",
+      "Attribution codes are emailed to testers and are hidden publicly. Match buyers manually with “Made a purchase” or your own code redemptions.",
       "Use the model filter and export CSV or PDF reports for your own follow-up.",
       "Review counts show on the dashboard; public scores need at least 10 reviews per model.",
     ],

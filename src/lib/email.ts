@@ -698,6 +698,7 @@ export async function sendTesterConfirmation({
     id: string;
     name: string;
     logoUrl?: string | null;
+    attributionCode: string;
     models: { name: string; url: string | null }[];
     offers: { title: string; code: string; expires_at: string | null }[];
   }[];
@@ -738,6 +739,7 @@ export async function sendTesterConfirmation({
     brands: brands.map((brand) => ({
       name: brand.name,
       logoUrl: brand.logoUrl,
+      attributionCode: brand.attributionCode,
       models: brand.models,
       offers: brand.offers.map((offer) => ({
         title: offer.title,

@@ -17,6 +17,7 @@ import { getScopedTester } from "@/lib/admin-crm";
 import { resolveContactLocation } from "@/lib/contact-location";
 import { getStaffEffectiveScope, staffScopeAllowsWithScope } from "@/lib/admin-scope";
 import { getTesterCatalog, isTesterEventOngoing } from "@/lib/tester-catalog";
+import { normalizeOfferCodeType, pickAttributionCode } from "@/lib/attribution";
 import { getTodayIso } from "@/lib/event-schedule";
 import { RATING_CRITERIA, type RatingCriterion } from "@/lib/paddles";
 import { revalidatePublicContent } from "@/lib/revalidate-public";
@@ -245,11 +246,11 @@ export async function submitTester(
       getSettings(),
       admin
         .from("brands")
-        .select("id, name, logo_url, website_url")
+        .select("id, name, slug, logo_url, website_url")
         .in("id", brandIds),
       admin
         .from("brand_offers")
-        .select("brand_id, title, code, expires_at")
+        .select("brand_id, title, code, code_type, expires_at")
         .in("brand_id", brandIds)
         .eq("active", true)
         .order("created_at", { ascending: false }),
@@ -259,6 +260,7 @@ export async function submitTester(
       ((brandsRes.data ?? []) as {
         id: string;
         name: string;
+        slug: string;
         logo_url: string | null;
         website_url: string | null;
       }[]).map((brand) => [brand.id, brand]),
@@ -267,21 +269,27 @@ export async function submitTester(
       brand_id: string;
       title: string;
       code: string;
+      code_type: string | null;
       expires_at: string | null;
     }[]).filter((offer) => !offer.expires_at || offer.expires_at >= todayIso);
     const emailBrands = brandIds.map((brandId) => {
       const brand = brandRows.get(brandId);
+      const brandOffers = offerRows.filter((offer) => offer.brand_id === brandId);
+      const attributionCode = pickAttributionCode(brandOffers, brand?.slug || brandId);
       return {
         id: brandId,
         name: brand?.name ?? "Brand",
         logoUrl: brand?.logo_url ?? null,
+        attributionCode,
         models: selectedModels
           .filter((model) => model.brand_id === brandId)
           .map((model) => ({
             name: model.name,
             url: model.product_url || brand?.website_url || null,
           })),
-        offers: offerRows.filter((offer) => offer.brand_id === brandId),
+        offers: brandOffers.filter(
+          (offer) => normalizeOfferCodeType(offer.code_type) !== "attribution",
+        ),
       };
     });
     const brandNames = emailBrands.map((brand) => brand.name);

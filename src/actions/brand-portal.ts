@@ -510,10 +510,15 @@ export async function submitBrandOffer(
   const description = value(formData, "description");
   const expiresAt = value(formData, "expires_at");
   const active = formData.get("active") === "on";
+  const rawCodeType = value(formData, "code_type");
+  const codeType = rawCodeType === "attribution" || rawCodeType === "perk" ? rawCodeType : "discount";
 
   const fieldErrors: Record<string, string> = {};
   if (title.length < 2) fieldErrors.title = "Offer title is required.";
-  if (code.length < 2) fieldErrors.code = "Discount code is required.";
+  if (code.length < 2) fieldErrors.code = "Code is required.";
+  if (!["attribution", "discount", "perk"].includes(rawCodeType || "discount")) {
+    fieldErrors.code_type = "Select a valid code type.";
+  }
   if (title.length > 160) fieldErrors.title = "Title is too long.";
   if (code.length > 60) fieldErrors.code = "Code is too long.";
   if (description.length > 1500) fieldErrors.description = "Description is too long.";
@@ -560,6 +565,7 @@ export async function submitBrandOffer(
   const payload = {
     title,
     code,
+    code_type: codeType,
     description: description || null,
     expires_at: expiresAt || null,
     active,

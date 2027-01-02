@@ -119,6 +119,22 @@ export default async function BrandsPage({
     }
   }
 
+  const costCalculation =
+    pricingGroups.length > 0
+      ? (() => {
+          const groups = [...pricingGroups].sort((a, b) => b.club - a.club);
+          const exampleGroup = groups.find((group) => group.regionCodes.includes("europe"));
+          return {
+            groups,
+            rangeMinCents: Math.min(...groups.map((group) => group.club * 4)),
+            rangeMaxCents: Math.max(...groups.map((group) => group.tournament * 6)),
+            rangeCurrency: groups[0].currency,
+            exampleCents: exampleGroup ? exampleGroup.club * 3 + exampleGroup.tournament * 2 : null,
+            exampleCurrency: exampleGroup?.currency ?? null,
+          };
+        })()
+      : null;
+
   const comparisonSection = (
     <section id="why-brands-join" className="section bg-white">
       <div className="container-page">
@@ -190,6 +206,57 @@ export default async function BrandsPage({
             }),
           )}
         />
+
+        {costCalculation && (
+          <div className="mt-4 rounded-2xl border border-line bg-ice p-4 text-xs leading-relaxed text-navy sm:p-5">
+            <p className="font-display text-xs font-700 uppercase tracking-[0.08em]">
+              {t("brandsLanding.calcTitle")}
+            </p>
+            <div className="mt-3 space-y-3">
+              {costCalculation.groups.map((group) => {
+                const regions = group.regionCodes.map((code) => t(`region.${code}`)).join(", ");
+                return (
+                  <div key={`${group.club}-${group.tournament}`}>
+                    <p className="font-600">
+                      {t("brandsLanding.calcLine", {
+                        regions,
+                        club: formatEuros(group.club, group.currency),
+                        clubLabel: t("brandsLanding.pricingClub"),
+                        tournament: formatEuros(group.tournament, group.currency),
+                        tournamentLabel: t("brandsLanding.pricingTournament"),
+                      })}
+                    </p>
+                    <p className="mt-1 text-muted">
+                      {t("brandsLanding.calcFloor", {
+                        club: formatEuros(group.club, group.currency),
+                        total: formatEuros(group.club * 4, group.currency),
+                      })}
+                      {" · "}
+                      {t("brandsLanding.calcCeiling", {
+                        tournament: formatEuros(group.tournament, group.currency),
+                        total: formatEuros(group.tournament * 6, group.currency),
+                      })}
+                    </p>
+                  </div>
+                );
+              })}
+              <p className="font-600">
+                {t("brandsLanding.calcRange", {
+                  min: formatEuros(costCalculation.rangeMinCents, costCalculation.rangeCurrency),
+                  max: formatEuros(costCalculation.rangeMaxCents, costCalculation.rangeCurrency),
+                })}
+              </p>
+              {costCalculation.exampleCents !== null && costCalculation.exampleCurrency && (
+                <p>
+                  {t("brandsLanding.calcExample", {
+                    total: formatEuros(costCalculation.exampleCents, costCalculation.exampleCurrency),
+                  })}
+                </p>
+              )}
+              <p className="text-muted">{t("brandsLanding.calcNote")}</p>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -233,6 +300,20 @@ export default async function BrandsPage({
           {t("brands.howItWorks.eyebrow")}
         </h2>
         <StepsSlider steps={steps} />
+        <div className="mt-8 rounded-2xl border border-line bg-ice p-5 sm:p-6">
+          <p className="font-display text-xs font-700 uppercase tracking-[0.12em] text-brand">
+            {t("brandsLanding.logisticsEyebrow")}
+          </p>
+          <h3 className="mt-2 font-display text-2xl font-800 uppercase leading-tight text-navy">
+            {t("brandsLanding.logisticsTitle")}
+          </h3>
+          <ul className="mt-4 grid gap-3 text-sm leading-relaxed text-muted md:grid-cols-2">
+            <li>{t("brandsLanding.logisticsRule")}</li>
+            <li>{t("brandsLanding.logisticsStock")}</li>
+            <li>{t("brandsLanding.logisticsAddress")}</li>
+            <li>{t("brandsLanding.logisticsCustoms")}</li>
+          </ul>
+        </div>
       </div>
     </section>
   );

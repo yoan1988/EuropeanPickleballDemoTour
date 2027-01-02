@@ -72,6 +72,7 @@ export interface BrandOffer {
   brand_id: string;
   title: string;
   code: string;
+  code_type: "attribution" | "discount" | "perk";
   description: string | null;
   expires_at: string | null;
   active: boolean;

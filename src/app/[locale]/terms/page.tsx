@@ -61,6 +61,13 @@ export default async function TermsPage({
               <p className="mt-2">{t("terms.events.p2")}</p>
             </section>
             <section>
+              <h2 className={heading}>{t("terms.equipment.title")}</h2>
+              <p className="mt-2">{t("terms.equipment.p1")}</p>
+              <p className="mt-2">{t("terms.equipment.p2")}</p>
+              <p className="mt-2">{t("terms.equipment.p3")}</p>
+              <p className="mt-2">{t("terms.equipment.p4")}</p>
+            </section>
+            <section>
               <h2 className={heading}>{t("terms.general.title")}</h2>
               <p className="mt-2">{t("terms.general.p1")}</p>
               <p className="mt-2">{t("terms.general.p2")}</p>
